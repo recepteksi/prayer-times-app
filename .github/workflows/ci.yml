@@ -1,0 +1,59 @@
+name: CI
+
+# Checks only, never a deploy: lint (flutter analyze), the structure rules, the project map
+# and the tests. Runs on every push to dev and every pull request; release.yml calls it
+# first on main (later). `dev` is just the working branch (no dev environment, nothing deployed).
+
+on:
+  push:
+    branches: [dev]
+  pull_request:
+    branches: [dev, main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: '3.50.0'
+
+jobs:
+  gate:
+    name: Lint, structure & tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      # The app needs the shared package beside it (pubspec: path ../quran_sync).
+      - uses: actions/checkout@v4
+        with:
+          path: app
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/quran-sync
+          path: quran_sync
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+      - name: Generated code is up to date
+        run: |
+          dart run build_runner build --delete-conflicting-outputs
+          flutter gen-l10n
+          git diff --exit-code -- lib || { echo "::error::Run build_runner / gen-l10n and commit the result"; exit 1; }
+      - name: Lint
+        run: flutter analyze
+      - name: Structure rules
+        run: dart run tool/check_structure.dart
+      - name: Project map is current
+        run: |
+          dart run tool/generate_project_map.dart
+          git diff --exit-code -- PROJECT-MAP.md || { echo "::error::Run tool/generate_project_map.dart and commit PROJECT-MAP.md"; exit 1; }
+      - name: Tests
+        run: flutter test

@@ -1,0 +1,703 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Turkish (`tr`).
+class AppLocalizationsTr extends AppLocalizations {
+  AppLocalizationsTr([String locale = 'tr']) : super(locale);
+
+  @override
+  String get monthJanuary => 'Ocak';
+
+  @override
+  String get monthFebruary => 'Şubat';
+
+  @override
+  String get monthMarch => 'Mart';
+
+  @override
+  String get monthApril => 'Nisan';
+
+  @override
+  String get monthMay => 'Mayıs';
+
+  @override
+  String get monthJune => 'Haziran';
+
+  @override
+  String get monthJuly => 'Temmuz';
+
+  @override
+  String get monthAugust => 'Ağustos';
+
+  @override
+  String get monthSeptember => 'Eylül';
+
+  @override
+  String get monthOctober => 'Ekim';
+
+  @override
+  String get monthNovember => 'Kasım';
+
+  @override
+  String get monthDecember => 'Aralık';
+
+  @override
+  String get weekdayMonday => 'Pazartesi';
+
+  @override
+  String get weekdayTuesday => 'Salı';
+
+  @override
+  String get weekdayWednesday => 'Çarşamba';
+
+  @override
+  String get weekdayThursday => 'Perşembe';
+
+  @override
+  String get weekdayFriday => 'Cuma';
+
+  @override
+  String get weekdaySaturday => 'Cumartesi';
+
+  @override
+  String get weekdaySunday => 'Pazar';
+
+  @override
+  String get prayerFajr => 'İmsak';
+
+  @override
+  String get prayerSunrise => 'Güneş';
+
+  @override
+  String get prayerDhuhr => 'Öğle';
+
+  @override
+  String get prayerAsr => 'İkindi';
+
+  @override
+  String get prayerMaghrib => 'Akşam';
+
+  @override
+  String get prayerIsha => 'Yatsı';
+
+  @override
+  String get fajrPrayer => 'Farza Duruş';
+
+  @override
+  String get fridayPrayer => 'Cuma';
+
+  @override
+  String untilPrayer(String prayer) {
+    return '$prayer VAKTİNE';
+  }
+
+  @override
+  String prayerStarted(String prayer) {
+    return '$prayer VAKTİ GİRDİ';
+  }
+
+  @override
+  String timeToNext(String prayer, int hours, int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours sa ',
+      zero: '',
+    );
+    return '$prayer vaktine $_temp0$minutes dk';
+  }
+
+  @override
+  String get source =>
+      'Kaynak: T.C. Diyanet İşleri Başkanlığı  ·  Kur\'an metni: tanzil.net  ·  Konumlar: GeoNames  ·  Gizlilik: prayer-times-tv.vercel.app/privacy';
+
+  @override
+  String get syncing => 'Vakitler güncelleniyor…';
+
+  @override
+  String get calculatedConnectWifi =>
+      'Hesaplanmış vakitler · Diyanet vakitleri için Wi-Fi bağlayın';
+
+  @override
+  String dataEndsConnectWifi(int days) {
+    return 'Vakit verisi $days gün sonra bitiyor · Wi-Fi bağlayın';
+  }
+
+  @override
+  String get clockWrong =>
+      'Televizyonun saati yanlış görünüyor. Menü → Tarih ve saat ayarları';
+
+  @override
+  String get verseOfDay => 'Günün Ayeti';
+
+  @override
+  String get hadithOfDay => 'Günün Hadisi';
+
+  @override
+  String get prayerOfDay => 'Günün Duası';
+
+  @override
+  String get settings => 'Ayarlar';
+
+  @override
+  String get noOfficialData =>
+      'Diyanet verisi yok, hesaplanan vakitler kullanılıyor.';
+
+  @override
+  String officialDataUntil(String date) {
+    return 'Diyanet verisi $date tarihine kadar kayıtlı. Sonrası için vakitler hesaplanır.';
+  }
+
+  @override
+  String get downloading => 'İndiriliyor…';
+
+  @override
+  String get downloadingFromDiyanet => 'Diyanet\'ten indiriliyor…';
+
+  @override
+  String daysSaved(int days) {
+    return '$days günlük vakit kaydedildi.';
+  }
+
+  @override
+  String get alreadyUpToDate =>
+      'Kayıtlı vakitler güncel. Diyanet yeni yılı henüz yayınlamadı.';
+
+  @override
+  String get downloadFailed =>
+      'İndirilemedi: internet bağlantısını kontrol edin.';
+
+  @override
+  String get updateNow => 'Vakitleri şimdi güncelle (internet gerekir)';
+
+  @override
+  String screenDesign(String name) {
+    return 'Ekran tasarımı: $name';
+  }
+
+  @override
+  String get designClassic => 'Klasik';
+
+  @override
+  String get designBalanced => 'Vakitler ve ayet';
+
+  @override
+  String get designVerse => 'Ayet ve hadis';
+
+  @override
+  String get designClock => 'Büyük saat';
+
+  @override
+  String get designMihrab => 'Mihrap';
+
+  @override
+  String get designTimeline => 'Gün çizelgesi';
+
+  @override
+  String get designSimple => 'Sade ve dua';
+
+  @override
+  String colorTheme(String name) {
+    return 'Renk teması: $name';
+  }
+
+  @override
+  String get colorsNavyGold => 'Lacivert ve altın';
+
+  @override
+  String get colorsEmerald => 'Zümrüt';
+
+  @override
+  String get colorsIznik => 'İznik turkuazı';
+
+  @override
+  String get colorsSilver => 'Gümüş';
+
+  @override
+  String get colorsRose => 'Gül kurusu';
+
+  @override
+  String get colorsEarth => 'Toprak';
+
+  @override
+  String font(String name) {
+    return 'Yazı tipi: $name';
+  }
+
+  @override
+  String get fontStandard => 'Standart';
+
+  @override
+  String get fontSerif => 'Serif (klasik)';
+
+  @override
+  String get fontRounded => 'Yuvarlak';
+
+  @override
+  String screenMargin(String name) {
+    return 'Kenar boşluğu: $name';
+  }
+
+  @override
+  String get marginNone => 'Yok';
+
+  @override
+  String get marginSmall => 'Az';
+
+  @override
+  String get marginMedium => 'Orta';
+
+  @override
+  String get marginLarge => 'Çok';
+
+  @override
+  String fajrRule(String rule) {
+    return 'Farza duruş: $rule';
+  }
+
+  @override
+  String fajrRuleAuto(String rule) {
+    return 'Otomatik · $rule';
+  }
+
+  @override
+  String get fajrRuleAfterImsak => 'Kış (imsak + 30 dk)';
+
+  @override
+  String get fajrRuleBeforeSunrise => 'Yaz (güneş − 30 dk)';
+
+  @override
+  String appVersion(String version) {
+    return 'Sürüm $version';
+  }
+
+  @override
+  String get checkAppUpdate => 'Uygulama güncellemesini denetle';
+
+  @override
+  String get checkingAppUpdate => 'Yeni sürüm denetleniyor…';
+
+  @override
+  String get appUpToDate => 'Uygulama güncel.';
+
+  @override
+  String appUpdateInstalling(String version) {
+    return 'Yeni sürüm $version yükleniyor… Ekran birkaç saniye kapanıp açılacak.';
+  }
+
+  @override
+  String appUpdateNeedsPermission(String version, String why) {
+    return 'Yeni sürüm $version var. Önce \"Güncelleme iznini ver\" ile izin verin, sonra \"Uygulama güncellemesini denetle\". İzin açık görünüyorsa TV\'yi kapatıp açın. (kod: $why)';
+  }
+
+  @override
+  String appUpdateBlocked(String version, String why) {
+    return 'Yeni sürüm $version var, ama bu TV uygulamaların kendini güncellemesine izin vermiyor. Yeni sürümü USB ile yükleyin. (kod: $why)';
+  }
+
+  @override
+  String get appUpdateFailed =>
+      'Güncelleme denetlenemedi: internet bağlantısını kontrol edin.';
+
+  @override
+  String get appUpdateNotConfigured =>
+      'Uzaktan güncelleme adresi bu sürümde ayarlı değil.';
+
+  @override
+  String get grantInstall => 'Güncelleme iznini ver';
+
+  @override
+  String get updatePermissionNotice =>
+      'Yeni sürüm var · yükleme izni için OK → Menü';
+
+  @override
+  String get updateInstallingNotice => 'Yeni sürüm yükleniyor…';
+
+  @override
+  String appUpdateInStore(String version, String store) {
+    return 'Yeni sürüm $version $store üzerinde hazır. Yüklemek için \"Güncelle\" satırını seçin.';
+  }
+
+  @override
+  String get storeNotOpened =>
+      'Mağaza açılamadı. Uygulamayı mağazanın kendi uygulamasından güncelleyin.';
+
+  @override
+  String updateFromStore(String version, String store) {
+    return 'Güncelle: sürüm $version ($store)';
+  }
+
+  @override
+  String updateInStoreNotice(String version) {
+    return 'Yeni sürüm $version · Ayarlar → Güncelle';
+  }
+
+  @override
+  String get storeGooglePlay => 'Google Play';
+
+  @override
+  String get storeAppStore => 'App Store';
+
+  @override
+  String autoStart(String state) {
+    return 'TV açılınca otomatik aç: $state';
+  }
+
+  @override
+  String get grantAutoStart => 'Otomatik açılma iznini ver';
+
+  @override
+  String keepScreenOn(String state) {
+    return 'Ekran açık kalsın: $state';
+  }
+
+  @override
+  String tvSleepTimer(int minutes) {
+    return 'TV kendini $minutes dk sonra kapatıyor · TV ayarlarından kapatın';
+  }
+
+  @override
+  String get otherApps => 'Diğer uygulamalar (TV ana ekranı)';
+
+  @override
+  String get dateSettings => 'Tarih ve saat ayarları';
+
+  @override
+  String get tvSettings => 'TV ayarları';
+
+  @override
+  String homeMode(String state) {
+    return 'Ana ekran modu (yedek yöntem): $state';
+  }
+
+  @override
+  String get on => 'Açık';
+
+  @override
+  String get off => 'Kapalı';
+
+  @override
+  String get close => 'Kapat';
+
+  @override
+  String fullScreen(String state) {
+    return 'Tam ekran: $state';
+  }
+
+  @override
+  String location(String place) {
+    return 'Konum: $place';
+  }
+
+  @override
+  String get chooseProvince => 'Konum: il seçin';
+
+  @override
+  String chooseDistrict(String province) {
+    return '$province: ilçe seçin';
+  }
+
+  @override
+  String get loadingList => 'Liste yükleniyor…';
+
+  @override
+  String get pickerHint =>
+      'Yön tuşlarıyla seçin, OK ile onaylayın, Geri ile dönün.';
+
+  @override
+  String placeDownloading(String place) {
+    return '$place vakitleri Diyanet\'ten indiriliyor…';
+  }
+
+  @override
+  String placeChanged(String place) {
+    return 'Konum değişti: $place';
+  }
+
+  @override
+  String placeNeedsInternet(String place) {
+    return 'Konum değişmedi: $place vakitlerini indirmek için internet gerekli.';
+  }
+
+  @override
+  String get homeChooser => 'Ana ekran';
+
+  @override
+  String get watchChannel => 'Otomatik açılma';
+
+  @override
+  String get watchNotice => 'TV açıldığında vakit ekranı açılır';
+
+  @override
+  String get designQuranSide => 'Kur\'an · vakitler yanda';
+
+  @override
+  String get designQuranBand => 'Kur\'an · vakitler altta';
+
+  @override
+  String language(String name) {
+    return 'Dil: $name';
+  }
+
+  @override
+  String get languageTurkish => 'Türkçe';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String quranReciter(String name) {
+    return 'Kur\'an okuyan: $name';
+  }
+
+  @override
+  String quranReading(String what) {
+    return 'Okunacak: $what';
+  }
+
+  @override
+  String quranWhole(String surah) {
+    return 'Tüm Kur\'an ($surah suresinden)';
+  }
+
+  @override
+  String get quranChoose => 'Okunacak bölümü seçin';
+
+  @override
+  String get quranPassages => 'Seçili bölümler';
+
+  @override
+  String quranNoPassages(String reciter) {
+    return '$reciter için kayıtlı aşır yok. Tüm Kur\'an\'dan seçin.';
+  }
+
+  @override
+  String get quranSurahs => 'Tüm Kur\'an · başlanacak sure';
+
+  @override
+  String get quranNoAudio =>
+      'Bu bölümün sesi yok: Wi-Fi\'ye bağlanın ya da sesi indirin (OK → Sesler)';
+
+  @override
+  String get quranCredit =>
+      'Meal: Diyanet İşleri · Kur\'an metni ve kelime zamanlaması: quran.com';
+
+  @override
+  String get quranStarting => 'Kur\'an açılıyor…';
+
+  @override
+  String get quranTapForSound =>
+      'Sesi başlatmak için OK tuşuna basın ya da ekrana dokunun';
+
+  @override
+  String get quranPause => 'Kur\'an: duraklat (▲)';
+
+  @override
+  String get quranResume => 'Kur\'an: devam et (▲)';
+
+  @override
+  String get quranRestart => 'Bölümü baştan oku';
+
+  @override
+  String get quranPaused => 'Başlatmak için ▲ ya da ▶';
+
+  @override
+  String get quranMenuTitle => 'Kur\'an';
+
+  @override
+  String get openSettings => 'Ayarlar…';
+
+  @override
+  String get barPreviousDesign => 'Önceki ekran tasarımı';
+
+  @override
+  String get barNextDesign => 'Sonraki ekran tasarımı';
+
+  @override
+  String get barPreviousAyah => 'Önceki ayet';
+
+  @override
+  String get barNextAyah => 'Sonraki ayet';
+
+  @override
+  String get barVolumeDown => 'Sesi azalt';
+
+  @override
+  String get barVolumeUp => 'Sesi artır';
+
+  @override
+  String get barShowControls => 'Kontrolleri göster';
+
+  @override
+  String get modeToQuran => 'Kur\'an moduna geç (▲)';
+
+  @override
+  String get modeToTimes => 'Vakitler moduna dön';
+
+  @override
+  String get hintToQuran => '▲ Kur\'an';
+
+  @override
+  String get hintToTimes => 'OK → Vakitler';
+
+  @override
+  String get barModeQuran => 'Kur\'an';
+
+  @override
+  String get barModeTimes => 'Vakitler';
+
+  @override
+  String get quranVoices => 'Sesler (indir / sil)';
+
+  @override
+  String get quranVoicesTitle => 'Sesler';
+
+  @override
+  String voiceInApp(Object name) {
+    return '$name · uygulamanın içinde';
+  }
+
+  @override
+  String voiceChoose(Object name) {
+    return '$name · bunu dinle';
+  }
+
+  @override
+  String voiceDownload(Object name, Object size) {
+    return '$name · indir ($size)';
+  }
+
+  @override
+  String voiceDownloadUnknown(Object name) {
+    return '$name · indir';
+  }
+
+  @override
+  String voiceDownloading(Object name, Object done, Object total) {
+    return '$name · indiriliyor $done/$total · durdur';
+  }
+
+  @override
+  String voiceDownloaded(Object name, Object size) {
+    return '$name · indirildi ($size) · sil';
+  }
+
+  @override
+  String voicePartial(Object name, Object done, Object total) {
+    return '$name · $done/$total indirildi · devam et';
+  }
+
+  @override
+  String voiceConfirmDelete(Object name) {
+    return '$name · silinsin mi? Evet için OK';
+  }
+
+  @override
+  String voiceError(Object name) {
+    return '$name · indirilemedi (internet?) · tekrar dene';
+  }
+
+  @override
+  String voiceNotice(Object name, Object done, Object total) {
+    return 'Ses indiriliyor · $name $done/$total';
+  }
+
+  @override
+  String voicesHint(Object name) {
+    return 'Seçili ses: $name. İndirilen sesler internetsiz çalar; silmek yer açar.';
+  }
+
+  @override
+  String get back => 'Geri';
+
+  @override
+  String quranOfferDownload(Object size) {
+    return 'Tüm Kur\'an\'ı internetsiz dinlemek için sesi indirin $size · OK → Sesler';
+  }
+
+  @override
+  String quranChooseAyah(Object surah) {
+    return '$surah: hangi ayetten başlasın?';
+  }
+
+  @override
+  String get quranAyahs => 'Ayetler';
+
+  @override
+  String get quranLoading => 'Ses yükleniyor…';
+
+  @override
+  String voiceOnline(Object name) {
+    return '$name · internetten çalar';
+  }
+
+  @override
+  String get quranReadersTitle => 'Kur\'an okuyan';
+
+  @override
+  String get useMyLocation => 'Konumumu kullan';
+
+  @override
+  String get locating => 'Konumunuz bulunuyor…';
+
+  @override
+  String locationSame(String place) {
+    return 'Konumunuza en yakın ilçe zaten seçili: $place';
+  }
+
+  @override
+  String get locationDenied =>
+      'Konum izni verilmedi. İl ve ilçeyi menüden seçebilirsiniz.';
+
+  @override
+  String get locationOff =>
+      'Konum kapalı. Telefonun ayarlarından açın ya da ilçeyi menüden seçin.';
+
+  @override
+  String get locationFailed =>
+      'Konum alınamadı. İl ve ilçeyi menüden seçebilirsiniz.';
+
+  @override
+  String get locationOutside =>
+      'Konumunuza yakın bir Diyanet ilçesi yok. İl ve ilçeyi menüden seçin.';
+
+  @override
+  String get updatePermissionNoticeTouch =>
+      'Yeni sürüm var · yükleme izni için Ayarlar';
+
+  @override
+  String get pickerHintTouch => 'Dokunarak seçin, Geri ile dönün.';
+
+  @override
+  String get quranNoAudioTouch =>
+      'Bu bölümün sesi yok: internete bağlanın ya da sesi indirin (Kur\'an menüsü → Sesler)';
+
+  @override
+  String get quranTapForSoundTouch => 'Sesi başlatmak için ekrana dokunun';
+
+  @override
+  String get quranPauseTouch => 'Kur\'an: duraklat';
+
+  @override
+  String get quranResumeTouch => 'Kur\'an: devam et';
+
+  @override
+  String get quranPausedTouch => 'Başlatmak için ▶ düğmesine dokunun';
+
+  @override
+  String get modeToQuranTouch => 'Kur\'an moduna geç';
+
+  @override
+  String voiceConfirmDeleteTouch(String name) {
+    return '$name · silinsin mi? Evet için yeniden dokunun';
+  }
+
+  @override
+  String quranOfferDownloadTouch(String size) {
+    return 'Tüm Kur\'an\'ı internetsiz dinlemek için sesi indirin $size · Kur\'an menüsü → Sesler';
+  }
+}

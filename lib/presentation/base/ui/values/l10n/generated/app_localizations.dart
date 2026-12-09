@@ -1,0 +1,1262 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_tr.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'generated/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('tr'),
+  ];
+
+  /// No description provided for @monthJanuary.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ocak'**
+  String get monthJanuary;
+
+  /// No description provided for @monthFebruary.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şubat'**
+  String get monthFebruary;
+
+  /// No description provided for @monthMarch.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mart'**
+  String get monthMarch;
+
+  /// No description provided for @monthApril.
+  ///
+  /// In tr, this message translates to:
+  /// **'Nisan'**
+  String get monthApril;
+
+  /// No description provided for @monthMay.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mayıs'**
+  String get monthMay;
+
+  /// No description provided for @monthJune.
+  ///
+  /// In tr, this message translates to:
+  /// **'Haziran'**
+  String get monthJune;
+
+  /// No description provided for @monthJuly.
+  ///
+  /// In tr, this message translates to:
+  /// **'Temmuz'**
+  String get monthJuly;
+
+  /// No description provided for @monthAugust.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ağustos'**
+  String get monthAugust;
+
+  /// No description provided for @monthSeptember.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eylül'**
+  String get monthSeptember;
+
+  /// No description provided for @monthOctober.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekim'**
+  String get monthOctober;
+
+  /// No description provided for @monthNovember.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kasım'**
+  String get monthNovember;
+
+  /// No description provided for @monthDecember.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aralık'**
+  String get monthDecember;
+
+  /// No description provided for @weekdayMonday.
+  ///
+  /// In tr, this message translates to:
+  /// **'Pazartesi'**
+  String get weekdayMonday;
+
+  /// No description provided for @weekdayTuesday.
+  ///
+  /// In tr, this message translates to:
+  /// **'Salı'**
+  String get weekdayTuesday;
+
+  /// No description provided for @weekdayWednesday.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çarşamba'**
+  String get weekdayWednesday;
+
+  /// No description provided for @weekdayThursday.
+  ///
+  /// In tr, this message translates to:
+  /// **'Perşembe'**
+  String get weekdayThursday;
+
+  /// No description provided for @weekdayFriday.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cuma'**
+  String get weekdayFriday;
+
+  /// No description provided for @weekdaySaturday.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cumartesi'**
+  String get weekdaySaturday;
+
+  /// No description provided for @weekdaySunday.
+  ///
+  /// In tr, this message translates to:
+  /// **'Pazar'**
+  String get weekdaySunday;
+
+  /// No description provided for @prayerFajr.
+  ///
+  /// In tr, this message translates to:
+  /// **'İmsak'**
+  String get prayerFajr;
+
+  /// No description provided for @prayerSunrise.
+  ///
+  /// In tr, this message translates to:
+  /// **'Güneş'**
+  String get prayerSunrise;
+
+  /// No description provided for @prayerDhuhr.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öğle'**
+  String get prayerDhuhr;
+
+  /// No description provided for @prayerAsr.
+  ///
+  /// In tr, this message translates to:
+  /// **'İkindi'**
+  String get prayerAsr;
+
+  /// No description provided for @prayerMaghrib.
+  ///
+  /// In tr, this message translates to:
+  /// **'Akşam'**
+  String get prayerMaghrib;
+
+  /// No description provided for @prayerIsha.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yatsı'**
+  String get prayerIsha;
+
+  /// When the congregation stands for the farz of the morning prayer; badge between imsak and sunrise.
+  ///
+  /// In tr, this message translates to:
+  /// **'Farza Duruş'**
+  String get fajrPrayer;
+
+  /// Name of the dhuhr prayer on Fridays.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cuma'**
+  String get fridayPrayer;
+
+  /// Above the countdown. The prayer name is passed already upper-cased.
+  ///
+  /// In tr, this message translates to:
+  /// **'{prayer} VAKTİNE'**
+  String untilPrayer(String prayer);
+
+  /// Shown for 10 minutes after a prayer time. Prayer name is upper-cased.
+  ///
+  /// In tr, this message translates to:
+  /// **'{prayer} VAKTİ GİRDİ'**
+  String prayerStarted(String prayer);
+
+  /// No description provided for @timeToNext.
+  ///
+  /// In tr, this message translates to:
+  /// **'{prayer} vaktine {hours, plural, =0{} other{{hours} sa }}{minutes} dk'**
+  String timeToNext(String prayer, int hours, int minutes);
+
+  /// Credit in the settings menu: times, verse meanings, hadiths and prayers are from Diyanet; Arabic verse text from Tanzil (CC BY 3.0 requires this credit).
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaynak: T.C. Diyanet İşleri Başkanlığı  ·  Kur\'an metni: tanzil.net  ·  Konumlar: GeoNames  ·  Gizlilik: prayer-times-tv.vercel.app/privacy'**
+  String get source;
+
+  /// No description provided for @syncing.
+  ///
+  /// In tr, this message translates to:
+  /// **'Vakitler güncelleniyor…'**
+  String get syncing;
+
+  /// No description provided for @calculatedConnectWifi.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesaplanmış vakitler · Diyanet vakitleri için Wi-Fi bağlayın'**
+  String get calculatedConnectWifi;
+
+  /// No description provided for @dataEndsConnectWifi.
+  ///
+  /// In tr, this message translates to:
+  /// **'Vakit verisi {days} gün sonra bitiyor · Wi-Fi bağlayın'**
+  String dataEndsConnectWifi(int days);
+
+  /// No description provided for @clockWrong.
+  ///
+  /// In tr, this message translates to:
+  /// **'Televizyonun saati yanlış görünüyor. Menü → Tarih ve saat ayarları'**
+  String get clockWrong;
+
+  /// No description provided for @verseOfDay.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günün Ayeti'**
+  String get verseOfDay;
+
+  /// No description provided for @hadithOfDay.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günün Hadisi'**
+  String get hadithOfDay;
+
+  /// No description provided for @prayerOfDay.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günün Duası'**
+  String get prayerOfDay;
+
+  /// No description provided for @settings.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayarlar'**
+  String get settings;
+
+  /// No description provided for @noOfficialData.
+  ///
+  /// In tr, this message translates to:
+  /// **'Diyanet verisi yok, hesaplanan vakitler kullanılıyor.'**
+  String get noOfficialData;
+
+  /// No description provided for @officialDataUntil.
+  ///
+  /// In tr, this message translates to:
+  /// **'Diyanet verisi {date} tarihine kadar kayıtlı. Sonrası için vakitler hesaplanır.'**
+  String officialDataUntil(String date);
+
+  /// No description provided for @downloading.
+  ///
+  /// In tr, this message translates to:
+  /// **'İndiriliyor…'**
+  String get downloading;
+
+  /// No description provided for @downloadingFromDiyanet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Diyanet\'ten indiriliyor…'**
+  String get downloadingFromDiyanet;
+
+  /// No description provided for @daysSaved.
+  ///
+  /// In tr, this message translates to:
+  /// **'{days} günlük vakit kaydedildi.'**
+  String daysSaved(int days);
+
+  /// No description provided for @alreadyUpToDate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıtlı vakitler güncel. Diyanet yeni yılı henüz yayınlamadı.'**
+  String get alreadyUpToDate;
+
+  /// No description provided for @downloadFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'İndirilemedi: internet bağlantısını kontrol edin.'**
+  String get downloadFailed;
+
+  /// No description provided for @updateNow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Vakitleri şimdi güncelle (internet gerekir)'**
+  String get updateNow;
+
+  /// Menu button and the label shown after switching designs.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekran tasarımı: {name}'**
+  String screenDesign(String name);
+
+  /// No description provided for @designClassic.
+  ///
+  /// In tr, this message translates to:
+  /// **'Klasik'**
+  String get designClassic;
+
+  /// No description provided for @designBalanced.
+  ///
+  /// In tr, this message translates to:
+  /// **'Vakitler ve ayet'**
+  String get designBalanced;
+
+  /// No description provided for @designVerse.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayet ve hadis'**
+  String get designVerse;
+
+  /// No description provided for @designClock.
+  ///
+  /// In tr, this message translates to:
+  /// **'Büyük saat'**
+  String get designClock;
+
+  /// No description provided for @designMihrab.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mihrap'**
+  String get designMihrab;
+
+  /// No description provided for @designTimeline.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gün çizelgesi'**
+  String get designTimeline;
+
+  /// No description provided for @designSimple.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sade ve dua'**
+  String get designSimple;
+
+  /// No description provided for @colorTheme.
+  ///
+  /// In tr, this message translates to:
+  /// **'Renk teması: {name}'**
+  String colorTheme(String name);
+
+  /// No description provided for @colorsNavyGold.
+  ///
+  /// In tr, this message translates to:
+  /// **'Lacivert ve altın'**
+  String get colorsNavyGold;
+
+  /// No description provided for @colorsEmerald.
+  ///
+  /// In tr, this message translates to:
+  /// **'Zümrüt'**
+  String get colorsEmerald;
+
+  /// No description provided for @colorsIznik.
+  ///
+  /// In tr, this message translates to:
+  /// **'İznik turkuazı'**
+  String get colorsIznik;
+
+  /// No description provided for @colorsSilver.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gümüş'**
+  String get colorsSilver;
+
+  /// No description provided for @colorsRose.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gül kurusu'**
+  String get colorsRose;
+
+  /// No description provided for @colorsEarth.
+  ///
+  /// In tr, this message translates to:
+  /// **'Toprak'**
+  String get colorsEarth;
+
+  /// Menu button: the board's typeface.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yazı tipi: {name}'**
+  String font(String name);
+
+  /// No description provided for @fontStandard.
+  ///
+  /// In tr, this message translates to:
+  /// **'Standart'**
+  String get fontStandard;
+
+  /// No description provided for @fontSerif.
+  ///
+  /// In tr, this message translates to:
+  /// **'Serif (klasik)'**
+  String get fontSerif;
+
+  /// No description provided for @fontRounded.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yuvarlak'**
+  String get fontRounded;
+
+  /// Menu button: blank margin kept around the board for TVs that crop the edges (overscan).
+  ///
+  /// In tr, this message translates to:
+  /// **'Kenar boşluğu: {name}'**
+  String screenMargin(String name);
+
+  /// No description provided for @marginNone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yok'**
+  String get marginNone;
+
+  /// No description provided for @marginSmall.
+  ///
+  /// In tr, this message translates to:
+  /// **'Az'**
+  String get marginSmall;
+
+  /// No description provided for @marginMedium.
+  ///
+  /// In tr, this message translates to:
+  /// **'Orta'**
+  String get marginMedium;
+
+  /// No description provided for @marginLarge.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çok'**
+  String get marginLarge;
+
+  /// No description provided for @fajrRule.
+  ///
+  /// In tr, this message translates to:
+  /// **'Farza duruş: {rule}'**
+  String fajrRule(String rule);
+
+  /// Follows the rule published remotely; rule is the one in effect.
+  ///
+  /// In tr, this message translates to:
+  /// **'Otomatik · {rule}'**
+  String fajrRuleAuto(String rule);
+
+  /// No description provided for @fajrRuleAfterImsak.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kış (imsak + 30 dk)'**
+  String get fajrRuleAfterImsak;
+
+  /// No description provided for @fajrRuleBeforeSunrise.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yaz (güneş − 30 dk)'**
+  String get fajrRuleBeforeSunrise;
+
+  /// Installed app version, shown in the settings menu.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sürüm {version}'**
+  String appVersion(String version);
+
+  /// No description provided for @checkAppUpdate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulama güncellemesini denetle'**
+  String get checkAppUpdate;
+
+  /// No description provided for @checkingAppUpdate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni sürüm denetleniyor…'**
+  String get checkingAppUpdate;
+
+  /// No description provided for @appUpToDate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulama güncel.'**
+  String get appUpToDate;
+
+  /// No description provided for @appUpdateInstalling.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni sürüm {version} yükleniyor… Ekran birkaç saniye kapanıp açılacak.'**
+  String appUpdateInstalling(String version);
+
+  /// No description provided for @appUpdateNeedsPermission.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni sürüm {version} var. Önce \"Güncelleme iznini ver\" ile izin verin, sonra \"Uygulama güncellemesini denetle\". İzin açık görünüyorsa TV\'yi kapatıp açın. (kod: {why})'**
+  String appUpdateNeedsPermission(String version, String why);
+
+  /// No description provided for @appUpdateBlocked.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni sürüm {version} var, ama bu TV uygulamaların kendini güncellemesine izin vermiyor. Yeni sürümü USB ile yükleyin. (kod: {why})'**
+  String appUpdateBlocked(String version, String why);
+
+  /// No description provided for @appUpdateFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Güncelleme denetlenemedi: internet bağlantısını kontrol edin.'**
+  String get appUpdateFailed;
+
+  /// No description provided for @appUpdateNotConfigured.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uzaktan güncelleme adresi bu sürümde ayarlı değil.'**
+  String get appUpdateNotConfigured;
+
+  /// No description provided for @grantInstall.
+  ///
+  /// In tr, this message translates to:
+  /// **'Güncelleme iznini ver'**
+  String get grantInstall;
+
+  /// No description provided for @updatePermissionNotice.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni sürüm var · yükleme izni için OK → Menü'**
+  String get updatePermissionNotice;
+
+  /// No description provided for @updateInstallingNotice.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni sürüm yükleniyor…'**
+  String get updateInstallingNotice;
+
+  /// No description provided for @appUpdateInStore.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni sürüm {version} {store} üzerinde hazır. Yüklemek için \"Güncelle\" satırını seçin.'**
+  String appUpdateInStore(String version, String store);
+
+  /// No description provided for @storeNotOpened.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mağaza açılamadı. Uygulamayı mağazanın kendi uygulamasından güncelleyin.'**
+  String get storeNotOpened;
+
+  /// No description provided for @updateFromStore.
+  ///
+  /// In tr, this message translates to:
+  /// **'Güncelle: sürüm {version} ({store})'**
+  String updateFromStore(String version, String store);
+
+  /// No description provided for @updateInStoreNotice.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni sürüm {version} · Ayarlar → Güncelle'**
+  String updateInStoreNotice(String version);
+
+  /// No description provided for @storeGooglePlay.
+  ///
+  /// In tr, this message translates to:
+  /// **'Google Play'**
+  String get storeGooglePlay;
+
+  /// No description provided for @storeAppStore.
+  ///
+  /// In tr, this message translates to:
+  /// **'App Store'**
+  String get storeAppStore;
+
+  /// No description provided for @autoStart.
+  ///
+  /// In tr, this message translates to:
+  /// **'TV açılınca otomatik aç: {state}'**
+  String autoStart(String state);
+
+  /// No description provided for @grantAutoStart.
+  ///
+  /// In tr, this message translates to:
+  /// **'Otomatik açılma iznini ver'**
+  String get grantAutoStart;
+
+  /// No description provided for @keepScreenOn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekran açık kalsın: {state}'**
+  String keepScreenOn(String state);
+
+  /// The TV's own power timer overrides the app; OK opens the TV settings.
+  ///
+  /// In tr, this message translates to:
+  /// **'TV kendini {minutes} dk sonra kapatıyor · TV ayarlarından kapatın'**
+  String tvSleepTimer(int minutes);
+
+  /// No description provided for @otherApps.
+  ///
+  /// In tr, this message translates to:
+  /// **'Diğer uygulamalar (TV ana ekranı)'**
+  String get otherApps;
+
+  /// No description provided for @dateSettings.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tarih ve saat ayarları'**
+  String get dateSettings;
+
+  /// No description provided for @tvSettings.
+  ///
+  /// In tr, this message translates to:
+  /// **'TV ayarları'**
+  String get tvSettings;
+
+  /// No description provided for @homeMode.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ana ekran modu (yedek yöntem): {state}'**
+  String homeMode(String state);
+
+  /// No description provided for @on.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açık'**
+  String get on;
+
+  /// No description provided for @off.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapalı'**
+  String get off;
+
+  /// No description provided for @close.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapat'**
+  String get close;
+
+  /// Web version menu: browser full screen on/off.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tam ekran: {state}'**
+  String fullScreen(String state);
+
+  /// Menu button; place is e.g. 'Pendik / İstanbul'.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konum: {place}'**
+  String location(String place);
+
+  /// No description provided for @chooseProvince.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konum: il seçin'**
+  String get chooseProvince;
+
+  /// No description provided for @chooseDistrict.
+  ///
+  /// In tr, this message translates to:
+  /// **'{province}: ilçe seçin'**
+  String chooseDistrict(String province);
+
+  /// No description provided for @loadingList.
+  ///
+  /// In tr, this message translates to:
+  /// **'Liste yükleniyor…'**
+  String get loadingList;
+
+  /// No description provided for @pickerHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yön tuşlarıyla seçin, OK ile onaylayın, Geri ile dönün.'**
+  String get pickerHint;
+
+  /// No description provided for @placeDownloading.
+  ///
+  /// In tr, this message translates to:
+  /// **'{place} vakitleri Diyanet\'ten indiriliyor…'**
+  String placeDownloading(String place);
+
+  /// No description provided for @placeChanged.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konum değişti: {place}'**
+  String placeChanged(String place);
+
+  /// No description provided for @placeNeedsInternet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konum değişmedi: {place} vakitlerini indirmek için internet gerekli.'**
+  String placeNeedsInternet(String place);
+
+  /// Android: title of the home-app chooser.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ana ekran'**
+  String get homeChooser;
+
+  /// Android: notification channel name of the watcher service.
+  ///
+  /// In tr, this message translates to:
+  /// **'Otomatik açılma'**
+  String get watchChannel;
+
+  /// Android: text of the watcher service's notification.
+  ///
+  /// In tr, this message translates to:
+  /// **'TV açıldığında vakit ekranı açılır'**
+  String get watchNotice;
+
+  /// No description provided for @designQuranSide.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kur\'an · vakitler yanda'**
+  String get designQuranSide;
+
+  /// No description provided for @designQuranBand.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kur\'an · vakitler altta'**
+  String get designQuranBand;
+
+  /// Menu button: language of the board and of the Quran meal. Arabic is always shown.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dil: {name}'**
+  String language(String name);
+
+  /// No description provided for @languageTurkish.
+  ///
+  /// In tr, this message translates to:
+  /// **'Türkçe'**
+  String get languageTurkish;
+
+  /// No description provided for @languageEnglish.
+  ///
+  /// In tr, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
+  /// No description provided for @quranReciter.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kur\'an okuyan: {name}'**
+  String quranReciter(String name);
+
+  /// Menu button: what the Quran screen reads (a passage or the whole Quran).
+  ///
+  /// In tr, this message translates to:
+  /// **'Okunacak: {what}'**
+  String quranReading(String what);
+
+  /// No description provided for @quranWhole.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm Kur\'an ({surah} suresinden)'**
+  String quranWhole(String surah);
+
+  /// No description provided for @quranChoose.
+  ///
+  /// In tr, this message translates to:
+  /// **'Okunacak bölümü seçin'**
+  String get quranChoose;
+
+  /// No description provided for @quranPassages.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçili bölümler'**
+  String get quranPassages;
+
+  /// Reading picker, under the passages heading, when the chosen reciter has no aşr recordings
+  ///
+  /// In tr, this message translates to:
+  /// **'{reciter} için kayıtlı aşır yok. Tüm Kur\'an\'dan seçin.'**
+  String quranNoPassages(String reciter);
+
+  /// No description provided for @quranSurahs.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm Kur\'an · başlanacak sure'**
+  String get quranSurahs;
+
+  /// No description provided for @quranNoAudio.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu bölümün sesi yok: Wi-Fi\'ye bağlanın ya da sesi indirin (OK → Sesler)'**
+  String get quranNoAudio;
+
+  /// No description provided for @quranCredit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Meal: Diyanet İşleri · Kur\'an metni ve kelime zamanlaması: quran.com'**
+  String get quranCredit;
+
+  /// No description provided for @quranStarting.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kur\'an açılıyor…'**
+  String get quranStarting;
+
+  /// No description provided for @quranTapForSound.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sesi başlatmak için OK tuşuna basın ya da ekrana dokunun'**
+  String get quranTapForSound;
+
+  /// No description provided for @quranPause.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kur\'an: duraklat (▲)'**
+  String get quranPause;
+
+  /// No description provided for @quranResume.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kur\'an: devam et (▲)'**
+  String get quranResume;
+
+  /// No description provided for @quranRestart.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bölümü baştan oku'**
+  String get quranRestart;
+
+  /// No description provided for @quranPaused.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlatmak için ▲ ya da ▶'**
+  String get quranPaused;
+
+  /// No description provided for @quranMenuTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kur\'an'**
+  String get quranMenuTitle;
+
+  /// No description provided for @openSettings.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayarlar…'**
+  String get openSettings;
+
+  /// No description provided for @barPreviousDesign.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önceki ekran tasarımı'**
+  String get barPreviousDesign;
+
+  /// No description provided for @barNextDesign.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonraki ekran tasarımı'**
+  String get barNextDesign;
+
+  /// No description provided for @barPreviousAyah.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önceki ayet'**
+  String get barPreviousAyah;
+
+  /// No description provided for @barNextAyah.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonraki ayet'**
+  String get barNextAyah;
+
+  /// No description provided for @barVolumeDown.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sesi azalt'**
+  String get barVolumeDown;
+
+  /// No description provided for @barVolumeUp.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sesi artır'**
+  String get barVolumeUp;
+
+  /// No description provided for @barShowControls.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kontrolleri göster'**
+  String get barShowControls;
+
+  /// No description provided for @modeToQuran.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kur\'an moduna geç (▲)'**
+  String get modeToQuran;
+
+  /// No description provided for @modeToTimes.
+  ///
+  /// In tr, this message translates to:
+  /// **'Vakitler moduna dön'**
+  String get modeToTimes;
+
+  /// No description provided for @hintToQuran.
+  ///
+  /// In tr, this message translates to:
+  /// **'▲ Kur\'an'**
+  String get hintToQuran;
+
+  /// No description provided for @hintToTimes.
+  ///
+  /// In tr, this message translates to:
+  /// **'OK → Vakitler'**
+  String get hintToTimes;
+
+  /// No description provided for @barModeQuran.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kur\'an'**
+  String get barModeQuran;
+
+  /// No description provided for @barModeTimes.
+  ///
+  /// In tr, this message translates to:
+  /// **'Vakitler'**
+  String get barModeTimes;
+
+  /// No description provided for @quranVoices.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sesler (indir / sil)'**
+  String get quranVoices;
+
+  /// No description provided for @quranVoicesTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sesler'**
+  String get quranVoicesTitle;
+
+  /// No description provided for @voiceInApp.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} · uygulamanın içinde'**
+  String voiceInApp(Object name);
+
+  /// No description provided for @voiceChoose.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} · bunu dinle'**
+  String voiceChoose(Object name);
+
+  /// No description provided for @voiceDownload.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} · indir ({size})'**
+  String voiceDownload(Object name, Object size);
+
+  /// No description provided for @voiceDownloadUnknown.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} · indir'**
+  String voiceDownloadUnknown(Object name);
+
+  /// No description provided for @voiceDownloading.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} · indiriliyor {done}/{total} · durdur'**
+  String voiceDownloading(Object name, Object done, Object total);
+
+  /// No description provided for @voiceDownloaded.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} · indirildi ({size}) · sil'**
+  String voiceDownloaded(Object name, Object size);
+
+  /// No description provided for @voicePartial.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} · {done}/{total} indirildi · devam et'**
+  String voicePartial(Object name, Object done, Object total);
+
+  /// No description provided for @voiceConfirmDelete.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} · silinsin mi? Evet için OK'**
+  String voiceConfirmDelete(Object name);
+
+  /// No description provided for @voiceError.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} · indirilemedi (internet?) · tekrar dene'**
+  String voiceError(Object name);
+
+  /// No description provided for @voiceNotice.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ses indiriliyor · {name} {done}/{total}'**
+  String voiceNotice(Object name, Object done, Object total);
+
+  /// No description provided for @voicesHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçili ses: {name}. İndirilen sesler internetsiz çalar; silmek yer açar.'**
+  String voicesHint(Object name);
+
+  /// No description provided for @back.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geri'**
+  String get back;
+
+  /// No description provided for @quranOfferDownload.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm Kur\'an\'ı internetsiz dinlemek için sesi indirin {size} · OK → Sesler'**
+  String quranOfferDownload(Object size);
+
+  /// No description provided for @quranChooseAyah.
+  ///
+  /// In tr, this message translates to:
+  /// **'{surah}: hangi ayetten başlasın?'**
+  String quranChooseAyah(Object surah);
+
+  /// No description provided for @quranAyahs.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayetler'**
+  String get quranAyahs;
+
+  /// No description provided for @quranLoading.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ses yükleniyor…'**
+  String get quranLoading;
+
+  /// No description provided for @voiceOnline.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} · internetten çalar'**
+  String voiceOnline(Object name);
+
+  /// No description provided for @quranReadersTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kur\'an okuyan'**
+  String get quranReadersTitle;
+
+  /// No description provided for @useMyLocation.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konumumu kullan'**
+  String get useMyLocation;
+
+  /// No description provided for @locating.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konumunuz bulunuyor…'**
+  String get locating;
+
+  /// No description provided for @locationSame.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konumunuza en yakın ilçe zaten seçili: {place}'**
+  String locationSame(String place);
+
+  /// No description provided for @locationDenied.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konum izni verilmedi. İl ve ilçeyi menüden seçebilirsiniz.'**
+  String get locationDenied;
+
+  /// No description provided for @locationOff.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konum kapalı. Telefonun ayarlarından açın ya da ilçeyi menüden seçin.'**
+  String get locationOff;
+
+  /// No description provided for @locationFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konum alınamadı. İl ve ilçeyi menüden seçebilirsiniz.'**
+  String get locationFailed;
+
+  /// No description provided for @locationOutside.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konumunuza yakın bir Diyanet ilçesi yok. İl ve ilçeyi menüden seçin.'**
+  String get locationOutside;
+
+  /// No description provided for @updatePermissionNoticeTouch.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni sürüm var · yükleme izni için Ayarlar'**
+  String get updatePermissionNoticeTouch;
+
+  /// No description provided for @pickerHintTouch.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dokunarak seçin, Geri ile dönün.'**
+  String get pickerHintTouch;
+
+  /// No description provided for @quranNoAudioTouch.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu bölümün sesi yok: internete bağlanın ya da sesi indirin (Kur\'an menüsü → Sesler)'**
+  String get quranNoAudioTouch;
+
+  /// No description provided for @quranTapForSoundTouch.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sesi başlatmak için ekrana dokunun'**
+  String get quranTapForSoundTouch;
+
+  /// No description provided for @quranPauseTouch.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kur\'an: duraklat'**
+  String get quranPauseTouch;
+
+  /// No description provided for @quranResumeTouch.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kur\'an: devam et'**
+  String get quranResumeTouch;
+
+  /// No description provided for @quranPausedTouch.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlatmak için ▶ düğmesine dokunun'**
+  String get quranPausedTouch;
+
+  /// No description provided for @modeToQuranTouch.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kur\'an moduna geç'**
+  String get modeToQuranTouch;
+
+  /// No description provided for @voiceConfirmDeleteTouch.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} · silinsin mi? Evet için yeniden dokunun'**
+  String voiceConfirmDeleteTouch(String name);
+
+  /// No description provided for @quranOfferDownloadTouch.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm Kur\'an\'ı internetsiz dinlemek için sesi indirin {size} · Kur\'an menüsü → Sesler'**
+  String quranOfferDownloadTouch(String size);
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'tr'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'tr':
+      return AppLocalizationsTr();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

@@ -1,0 +1,228 @@
+# Decisions and facts (why things are the way they are)
+
+## Platform
+- **Android, not webOS**: webOS (incl. LG-licensed webOS Hub on Sunny/Axen) has no auto-launch at
+  power-on and dev-mode apps expire. Android allows sideload + boot/standby auto-open.
+
+## Auto-start
+- Most TVs **suspend** instead of powering off → power-on = SCREEN_ON, not a boot. Hence
+  `WatchService` (foreground, type `specialUse`) registering SCREEN_ON at runtime, plus `BootReceiver`.
+- Android 10+ blocks background activity starts unless the app holds **"display over other apps"**
+  (SYSTEM_ALERT_WINDOW). Android 15+ (targetSdk 35+) additionally requires a **visible window** →
+  `AutoStart.openBoard` adds a 1-px transparent overlay, launches after 300 ms, removes after 3 s.
+- Android delivers no boot broadcast to an app **never opened** (stopped state) → owner must open once.
+- Appops permission is persisted lazily (≤30 min / normal shutdown).
+- HOME launcher mode is only a backup (`.HomeAlias`, disabled by default): owner doesn't want the TV
+  locked to this app.
+- If the TV's own app (live TV/HDMI) opens after ours at power-on it may cover us → TV setting
+  "power-on input" or home mode.
+
+## Data
+- Diyanet page `https://namazvakitleri.diyanet.gov.tr/tr-TR/9541` (redirects to the slug URL) has
+  a yearly table (`table-caption-yearly`) for the **current year only**. Next year appears ~January.
+- Awqat Salah API needs credentials → not used.
+- Pure formula misses Diyanet's seasonal maghrib/isha offsets (±2 min); the **same-day delta**
+  method (official time of same date in a stored year + calc difference) stays ≤2 min next year,
+  ≤3 min ten years out. Calc params: fajr 18°, isha 17°, Shafi asr, offsets [0,-7,5,4,7,0].
+- Time is always **Turkey UTC+3** computed from UTC (TV time zone may be wrong).
+- Network politeness: no polling of Diyanet; one request when needed, then 30 min / 24 h backoff.
+
+## Performance
+- One timer only; per-second work = two `Text` widgets. Measured ~1% CPU on emulator.
+  Timer stops when another app is in front.
+
+## Language
+- Flutter gen-l10n with `lib/l10n/app_tr.arb` as template (owner asked for the standard way).
+  Locale is fixed to `tr` (a mosque board, not the TV's system language).
+- `strings` = `lookupAppLocalizations(appLocale)` so non-widget code (date format, schedule,
+  Android texts) can use it; lists (months, weekdays, prayers) are an extension in `strings.dart`
+  because ARB has no arrays. Hijri month names and Diyanet's domain are data, not UI text.
+- Use `strings.upper()` for Turkish casing.
+
+## Daily verse / hadith (2026-11-21)
+- Source: Diyanet's "Din Görevlisi ile 365 Gün" PDF the owner sent (one verse, hadith, prayer,
+  fatwa per day). It is a scan → OCR with macOS Vision (tr + ar), parsed by
+  `tool/daily_content/build_daily.py` (section headers, references, OCR quote/diacritic slips,
+  hand fixes). Fatwas are not shown (long, not board material).
+- Arabic OCR was unusable. Verses: Arabic taken verbatim from **Tanzil** Uthmani text by sura/ayah
+  when the reference is a single range of ≤3 ayahs (338/365). Tanzil licence: CC BY 3.0, no
+  changes, credit + link → footer "Kur'an metni: tanzil.net", notice kept in `daily.json`.
+  Hadiths: Turkish only (no reliable Arabic source; wrong Arabic on a mosque screen is worse
+  than none).
+- Bundled, not downloaded: Wi-Fi comes and goes and there is no free official API; 0.4 MB
+  (≈0.13 MB compressed in the APK) is negligible for the TV's 8 GB storage, ~1 MB RAM when parsed.
+- Day of year → entry, so a date always shows the same text; day 366 wraps to day 1.
+- Long texts are split at sentence ends into pages (15 s) instead of shrinking below readable size.
+- Arabic font: Android's system Noto Naskh Arabic renders the Uthmani marks correctly (checked on
+  Android TV 16); no bundled font.
+
+## Screen designs (2026-11-21)
+- 4 designs, ◂ ▸ on the remote switches directly (a small label shows the name for 4 s), menu item
+  too. Persisted in `filesDir/settings.json` (write-then-rename; corrupt file → default).
+- Default (no saved choice) = "Vakitler ve ayet" (`balanced`) — owner's final pick from the
+  screenshots (2026-11-21; briefly "Ayet ve hadis" before).
+- Sky painter takes `mosqueScale` (0 hides the silhouette) so designs reuse the same background.
+
+## Distribution / Play Store (researched 2026-11-20)
+- Only **Google-certified** Android/Google TVs have Play. PEAQ 32A7000 not found on an official
+  list; likely certified (Netflix/Prime/Disney+ listed) — verify on the device.
+- **Android developer verification**: live 2026-09-30 in BR/ID/SG/TH, global from 2027, applies to
+  certified devices incl. Android TV/Google TV. Unverified sideloads → extra warning flow; adb
+  install still works. Long-term: verified developer or Play.
+- Play publishing (new personal account): $25 + ID check (days) → **12 testers × 14 days** closed
+  test → production access + review (≤7 days typical) → TV quality review. **~3–5 weeks.**
+  Faster: internal testing track (no 12/14 rule) installed via Play on the TV.
+- Play risk: self-opening over other apps may be seen as disruptive; `specialUse` FGS needs a
+  declaration. A Play build might need home-mode only.
+- Owner must create any accounts; Claude never does.
+
+## Morning prayer and remote update (2026-11-27)
+- "Sabah namazı" = imsak + 30 or sunrise − 30 (owner's two options, Diyanet's winter/summer instruction);
+  shown as a small pill over the "İmsak/Güneş" boundary (owner's choice after trying a 30-s swap and a 7th
+  tile). The countdown still counts to the official times. "Otomatik" reads the rule from update.json.
+- Remote update via a self-hosted `update.json` (no Play, no GitHub). Security: HTTPS only (release),
+  SHA-256 in the manifest, and Android's same-signing-key rule. Silent installs need the app to be its own
+  installer of record (true after the first remote update) and `UPDATE_PACKAGES_WITHOUT_USER_ACTION`.
+- Auto checks avoid ±15 min around prayer times because installing restarts the board.
+- Hosting on the owner's Google Drive (owner chose 2026-11-27); update.json keeps its ID via "Manage versions".
+
+## Web version (2026-11-29)
+- **Flutter web of the same code** rather than a separate HTML/JS board: all 7 designs, themes,
+  verse/hadith and the menu stay one codebase. Cost: ~13 MB first load (CanvasKit), then cached.
+- CanvasKit (JS) build, served from the site (`--no-web-resources-cdn`), not Wasm: TV browsers are
+  older Chromium; skwasm needs newer features. Other renderers/symbols are deleted from `site/app`.
+- Roboto Thin/Light/Regular/Medium/Bold ship in `web/fonts` (loaded only on the web) so the thin
+  clock digits look like on Android; the APK is unchanged.
+- No auto-open on power-on in a browser (webOS/Tizen don't allow it for web pages) — Android TV
+  stick stays the recommendation for mosques that need it. Wake Lock keeps the screen on where supported.
+
+## Selectable font + margin (v1.7.0)
+- Owner wanted the font and an edge margin pickable in the menu, in the colour-theme style, **without
+  changing the layouts**. So: cycle-on-press menu rows, persisted, exactly like the theme.
+- Fonts bundled as **variable** TTFs (one file per family, all weights) subset to Latin + Turkish to
+  stay small (~300 KB total). Declared in pubspec → Flutter loads them on Android **and** web, offline.
+- Fonts' line-metrics are **normalised to Roboto's** (a standard metrics-patch): different faces have
+  taller line boxes (Rubik ≈1.53×em vs Roboto ≈1.20×) that overflowed the tight fixed layouts. Patching
+  win/hhea/typo asc·desc·gap to Roboto's ratios makes any face drop-in; glyphs are untouched. The design
+  test now renders every design under each font (margin = max) to prove no overflow.
+- Margin is a proportional `Padding` **outside** the 1280×720 `FittedBox`, so the whole board (menu and
+  notices included) scales down into the inset uniformly. Default None = unchanged look.
+
+## OTA hosting moved to the site (v1.7.0)
+- Drive needed a manual "Manage versions" upload each release (same file ID), which the Claude Drive
+  connector can't do (it won't write files it didn't create, and a new upload would change the ID and
+  break the link). The download site already hosts `update.json` + the APK and Claude may deploy it, so
+  `UPDATE_URL` now points there and `publish_site.sh` writes an absolute `apk` URL — the whole release is
+  scriptable. Prod deploy still needs the owner's go (it reaches the TV). ≤1.6.0 TVs migrate via Drive
+  once (or USB); from 1.7.0 on, updates come from the site.
+
+## OTA back to Google Drive via the REST API (v1.7.1) — supersedes the above
+- The owner did not want the APK on the public site ("can't store the APK there, builds take time, not
+  safe") and chose Google Drive. So `UPDATE_URL` reverted to the Drive update.json (fixed id).
+- The real blocker before was never Drive itself — it was *how* to overwrite the file. Resolved by the
+  **Drive REST API with an owner-minted OAuth access token** (scope `…/auth/drive`): `tool/push_drive.sh`
+  does `PATCH …/upload/drive/v3/files/<id>?uploadType=media` on both the update.json and the APK, which
+  replaces their bytes in place (a new revision — the "Manage versions" op) and keeps their ids/URLs.
+- The Claude Drive **MCP connector still can't do this**: `update_file` is metadata-only and `create_file`
+  makes a new id; it's also signed into a non-owner account (`canEdit:false`). Reconnecting as the owner
+  wouldn't help (no content-replace capability). Hence the token path, not the connector.
+- The owner mints the token each release (short-lived ~1 h; the push reaches the TV → owner's go). Never
+  stored. **No migration cost**: every field TV already polled this Drive id. The site keeps `/app` +
+  the download page but the app no longer reads the site's update.json.
+
+## Google Play build (2026-12-08)
+Owner created the app in Play Console. A Play copy must be updated **only by Play** (Play policy
+forbids self-updates; `REQUEST_INSTALL_PACKAGES` would also need a declaration Play would refuse).
+- Build: `flutter build appbundle --release --dart-define=STORE=play` → `build/app/outputs/bundle/release/app-release.aab`.
+  No Gradle flavors, so every APK path and `tool/release.sh` stay as they were.
+- `build.gradle.kts` decodes Flutter's `dart-defines`; with `STORE=play` it overlays
+  `android/app/src/play/AndroidManifest.xml` (removes the two install permissions) and sets
+  `BuildConfig.SELF_UPDATE=false`.
+- `Updater.selfUpdate()` = `SELF_UPDATE` **and** the installer is not `com.android.vending`. When false,
+  update.json is still read (for `fajrRule` / "Otomatik") but nothing is downloaded or installed, and the
+  status reports `selfUpdate:false` → the menu hides "Uygulama güncellemesini denetle".
+- The USB/Drive build (plain `flutter build apk`) is unchanged. Same package name and versionCode
+  sequence on both channels; Play needs each upload's versionCode above its last one.
+
+## Phones and tablets behave like a mobile app (2026-12-08, v1.9.2+27)
+Owner: "on phones the app should work like a mobile app, not like a TV app". `AutoStart.isTv()` =
+UI mode TELEVISION or the leanback feature; status reports `tv`. Not a TV →
+- never opens by itself: `AutoStart.enabled()` is false, so no boot/wake launch and no WatchService
+  (no permanent notification);
+- "Ekran açık kalsın" defaults to off (still in the menu);
+- menu hides auto-start, home mode, other apps, date/TV settings, TV sleep timer, "Kenar boşluğu";
+- status and navigation bars stay visible (`edgeToEdge`, light icons), the board sits inside them;
+- Back with no menu open leaves the app (on a TV it still does nothing).
+TVs are unchanged (checked on TV_1080p_API36: watcher runs, reopens on wake, screen kept on).
+Check: `test/presentation/board/pages/home/home_page_test.dart` (status `tv:false`).
+
+## "Use my location" (2026-12-08, v1.9.3+28)
+Owner: the app may use the device's location to pick the right district; ask at start when the
+device has a location service.
+- `assets/data/places.json` districts now carry `lat`/`lon` (the district's town) from GeoNames
+  (CC BY 4.0, credited in the menu's source line), added by `tool/places/add_coordinates.py`
+  (seat nearest the district area; ordinary towns only within 30 km of it, seats 60 km; else the
+  area point — village homonyms put four districts (Antalya, İzmir, Adana, Osmaniye) far off before that rule).
+- Android: `ACCESS_COARSE_LOCATION` only (approximate is enough; location features
+  `required="false"` so Play still lists TVs). `Locator.kt` uses LocationManager (works without
+  Play services): a fix from the last 30 min, else every enabled provider at once, first wins,
+  20 s limit. The position never leaves the device.
+- Status `canLocate` = location feature + a non-passive provider. When true (phone, tablet, or a
+  TV box with location — the Android TV emulator has one) the board asks **once** at start
+  (`settings.json` `locationAsked`) and the menu shows "Konumumu kullan". Nearest district
+  (`PlaceRules.nearest`, ≤80 km, else "no Diyanet district near") → the normal place change
+  (table download needs internet). Same district → "already chosen" message.
+- Checked on the Nexus_10 emulator (GPS in central Ankara → Ankara, times switched) and TV_1080p_API36
+  (dialog at first start). Tests: `places_data_test.dart`, `home_page_test.dart`, settings test.
+
+## Privacy policy page (2026-12-08)
+Play needs a privacy-policy URL: `site/privacy.html` → https://prayer-times-tv.vercel.app/privacy
+(English URL, owner's wish; `/gizlilik` redirects there; footer link + sitemap; deployed). It states what really leaves the device: the daily ping
+(random install id, version, chosen district, design, colours, font, platform; Vercel's
+IP-derived country/region/city, user agent, HMAC visitor hash, no raw IP; newest 100,000 events).
+Coordinates never leave the device, but the district chosen from them is in the ping, so the
+Play data-safety form should list approximate location (analytics). Contact = the developer email
+on the Play listing (owner's address not put on the page). The app's menu source line names the URL.
+Keep the page in sync when the ping or permissions change.
+
+## Store copies are updated by their store only (2026-12-08)
+Owner: "Self update shouldn't work on stores; make one system to check on Apple and Play stores."
+One check (`UpdateService.check`, same timer, menu row and corner notice), three sources:
+- **USB / Drive APK** (mosque TVs): unchanged — update.json → download → SHA-256 → install.
+- **Google Play copy** (STORE=play build, or any copy Play installed): nothing is downloaded.
+  update.json is read only for the morning-prayer rule; Play's **In-App Updates API**
+  (`PlayUpdate.kt`, `com.google.android.play:app-update`) says if a newer version is published →
+  `inStore`. "Güncelle" opens Play's own full-screen update, else the app's Play page.
+- **iPhone / iPad (App Store)**: never self-updated (App Review 2.5.2). Apple's public lookup
+  `itunes.apple.com/lookup?bundleId=…&country=<device region, default tr>`
+  (`AppStoreLookupService`) gives the newest version; `UpdateRules.isNewer` compares names;
+  "Güncelle" opens the App Store page. Apple caches the lookup up to ~a day.
+A newer store version shows a small corner notice ("Yeni sürüm … · Ayarlar → Güncelle") and a
+menu row "Güncelle: sürüm … (Google Play / App Store)". Play/App Store also auto-update on their own.
+
+## iOS target (2026-12-08)
+`flutter create --platforms=ios --org com.recep` → bundle id `com.recep.prayerTimesTv`, display
+name "Namaz Vakti", `ITSAppUsesNonExemptEncryption = false`. `ios/Runner/AppDelegate.swift` answers
+the `prayer_tv/platform` channel: filesDir (Application Support), isOnline (NWPathMonitor), status
+(tv false, store "apple", appId), setKeepScreenOn (idle timer), openStore; all else is "not
+implemented" → Dart fallbacks. No location yet (canLocate false). No Apple TV: Flutter has no tvOS.
+Signing/App Store Connect are the owner's (their Apple Developer account).
+
+## macOS target (2026-12-08)
+Owner asked whether it can run on a Mac too. `flutter create --platforms=macos` (same bundle id
+`com.recep.prayerTimesTv`, so one App Store Connect record can hold the iPhone and the Mac app
+— "universal purchase"). App name "Namaz Vakti", sandbox + `network.client`, window opens at
+1280×720. `macos/Runner/MainFlutterWindow.swift` answers the channel like iOS (keep screen on =
+display-sleep assertion). Updates: Mac App Store via the same lookup (`entity=macSoftware`).
+Mouse UI already existed (control bar + corner button: `usesPointer` is true on macOS).
+
+## Phone/tablet touch layout (2026-12-08)
+Owner: the app "is still not like a mobile app"; TV and similar products must stay the same.
+Only for touch devices (`!web && !tv && !usesPointer`: Android/iOS phones and tablets; Mac,
+web and TVs keep the remote + mouse layout). The remote's keys map to mobile patterns:
+OK → settings icon top right (+ Quran-menu icon on the Kur'an tab); ◂ ▸ → swipe the board,
+dots below; ▲ ▼ / channel ± → "Vakitler" / "Kur'an" bottom tabs; ▲ / media keys → ⏮ ⏯ ⏭ bar
+above the tabs; volume → the phone's own keys. The hidden tap-to-show control bar is off there.
+Texts naming remote keys have `…Touch` ARB variants chosen by `TouchWording.on`. Menus are
+still the board's panels (tappable); turning them into phone sheets is a possible next step.
+`SHOTS_PHONE=1` in home_shots_test renders the touch layout (mocked as a phone, 430×932 @2x).

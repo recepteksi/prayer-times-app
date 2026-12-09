@@ -1,0 +1,9 @@
+# Turkish is the template (the board is made for a Turkish mosque); English is
+# the second language, chosen in the menu. Every word the board shows lives in
+# these two files — never in a widget.
+arb-dir: lib/presentation/base/ui/values/l10n/arb
+template-arb-file: app_tr.arb
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+output-dir: lib/presentation/base/ui/values/l10n/generated
+nullable-getter: false

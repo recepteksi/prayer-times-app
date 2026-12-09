@@ -1,0 +1,577 @@
+{
+  "@@locale": "tr",
+  "monthJanuary": "Ocak",
+  "monthFebruary": "Şubat",
+  "monthMarch": "Mart",
+  "monthApril": "Nisan",
+  "monthMay": "Mayıs",
+  "monthJune": "Haziran",
+  "monthJuly": "Temmuz",
+  "monthAugust": "Ağustos",
+  "monthSeptember": "Eylül",
+  "monthOctober": "Ekim",
+  "monthNovember": "Kasım",
+  "monthDecember": "Aralık",
+  "weekdayMonday": "Pazartesi",
+  "weekdayTuesday": "Salı",
+  "weekdayWednesday": "Çarşamba",
+  "weekdayThursday": "Perşembe",
+  "weekdayFriday": "Cuma",
+  "weekdaySaturday": "Cumartesi",
+  "weekdaySunday": "Pazar",
+  "prayerFajr": "İmsak",
+  "prayerSunrise": "Güneş",
+  "prayerDhuhr": "Öğle",
+  "prayerAsr": "İkindi",
+  "prayerMaghrib": "Akşam",
+  "prayerIsha": "Yatsı",
+  "fajrPrayer": "Farza Duruş",
+  "@fajrPrayer": {
+    "description": "When the congregation stands for the farz of the morning prayer; badge between imsak and sunrise."
+  },
+  "fridayPrayer": "Cuma",
+  "@fridayPrayer": {
+    "description": "Name of the dhuhr prayer on Fridays."
+  },
+  "untilPrayer": "{prayer} VAKTİNE",
+  "@untilPrayer": {
+    "description": "Above the countdown. The prayer name is passed already upper-cased.",
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerStarted": "{prayer} VAKTİ GİRDİ",
+  "@prayerStarted": {
+    "description": "Shown for 10 minutes after a prayer time. Prayer name is upper-cased.",
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
+  "timeToNext": "{prayer} vaktine {hours, plural, =0{} other{{hours} sa }}{minutes} dk",
+  "@timeToNext": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "source": "Kaynak: T.C. Diyanet İşleri Başkanlığı  ·  Kur'an metni: tanzil.net  ·  Konumlar: GeoNames  ·  Gizlilik: prayer-times-tv.vercel.app/privacy",
+  "@source": {
+    "description": "Credit in the settings menu: times, verse meanings, hadiths and prayers are from Diyanet; Arabic verse text from Tanzil (CC BY 3.0 requires this credit)."
+  },
+  "syncing": "Vakitler güncelleniyor…",
+  "calculatedConnectWifi": "Hesaplanmış vakitler · Diyanet vakitleri için Wi-Fi bağlayın",
+  "dataEndsConnectWifi": "Vakit verisi {days} gün sonra bitiyor · Wi-Fi bağlayın",
+  "@dataEndsConnectWifi": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "clockWrong": "Televizyonun saati yanlış görünüyor. Menü → Tarih ve saat ayarları",
+  "verseOfDay": "Günün Ayeti",
+  "hadithOfDay": "Günün Hadisi",
+  "prayerOfDay": "Günün Duası",
+  "settings": "Ayarlar",
+  "noOfficialData": "Diyanet verisi yok, hesaplanan vakitler kullanılıyor.",
+  "officialDataUntil": "Diyanet verisi {date} tarihine kadar kayıtlı. Sonrası için vakitler hesaplanır.",
+  "@officialDataUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "downloading": "İndiriliyor…",
+  "downloadingFromDiyanet": "Diyanet'ten indiriliyor…",
+  "daysSaved": "{days} günlük vakit kaydedildi.",
+  "@daysSaved": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "alreadyUpToDate": "Kayıtlı vakitler güncel. Diyanet yeni yılı henüz yayınlamadı.",
+  "downloadFailed": "İndirilemedi: internet bağlantısını kontrol edin.",
+  "updateNow": "Vakitleri şimdi güncelle (internet gerekir)",
+  "screenDesign": "Ekran tasarımı: {name}",
+  "@screenDesign": {
+    "description": "Menu button and the label shown after switching designs.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "designClassic": "Klasik",
+  "designBalanced": "Vakitler ve ayet",
+  "designVerse": "Ayet ve hadis",
+  "designClock": "Büyük saat",
+  "designMihrab": "Mihrap",
+  "designTimeline": "Gün çizelgesi",
+  "designSimple": "Sade ve dua",
+  "colorTheme": "Renk teması: {name}",
+  "@colorTheme": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "colorsNavyGold": "Lacivert ve altın",
+  "colorsEmerald": "Zümrüt",
+  "colorsIznik": "İznik turkuazı",
+  "colorsSilver": "Gümüş",
+  "colorsRose": "Gül kurusu",
+  "colorsEarth": "Toprak",
+  "font": "Yazı tipi: {name}",
+  "@font": {
+    "description": "Menu button: the board's typeface.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fontStandard": "Standart",
+  "fontSerif": "Serif (klasik)",
+  "fontRounded": "Yuvarlak",
+  "screenMargin": "Kenar boşluğu: {name}",
+  "@screenMargin": {
+    "description": "Menu button: blank margin kept around the board for TVs that crop the edges (overscan).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "marginNone": "Yok",
+  "marginSmall": "Az",
+  "marginMedium": "Orta",
+  "marginLarge": "Çok",
+  "fajrRule": "Farza duruş: {rule}",
+  "@fajrRule": {
+    "placeholders": {
+      "rule": {
+        "type": "String"
+      }
+    }
+  },
+  "fajrRuleAuto": "Otomatik · {rule}",
+  "@fajrRuleAuto": {
+    "description": "Follows the rule published remotely; rule is the one in effect.",
+    "placeholders": {
+      "rule": {
+        "type": "String"
+      }
+    }
+  },
+  "fajrRuleAfterImsak": "Kış (imsak + 30 dk)",
+  "fajrRuleBeforeSunrise": "Yaz (güneş − 30 dk)",
+  "appVersion": "Sürüm {version}",
+  "@appVersion": {
+    "description": "Installed app version, shown in the settings menu.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "checkAppUpdate": "Uygulama güncellemesini denetle",
+  "checkingAppUpdate": "Yeni sürüm denetleniyor…",
+  "appUpToDate": "Uygulama güncel.",
+  "appUpdateInstalling": "Yeni sürüm {version} yükleniyor… Ekran birkaç saniye kapanıp açılacak.",
+  "@appUpdateInstalling": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "appUpdateNeedsPermission": "Yeni sürüm {version} var. Önce \"Güncelleme iznini ver\" ile izin verin, sonra \"Uygulama güncellemesini denetle\". İzin açık görünüyorsa TV'yi kapatıp açın. (kod: {why})",
+  "@appUpdateNeedsPermission": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "why": {
+        "type": "String"
+      }
+    }
+  },
+  "appUpdateBlocked": "Yeni sürüm {version} var, ama bu TV uygulamaların kendini güncellemesine izin vermiyor. Yeni sürümü USB ile yükleyin. (kod: {why})",
+  "@appUpdateBlocked": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "why": {
+        "type": "String"
+      }
+    }
+  },
+  "appUpdateFailed": "Güncelleme denetlenemedi: internet bağlantısını kontrol edin.",
+  "appUpdateNotConfigured": "Uzaktan güncelleme adresi bu sürümde ayarlı değil.",
+  "grantInstall": "Güncelleme iznini ver",
+  "updatePermissionNotice": "Yeni sürüm var · yükleme izni için OK → Menü",
+  "updateInstallingNotice": "Yeni sürüm yükleniyor…",
+  "appUpdateInStore": "Yeni sürüm {version} {store} üzerinde hazır. Yüklemek için \"Güncelle\" satırını seçin.",
+  "@appUpdateInStore": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "storeNotOpened": "Mağaza açılamadı. Uygulamayı mağazanın kendi uygulamasından güncelleyin.",
+  "updateFromStore": "Güncelle: sürüm {version} ({store})",
+  "@updateFromStore": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "updateInStoreNotice": "Yeni sürüm {version} · Ayarlar → Güncelle",
+  "@updateInStoreNotice": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "storeGooglePlay": "Google Play",
+  "storeAppStore": "App Store",
+  "autoStart": "TV açılınca otomatik aç: {state}",
+  "@autoStart": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "grantAutoStart": "Otomatik açılma iznini ver",
+  "keepScreenOn": "Ekran açık kalsın: {state}",
+  "@keepScreenOn": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "tvSleepTimer": "TV kendini {minutes} dk sonra kapatıyor · TV ayarlarından kapatın",
+  "@tvSleepTimer": {
+    "description": "The TV's own power timer overrides the app; OK opens the TV settings.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "otherApps": "Diğer uygulamalar (TV ana ekranı)",
+  "dateSettings": "Tarih ve saat ayarları",
+  "tvSettings": "TV ayarları",
+  "homeMode": "Ana ekran modu (yedek yöntem): {state}",
+  "@homeMode": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "on": "Açık",
+  "off": "Kapalı",
+  "close": "Kapat",
+  "fullScreen": "Tam ekran: {state}",
+  "@fullScreen": {
+    "description": "Web version menu: browser full screen on/off.",
+    "placeholders": {
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "location": "Konum: {place}",
+  "@location": {
+    "description": "Menu button; place is e.g. 'Pendik / İstanbul'.",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "chooseProvince": "Konum: il seçin",
+  "chooseDistrict": "{province}: ilçe seçin",
+  "@chooseDistrict": {
+    "placeholders": {
+      "province": {
+        "type": "String"
+      }
+    }
+  },
+  "loadingList": "Liste yükleniyor…",
+  "pickerHint": "Yön tuşlarıyla seçin, OK ile onaylayın, Geri ile dönün.",
+  "placeDownloading": "{place} vakitleri Diyanet'ten indiriliyor…",
+  "@placeDownloading": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "placeChanged": "Konum değişti: {place}",
+  "@placeChanged": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "placeNeedsInternet": "Konum değişmedi: {place} vakitlerini indirmek için internet gerekli.",
+  "@placeNeedsInternet": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "homeChooser": "Ana ekran",
+  "@homeChooser": {
+    "description": "Android: title of the home-app chooser."
+  },
+  "watchChannel": "Otomatik açılma",
+  "@watchChannel": {
+    "description": "Android: notification channel name of the watcher service."
+  },
+  "watchNotice": "TV açıldığında vakit ekranı açılır",
+  "@watchNotice": {
+    "description": "Android: text of the watcher service's notification."
+  },
+  "designQuranSide": "Kur'an · vakitler yanda",
+  "designQuranBand": "Kur'an · vakitler altta",
+  "language": "Dil: {name}",
+  "@language": {
+    "description": "Menu button: language of the board and of the Quran meal. Arabic is always shown.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "languageTurkish": "Türkçe",
+  "languageEnglish": "English",
+  "quranReciter": "Kur'an okuyan: {name}",
+  "@quranReciter": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "quranReading": "Okunacak: {what}",
+  "@quranReading": {
+    "description": "Menu button: what the Quran screen reads (a passage or the whole Quran).",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "quranWhole": "Tüm Kur'an ({surah} suresinden)",
+  "@quranWhole": {
+    "placeholders": {
+      "surah": {
+        "type": "String"
+      }
+    }
+  },
+  "quranChoose": "Okunacak bölümü seçin",
+  "quranPassages": "Seçili bölümler",
+  "quranNoPassages": "{reciter} için kayıtlı aşır yok. Tüm Kur'an'dan seçin.",
+  "@quranNoPassages": {
+    "description": "Reading picker, under the passages heading, when the chosen reciter has no aşr recordings",
+    "placeholders": {
+      "reciter": {
+        "type": "String"
+      }
+    }
+  },
+  "quranSurahs": "Tüm Kur'an · başlanacak sure",
+  "quranNoAudio": "Bu bölümün sesi yok: Wi-Fi'ye bağlanın ya da sesi indirin (OK → Sesler)",
+  "quranCredit": "Meal: Diyanet İşleri · Kur'an metni ve kelime zamanlaması: quran.com",
+  "quranStarting": "Kur'an açılıyor…",
+  "quranTapForSound": "Sesi başlatmak için OK tuşuna basın ya da ekrana dokunun",
+  "quranPause": "Kur'an: duraklat (▲)",
+  "quranResume": "Kur'an: devam et (▲)",
+  "quranRestart": "Bölümü baştan oku",
+  "quranPaused": "Başlatmak için ▲ ya da ▶",
+  "quranMenuTitle": "Kur'an",
+  "openSettings": "Ayarlar…",
+  "barPreviousDesign": "Önceki ekran tasarımı",
+  "barNextDesign": "Sonraki ekran tasarımı",
+  "barPreviousAyah": "Önceki ayet",
+  "barNextAyah": "Sonraki ayet",
+  "barVolumeDown": "Sesi azalt",
+  "barVolumeUp": "Sesi artır",
+  "barShowControls": "Kontrolleri göster",
+  "modeToQuran": "Kur'an moduna geç (▲)",
+  "modeToTimes": "Vakitler moduna dön",
+  "hintToQuran": "▲ Kur'an",
+  "hintToTimes": "OK → Vakitler",
+  "barModeQuran": "Kur'an",
+  "barModeTimes": "Vakitler",
+  "quranVoices": "Sesler (indir / sil)",
+  "quranVoicesTitle": "Sesler",
+  "voiceInApp": "{name} · uygulamanın içinde",
+  "@voiceInApp": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "voiceChoose": "{name} · bunu dinle",
+  "@voiceChoose": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "voiceDownload": "{name} · indir ({size})",
+  "@voiceDownload": {
+    "placeholders": {
+      "name": {},
+      "size": {}
+    }
+  },
+  "voiceDownloadUnknown": "{name} · indir",
+  "@voiceDownloadUnknown": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "voiceDownloading": "{name} · indiriliyor {done}/{total} · durdur",
+  "@voiceDownloading": {
+    "placeholders": {
+      "name": {},
+      "done": {},
+      "total": {}
+    }
+  },
+  "voiceDownloaded": "{name} · indirildi ({size}) · sil",
+  "@voiceDownloaded": {
+    "placeholders": {
+      "name": {},
+      "size": {}
+    }
+  },
+  "voicePartial": "{name} · {done}/{total} indirildi · devam et",
+  "@voicePartial": {
+    "placeholders": {
+      "name": {},
+      "done": {},
+      "total": {}
+    }
+  },
+  "voiceConfirmDelete": "{name} · silinsin mi? Evet için OK",
+  "@voiceConfirmDelete": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "voiceError": "{name} · indirilemedi (internet?) · tekrar dene",
+  "@voiceError": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "voiceNotice": "Ses indiriliyor · {name} {done}/{total}",
+  "@voiceNotice": {
+    "placeholders": {
+      "name": {},
+      "done": {},
+      "total": {}
+    }
+  },
+  "voicesHint": "Seçili ses: {name}. İndirilen sesler internetsiz çalar; silmek yer açar.",
+  "@voicesHint": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "back": "Geri",
+  "quranOfferDownload": "Tüm Kur'an'ı internetsiz dinlemek için sesi indirin {size} · OK → Sesler",
+  "@quranOfferDownload": {
+    "placeholders": {
+      "size": {}
+    }
+  },
+  "quranChooseAyah": "{surah}: hangi ayetten başlasın?",
+  "quranAyahs": "Ayetler",
+  "@quranChooseAyah": {
+    "placeholders": {
+      "surah": {}
+    }
+  },
+  "quranLoading": "Ses yükleniyor…",
+  "voiceOnline": "{name} · internetten çalar",
+  "@voiceOnline": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "quranReadersTitle": "Kur'an okuyan",
+  "useMyLocation": "Konumumu kullan",
+  "locating": "Konumunuz bulunuyor…",
+  "locationSame": "Konumunuza en yakın ilçe zaten seçili: {place}",
+  "@locationSame": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "locationDenied": "Konum izni verilmedi. İl ve ilçeyi menüden seçebilirsiniz.",
+  "locationOff": "Konum kapalı. Telefonun ayarlarından açın ya da ilçeyi menüden seçin.",
+  "locationFailed": "Konum alınamadı. İl ve ilçeyi menüden seçebilirsiniz.",
+  "locationOutside": "Konumunuza yakın bir Diyanet ilçesi yok. İl ve ilçeyi menüden seçin.",
+  "updatePermissionNoticeTouch": "Yeni sürüm var · yükleme izni için Ayarlar",
+  "pickerHintTouch": "Dokunarak seçin, Geri ile dönün.",
+  "quranNoAudioTouch": "Bu bölümün sesi yok: internete bağlanın ya da sesi indirin (Kur'an menüsü → Sesler)",
+  "quranTapForSoundTouch": "Sesi başlatmak için ekrana dokunun",
+  "quranPauseTouch": "Kur'an: duraklat",
+  "quranResumeTouch": "Kur'an: devam et",
+  "quranPausedTouch": "Başlatmak için ▶ düğmesine dokunun",
+  "modeToQuranTouch": "Kur'an moduna geç",
+  "voiceConfirmDeleteTouch": "{name} · silinsin mi? Evet için yeniden dokunun",
+  "@voiceConfirmDeleteTouch": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "quranOfferDownloadTouch": "Tüm Kur'an'ı internetsiz dinlemek için sesi indirin {size} · Kur'an menüsü → Sesler",
+  "@quranOfferDownloadTouch": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  }
+}

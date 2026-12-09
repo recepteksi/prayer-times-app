@@ -1,0 +1,204 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:either_dart/either.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:prayer_times_tv/core/failure/failure.dart';
+import 'package:prayer_times_tv/domain/place/entities/place_entity.dart';
+import 'package:prayer_times_tv/domain/place/rules/place_rules.dart';
+import 'package:prayer_times_tv/domain/times/enums/times_source_enum.dart';
+import 'package:prayer_times_tv/domain/times/read_models/day_times_read_model.dart';
+import 'package:prayer_times_tv/infrastructure/config/app_storage.dart';
+import 'package:prayer_times_tv/infrastructure/network/diyanet_client.dart';
+import 'package:prayer_times_tv/infrastructure/platform/platform_file_store.dart';
+import 'package:prayer_times_tv/infrastructure/times/repositories/times_repository.dart';
+
+/// A Diyanet that answers with [days], or is unreachable when null.
+class _FakeDiyanet extends DiyanetClient {
+  _FakeDiyanet([this.days]);
+
+  final List<Map<String, Object>>? days;
+
+  @override
+  Future<List<Map<String, Object>>> fetchYearlyTable(PlaceEntity place) async =>
+      days ?? (throw const SocketException('offline'));
+}
+
+List<Map<String, Object>> _pendikPage() => DiyanetClient.parseYearlyTable(
+  File('test/diyanet_sample.html').readAsStringSync(),
+);
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('parses Diyanet yearly table exactly like the bundled data', () {
+    final List<Map<String, Object>> days = _pendikPage();
+    final Object? bundled = (jsonDecode(
+      File('assets/data/times_9545.json').readAsStringSync(),
+    ) as Map<String, Object?>)['days'];
+    expect(days.length, 365);
+    expect(jsonEncode(days), jsonEncode(bundled));
+  });
+
+  test('official day and next-year estimate', () async {
+    final TimesRepository repo = TimesRepository(
+      const AppStorage(),
+      _FakeDiyanet(),
+    );
+    await repo.load(PlaceRules.home);
+    final DayTimesReadModel d = repo.forDate(DateTime.utc(2026, 11, 20));
+    expect(d.source, TimesSourceEnum.diyanet);
+    expect(d.minutes, <int>[380, 469, 774, 925, 1069, 1152]);
+    expect(d.hijri, endsWith(' 1448'));
+    for (
+      DateTime day = DateTime.utc(2027);
+      day.year == 2027;
+      day = day.add(const Duration(days: 1))
+    ) {
+      final DayTimesReadModel e = repo.forDate(day);
+      final DayTimesReadModel ref = repo.forDate(
+        DateTime.utc(2026, day.month, day.day),
+      );
+      expect(e.source, TimesSourceEnum.estimated);
+      for (int i = 0; i < 6; i++) {
+        expect(
+          (e.minutes[i] - ref.minutes[i]).abs(),
+          lessThanOrEqualTo(2),
+          reason: '$day #$i',
+        );
+      }
+    }
+  });
+
+  test('offline calculation works for any year, and data-left count', () async {
+    final TimesRepository repo = TimesRepository(
+      const AppStorage(),
+      _FakeDiyanet(),
+    );
+    await repo.load(PlaceRules.home);
+    for (final DateTime day in <DateTime>[
+      DateTime.utc(2036, 2, 29),
+      DateTime.utc(2036, 6, 21),
+      DateTime.utc(2036, 12, 21),
+    ]) {
+      final DayTimesReadModel e = repo.forDate(day);
+      expect(e.source, TimesSourceEnum.estimated);
+      for (int i = 1; i < 6; i++) {
+        expect(e.minutes[i], greaterThan(e.minutes[i - 1]), reason: '$day');
+      }
+      final DayTimesReadModel ref = repo.forDate(
+        DateTime.utc(2026, day.month, day.month == 2 ? 28 : day.day),
+      );
+      for (int i = 0; i < 6; i++) {
+        expect(
+          (e.minutes[i] - ref.minutes[i]).abs(),
+          lessThanOrEqualTo(3),
+          reason: '$day #$i',
+        );
+      }
+    }
+    expect(repo.officialDaysLeft(DateTime.utc(2026, 12, 25), max: 8), 7);
+    expect(repo.officialDaysLeft(DateTime.utc(2026, 11, 20), max: 8), 8);
+    expect(repo.officialDaysLeft(DateTime.utc(2027, 1, 2), max: 8), 0);
+  });
+
+  test('a place without a table has no official data', () async {
+    final TimesRepository other = TimesRepository(
+      const AppStorage(),
+      _FakeDiyanet(),
+    );
+    await other.load(
+      const PlaceEntity(
+        diyanetId: 9541,
+        district: 'İSTANBUL',
+        province: 'İSTANBUL',
+      ),
+    );
+    expect(other.lastOfficialDate, isNull);
+  });
+
+  test("changing place: only with that place's official table", () async {
+    final Directory dir = Directory.systemTemp.createTempSync('times');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final AppStorage storage = AppStorage(
+      files: PlatformFileStore.open(dir.path),
+    );
+    const PlaceEntity kartal = PlaceEntity(
+      diyanetId: 9538,
+      district: 'KARTAL',
+      province: 'İSTANBUL',
+    );
+    final List<Map<String, Object>> kartalDays = <Map<String, Object>>[
+      for (final Map<String, Object> d in _pendikPage())
+        <String, Object>{
+          ...d,
+          't': <String>[
+            for (final String t in d['t']! as List<String>)
+              t.replaceRange(4, 5, '${(int.parse(t[4]) + 1) % 10}'),
+          ],
+        },
+    ];
+
+    final TimesRepository repo = TimesRepository(storage, _FakeDiyanet());
+    await repo.load(PlaceRules.home);
+    final Either<Failure, int> refused = await repo.switchTo(kartal);
+    expect(refused.isLeft, isTrue);
+    expect(repo.place, PlaceRules.home);
+    expect(repo.forDate(DateTime.utc(2026, 11, 20)).minutes.first, 380);
+
+    final TimesRepository online = TimesRepository(
+      storage,
+      _FakeDiyanet(kartalDays),
+    );
+    await online.load(PlaceRules.home);
+    expect((await online.switchTo(kartal)).right, 365);
+    expect(online.place, kartal);
+    expect(online.forDate(DateTime.utc(2026, 11, 20)).minutes.first, 381);
+
+    final TimesRepository later = TimesRepository(storage, _FakeDiyanet());
+    await later.load(kartal);
+    expect(
+      later.forDate(DateTime.utc(2026, 11, 20)).source,
+      TimesSourceEnum.diyanet,
+    );
+    expect((await later.switchTo(PlaceRules.home)).right, 0);
+    expect(later.forDate(DateTime.utc(2026, 11, 20)).minutes.first, 380);
+    expect((await later.switchTo(kartal)).right, 0);
+    expect(later.forDate(DateTime.utc(2026, 11, 20)).minutes.first, 381);
+  });
+
+  test('clean-up keeps the storage small', () {
+    final Directory dir = Directory.systemTemp.createTempSync('clean');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    void put(String name, int ageDays) => File('${dir.path}/$name')
+      ..writeAsStringSync('{}')
+      ..setLastModifiedSync(DateTime.now().subtract(Duration(days: ageDays)));
+    put('diyanet_9545_2024.json', 700);
+    put('diyanet_9545_2025.json', 300);
+    put('diyanet_9545_2026.json', 10);
+    put('diyanet_1_2026.json', 5);
+    put('diyanet_2_2026.json', 6);
+    put('diyanet_3_2026.json', 7);
+    put('diyanet_4_2025.json', 1);
+    put('settings.json.tmp', 0);
+    put('settings.json', 0);
+    final TimesRepository repo = TimesRepository(
+      AppStorage(files: PlatformFileStore.open(dir.path)),
+      _FakeDiyanet(),
+    );
+    expect(repo.cleanUp(DateTime.utc(2026, 11, 27)), 4);
+    expect(
+      dir
+          .listSync()
+          .map((FileSystemEntity f) => f.uri.pathSegments.last)
+          .toSet(),
+      <String>{
+        'diyanet_9545_2025.json',
+        'diyanet_9545_2026.json',
+        'diyanet_1_2026.json',
+        'diyanet_2_2026.json',
+        'settings.json',
+      },
+    );
+  });
+}

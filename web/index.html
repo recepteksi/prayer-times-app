@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Prayer Times TV, web version for TV browsers (webOS, Tizen, VIDAA).">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#05080F">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="manifest" href="manifest.json">
+  <title>Namaz Vakitleri</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #05080F; overflow: hidden; }
+    html.idle, html.idle * { cursor: none !important; }
+    /* First paint: the board's look (clock and date) while the app loads; no splash. */
+    #boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: linear-gradient(#0d1a30, #05080F 75%); color: #f3ede0; font-family: Roboto, 'Segoe UI', system-ui, sans-serif; }
+    #boot .clock { font-size: 22vmin; font-weight: 300; letter-spacing: -.02em; line-height: 1; font-variant-numeric: tabular-nums; }
+    #boot .date { margin-top: 2vmin; font-size: 4vmin; color: #9aa8c2; }
+    #boot .place { margin-bottom: 3vmin; font-size: 2.4vmin; letter-spacing: .25em; color: #d9b25f; font-weight: 600; }
+  </style>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <div id="boot"><div class="place">NAMAZ VAKİTLERİ</div><div class="clock" id="boot-clock"></div><div class="date" id="boot-date"></div></div>
+  <script>
+    // Turkey time (UTC+3), as the board shows it; replaced by the app on its first frame.
+    (function () {
+      var c = document.getElementById('boot-clock'), d = document.getElementById('boot-date');
+      function show() {
+        var now = new Date(Date.now() + 3 * 3600 * 1000);
+        var h = now.getUTCHours(), m = now.getUTCMinutes();
+        c.textContent = (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
+        try {
+          d.textContent = new Date().toLocaleDateString('tr-TR', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' });
+        } catch (e) {}
+      }
+      show();
+      var t = setInterval(show, 1000);
+      window.addEventListener('flutter-first-frame', function () {
+        clearInterval(t);
+        var b = document.getElementById('boot');
+        if (b) b.remove();
+      });
+    })();
+  </script>
+  <script>
+    // Keep the TV from dimming / starting its screensaver while the board shows.
+    (function () {
+      var lock = null;
+      function keepOn() {
+        if (!navigator.wakeLock || document.visibilityState !== 'visible' || lock) return;
+        navigator.wakeLock.request('screen').then(function (l) {
+          lock = l;
+          l.addEventListener('release', function () { lock = null; });
+        }).catch(function () {});
+      }
+      document.addEventListener('visibilitychange', keepOn);
+      document.addEventListener('keydown', keepOn);
+      keepOn();
+    })();
+  </script>
+  <script>
+    // Pointer (mouse, LG Magic Remote) shows while it moves, hides after 3 s so it never sits on the board.
+    (function () {
+      var root = document.documentElement, timer = null;
+      function idle() { root.classList.add('idle'); }
+      document.addEventListener('mousemove', function () {
+        root.classList.remove('idle');
+        clearTimeout(timer);
+        timer = setTimeout(idle, 3000);
+      });
+      idle();
+    })();
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

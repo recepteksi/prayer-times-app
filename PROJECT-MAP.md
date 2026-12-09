@@ -1,0 +1,44 @@
+# Project map
+
+**GENERATED — do not edit.** `dart run tool/generate_project_map.dart` rewrites it; `dart run tool/check_structure.dart` fails while it is stale. Rules: [CLAUDE.md](CLAUDE.md). 197 source files.
+
+`core` → nothing · `domain` → core · `application` → domain · `infrastructure` → domain · `presentation` → application, domain. `main.dart` and `application/di/` are the composition root.
+
+## Features — `lib/<layer>/<feature>/<kind>/`
+
+| feature | domain | application | infrastructure | presentation pages |
+|---|---|---|---|---|
+| `board` | enums 4 · read_models 3 · rules 3 | cubit 2 · use_cases 1 |  | home |
+| `device` | enums 2 · interfaces 1 · read_models 2 | use_cases 4 | services 1 |  |
+| `daily` | interfaces 1 · read_models 2 · rules 1 | use_cases 1 | repositories 1 |  |
+| `place` | entities 2 · interfaces 1 · rules 1 | use_cases 4 | repositories 1 |  |
+| `quran` | enums 2 · interfaces 2 · read_models 2 · rules 1 | use_cases 5 | services 2 |  |
+| `settings` | enums 6 · interfaces 1 · read_models 1 · rules 1 | use_cases 2 | repositories 1 |  |
+| `telemetry` | interfaces 1 · rules 1 | use_cases 1 | services 1 |  |
+| `times` | enums 2 · interfaces 1 · read_models 1 · rules 2 | use_cases 2 | repositories 1 |  |
+| `update` | enums 2 · interfaces 1 · read_models 1 · rules 1 | use_cases 2 | services 2 |  |
+
+Kind folders hold one suffix each: entities · value_objects · read_models · enums · interfaces · rules · validators · use_cases · cubit/<page> · repositories · services. A page folder: `<page>_page.dart`, `body/<page>_body.dart`, widgets/ (`widgets/canvas/` = the drawings on the fixed 1280×720 canvas).
+
+## Shared folders
+
+- `core/base/` _(5)_
+- `core/constants/` _(4)_
+- `core/failure/` _(1)_
+- `core/validators/` _(0)_
+- `application/di/` _(1)_
+- `infrastructure/config/` _(3)_
+- `infrastructure/network/` _(1)_
+- `infrastructure/platform/` _(15)_
+- `presentation/base/` _(27)_ — ui
+- `presentation/debug/` _(0)_
+- `presentation/router/` _(0)_
+- `presentation/base/ui/widgets/` — buttons, notice, text
+
+## Tests — mirror lib
+
+`test/<layer>/<feature>/`. Page tests pump the 1280×720 TV canvas with the real fonts; the TV channel and the audio plugin are faked.
+
+## Gate
+
+`flutter analyze` · `dart run tool/check_structure.dart` · `flutter test`

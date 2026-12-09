@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Namaz Vakitleri TV – Cami Televizyonu İçin Namaz Vakti Uygulaması</title>
+<meta name="description" content="Cami televizyonu için ücretsiz namaz vakti uygulaması: Diyanet vakitleri, geri sayım, günün ayeti ve hadisi. İnternetsiz çalışır, TV açılınca kendiliğinden açılır. Android TV APK indir.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="google-site-verification" content="3-mc0Z_QqSiDWyAJFAmSe7Hb-igRoeu5GRSKqboG9WI">
+<link rel="canonical" href="https://prayer-times-tv.vercel.app/">
+<meta name="theme-color" content="#0b1730">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:site_name" content="Namaz Vakitleri TV">
+<meta property="og:url" content="https://prayer-times-tv.vercel.app/">
+<meta property="og:title" content="Namaz Vakitleri TV – Cami televizyonu için namaz vakti uygulaması">
+<meta property="og:description" content="Diyanet namaz vakitleri, geri sayım, günün ayeti ve hadisi. İnternetsiz çalışır, TV açılınca kendiliğinden açılır. Ücretsiz.">
+<meta property="og:image" content="https://prayer-times-tv.vercel.app/img/og-banner.jpg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta property="og:image:alt" content="Namaz Vakitleri TV logosu: beş kemerli kubbe, her kemerde bir vakit">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://prayer-times-tv.vercel.app/#website",
+      "url": "https://prayer-times-tv.vercel.app/",
+      "name": "Namaz Vakitleri TV",
+      "inLanguage": "tr-TR",
+      "image": "https://prayer-times-tv.vercel.app/icon-512.png"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "Namaz Vakitleri TV",
+      "alternateName": ["Prayer Times TV", "Cami TV namaz vakti uygulaması"],
+      "description": "Cami televizyonu için namaz vakti panosu: Diyanet vakitleri, bir sonraki vakte geri sayım, günün ayeti ve hadisi. İnternetsiz çalışır, TV açılınca kendiliğinden açılır.",
+      "applicationCategory": "LifestyleApplication",
+      "operatingSystem": "Android TV, Google TV, Android 7.0+",
+      "softwareVersion": "1.7.0",
+      "fileSize": "44 MB",
+      "downloadUrl": "https://prayer-times-tv.vercel.app/apk",
+      "installUrl": "https://prayer-times-tv.vercel.app/#kurulum",
+      "inLanguage": "tr",
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TRY" },
+      "screenshot": [
+        "https://prayer-times-tv.vercel.app/img/mihrab.jpg",
+        "https://prayer-times-tv.vercel.app/img/balanced.jpg",
+        "https://prayer-times-tv.vercel.app/img/classic.jpg"
+      ],
+      "image": "https://prayer-times-tv.vercel.app/icon-512.png",
+      "url": "https://prayer-times-tv.vercel.app/"
+    }
+  ]
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b1730;
+    --bg-2: #10213f;
+    --card: #132747;
+    --line: rgba(217, 178, 95, .22);
+    --line-soft: rgba(255, 255, 255, .08);
+    --gold: #d9b25f;
+    --gold-soft: rgba(217, 178, 95, .12);
+    --text: #f3ede0;
+    --muted: #9aa8c2;
+    --ok: #7fc4a0;
+    --warn: #e3b66a;
+    --no: #c98a8a;
+    --radius: 14px;
+    --serif: "Fraunces", Georgia, serif;
+    --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg) radial-gradient(1200px 600px at 50% -10%, #1c3766 0%, transparent 70%) no-repeat;
+    color: var(--text);
+    font: 400 16px/1.6 var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--gold); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+  h1, h2, h3 { font-family: var(--serif); font-weight: 500; letter-spacing: -.01em; margin: 0; }
+  h2 { font-size: clamp(28px, 4vw, 38px); line-height: 1.15; }
+  .eyebrow { color: var(--gold); font-size: 12px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; }
+  .lead { color: var(--muted); font-size: 18px; max-width: 620px; }
+  section { padding: 88px 0; border-top: 1px solid var(--line-soft); }
+  .section-head { display: grid; gap: 12px; margin-bottom: 40px; }
+
+  /* Top bar */
+  header.top { position: sticky; top: 0; z-index: 10; background: rgba(11, 23, 48, .86); backdrop-filter: saturate(140%) blur(10px); border-bottom: 1px solid var(--line-soft); }
+  header.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-family: var(--serif); font-size: 19px; }
+  .brand:hover { text-decoration: none; }
+  .brand svg { flex: none; }
+  nav.links { display: flex; gap: 26px; font-size: 14px; }
+  nav.links a { color: var(--muted); }
+  nav.links a:hover { color: var(--text); text-decoration: none; }
+
+  /* Hero */
+  .hero { padding: 72px 0 56px; border-top: 0; }
+  .hero .wrap { display: grid; grid-template-columns: 1fr 1.15fr; gap: 56px; align-items: center; }
+  .hero h1 { font-size: clamp(38px, 5.4vw, 60px); line-height: 1.05; margin: 14px 0 18px; }
+  .hero h1 em { font-style: normal; color: var(--gold); }
+  .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; margin-top: 30px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 12px;
+    background: var(--gold); color: #1b1505; font-weight: 600; font-size: 16px;
+    padding: 15px 24px; border-radius: 12px; border: 0; cursor: pointer;
+    transition: transform .15s ease, background .15s ease;
+  }
+  .btn:hover { background: #e6c174; text-decoration: none; transform: translateY(-1px); }
+  .btn small { display: block; font-weight: 500; font-size: 12px; opacity: .75; }
+  .btn-outline { background: transparent; color: var(--text); box-shadow: inset 0 0 0 1px var(--gold); }
+  .btn-outline:hover { background: rgba(217,178,95,.1); }
+  .btn-outline svg { color: var(--gold); }
+  .btn-ghost { color: var(--text); font-size: 15px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 22px; color: var(--muted); font-size: 13px; }
+  .meta span::before { content: "✓"; color: var(--gold); margin-right: 6px; }
+
+  /* TV frame */
+  .tv { position: relative; }
+  .tv .screen {
+    border-radius: 10px; overflow: hidden; background: #050b17;
+    border: 10px solid #05080f; box-shadow: 0 0 0 1px rgba(255,255,255,.07), 0 40px 80px -30px rgba(0,0,0,.7);
+    aspect-ratio: 16 / 9;
+  }
+  .tv .screen img { display: block; width: 100%; height: 100%; object-fit: cover; transition: opacity .25s ease; }
+  .tv .stand { width: 30%; height: 14px; margin: 0 auto; background: linear-gradient(#070b14, #0d1527); border-radius: 0 0 8px 8px; }
+
+  /* Designs */
+  .designs { display: grid; grid-template-columns: 1.6fr 1fr; gap: 40px; align-items: start; }
+  .design-list { display: grid; gap: 6px; }
+  .design-list button {
+    display: grid; grid-template-columns: 28px 1fr; gap: 2px 12px; text-align: left;
+    background: transparent; color: var(--text); border: 1px solid transparent; border-radius: 12px;
+    padding: 12px 14px; font: inherit; cursor: pointer; transition: background .15s ease, border-color .15s ease;
+  }
+  .design-list button:hover { background: rgba(255,255,255,.03); }
+  .design-list button[aria-selected="true"] { background: var(--gold-soft); border-color: var(--line); }
+  .design-list .n { grid-row: span 2; font-family: var(--serif); color: var(--gold); font-size: 18px; line-height: 1.4; }
+  .design-list b { font-weight: 600; font-size: 15px; }
+  .design-list span:last-child { color: var(--muted); font-size: 13.5px; }
+  .themes { display: flex; gap: 8px; align-items: center; margin-top: 18px; color: var(--muted); font-size: 13px; }
+  .themes i { width: 16px; height: 16px; border-radius: 50%; display: inline-block; border: 1px solid rgba(255,255,255,.15); }
+
+  /* Features */
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .card { background: linear-gradient(180deg, var(--card), var(--bg-2)); border: 1px solid var(--line-soft); border-radius: var(--radius); padding: 26px; }
+  .card h3 { font-size: 20px; margin: 14px 0 8px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+  .icon { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--gold-soft); border: 1px solid var(--line); }
+  .icon svg { width: 20px; height: 20px; stroke: var(--gold); fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Steps */
+  .steps { counter-reset: s; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; list-style: none; padding: 0; margin: 0; }
+  .steps li { counter-increment: s; border-top: 1px solid var(--line); padding-top: 18px; }
+  .steps li::before { content: counter(s); font-family: var(--serif); color: var(--gold); font-size: 30px; display: block; margin-bottom: 6px; }
+  .steps b { display: block; margin-bottom: 4px; }
+  .steps p { margin: 0; color: var(--muted); font-size: 15px; }
+  .tip { margin-top: 28px; padding: 16px 20px; border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); font-size: 15px; }
+  .tip code { color: var(--text); background: rgba(255,255,255,.06); padding: 2px 7px; border-radius: 6px; font-size: 14px; }
+
+  /* Compatibility */
+  .compat { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .compat th, .compat td { text-align: left; padding: 16px 14px; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+  .compat th { color: var(--muted); font-weight: 500; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
+  .compat td:first-child { font-weight: 600; white-space: nowrap; }
+  .compat td:last-child { color: var(--muted); }
+  .pill { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+  .pill.ok { color: var(--ok); background: rgba(127,196,160,.12); }
+  .pill.warn { color: var(--warn); background: rgba(227,182,106,.12); }
+  .pill.no { color: var(--no); background: rgba(201,138,138,.12); }
+
+  /* Changelog & FAQ */
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; }
+  .log { list-style: none; padding: 0; margin: 0; }
+  .log li { display: grid; grid-template-columns: 70px 1fr; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line-soft); }
+  .log li b { font-family: var(--serif); color: var(--gold); font-weight: 500; }
+  .log li span { color: var(--muted); font-size: 15px; }
+  details { border-bottom: 1px solid var(--line-soft); padding: 16px 0; }
+  summary { cursor: pointer; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; color: var(--gold); font-size: 20px; line-height: 1; }
+  details[open] summary::after { content: "–"; }
+  details p { color: var(--muted); margin: 10px 0 0; font-size: 15px; }
+
+  /* Final CTA & footer */
+  .final { text-align: center; }
+  .final .lead { margin: 14px auto 0; }
+  .final .cta { justify-content: center; }
+  .hash { margin-top: 18px; color: var(--muted); font-size: 12px; word-break: break-all; font-family: ui-monospace, Menlo, monospace; }
+  footer { border-top: 1px solid var(--line-soft); padding: 32px 0 48px; color: var(--muted); font-size: 13px; }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+
+  @media (max-width: 900px) {
+    .hero .wrap, .designs, .two { grid-template-columns: 1fr; gap: 36px; }
+    .grid { grid-template-columns: 1fr 1fr; }
+    .steps { grid-template-columns: 1fr 1fr; }
+    nav.links { display: none; }
+    section { padding: 64px 0; }
+  }
+  @media (max-width: 560px) {
+    .wrap { padding: 0 16px; }
+    .grid, .steps { grid-template-columns: 1fr; }
+    .compat thead { display: none; }
+    .compat tr { display: grid; gap: 6px; padding: 14px 0; border-bottom: 1px solid var(--line-soft); }
+    .compat td { border: 0; padding: 0; }
+    .btn { width: 100%; justify-content: center; }
+  }
+
+  /* Usage guide */
+  .guide { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 22px; }
+  .guide .card h3 { margin-top: 0; }
+  .keys { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .keys td { padding: 8px 6px; border-top: 1px solid var(--line); vertical-align: top; }
+  .keys td:first-child { white-space: nowrap; color: var(--gold); font-weight: 600; width: 1%; padding-right: 14px; }
+  .keys tr:first-child td { border-top: 0; }
+  kbd { display: inline-block; min-width: 1.6em; padding: 1px 7px; border: 1px solid var(--line); border-radius: 6px; background: rgba(255,255,255,.05); font: inherit; text-align: center; }
+  .guide ul { margin: 6px 0 0; padding-left: 20px; }
+  .guide li { margin: 5px 0; }
+  .note { margin-top: 22px; padding: 14px 18px; border-left: 3px solid var(--gold); background: var(--gold-soft); border-radius: 6px; }
+</style>
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#">
+      <img src="/img/logo-mark.png" width="40" height="30" alt="" style="object-fit:contain">
+      Namaz Vakitleri TV
+    </a>
+    <nav class="links">
+      <a href="#tasarimlar">Tasarımlar</a>
+      <a href="#ozellikler">Özellikler</a>
+      <a href="#kullanim">Kullanım</a>
+      <a href="#kurulum">Kurulum</a>
+      <a href="#uyumluluk">Hangi TV?</a>
+      <a href="#surumler">Sürümler</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <div class="eyebrow">Cami televizyonu için namaz vakti uygulaması</div>
+        <h1>Namaz vakitleri her zaman <em>ekranda</em>, sakin ve net.</h1>
+        <p class="lead">Diyanet namaz vakitleri, bir sonraki vakte geri sayım, günün ayeti ve hadisi. TV açılınca kendiliğinden açılır, internet olmadan da çalışır.</p>
+        <div class="cta">
+          <a class="btn" href="/apk" data-apk>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>
+            <span>Android TV için indir <small data-version-line>Sürüm 1.7.0 · APK · 44 MB</small></span>
+          </a>
+          <a class="btn-ghost" href="#kurulum">Nasıl kurulur? →</a>
+          <a class="btn btn-outline" href="/app">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+            <span>Tarayıcıda aç <small>LG, Samsung ve diğer TV'ler</small></span>
+          </a>
+        </div>
+        <div class="meta"><span>Ücretsiz, reklamsız</span><span>Android 7 ve üzeri</span><span>Otomatik güncellenir</span></div>
+      </div>
+      <div class="tv">
+        <div class="screen"><img src="/img/mihrab.jpg" alt="Mihrap tasarımı: ortada saat ve geri sayım, iki yanda namaz vakitleri" width="1280" height="720"></div>
+        <div class="stand"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tasarimlar">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">7 ekran tasarımı · 6 renk teması</div>
+        <h2>Caminize uyan görünümü seçin</h2>
+        <p class="lead">Kumandada ◂ ▸ ile tasarımlar arasında geçilir; seçim, TV kapanıp açılsa da kalır. Ayrıca iki tasarımlı bir <a href="#kullanim">Kur'an modu</a> vardır.</p>
+      </div>
+      <div class="designs">
+        <div class="tv">
+          <div class="screen"><img id="design-shot" loading="lazy" src="/img/balanced.jpg" alt="Seçili ekran tasarımı" width="1280" height="720"></div>
+          <div class="stand"></div>
+        </div>
+        <div>
+          <div class="design-list" role="tablist" aria-label="Ekran tasarımları">
+            <button role="tab" aria-selected="true" data-img="balanced"><span class="n">1</span><b>Vakitler ve ayet</b><span>Solda vakit listesi, sağda ayet ve hadis.</span></button>
+            <button role="tab" aria-selected="false" data-img="classic"><span class="n">2</span><b>Klasik</b><span>Büyük geri sayım, altı vakit kutusu.</span></button>
+            <button role="tab" aria-selected="false" data-img="verse"><span class="n">3</span><b>Ayet ve hadis</b><span>Metinler büyük, vakitler ince şeritte.</span></button>
+            <button role="tab" aria-selected="false" data-img="clock"><span class="n">4</span><b>Büyük saat</b><span>Salonun öbür ucundan okunur.</span></button>
+            <button role="tab" aria-selected="false" data-img="mihrab"><span class="n">5</span><b>Mihrap</b><span>Ortada saat, iki yanda vakitler.</span></button>
+            <button role="tab" aria-selected="false" data-img="timeline"><span class="n">6</span><b>Gün çizelgesi</b><span>Günün akışı gerçek ölçekte bir çizgide.</span></button>
+            <button role="tab" aria-selected="false" data-img="simple"><span class="n">7</span><b>Sade ve dua</b><span>Az öğe, günün duası.</span></button>
+          </div>
+          <div class="themes">Renkler:
+            <i style="background:#e0b25b" title="Lacivert ve altın"></i><i style="background:linear-gradient(135deg,#07291f 50%,#e3c27a 50%)" title="Zümrüt"></i><i style="background:#72c6c9" title="İznik turkuazı"></i><i style="background:#cdd3dd" title="Gümüş"></i><i style="background:#dda3a0" title="Gül kurusu"></i><i style="background:#d9a06c" title="Toprak"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="ozellikler">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Özellikler</div>
+        <h2>Bir kez kurun, gerisini düşünmeyin</h2>
+      </div>
+      <div class="grid">
+        <div class="card"><div class="icon"><svg viewBox="0 0 24 24"><path d="M12 2v4M4.9 4.9l2.8 2.8M2 12h4"/><circle cx="14" cy="14" r="7"/><path d="M14 11v3l2 1.5"/></svg></div><h3>Kendiliğinden açılır</h3><p>TV her açıldığında pano gelir. Kiosk değildir: YouTube ve diğer uygulamalar kullanılmaya devam eder.</p></div>
+        <div class="card"><div class="icon"><svg viewBox="0 0 24 24"><path d="M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0"/><path d="M3 3l18 18"/></svg></div><h3>İnternetsiz çalışır</h3><p>Yıllık vakit tablosu cihazda saklanır. Wi-Fi gelince yeni yılın tablosunu kendisi indirir.</p></div>
+        <div class="card"><div class="icon"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div><h3>Diyanet vakitleri</h3><p>Resmî Diyanet tablosu; 81 il ve ilçeler menüden seçilir. Varsayılan: Pendik / İstanbul.</p></div>
+        <div class="card"><div class="icon"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M9 7h6M9 11h6"/></svg></div><h3>Günün ayeti ve hadisi</h3><p>Yılın her günü için ayet, hadis ve dua, kaynaklarıyla. İnternet gerekmez.</p></div>
+        <div class="card"><div class="icon"><svg viewBox="0 0 24 24"><path d="M17 18a5 5 0 0 0-10 0"/><path d="M12 2v7M4.2 10.2l1.4 1.4M1 18h2M21 18h2M18.4 11.6l1.4-1.4M23 22H1"/></svg></div><h3>Farza duruş</h3><p>Sabah namazında farza duruş saati ayrı gösterilir (kış ve yaz kuralı).</p></div>
+        <div class="card"><div class="icon"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg></div><h3>Kendi kendine güncellenir</h3><p>Yeni sürümler Wi-Fi varken, vakit yakın değilken kendiliğinden kurulur.</p></div>
+      </div>
+    </div>
+  </section>
+
+
+  <section id="kullanim">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Kullanım kılavuzu</div>
+        <h2>Kumandayla ya da fareyle her şey</h2>
+        <p class="lead">Uygulamanın iki modu vardır: <b>Vakitler modu</b> (7 namaz vakti tasarımı) ve <b>Kur'an modu</b> (Kur'an okunurken vakitler yanda veya altta). Her şey kumandayla yapılır; fare veya dokunmatik ekranda aynı işler ekrandaki düğmelerle yapılır.</p>
+      </div>
+      <div class="guide">
+        <div class="card">
+          <h3>Kumanda · Vakitler modunda</h3>
+          <table class="keys">
+            <tr><td><kbd>◂</kbd> <kbd>▸</kbd></td><td>Önceki / sonraki ekran tasarımı (7 tasarım)</td></tr>
+            <tr><td><kbd>▲</kbd> veya <kbd>▼</kbd></td><td>Kur'an moduna geç</td></tr>
+            <tr><td><kbd>OK</kbd></td><td>Ayarlar menüsü</td></tr>
+            <tr><td><kbd>Kanal +/−</kbd></td><td>Kur'an modu ⇄ Vakitler modu (her ekranda)</td></tr>
+            <tr><td><kbd>Geri</kbd></td><td>Açık menüyü kapatır</td></tr>
+            <tr><td><kbd>Home</kbd></td><td>TV'nin ana ekranı; diğer uygulamalar kullanılabilir</td></tr>
+          </table>
+        </div>
+        <div class="card">
+          <h3>Kumanda · Kur'an modunda</h3>
+          <table class="keys">
+            <tr><td><kbd>▲</kbd> veya <kbd>⏯</kbd></td><td>Duraklat / devam et</td></tr>
+            <tr><td><kbd>▼</kbd></td><td>Okunan ayeti baştan tekrar oku</td></tr>
+            <tr><td><kbd>⏮</kbd> <kbd>⏭</kbd></td><td>Önceki / sonraki ayet (kumandada varsa)</td></tr>
+            <tr><td><kbd>◂</kbd> <kbd>▸</kbd></td><td>İki Kur'an tasarımı arasında geç (vakitler yanda / altta)</td></tr>
+            <tr><td><kbd>OK</kbd></td><td>Kur'an menüsü (aşağıda)</td></tr>
+            <tr><td><kbd>Kanal +/−</kbd></td><td>Vakitler moduna dön</td></tr>
+          </table>
+          <p>Kur'an ekranından çıkınca ses kendiliğinden durur; menü açıkken de okuma bekler.</p>
+        </div>
+        <div class="card">
+          <h3>Kur'an menüsü (Kur'an modunda OK)</h3>
+          <ul>
+            <li><b>Vakitler moduna dön</b>: en son kullanılan vakit tasarımına döner.</li>
+            <li><b>Duraklat / devam et</b>, <b>Bölümü baştan oku</b></li>
+            <li><b>Kur'an okuyan</b>: okuyucuyu değiştirir: <b>Tayyar Altıkulaç</b> (varsayılan) veya Mişârî Râşid el-Afâsî. İkisi de Kur'an'ın tamamını okur.</li>
+            <li><b>Okunacak</b>: seçili bölümlerden biri (145 bölüm, sırayla devam eder) ya da <b>Tüm Kur'an</b>: önce sureyi, sonra <b>hangi ayetten başlayacağını</b> seçin (ör. Bakara 5). Sonra sırayla devam eder, kaldığı yeri hatırlar.</li>
+            <li><b>Sesler (indir / sil)</b>: okuyucunun sesini TV'ye bir kez indirin (Altıkulaç 347 MB, Afâsî 333 MB); sonra internetsiz çalar. İndirme altta küçük bir yazıyla gösterilir, Wi-Fi kesilirse kaldığı yerden devam eder. Yer açmak için “sil”.</li>
+            <li><b>Ayarlar…</b>: genel ayarlar menüsüne geçer.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Kur'an ekranında ne görünür?</h3>
+          <ul>
+            <li>Okunan ayet Arapça; <b>okunan kelime çerçeveyle işaretlenir</b>, okunmuş kelimeler parlak, sıradakiler soluk görünür.</li>
+            <li>Altında meal: Türkçe <b>Diyanet İşleri meali</b> veya İngilizce (Saheeh International), Arapçayla yakın boyda.</li>
+            <li>Uzun ayetler sayfa sayfa gösterilir.</li>
+            <li>Ses indirildiyse <b>internetsiz</b> çalar. İndirilmediyse internet varken internetten çalar; internet yoksa metin okuma hızında ilerler ve “Wi-Fi'ye bağlanın ya da sesi indirin” yazar.</li>
+            <li>▶'ye basınca ilk kelime hemen işaretlenir; ses yüklenirken “Ses yükleniyor…” yazar.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Fare, dokunmatik ekran ve bilgisayar</h3>
+          <ul>
+            <li>Fare oynatılınca ya da ekrana dokununca altta bir <b>düğme çubuğu</b> çıkar (TV'ye fare takılınca da). Birkaç saniye sonra kaybolur; üzerindeyken kaybolmaz.</li>
+            <li>Bilgisayarda ve tarayıcıda sağ alt köşede küçük bir düğme hep durur; tıklayınca çubuk gelir.</li>
+            <li>Çubukta: <b>Kur'an / Vakitler</b> (mod değiştir), ◂ ▸ (tasarım), ⏮ ⏯ ⏭ (ayet), 🔉 🔊 (Kur'an sesi), 📖 (Kur'an menüsü), ⚙ (ayarlar).</li>
+            <li>Klavyede kumandanın aynısı: ok tuşları, <kbd>Enter</kbd> = OK, <kbd>Esc</kbd> = geri.</li>
+            <li>Tarayıcılar sesi ilk tıklamadan önce açmaz: “ses için dokunun” yazısı çıkarsa bir kez tıklayın.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Ayarlar menüsü (Vakitler modunda OK)</h3>
+          <ul>
+            <li><b>Kur'an moduna geç</b></li>
+            <li><b>Ekran tasarımı</b>, <b>Renk teması</b> (6 renk), <b>Yazı tipi</b> (Standart, Serif, Yuvarlak)</li>
+            <li><b>Kenar boşluğu</b>: TV ekranın kenarlarını kesiyorsa Az / Orta / Çok seçin.</li>
+            <li><b>Konum</b>: il → ilçe (Diyanet listesi). Yeni yerin tablosu internet varken bir kez iner.</li>
+            <li><b>Dil</b>: Türkçe / English (meal dili de değişir; Arapça hep görünür).</li>
+            <li><b>Farza duruş</b>: Otomatik, Kış (imsak + 30 dk) veya Yaz (güneş − 30 dk).</li>
+            <li><b>Vakitleri şimdi güncelle</b>, <b>Uygulama güncellemesini denetle</b></li>
+            <li><b>TV açılınca otomatik aç</b>; açılmıyorsa <b>Ana ekran modu</b> (yedek yöntem) ve izin düğmeleri</li>
+            <li><b>Ekran açık kalsın</b> (varsayılan: açık); TV kendi zamanlayıcısıyla kapanıyorsa menü bunu gösterir, TV ayarlarından kapatın</li>
+            <li><b>Tarih ve saat ayarları</b>, <b>TV ayarları</b>, <b>Diğer uygulamalar</b>, <b>Kapat</b></li>
+          </ul>
+          <p>Bütün seçimler TV kapanıp açılınca da kalır.</p>
+        </div>
+      </div>
+      <p class="note"><b>Kur'an modu</b> Android TV uygulamasında (1.8.2'den itibaren) ve <a href="/app">web sürümünde</a> açık. TV'deki uygulama güncellemeyi kendiliğinden alır.</p>
+    </div>
+  </section>
+
+  <section id="kurulum">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Kurulum</div>
+        <h2>Dört adımda hazır</h2>
+        <p class="lead">Mağaza gerekmez; uygulama USB bellekle kurulur.</p>
+      </div>
+      <ol class="steps">
+        <li><b>İndirin</b><p>Yukarıdaki düğmeyle APK dosyasını bilgisayara indirip USB belleğe kopyalayın.</p></li>
+        <li><b>TV'de açın</b><p>Belleği TV'ye takın, dosya yöneticisinden APK'yı açın. “Bilinmeyen uygulamalar” iznini verin.</p></li>
+        <li><b>Bir kez başlatın</b><p>Uygulamayı açın. OK tuşuyla menüye girip kendiliğinden açılma iznini verin.</p></li>
+        <li><b>Konumu seçin</b><p>Menüden il ve ilçenizi seçin. Wi-Fi varsa tablo hemen iner.</p></li>
+      </ol>
+      <p class="tip">TV'nin tarayıcısı varsa USB'ye de gerek yok: adres çubuğuna <code data-short-url>bu-site/apk</code> yazın, dosya doğrudan iner.</p>
+    </div>
+  </section>
+
+  <section id="uyumluluk">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Hangi televizyonlarda çalışır?</div>
+        <h2>Android TV ve Google TV'lerde tam destek</h2>
+        <p class="lead">TV'nizin ayarlarında “Android TV” veya “Google TV” yazıyorsa bu uygulama çalışır. Değilse en kolay yol, TV'nin HDMI girişine takılan bir Android TV çubuğudur.</p>
+      </div>
+      <table class="compat">
+        <thead><tr><th>Televizyon</th><th>Durum</th><th>Not</th></tr></thead>
+        <tbody>
+          <tr><td>Android TV / Google TV</td><td><span class="pill ok">Çalışır</span></td><td>Sony, Philips, TCL, Xiaomi, PEAQ ve Android'li Grundig, Arçelik, Beko, Toshiba modelleri. Tüm özellikler.</td></tr>
+          <tr><td>Android TV çubuğu / kutusu</td><td><span class="pill ok">Çalışır</span></td><td>Her TV'ye HDMI ile takılır. Akıllı olmayan veya başka sistemli TV'ler için önerilen yol.</td></tr>
+          <tr><td>Amazon Fire TV</td><td><span class="pill warn">Kurulur</span></td><td>Aynı APK kurulur; TV açılınca kendiliğinden açılma henüz denenmedi.</td></tr>
+          <tr><td>Samsung (Tizen)</td><td><span class="pill warn">Web sürümü</span></td><td>TV'nin tarayıcısında <a href="/app" data-app-url>bu-site/app</a> adresini açın. Kurulum gerekmez; TV açılınca kendiliğinden açılmaz.</td></tr>
+          <tr><td>LG (webOS)</td><td><span class="pill warn">Web sürümü</span></td><td>Web Tarayıcı uygulamasında <a href="/app" data-app-url>bu-site/app</a> adresini açın. Kurulum gerekmez; TV açılınca kendiliğinden açılmaz.</td></tr>
+          <tr><td>Hisense, Vestel vb. (VIDAA ve diğerleri)</td><td><span class="pill warn">Web sürümü</span></td><td>Tarayıcısı olan modellerde <a href="/app" data-app-url>bu-site/app</a>. Kendiliğinden açılma için Android TV çubuğu kullanın.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="surumler">
+    <div class="wrap two">
+      <div>
+        <div class="section-head">
+          <div class="eyebrow">Sürüm notları</div>
+          <h2>Neler yeni?</h2>
+        </div>
+        <ul class="log">
+          <li><b>1.6.0</b><span>Yeni logo ve TV bandı; uygulama adı TV'nin diline göre (Türkçe: “Namaz Vakitleri”).</span></li>
+          <li><b>1.5.8</b><span>Menüden güncelleme kontrolü, TV izni yanlış gösterse de kurulumu dener.</span></li>
+          <li><b>1.5.7</b><span>Menüde sürüm numarası.</span></li>
+          <li><b>1.5.6</b><span>Ayet ve hadis metinleri kutularını kaydırmadan tam doldurur.</span></li>
+          <li><b>1.5.3</b><span>Farza duruş göstergesi, daha büyük yazılar, uzaktan güncelleme.</span></li>
+          <li><b>1.4.0</b><span>Üç yeni tasarım (Mihrap, Gün çizelgesi, Sade ve dua) ve 6 renk teması.</span></li>
+          <li><b>1.3.0</b><span>Konum menüsü: il ve ilçe seçimi.</span></li>
+        </ul>
+      </div>
+      <div>
+        <div class="section-head">
+          <div class="eyebrow">Sık sorulanlar</div>
+          <h2>Merak edilenler</h2>
+        </div>
+        <details><summary>İnternet şart mı?</summary><p>Hayır. Vakitler cihazda saklanır. Wi-Fi yalnızca yeni yılın tablosu ve uygulama güncellemeleri için gerekir; gerektiğinde ekranın köşesinde küçük bir not çıkar.</p></details>
+        <details><summary>Ezan veya ses çalar mı?</summary><p>Hayır, yalnızca gösterir. Ses çıkarmaz.</p></details>
+        <details><summary>TV'yi başka işler için kullanabilir miyiz?</summary><p>Evet. Uygulama TV'yi kilitlemez; Home tuşu TV'nin kendi ekranına döner. Bir sonraki açılışta pano yine gelir.</p></details>
+        <details><summary>Yeni sürümü tekrar kurmam gerekir mi?</summary><p>Hayır. TV Wi-Fi'ye bağlıysa yeni sürümler kendiliğinden gelir. Menüden “Uygulama güncellemesini kontrol et” ile hemen de bakılabilir.</p></details>
+        <details><summary>Hangi şehirlerde çalışır?</summary><p>Türkiye'nin 81 ilinde: menüden il ve ilçe seçilir (İstanbul, Ankara, İzmir, Bursa, Konya…). Diyanet'in yayımladığı her ilçe listede.</p></details>
+        <details><summary>Vakitler nereden geliyor?</summary><p>Diyanet İşleri Başkanlığı'nın resmî yıllık tablosundan. Tablo yoksa astronomik hesapla birkaç dakika içinde tahmin edilir.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="final">
+    <div class="wrap">
+      <h2>Caminizin ekranına hazır</h2>
+      <p class="lead">Ücretsiz. Kayıt yok, reklam yok.</p>
+      <div class="cta">
+        <a class="btn" href="/apk" data-apk>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>
+          <span>APK'yı indir <small data-version-line>Sürüm 1.7.0 · APK · 44 MB</small></span>
+        </a>
+        <a class="btn btn-outline" href="/app">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          <span>Tarayıcıda aç <small>LG, Samsung ve diğer TV'ler</small></span>
+        </a>
+      </div>
+      <p class="hash" data-hash></p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Namaz Vakitleri TV · Vakitler: Diyanet İşleri Başkanlığı · Arapça metinler: Tanzil (CC BY 3.0) · <a href="/privacy">Gizlilik</a></span>
+    <span data-updated></span>
+  </div>
+</footer>
+
+<script>
+  // Design gallery: swap the screenshot inside the TV frame.
+  (function () {
+    var shot = document.getElementById('design-shot');
+    var tabs = document.querySelectorAll('.design-list button');
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        tabs.forEach(function (t) { t.setAttribute('aria-selected', t === tab ? 'true' : 'false'); });
+        shot.src = '/img/' + tab.dataset.img + '.jpg';
+        shot.alt = tab.querySelector('b').textContent + ' tasarımı';
+      });
+    });
+    // Preload the other screenshots once the page is idle.
+    window.addEventListener('load', function () {
+      tabs.forEach(function (t) { new Image().src = '/img/' + t.dataset.img + '.jpg'; });
+    });
+  })();
+
+  // Version, size and checksum come from update.json (written by tool/publish_site.sh).
+  (function () {
+    var short = location.host ? location.host + '/apk' : 'bu-site/apk';
+    document.querySelectorAll('[data-short-url]').forEach(function (el) { el.textContent = short; });
+    document.querySelectorAll('[data-app-url]').forEach(function (el) { el.textContent = (location.host || 'bu-site') + '/app'; });
+    fetch('/update.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (m) {
+      var mb = m.size ? ' · ' + Math.round(m.size / 1048576) + ' MB' : '';
+      document.querySelectorAll('[data-version-line]').forEach(function (el) { el.textContent = 'Sürüm ' + m.versionName + ' · APK' + mb; });
+      if (m.sha256) document.querySelector('[data-hash]').textContent = 'SHA-256: ' + m.sha256;
+      if (m.date) {
+        var d = new Date(m.date + 'T12:00:00');
+        document.querySelector('[data-updated]').textContent = 'Son sürüm: ' + d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+      }
+    }).catch(function () { /* static fallback text stays */ });
+  })();
+
+  // Anonymous log (api/t.js): page view and every link/button click. No cookies.
+  (function () {
+    function send(d) {
+      var body = JSON.stringify(d);
+      if (!(navigator.sendBeacon && navigator.sendBeacon('/api/t', new Blob([body], { type: 'application/json' })))) {
+        fetch('/api/t', { method: 'POST', body: body, headers: { 'Content-Type': 'application/json' }, keepalive: true }).catch(function () {});
+      }
+    }
+    send({ e: 'view', path: location.pathname + location.hash + location.search, ref: document.referrer, lang: navigator.language, screen: screen.width + 'x' + screen.height });
+    document.addEventListener('click', function (ev) {
+      var el = ev.target.closest && ev.target.closest('a,button');
+      if (!el) return;
+      var label = (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+      send({ e: 'click', path: location.pathname, target: (el.getAttribute('href') || 'button') + ' · ' + label });
+    }, true);
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,297 @@
+# History
+
+## 2026-12-08 — v1.9.1+26 released: "Keep the screen on" setting (OTA via Drive, site guide deployed)
+- Owner: the TV turned its screen off; it should stay on until they close it. New menu row
+  **"Ekran açık kalsın"** (default on, stored on the Android side so it applies before Flutter starts):
+  on = `FLAG_KEEP_SCREEN_ON` (as before), off = cleared.
+- Android 11+ has a separate "turn off after no remote use" timer (`attentive_timeout`) that wins over
+  any app. The status now reports it (user setting, else the firmware default); when set, the menu
+  shows "TV kendini N dk sonra kapatıyor" and OK opens the TV settings. Firmware power timers
+  (EU 4-hour auto-off) cannot be changed by an app — only in the TV's own menu.
+- Checked on the TV_1080p emulator: wake lock held by default, released when switched off, kept after
+  restart; timer row shown with `attentive_timeout` = 10 min. Site guide row added (deploys with the release).
+
+## 2026-12-08 — Errors caught in one base class (no release)
+- `BaseGuard` (core/base) holds the only `catch`; `BaseRepository` / `BaseService` use it.
+  29 `try/catch` blocks in 13 infrastructure files became `guard` / `guardOr` calls; the
+  Quran session's text and reciters now load in `QuranModule`; web fonts load through
+  `DeviceInterface.loadFonts`; a failed voice download is discarded by the service
+  (`VoiceFilesInterface.discard`) and reports a failure key, not the exception text.
+- `check_structure` refuses `catch` / `.catchError` outside `lib/core/base/`.
+- Gate green: analyze, structure, 25 app tests, 14 quran_sync tests. Behaviour unchanged.
+
+## 2026-11-20 — research and purchase
+- Owner first wanted the app on a **Sunny SN32QHMLN-W02 (webOS Hub)**. Research: webOS has no API
+  to auto-launch an app at power-on and Developer Mode apps expire → rejected.
+- Chose **Android**: an APK can be sideloaded, start at boot and come back after standby.
+- Hi-Level HL32HMLN-A14S (Android 14) wasn't available; bought **PEAQ 32A7000** (MediaMarkt brand,
+  7,275 TL, 14-day return). Fallback plan: Xiaomi TV Stick 4K if the TV fails.
+
+## v0.1 — first APK
+- Flutter app, fixed 1280×720 canvas in a `FittedBox`, remote D-pad focus handling.
+- Diyanet 2026 İstanbul yearly table scraped (`namazvakitleri.diyanet.gov.tr`, place 9541) and bundled.
+- Estimate fallback: official same-day of a known year + astronomical delta (≤2 min, tested).
+- Auto-start was via being the HOME launcher.
+
+## v1.1 — owner's second round of requirements
+- Owner: no sound; auto-open on power-on but **not the only app**; Wi-Fi notice in a corner;
+  one timer; no performance problems; calculation if data can't be fetched.
+- Replaced HOME takeover with `BootReceiver` + `WatchService` (SCREEN_ON); HOME is now an
+  off-by-default activity alias ("home mode", backup).
+- Single one-shot timer re-armed on each second boundary; cancelled when paused.
+  Seconds/countdown use `ValueListenableBuilder`; rest rebuilds once a minute; `RepaintBoundary`s.
+- Sync: checked each minute; only when data ends within 45 days, device online
+  (`isOnline` via ConnectivityManager), and backoff (30 min after failure, 24 h if same year again).
+- Corner pill (bottom-left): syncing / calculated times / data ends ≤7 days / missing permission.
+- Estimate works for any year distance; repository caches days.
+- Dedicated signing key created.
+
+## Rename + language file
+- Owner: name in English, code in English, Turkish only in one language file.
+- Package `com.recep.prayer_times_tv`, app label "Prayer Times", folder `prayer-times-tv`
+  (was `namaz-vakti-tv`, `com.recep.namaz_vakti_tv`). Keystore renamed `prayer-times-release.jks`.
+- `lib/l10n/strings.dart` (interface) + `tr.dart` (all Turkish). Android texts passed via `setTexts`.
+- Parser no longer uses Turkish month names (dates by number, consecutive days from 1 Jan).
+- Fixed Turkish upper case (`İkindi` → `İKİNDİ`, Dart's toUpperCase gave `İKINDI`).
+
+## Android TV emulator testing
+- Installed Android TV 14 and 16 images. All pass: app list + banner, permission screen,
+  Home → launcher, standby wake, YouTube-in-front wake, cold boot.
+- Found/fixed: Android 15+ needs a visible window for background starts → 1-px overlay anchor;
+  banner/icon crescent invisible (bad arc radii) → fixed; Flutter default icon → own adaptive icon.
+- Found: overlay permission is written to disk lazily (≤30 min) — unplugging right after granting
+  loses it. Documented in README install steps.
+- Researched Play Store availability and publishing time (see DECISIONS.md).
+
+## v1.2 — ARB localization, daily verse/hadith, screen designs (2026-11-21)
+- Owner: language file via Flutter localizations/ARB; verse and hadith changing daily; Wi-Fi only
+  sometimes, don't bloat storage; several designs (times-first, verse-first…) selectable on the TV
+  and kept after power-off; screenshots when done.
+- `tr.dart`/`Strings` → `app_tr.arb` + gen-l10n; `strings` keeps the old call sites working.
+- 365-day content from the Diyanet PDF (OCR) + Tanzil Arabic; `DailyRepository`.
+- `home_screen.dart` split into `designs.dart`, `board_parts.dart`, `schedule.dart`, `theme.dart`.
+- 4 designs, ◂ ▸ switching, `SettingsStore`; paging of long texts; `DEMO_DAY_OFFSET` for screenshots.
+- Tests: daily content for every day of a leap year, pagination, settings persistence (7 pass).
+
+## v1.2.3+6 (2026-11-23) — first real-TV feedback (PEAQ 32A7000)
+- The TV is plain AOSP Android 14, 1 GB RAM, own launcher, no Google Play; developer options can't be unlocked.
+- Menu on the TV: focus vanished below the 3rd row and lower rows weren't redrawn. Fix: up/down handled
+  by hand with wrap-around (`_moveInMenu`), rows never disabled, compact rows so 9 always fit in 720,
+  and Impeller switched off (`EnableImpeller=false` → Skia/OpenGL) for the cheap GPU.
+- Board didn't open at power-on. `AutoStart.openBoard` now launches at 0.3 s, 3 s and 7 s, in case the
+  TV's own launcher comes up after us. Emulator (TV 14): menu wraps, standby wake → board in front.
+- Note: Flutter 3.50 logs that the Impeller opt-out "will go away in an upcoming release". Before upgrading Flutter, re-check the menu on the real TV.
+
+## v1.3.0+7 (2026-11-23) — location menu
+- Owner: on the PEAQ, auto-open works with **home mode**; menu navigation fine after v1.2.3.
+- Default place is now **Pendik / İstanbul** (Diyanet 9545); its 2026 table is bundled (`times_9545.json`).
+- Menu "Konum": province grid → district grid. Lists come live from Diyanet (`GetRegList`), with the
+  bundled `places.json` (81 provinces, 869 districts) when offline. Choice saved in `settings.json`.
+- Switching downloads the new place's table first; offline only places already on the device are accepted
+  (never shows another place's times). Tests cover offline/online switching.
+- No location detection: AOSP TV has no GPS or Google location; IP lookup would be wrong at district level.
+
+## v1.4.0+8 (2026-11-23) — more designs and colour themes
+- 3 designs: **Mihrap** (hairline pointed arch around clock/countdown, times either side), **"Gün çizelgesi"**
+  (day as a line, lived part in the accent), **Sade ve dua** (centred, shows the dua of the day, times as text).
+  All static (text + one painter, no blur/shadow/animation). ◂ ▸ cycles 7 designs.
+- 6 colour themes (menu "Renk teması", saved): navy/gold (default), emerald, "İznik" turquoise, silver, dusty
+  rose, earth. `accent` became a variable set by `applyColors`; backgrounds use `tinted()`. Only the board
+  subtree is keyed by the theme (menu keeps focus).
+- Menu rows compact (shrink-wrapped tap targets) so 11 rows fit; localisation delegates now material_ui's
+  (`GlobalMaterialLocalizations.delegates`), fontFamily 'Roboto' named so tests measure like the TV.
+- `test/designs_test.dart`: all designs × themes without overflow; full menu fits in 720 px.
+
+## v1.5.0+9 (2026-11-27) — morning prayer, larger text, remote update
+- **"Sabah namazı"** (time the morning prayer is held):
+  menu "Sabah namazı: imsaktan 30 dk sonra (kış) / güneşten 30 dk önce (yaz)" (Diyanet's seasonal instruction), saved in `settings.json` (`FajrRule`).
+  The sunrise slot alternates every 30 s between "Güneş" and "Sabah Namazı" in every design
+  (`Board.nameAt/timeAt`); the one timer rebuilds on the half-minute.
+- Sunrise was already Diyanet's own (the yearly table has six columns); nothing calculated.
+- **Larger text** for the 32" TV: margins 56–64 → 40 px, times/clock/countdown/passages ~15–35 % larger
+  in all 7 designs; long tile names shrink to fit instead of wrapping.
+- **Remote update** (docs/UPDATES.md): `Updater.kt` + menu rows; tested end to end on the emulator.
+- Menu is two columns (◂ ▸ jump across) so up to 14 rows fit. Install-permission row/notice appear only
+  when an update is waiting.
+- Tests: `designs_test` now really renders every design (state was reused before: keyed by settings);
+  fajr rule + alternation test; `test/tool/shots_test.dart` writes PNGs when `SHOTS_DIR` is set.
+
+## v1.5.1+10 (2026-11-27) — owner feedback on 1.5.0
+- "Sabah namazı" is no longer swapped with "Güneş": it is a small pill ("SABAH NAMAZI 06:57") laid over the
+  boundary between "İmsak" and "Güneş" in every design (`FajrBadge`), so the six times keep their room.
+  (A seventh tile was tried and dropped at the owner's request: too crowded.)
+- Menu modes: Otomatik (follows `fajrRule` in update.json, last value kept offline; winter until told) /
+  "Kış" / Yaz. Diyanet has no data feed for the seasonal rule.
+- Outer margins down to 8–20 px, times larger again; tile names/times shrink to fit instead of clipping.
+- "Gün çizelgesi": true time scale again (owner: even spacing put times in the wrong place); labels get the
+  room up to their neighbours and shrink only there; ◆ on the line marks the morning prayer exactly.
+- Remote update live with the owner's Drive update.json (verified from the emulator).
+- Storage clean-up (old tables, other places, APK downloads, .tmp).
+
+## v1.5.3+12 (2026-11-27)
+- Nothing at the bottom any more: "Menü: OK · Tasarım" hint removed, source credit moved into the menu
+  (Tanzil CC BY still credited), "auto-start permission missing" notice removed (permanent on the PEAQ,
+  which uses home mode). Only temporary notices (Wi-Fi, update) appear bottom-left. Times moved down.
+
+- Label "Sabah namazı" → "Farza duruş" (owner's brother; "sabah namazı" is ambiguous with its vakit = imsak). Menu: "Farza duruş: Otomatik · Kış (imsak + 30 dk)".
+
+## v1.5.4+13 (2026-11-27)
+- Text as large as each layout allows (clock, countdown, times, passages ~10–20 % larger); overlaps checked with shots_test (the widget test only catches overflow inside a box).
+
+## v1.5.5+14 (2026-11-27)
+- Readers have weak eyesight: verse/hadith/dua text larger (36/44/33) and never shrunk. Text that does not fit scrolls up one whole line every 4 s (0.9 s slide), 10 s pause at start and end, then back; text that fits stays still. Driven by the 1-s clock notifier (no new timer), only the passage box repaints. Window is a whole number of lines (no half-cut lines). Page turns (`paginate`, `Board.slot`) removed.
+
+## v1.5.6+15 (2026-11-27)
+- Owner: scrolling confused readers. Verse/hadith/dua no longer scroll; each passage takes the largest size that fills its box (up to 1.7× the design's nominal size, shrinking only for long texts, min 10 px), fitted by binary search with `TextPainter` and cached (board rebuilds once a minute). Arabic shown only if it leaves the translation at least the nominal size. Card padding, label gap and gaps between passages cut to a minimum. Trade-off: the longest passages (~600–765 chars, a few days a year) end up small. `passageScrollOffset`/`_ScrollingText` removed.
+
+## v1.5.7+16 (2026-11-27)
+- Menu shows the installed version ("Sürüm 1.5.7") after the source line, read from Android (`status` → `version`), so the owner can see whether a remote update arrived. Checked on the Android TV 14 emulator.
+
+## v1.5.8+17 (2026-11-27) — install-permission quirk on the PEAQ
+On the real TV the settings list showed Prayer Times as allowed to install unknown apps, yet
+`canRequestPackageInstalls()` stayed false ("Önce Güncelleme iznini ver" again and again) until the TV
+was switched off and on. Now a check started from the menu downloads and installs anyway (Android's
+installer asks or refuses itself); automatic checks still wait for the permission. The notice shows a
+code: `restricted` (firmware forbids self-update → install by USB), `op=<mode>` (app-op mode; 3 = default)
+or `notDeclared`, and suggests power-cycling the TV when the permission already looks granted.
+
+## 2026-11-29 — web version for non-Android TVs
+- Same Flutter app built for the web (`tool/build_web.sh` → `site/app/`), live at
+  https://prayer-times-tv.vercel.app/app for LG webOS, Samsung Tizen, VIDAA… TV browsers.
+- `lib/platform/`: `FileStore` (app folder on Android, localStorage on the web), HTTP via
+  `HttpClient` or `fetch`, browser bridge (online, update check, full screen, Roboto weights).
+- Diyanet has no CORS headers → `site/api/diyanet.js` (Vercel function, only GetRegList and
+  `/tr-TR/<id>`, CDN-cached a day). Menu on the web: Android rows hidden, "Tam ekran" added.
+- Web "update": reads `/update.json`; a higher versionCode reloads the page.
+- Tested: Chrome desktop (board, menu, location switch via proxy, persists after reload).
+  Not yet on a real webOS/Tizen TV.
+
+## v1.7.0 (+20) — 2026-12-01 — selectable font + margin, OTA from the site
+- Project is public; owner wanted more pickable options in the menu (like the colour theme), the
+  layouts unchanged.
+- **"Yazı tipi"** (font): Standart (Roboto), Serif (NotoSerif), Yuvarlak (Rubik). The two extras are
+  bundled **variable** fonts subset to Latin + Turkish (NotoSerif 197 KB, Rubik 104 KB) — one weight
+  axis covers every weight the designs use, so they work offline on Android and the web (declared in
+  pubspec → Flutter loads them everywhere; no `web/fonts` change). Their vertical line-metrics were
+  patched to Roboto's exactly (win/hhea/typo asc·desc·gap), so the fixed-size layouts never overflow
+  whatever face is chosen. Any Arabic still falls back to the platform font, as with Roboto.
+- **"Kenar boşluğu"** (margin): "None/Az/Orta/Çok" — a proportional safe-area inset around the whole board
+  (overscan compensation for TVs that crop the edges); default None keeps the full-bleed look.
+- Both persist in `settings.json`. Fixed a latent bug: `PassageView`'s fit-size cache was keyed by
+  text/size but not font, so switching font could mis-size a passage until the cache evicted.
+- **OTA moved from Drive to the site.** `UPDATE_URL` → `<site>/update.json`; `publish_site.sh` defaults
+  `SITE_URL` to the live site so the `apk` URL is absolute (the Android updater needs it). A release is
+  now `build apk` → `publish_site.sh` → `build_web.sh` → `vercel deploy --prod`, no Drive. TVs on ≤1.6.0
+  still check Drive until migrated once (Drive "Manage versions" → 1.7.0 APK, or USB).
+
+## v1.7.1 (+21) — 2026-12-02 — OTA back to Google Drive (owner's choice)
+- Owner did not want the APK hosted on the public site; chose Drive. So `UPDATE_URL` reverted to the
+  Drive update.json download URL (fixed id `1LSt3…IiUa`), which names the APK (fixed id `1klwoJ…z3aI`).
+- New tool `tool/push_drive.sh`: given a Google OAuth access token for the owner's Google account (Drive
+  scope), it **overwrites the bytes of both Drive files in place** via the Drive REST API
+  (`PATCH .../upload/drive/v3/files/<id>?uploadType=media`) — a new revision each, keeping ids/URLs.
+  A release = `flutter build apk --release` → `DRIVE_TOKEN=<token> tool/push_drive.sh`.
+- Why a token not the MCP connector: the connector can't content-replace (metadata-only `update_file`;
+  `create_file` makes a new id) and isn't signed into the owner account (`canEdit:false`). The owner
+  mints the short-lived (~1 h) token each release (the push reaches the TV — needs the owner's go).
+- **No migration**: every field TV (all ≤1.6.0) already polled this Drive id, so moving back to Drive
+  and pushing 1.7.1 updates them all within 12 h. Pushed to Drive 2026-12-02 (md5 verified against the
+  local build). Site (`publish_site.sh`/Vercel) still serves `/app` + the download page only.
+
+## 2026-12-05 — 1.8.0 / 1.8.1: Quran mode
+- Two modes: Vakitler (7 designs) and Kur'an (2 designs). ▲/▼ on a times screen or channel ± switch;
+  OK on a Quran screen opens the Kur'an menu (back to times, pause, replay, restart, reciter, what to read,
+  settings). Mouse/touch bar on every platform; corner button on web/desktop.
+- Recitation: Mishary Alafasy; 145 owner passages bundled (offline), every surah online (whole Quran).
+  Word highlight from quran.com timings, cleaned in `tool/quran/build_audio.py` (`clean_ayahs`).
+- Web bug (owner's recording): text moved to Bakara/"Âl-i İmrân" while Fâtiha's sound repeated — one reused
+  `<audio>` element in just_audio_web kept the old file. Fix: online chapters unclipped + range end in
+  `tick()`, and on the web a fresh player per range (`QuranPlayer.freshPlayerPerRange`). Verified in Chrome
+  (one element playing, the right file, position matching the ayah) and by `player_sources_test.dart`.
+- Menus no longer pause the recitation. Web first paint = HTML clock (no splash). Site: usage guide (#kullanim).
+
+## 2026-12-05 — 1.8.2: Tayyar Altıkulaç, voices as downloads
+- **Altıkulaç** (owner's USB per-ayah hatim, 6350 MP3, 29 h) is the default reciter. Word timings made
+  locally with MMS forced alignment (`tool/quran/align.py`; median error 116 ms against quran.com's Afâsî
+  timings; Apple GPU, identical to CPU). Built by `tool/quran/build_altikulac.py` → one 24 kbps Opus file
+  per surah (`build/quran_online/altikulac/`, 347 MB) + module `tool/quran/cache/modules/altikulac.json`.
+  `tool/quran/check_module.py altikulac`: 114 surahs, 6236 ayahs, every file decodes and fits its timings.
+- **Voices are downloads, nothing bundled** (owner: small app, download once). APK 130 → 51.6 MB.
+  Files live on the owner's Drive (`prayer_times/quran_online/<reciter>/<sss>.opus`, public);
+  `tool/quran/drive_voices.sh` lists them with the service account (read only) and `build_audio.py`
+  uses only copies whose MD5 matches the local build. Afâsî: our Opus copies on Drive for devices,
+  the original quran.com MP3 for browsers (`webUrl`).
+- App: `VoiceManager` + `platform/voice_files*.dart` (`files/quran_voices/<id>/<sss>.opus`, temp file
+  then rename, size checked, resumes, delete). Kur'an menu → **Sesler (indir / sil)**; corner notice while
+  downloading; the Quran page offers the download. Play order: downloaded → online (only when
+  `isOnline`) → text at reading pace with "connect to Wi-Fi or download".
+- Bug found on the emulator before release: local names came from the link (`002.com/download`). Fixed,
+  test added. Emulator: all 114 surahs downloaded from Drive.
+- Menu: choose a surah, then **the ayah to start from** (e.g. Bakara 5). Replay button/row removed.
+- Owner's recording ("▶ does nothing"): the first word was lit while paused and Bakara's first word lasts
+  7.6 s. Now nothing is lit until the sound really plays; "Ses yükleniyor…" while buffering.
+- Meal text: `&quot;` etc. unescaped (`build_text.py`); kit test forbids HTML leftovers.
+
+## 2026-12-05 — web voices fixed (site only, no APK)
+- Owner's recordings: Altıkulaç silent on the web; Afâsî highlight 2.6 s ahead of the voice ("Haşr" 18-24).
+  Causes: Drive sends browsers no CORS header and refuses `<audio src>`; Chrome seeks inaccurately in the
+  QDC MP3s (Xing TOC).
+- Fix: `site/api/voice.js` proxies the Drive voice files in 4 MB parts (allow-list `site/api/_voice_ids.json`,
+  written by `build_audio.py`; CDN-cached for a year). The web app fetches the parts (4 at a time), joins
+  them into a `blob:` URL and plays our Opus file from memory (`QuranPlayer.resolveOnline`,
+  `browserAudioBlobUrl`); browsers without Opus keep the MP3. Measured: playback matches the file decoded
+  from its start (correlation 0.98); Altıkulaç silent at ayah boundaries; first sound ~3 s.
+- Text of the chosen ayah shows at once; top line says the reciter (not "no sound") while loading.
+- Sesler: ✓ marks the chosen voice, the cursor starts on it; web label "internetten çalar".
+
+## 2026-12-05 — Altıkulaç timing fix (Sâffât 102, owner's recording)
+- Cause: some per-ayah files on the owner's USB are split in the wrong place (37_101 = 33 s for a
+  3-word ayah, 37_102 = 8.7 s for a long one); the highlight followed the files. Only surahs 14, 15, 37.
+- `tool/quran/realign.py` finds such ayahs (length vs text at the surah's own pace) and aligns the joined
+  files of the whole region against all its words, so boundaries come from the voice. Audio unchanged
+  (no Drive re-upload). `check_module.py` now fails on squeezed/stretched words.
+- Web redeployed; the APK gets the new index.json with the next release.
+
+## 2026-12-05 — İsmail Biçer, reciter list, fallback
+- `tool/quran/segment.py` finds ayahs inside hour-long recordings (MMS with star tokens, moving
+  windows); `build_bicer.py` builds the İsmail Biçer module from the owner's USB (hatim "cüz" 1–15, 30 +
+  "müfredat"): 65 complete surahs, 178 MB → `build/quran_online/bicer/` (owner uploads to Drive folder
+  `bicer`; `drive_voices.sh` lists it; until then the index leaves him out). Check: 3071/3183 ayah
+  boundaries on a pause; Necm (53, "müfredat") failed and is left out.
+- "Aşr" recordings matched to passages (`asr_map.py`, 85/145) but their alignment is unreliable (97/355
+  boundaries on a pause): off (`BICER_ASR=1`).
+- Player: `fallbackReciterId` (first reciter = Altıkulaç) reads surahs the chosen one lacks; the board
+  names who is heard. Menu: "Kur'an okuyan" opens a list (✓ chosen) instead of cycling.
+- Turkish reciters always listed first (`TURKISH` in build_audio.py). Arabic trial reciters removed.
+
+## 2026-12-05 — Architecture restructure (no release yet)
+- Code moved to DDD / Clean layers (core, domain, application, infrastructure, presentation)
+  with the LGS project's rules; get_it + injectable, Cubit, `Either`; checker
+  `tool/check_structure.dart` + generated `PROJECT-MAP.md`. Reasons: docs/ARCHITECTURE.md.
+- Old tests replaced by tests that mirror `lib/` (22 app + 14 quran_sync, all pass).
+- Fixed during the check: reciter choice waited for the audio restart; equal-state emits skipped
+  rebuilds (`revision`); menu focus used the previous rows; a stale settings snapshot reset the
+  reader/reading on a mode switch (regression test added).
+- Full feature walk on the Android TV 16 emulator (shots `~/Desktop/PrayerTimes-screens/v2-arch/emu/`)
+  and the web build in Chrome: all features work; wake and reboot auto-open OK; CPU ~0.6 %.
+
+## 2026-12-08 — v1.9.0+25 released (OTA via Drive)
+- Contents: the 2026-12-07 entry below. Public APK sha256 matches the build; checked on the Android TV 16
+  emulator: board, Quran mode, Bicer passage list, passage playback (shots `~/Desktop/PrayerTimes-screens/v1.9.0/`).
+- Web version redeployed with all 146 Bicer files (owner uploaded the new ones).
+
+## 2026-12-07 — Ismail Bicer whole Quran + passages, new Turkish meal, phone layout
+- Bicer: hatim parts 1-29 (owner's USB) + curriculum surahs -> **114 surahs, 6236 ayahs**, `check_module.py bicer` OK.
+  Part 25 ends at 45:32 (`ENDS_AT`); 45:33-37 come from one of the owner's passage recordings
+  (`FILL`, bounds from 20 s transcription windows + pauses), its loudness matched to the hatim (`matched`).
+  Squeezed ayahs re-aligned on their own stretch (`resplit`); 37:100 and 44:9 are genuinely quick (`QUICK`).
+  Pause floor ignores digital silence (`DIGITAL_SILENCE`); opening letters (2:1, 50:1, ...) spelled as letter names in `align.py`.
+- Passage recordings (165 files): `asr_identify.py` (20 s windows, capped generation, 3.5 GB stop) finds what each
+  really holds (names are often wrong); `asr_passages.py` checks range, pauses, pace and each ayah by ear.
+  **34 pass** (32 distinct ranges, used as passages); 60 fail "ayahs joined without a breath", the rest
+  unrecognised / other passage / squeezed. `build_bicer.py` encodes them as `asr_<sss>_<aaa>_<bbb>.opus`.
+- Drive: `tool/quran/drive_replace.sh` overwrites changed voice files in place (11 replaced); new files
+  (49 surahs + 32 passages) must be uploaded by the owner (service account has no storage).
+- Turkish meal now from Diyanet's Kur'an Yolu meal (2020 PDF, `tool/quran/meal_pdf.py`, 6236/6236 ayahs).
+- Passage menu listed per reader from their recordings; "no passages" note otherwise.
+- Portrait layouts (phone, 720x1280 canvas); Android orientation `fullUser`.

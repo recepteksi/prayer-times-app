@@ -1,0 +1,703 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get monthJanuary => 'January';
+
+  @override
+  String get monthFebruary => 'February';
+
+  @override
+  String get monthMarch => 'March';
+
+  @override
+  String get monthApril => 'April';
+
+  @override
+  String get monthMay => 'May';
+
+  @override
+  String get monthJune => 'June';
+
+  @override
+  String get monthJuly => 'July';
+
+  @override
+  String get monthAugust => 'August';
+
+  @override
+  String get monthSeptember => 'September';
+
+  @override
+  String get monthOctober => 'October';
+
+  @override
+  String get monthNovember => 'November';
+
+  @override
+  String get monthDecember => 'December';
+
+  @override
+  String get weekdayMonday => 'Monday';
+
+  @override
+  String get weekdayTuesday => 'Tuesday';
+
+  @override
+  String get weekdayWednesday => 'Wednesday';
+
+  @override
+  String get weekdayThursday => 'Thursday';
+
+  @override
+  String get weekdayFriday => 'Friday';
+
+  @override
+  String get weekdaySaturday => 'Saturday';
+
+  @override
+  String get weekdaySunday => 'Sunday';
+
+  @override
+  String get prayerFajr => 'Fajr';
+
+  @override
+  String get prayerSunrise => 'Sunrise';
+
+  @override
+  String get prayerDhuhr => 'Dhuhr';
+
+  @override
+  String get prayerAsr => 'Asr';
+
+  @override
+  String get prayerMaghrib => 'Maghrib';
+
+  @override
+  String get prayerIsha => 'Isha';
+
+  @override
+  String get fajrPrayer => 'Fajr Jamaah';
+
+  @override
+  String get fridayPrayer => 'Jumuah';
+
+  @override
+  String untilPrayer(String prayer) {
+    return 'UNTIL $prayer';
+  }
+
+  @override
+  String prayerStarted(String prayer) {
+    return '$prayer TIME HAS BEGUN';
+  }
+
+  @override
+  String timeToNext(String prayer, int hours, int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours h ',
+      zero: '',
+    );
+    return '$prayer in $_temp0$minutes min';
+  }
+
+  @override
+  String get source =>
+      'Source: Presidency of Religious Affairs of Türkiye (Diyanet)  ·  Quran text: tanzil.net  ·  Locations: GeoNames  ·  Privacy: prayer-times-tv.vercel.app/privacy';
+
+  @override
+  String get syncing => 'Updating prayer times…';
+
+  @override
+  String get calculatedConnectWifi =>
+      'Calculated times · connect Wi-Fi for Diyanet times';
+
+  @override
+  String dataEndsConnectWifi(int days) {
+    return 'Prayer-time data ends in $days days · connect Wi-Fi';
+  }
+
+  @override
+  String get clockWrong =>
+      'The TV\'s clock looks wrong. Menu → Date and time settings';
+
+  @override
+  String get verseOfDay => 'Verse of the Day';
+
+  @override
+  String get hadithOfDay => 'Hadith of the Day';
+
+  @override
+  String get prayerOfDay => 'Prayer of the Day';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get noOfficialData => 'No Diyanet data; calculated times are used.';
+
+  @override
+  String officialDataUntil(String date) {
+    return 'Diyanet data stored until $date. Times after that are calculated.';
+  }
+
+  @override
+  String get downloading => 'Downloading…';
+
+  @override
+  String get downloadingFromDiyanet => 'Downloading from Diyanet…';
+
+  @override
+  String daysSaved(int days) {
+    return '$days days of prayer times saved.';
+  }
+
+  @override
+  String get alreadyUpToDate =>
+      'Stored times are up to date. Diyanet has not published the new year yet.';
+
+  @override
+  String get downloadFailed =>
+      'Download failed: check the internet connection.';
+
+  @override
+  String get updateNow => 'Update prayer times now (needs internet)';
+
+  @override
+  String screenDesign(String name) {
+    return 'Screen design: $name';
+  }
+
+  @override
+  String get designClassic => 'Classic';
+
+  @override
+  String get designBalanced => 'Times and verse';
+
+  @override
+  String get designVerse => 'Verse and hadith';
+
+  @override
+  String get designClock => 'Large clock';
+
+  @override
+  String get designMihrab => 'Mihrab';
+
+  @override
+  String get designTimeline => 'Day timeline';
+
+  @override
+  String get designSimple => 'Simple with prayer';
+
+  @override
+  String colorTheme(String name) {
+    return 'Colour theme: $name';
+  }
+
+  @override
+  String get colorsNavyGold => 'Navy and gold';
+
+  @override
+  String get colorsEmerald => 'Emerald';
+
+  @override
+  String get colorsIznik => 'Iznik turquoise';
+
+  @override
+  String get colorsSilver => 'Silver';
+
+  @override
+  String get colorsRose => 'Dusty rose';
+
+  @override
+  String get colorsEarth => 'Earth';
+
+  @override
+  String font(String name) {
+    return 'Typeface: $name';
+  }
+
+  @override
+  String get fontStandard => 'Standard';
+
+  @override
+  String get fontSerif => 'Serif (classic)';
+
+  @override
+  String get fontRounded => 'Rounded';
+
+  @override
+  String screenMargin(String name) {
+    return 'Screen margin: $name';
+  }
+
+  @override
+  String get marginNone => 'None';
+
+  @override
+  String get marginSmall => 'Small';
+
+  @override
+  String get marginMedium => 'Medium';
+
+  @override
+  String get marginLarge => 'Large';
+
+  @override
+  String fajrRule(String rule) {
+    return 'Fajr jamaah: $rule';
+  }
+
+  @override
+  String fajrRuleAuto(String rule) {
+    return 'Automatic · $rule';
+  }
+
+  @override
+  String get fajrRuleAfterImsak => 'Winter (fajr + 30 min)';
+
+  @override
+  String get fajrRuleBeforeSunrise => 'Summer (sunrise − 30 min)';
+
+  @override
+  String appVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get checkAppUpdate => 'Check for app update';
+
+  @override
+  String get checkingAppUpdate => 'Checking for a new version…';
+
+  @override
+  String get appUpToDate => 'The app is up to date.';
+
+  @override
+  String appUpdateInstalling(String version) {
+    return 'Installing new version $version… The screen will go off for a few seconds.';
+  }
+
+  @override
+  String appUpdateNeedsPermission(String version, String why) {
+    return 'Version $version is available. First allow it with \"Allow updates\", then \"Check for app update\". If the permission already looks on, turn the TV off and on. (code: $why)';
+  }
+
+  @override
+  String appUpdateBlocked(String version, String why) {
+    return 'Version $version is available, but this TV does not let apps update themselves. Install the new version from USB. (code: $why)';
+  }
+
+  @override
+  String get appUpdateFailed =>
+      'Could not check for updates: check the internet connection.';
+
+  @override
+  String get appUpdateNotConfigured =>
+      'No remote update address is set in this version.';
+
+  @override
+  String get grantInstall => 'Allow updates';
+
+  @override
+  String get updatePermissionNotice =>
+      'New version available · OK → Menu to allow installing';
+
+  @override
+  String get updateInstallingNotice => 'Installing new version…';
+
+  @override
+  String appUpdateInStore(String version, String store) {
+    return 'Version $version is ready on $store. Choose \"Update\" to install it.';
+  }
+
+  @override
+  String get storeNotOpened =>
+      'Could not open the store. Update the app from the store app itself.';
+
+  @override
+  String updateFromStore(String version, String store) {
+    return 'Update: version $version ($store)';
+  }
+
+  @override
+  String updateInStoreNotice(String version) {
+    return 'New version $version · Settings → Update';
+  }
+
+  @override
+  String get storeGooglePlay => 'Google Play';
+
+  @override
+  String get storeAppStore => 'App Store';
+
+  @override
+  String autoStart(String state) {
+    return 'Open when the TV turns on: $state';
+  }
+
+  @override
+  String get grantAutoStart => 'Allow opening by itself';
+
+  @override
+  String keepScreenOn(String state) {
+    return 'Keep the screen on: $state';
+  }
+
+  @override
+  String tvSleepTimer(int minutes) {
+    return 'The TV turns itself off after $minutes min · turn it off in TV settings';
+  }
+
+  @override
+  String get otherApps => 'Other apps (TV home screen)';
+
+  @override
+  String get dateSettings => 'Date and time settings';
+
+  @override
+  String get tvSettings => 'TV settings';
+
+  @override
+  String homeMode(String state) {
+    return 'Home-screen mode (fallback): $state';
+  }
+
+  @override
+  String get on => 'On';
+
+  @override
+  String get off => 'Off';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String fullScreen(String state) {
+    return 'Full screen: $state';
+  }
+
+  @override
+  String location(String place) {
+    return 'Location: $place';
+  }
+
+  @override
+  String get chooseProvince => 'Location: choose a province';
+
+  @override
+  String chooseDistrict(String province) {
+    return '$province: choose a district';
+  }
+
+  @override
+  String get loadingList => 'Loading list…';
+
+  @override
+  String get pickerHint =>
+      'Choose with the arrow keys, confirm with OK, go back with Back.';
+
+  @override
+  String placeDownloading(String place) {
+    return 'Downloading $place times from Diyanet…';
+  }
+
+  @override
+  String placeChanged(String place) {
+    return 'Location changed: $place';
+  }
+
+  @override
+  String placeNeedsInternet(String place) {
+    return 'Location not changed: downloading the $place times needs internet.';
+  }
+
+  @override
+  String get homeChooser => 'Home screen';
+
+  @override
+  String get watchChannel => 'Open by itself';
+
+  @override
+  String get watchNotice =>
+      'The prayer-times screen opens when the TV turns on';
+
+  @override
+  String get designQuranSide => 'Quran · times at the side';
+
+  @override
+  String get designQuranBand => 'Quran · times below';
+
+  @override
+  String language(String name) {
+    return 'Language: $name';
+  }
+
+  @override
+  String get languageTurkish => 'Türkçe';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String quranReciter(String name) {
+    return 'Reciter: $name';
+  }
+
+  @override
+  String quranReading(String what) {
+    return 'Reading: $what';
+  }
+
+  @override
+  String quranWhole(String surah) {
+    return 'Whole Quran (from $surah)';
+  }
+
+  @override
+  String get quranChoose => 'Choose what to read';
+
+  @override
+  String get quranPassages => 'Selected passages';
+
+  @override
+  String quranNoPassages(String reciter) {
+    return 'No passage recordings by $reciter. Choose from the whole Quran.';
+  }
+
+  @override
+  String get quranSurahs => 'Whole Quran · starting surah';
+
+  @override
+  String get quranNoAudio =>
+      'No sound for this part: connect to Wi-Fi or download the voice (OK → Voices)';
+
+  @override
+  String get quranCredit =>
+      'Translation: Saheeh International · Quran text and word timings: quran.com';
+
+  @override
+  String get quranStarting => 'Opening the Quran…';
+
+  @override
+  String get quranTapForSound =>
+      'Press OK or tap the screen to start the sound';
+
+  @override
+  String get quranPause => 'Quran: pause (▲)';
+
+  @override
+  String get quranResume => 'Quran: resume (▲)';
+
+  @override
+  String get quranRestart => 'Read the passage from the start';
+
+  @override
+  String get quranPaused => 'Press ▲ or ▶ to start';
+
+  @override
+  String get quranMenuTitle => 'Quran';
+
+  @override
+  String get openSettings => 'Settings…';
+
+  @override
+  String get barPreviousDesign => 'Previous screen design';
+
+  @override
+  String get barNextDesign => 'Next screen design';
+
+  @override
+  String get barPreviousAyah => 'Previous ayah';
+
+  @override
+  String get barNextAyah => 'Next ayah';
+
+  @override
+  String get barVolumeDown => 'Volume down';
+
+  @override
+  String get barVolumeUp => 'Volume up';
+
+  @override
+  String get barShowControls => 'Show controls';
+
+  @override
+  String get modeToQuran => 'Switch to Quran mode (▲)';
+
+  @override
+  String get modeToTimes => 'Back to prayer times';
+
+  @override
+  String get hintToQuran => '▲ Quran';
+
+  @override
+  String get hintToTimes => 'OK → Prayer times';
+
+  @override
+  String get barModeQuran => 'Quran';
+
+  @override
+  String get barModeTimes => 'Prayer times';
+
+  @override
+  String get quranVoices => 'Voices (download / delete)';
+
+  @override
+  String get quranVoicesTitle => 'Voices';
+
+  @override
+  String voiceInApp(Object name) {
+    return '$name · inside the app';
+  }
+
+  @override
+  String voiceChoose(Object name) {
+    return '$name · listen to this';
+  }
+
+  @override
+  String voiceDownload(Object name, Object size) {
+    return '$name · download ($size)';
+  }
+
+  @override
+  String voiceDownloadUnknown(Object name) {
+    return '$name · download';
+  }
+
+  @override
+  String voiceDownloading(Object name, Object done, Object total) {
+    return '$name · downloading $done/$total · stop';
+  }
+
+  @override
+  String voiceDownloaded(Object name, Object size) {
+    return '$name · downloaded ($size) · delete';
+  }
+
+  @override
+  String voicePartial(Object name, Object done, Object total) {
+    return '$name · $done/$total downloaded · continue';
+  }
+
+  @override
+  String voiceConfirmDelete(Object name) {
+    return '$name · delete? OK = yes';
+  }
+
+  @override
+  String voiceError(Object name) {
+    return '$name · download failed (internet?) · retry';
+  }
+
+  @override
+  String voiceNotice(Object name, Object done, Object total) {
+    return 'Downloading voice · $name $done/$total';
+  }
+
+  @override
+  String voicesHint(Object name) {
+    return 'Chosen voice: $name. Downloaded voices play without internet; deleting frees space.';
+  }
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String quranOfferDownload(Object size) {
+    return 'To listen without internet, download the voice $size · OK → Voices';
+  }
+
+  @override
+  String quranChooseAyah(Object surah) {
+    return '$surah: start from which ayah?';
+  }
+
+  @override
+  String get quranAyahs => 'Ayahs';
+
+  @override
+  String get quranLoading => 'Loading the sound…';
+
+  @override
+  String voiceOnline(Object name) {
+    return '$name · plays online';
+  }
+
+  @override
+  String get quranReadersTitle => 'Reciter';
+
+  @override
+  String get useMyLocation => 'Use my location';
+
+  @override
+  String get locating => 'Finding your location…';
+
+  @override
+  String locationSame(String place) {
+    return 'The district nearest to you is already chosen: $place';
+  }
+
+  @override
+  String get locationDenied =>
+      'Location permission was not given. You can choose the province and district in the menu.';
+
+  @override
+  String get locationOff =>
+      'Location is off. Turn it on in the phone\'s settings or choose the district in the menu.';
+
+  @override
+  String get locationFailed =>
+      'Could not get your location. You can choose the province and district in the menu.';
+
+  @override
+  String get locationOutside =>
+      'No Diyanet district is near your location. Choose the province and district in the menu.';
+
+  @override
+  String get updatePermissionNoticeTouch =>
+      'New version available · allow installing in Settings';
+
+  @override
+  String get pickerHintTouch => 'Tap to choose, Back to return.';
+
+  @override
+  String get quranNoAudioTouch =>
+      'No sound for this part: connect to the internet or download the voice (Quran menu → Voices)';
+
+  @override
+  String get quranTapForSoundTouch => 'Tap the screen to start the sound';
+
+  @override
+  String get quranPauseTouch => 'Quran: pause';
+
+  @override
+  String get quranResumeTouch => 'Quran: resume';
+
+  @override
+  String get quranPausedTouch => 'Tap ▶ to start';
+
+  @override
+  String get modeToQuranTouch => 'Switch to Quran mode';
+
+  @override
+  String voiceConfirmDeleteTouch(String name) {
+    return '$name · delete? Tap again = yes';
+  }
+
+  @override
+  String quranOfferDownloadTouch(String size) {
+    return 'To listen without internet, download the voice $size · Quran menu → Voices';
+  }
+}

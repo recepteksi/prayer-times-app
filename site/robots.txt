@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /logs
+Disallow: /api/
+
+Sitemap: https://prayer-times-tv.vercel.app/sitemap.xml

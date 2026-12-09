@@ -1,0 +1,18 @@
+#!/bin/zsh
+# Before every commit (like Recipely's husky hook):
+#  1. main and dev are protected: work happens on feat|fix|refactor|chore/<name> branches and
+#     reaches dev and main only through pull requests (the first commit of a new repo is allowed).
+#  2. The quality gate: lint, structure rules, project map, tests.
+# Emergency bypass: git commit --no-verify (say why in the message).
+set -e
+branch=$(git symbolic-ref --short HEAD 2>/dev/null || true)
+if [[ ( $branch == main || $branch == dev ) ]] && git rev-parse -q --verify HEAD >/dev/null; then
+  echo "pre-commit: '$branch' is protected. Use: git switch -c feat/<name>"
+  exit 1
+fi
+export JAVA_HOME=/opt/homebrew/opt/openjdk@17
+flutter analyze
+dart run tool/check_structure.dart
+dart run tool/generate_project_map.dart
+git diff --quiet -- PROJECT-MAP.md || { echo "PROJECT-MAP.md changed: git add it and commit again"; exit 1; }
+flutter test

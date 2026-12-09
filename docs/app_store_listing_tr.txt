@@ -1,0 +1,42 @@
+App Store listing texts in Turkish (copy-paste into App Store Connect). See docs/APP_STORE.md.
+
+=== Subtitle (max 30) ===
+Vakitler, Kur'an, cami ekranı
+
+=== Promotional text (max 170) ===
+Diyanet vakitleri, bir sonraki vakte geri sayım, günün ayeti ve hadisi. İnternetsiz çalışır; 7 ekran tasarımı ve kelime kelime takipli Kur'an tilaveti.
+
+=== Keywords (max 100, comma separated, no spaces) ===
+namaz,vakit,ezan,imsak,diyanet,kuran,cami,ayet,hadis,dua,sahur,iftar,hicri,takvim,ezanvakti,meal
+
+=== Description ===
+Namaz Vakti Pano, Diyanet İşleri Başkanlığı'nın resmi namaz vakitlerini sade ve okunaklı bir ekranda gösterir. Telefonda, tablette, Mac'te ya da caminizin ekranında aynı güzellikte çalışır.
+
+VAKİTLER
+• Diyanet'in yıllık vakit cetveli: İmsak, Güneş, Öğle, İkindi, Akşam, Yatsı
+• Bir sonraki vakte saniye saniye geri sayım
+• Sabah namazı için "Farza duruş" vakti
+• Miladi ve Hicri tarih
+• Türkiye'deki tüm il ve ilçeler
+
+İNTERNETSİZ ÇALIŞIR
+Yıllık cetvel bir kez indirilir ve cihazda saklanır. İnternet yokken bile vakitler doğru gösterilir.
+
+GÜNÜN AYETİ VE HADİSİ
+Yılın her günü için ayrı bir ayet, hadis ve dua; hepsi uygulamanın içinde, internet gerekmez.
+
+KUR'AN
+• Türk hafızlardan tilavet; okunan kelime ekranda takip edilir
+• Diyanet meali
+• Sesleri indirip internetsiz dinleyebilirsiniz
+
+EKRAN TASARIMLARI
+7 farklı ekran tasarımı ve 6 sakin renk teması. Cami ekranı, ev ya da ofis için uygun bir görünüm seçin.
+
+GİZLİLİK
+Hesap yok, reklam yok, çerez yok. Kişisel bilgileriniz toplanmaz.
+
+Uygulama bağımsız bir geliştirici tarafından yapılmıştır; Diyanet İşleri Başkanlığı ile resmi bir bağı yoktur.
+
+=== Copyright ===
+2026 Recep Tayyip Ekşi

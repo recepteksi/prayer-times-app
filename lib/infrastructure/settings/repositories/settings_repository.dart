@@ -1,0 +1,138 @@
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:injectable/injectable.dart';
+import 'package:prayer_times_tv/core/base/base_repository.dart';
+import 'package:prayer_times_tv/core/constants/char_constants.dart';
+import 'package:prayer_times_tv/domain/place/entities/place_entity.dart';
+import 'package:prayer_times_tv/domain/settings/enums/board_colors_enum.dart';
+import 'package:prayer_times_tv/domain/settings/enums/board_font_enum.dart';
+import 'package:prayer_times_tv/domain/settings/enums/board_language_enum.dart';
+import 'package:prayer_times_tv/domain/settings/enums/fajr_mode_enum.dart';
+import 'package:prayer_times_tv/domain/settings/enums/screen_design_enum.dart';
+import 'package:prayer_times_tv/domain/settings/enums/screen_margin_enum.dart';
+import 'package:prayer_times_tv/domain/settings/interfaces/settings_repository_interface.dart';
+import 'package:prayer_times_tv/domain/settings/read_models/board_settings_read_model.dart';
+import 'package:prayer_times_tv/domain/times/enums/fajr_rule_enum.dart';
+import 'package:prayer_times_tv/infrastructure/config/app_storage.dart';
+import 'package:prayer_times_tv/infrastructure/platform/file_store_interface.dart';
+
+/// `settings.json` in the app's private storage (browser storage on the web).
+///
+/// The keys are the ones every TV in the field already has, so an update
+/// keeps the owner's choices: `design`, `designTimes`, `designQuran`,
+/// `colors`, `font`, `margin`, `fajrMode`, `fajrRemote`, `place`
+/// (`{id, district, province}`), `language`, `quranReciter`, `quranPassage`,
+/// `quranSurah`, `quranAyah`, `installId`, `locationAsked`. A value that is missing or no
+/// longer known falls back to [BoardSettingsReadModel.defaults]; the install
+/// id is made once ([_idBytes] random bytes, hex) and kept.
+@LazySingleton(as: SettingsRepositoryInterface)
+class SettingsRepository extends BaseRepository
+    implements SettingsRepositoryInterface {
+  SettingsRepository(AppStorage storage) : _store = storage.files;
+
+  static const String _name = 'settings.json';
+  static const int _idBytes = 8;
+  static const int _byteValues = 256;
+  static const int _hex = 16;
+
+  final FileStoreInterface? _store;
+  BoardSettingsReadModel? _current;
+
+  @override
+  BoardSettingsReadModel read() {
+    final BoardSettingsReadModel? cached = _current;
+    if (cached != null) return cached;
+    final Map<String, Object?> v = guardSyncOr(_saved, <String, Object?>{});
+    const BoardSettingsReadModel d = BoardSettingsReadModel.defaults;
+    T pick<T extends Enum>(List<T> all, String key, T fallback) =>
+        all.where((T e) => e.name == v[key]).firstOrNull ?? fallback;
+    final ScreenDesignEnum design = pick(
+      ScreenDesignEnum.values,
+      'design',
+      d.design,
+    );
+    final String? id = v['installId'] as String?;
+    final BoardSettingsReadModel settings = BoardSettingsReadModel(
+      design: design,
+      timesDesign: pick(ScreenDesignEnum.values, 'designTimes', d.timesDesign),
+      quranDesign: pick(ScreenDesignEnum.values, 'designQuran', d.quranDesign),
+      colors: pick(BoardColorsEnum.values, 'colors', d.colors),
+      font: pick(BoardFontEnum.values, 'font', d.font),
+      margin: pick(ScreenMarginEnum.values, 'margin', d.margin),
+      fajrMode: pick(FajrModeEnum.values, 'fajrMode', d.fajrMode),
+      fajrRemote: pick(FajrRuleEnum.values, 'fajrRemote', d.fajrRemote),
+      place: _place(v['place']) ?? d.place,
+      language: pick(BoardLanguageEnum.values, 'language', d.language),
+      quranReciter: v['quranReciter'] as String?,
+      quranPassage: v['quranPassage'] as int? ?? d.quranPassage,
+      quranSurah: v['quranSurah'] as int? ?? d.quranSurah,
+      quranAyah: v['quranAyah'] as int? ?? d.quranAyah,
+      installId: id == null || id.isEmpty ? _newId() : id,
+      locationAsked: v['locationAsked'] == true,
+    );
+    _current = settings;
+    if (settings.installId != id) _save(settings);
+    return settings;
+  }
+
+  @override
+  void write(BoardSettingsReadModel settings) {
+    if (settings == _current) return;
+    _current = settings;
+    _save(settings);
+  }
+
+  Map<String, Object?> _saved() => switch (_store?.read(_name)) {
+    final String text =>
+      (jsonDecode(text) as Map<Object?, Object?>).cast<String, Object?>(),
+    null => <String, Object?>{},
+  };
+
+  void _save(BoardSettingsReadModel s) => guardSyncOr<void>(
+    () => _store?.write(
+      _name,
+      jsonEncode(<String, Object?>{
+        'design': s.design.name,
+        'designTimes': s.timesDesign.name,
+        'designQuran': s.quranDesign.name,
+        'colors': s.colors.name,
+        'font': s.font.name,
+        'margin': s.margin.name,
+        'fajrMode': s.fajrMode.name,
+        'fajrRemote': s.fajrRemote.name,
+        'place': <String, Object>{
+          'id': s.place.diyanetId,
+          'district': s.place.district,
+          'province': s.place.province,
+        },
+        'language': s.language.name,
+        'quranReciter': s.quranReciter,
+        'quranPassage': s.quranPassage,
+        'quranSurah': s.quranSurah,
+        'quranAyah': s.quranAyah,
+        'installId': s.installId,
+        'locationAsked': s.locationAsked,
+      }),
+    ),
+    null,
+  );
+
+  static PlaceEntity? _place(Object? json) => switch (json) {
+    {
+      'id': final int id,
+      'district': final String district,
+      'province': final String province,
+    } =>
+      PlaceEntity(diyanetId: id, district: district, province: province),
+    _ => null,
+  };
+
+  static String _newId() {
+    final Random r = Random.secure();
+    return List<String>.generate(
+      _idBytes,
+      (_) => r.nextInt(_byteValues).toRadixString(_hex).padLeft(2, '0'),
+    ).join(CharConstants.empty);
+  }
+}

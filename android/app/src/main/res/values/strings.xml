@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App name under the icon, by the TV's system language (values-xx/strings.xml).
+         All other user-visible text lives in lib/l10n (sent to Android at startup). -->
+    <string name="app_name">Prayer Times</string>
+</resources>

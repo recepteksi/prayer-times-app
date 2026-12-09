@@ -1,0 +1,53 @@
+name: prayer_times_tv
+description: "A new Flutter project."
+publish_to: 'none'
+version: 1.9.3+29
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: any
+  material_ui: ^1.1.0
+  web: ^1.1.2
+  quran_sync:
+    path: ../quran_sync
+  flutter_bloc: ^9.1.2
+  get_it: ^9.3.0
+  injectable: ^3.0.0
+  either_dart: ^1.0.0
+  equatable: ^3.0.0
+  meta: any
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  injectable_generator: ^3.1.3
+  build_runner: ^2.16.1
+  bloc_test: ^10.0.1
+
+flutter:
+  generate: true
+  uses-material-design: true
+  assets:
+    - assets/data/
+    # Recitations (tool/quran/build_audio.py); the web build drops the audio files.
+    - assets/quran_audio/
+  # Board fonts the owner can pick in the menu (Roboto is Android's own / the
+  # web bundle). Variable fonts subset to Latin + Turkish; one weight axis
+  # covers every weight the designs use. Bundled, so they work offline and on
+  # the web (Flutter loads declared fonts on all platforms).
+  fonts:
+    - family: NotoSerif
+      fonts:
+        - asset: assets/fonts/NotoSerif.ttf
+    - family: Rubik
+      fonts:
+        - asset: assets/fonts/Rubik.ttf

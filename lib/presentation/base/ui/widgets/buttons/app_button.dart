@@ -1,0 +1,73 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:prayer_times_tv/core/constants/value_constants.dart';
+import 'package:prayer_times_tv/presentation/base/ui/values/app_button_size_enum.dart';
+import 'package:prayer_times_tv/presentation/base/ui/values/app_opacity.dart';
+import 'package:prayer_times_tv/presentation/base/ui/values/app_palette.dart';
+import 'package:prayer_times_tv/presentation/base/ui/widgets/text/app_text.dart';
+
+/// A row or cell of a menu, made for the remote: it turns the accent colour
+/// while focused (the cursor), and it is never disabled — a disabled button
+/// cannot hold the focus, so a press that cannot act now is ignored by its
+/// [onPressed] instead. [size] picks the menu, location or choice measures.
+class AppButton extends StatelessWidget {
+  const AppButton({
+    required this.label,
+    required this.onPressed,
+    super.key,
+    this.focusNode,
+    this.size = AppButtonSizeEnum.menu,
+    this.fontFamily,
+  });
+
+  final String label;
+  final VoidCallback onPressed;
+  final FocusNode? focusNode;
+  final AppButtonSizeEnum size;
+  final String? fontFamily;
+
+  @override
+  Widget build(BuildContext context) => TextButton(
+    focusNode: focusNode,
+    onPressed: onPressed,
+    style: ButtonStyle(
+      alignment: Alignment.centerLeft,
+      padding: WidgetStatePropertyAll<EdgeInsets>(
+        EdgeInsets.symmetric(
+          horizontal: size.paddingX,
+          vertical: size.paddingY,
+        ),
+      ),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      minimumSize: WidgetStatePropertyAll<Size>(
+        Size(ValueConstants.zeroDouble, size.minHeight),
+      ),
+      shape: WidgetStatePropertyAll<OutlinedBorder>(
+        RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(size.radius),
+        ),
+      ),
+      backgroundColor: WidgetStateProperty.resolveWith(
+        (Set<WidgetState> s) => s.contains(WidgetState.focused)
+            ? AppPalette.accent
+            : AppPalette.white.withValues(alpha: AppOpacity.fill),
+      ),
+      foregroundColor: WidgetStateProperty.resolveWith(
+        (Set<WidgetState> s) => s.contains(WidgetState.focused)
+            ? AppPalette.focusInk
+            : AppPalette.ink,
+      ),
+      textStyle: WidgetStatePropertyAll<TextStyle>(
+        TextStyle(
+          fontFamily: fontFamily,
+          fontSize: size.fontSize,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+    ),
+    child: AppText(
+      label,
+      maxLines: size == AppButtonSizeEnum.menu ? null : ValueConstants.one,
+      overflow: size == AppButtonSizeEnum.menu ? null : TextOverflow.ellipsis,
+    ),
+  );
+}
