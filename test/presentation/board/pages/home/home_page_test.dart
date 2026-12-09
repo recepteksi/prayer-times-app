@@ -82,8 +82,8 @@ void main() {
             : null;
       },
     );
-    final String fonts =
-        '${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/material_fonts';
+    const String fonts =
+        'web/fonts'; // the repo's own copy (CI has no Flutter font cache)
     await loadFont('Roboto', <String>[
       for (final String w in <String>[
         'Thin',

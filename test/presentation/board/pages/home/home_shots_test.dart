@@ -22,8 +22,8 @@ void main() {
   final String? out = Platform.environment['SHOTS_DIR'];
   testWidgets('screenshots', (WidgetTester tester) async {
     if (out == null) return;
-    final String fonts =
-        '${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/material_fonts';
+    const String fonts =
+        'web/fonts'; // the repo's own copy (CI has no Flutter font cache)
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       const MethodChannel('com.ryanheise.just_audio.methods'),
       (MethodCall call) async => <String, Object?>{},
