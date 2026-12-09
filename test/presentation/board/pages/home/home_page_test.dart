@@ -18,7 +18,6 @@ import 'package:prayer_times_tv/presentation/base/ui/values/l10n/quran_title_cop
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/use_board_language.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/menu/choice_picker.dart';
 import 'package:prayer_times_tv/presentation/prayer_times_app.dart';
-import 'package:quran_sync/quran_sync.dart' show initQuranSync;
 
 /// The board page on the TV's 1280×720 canvas: every design in every colour
 /// theme, language and font lays out without overflow; the menus fit; the
@@ -103,7 +102,6 @@ void main() {
     ]) {
       await loadFont(f.family, <String>['assets/fonts/${f.family}.ttf']);
     }
-    initQuranSync();
     await configureDependencies();
     await getIt<LoadTimesUseCase>()(now: DateTime.utc(2026, 11, 27, 10));
   });
