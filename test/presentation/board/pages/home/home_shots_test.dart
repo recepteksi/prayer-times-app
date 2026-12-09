@@ -11,7 +11,6 @@ import 'package:prayer_times_tv/domain/settings/enums/screen_design_enum.dart';
 import 'package:prayer_times_tv/domain/settings/interfaces/settings_repository_interface.dart';
 import 'package:prayer_times_tv/domain/settings/read_models/board_settings_read_model.dart';
 import 'package:prayer_times_tv/presentation/prayer_times_app.dart';
-import 'package:quran_sync/quran_sync.dart' show initQuranSync;
 
 /// Not a check: writes a PNG of every design and the menu to `SHOTS_DIR`
 /// (`SHOTS_PHONE=1`: a 430×932 phone, reported as a touch phone — not a TV —
@@ -22,8 +21,8 @@ void main() {
   final String? out = Platform.environment['SHOTS_DIR'];
   testWidgets('screenshots', (WidgetTester tester) async {
     if (out == null) return;
-    final String fonts =
-        '${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/material_fonts';
+    const String fonts =
+        'web/fonts'; // the repo's own copy (CI has no Flutter font cache)
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       const MethodChannel('com.ryanheise.just_audio.methods'),
       (MethodCall call) async => <String, Object?>{},
@@ -65,7 +64,6 @@ void main() {
                 .then(ByteData.sublistView),
           ))
           .load();
-      initQuranSync();
       await configureDependencies();
       await getIt<LoadTimesUseCase>()(now: DateTime.now());
     });
