@@ -21,8 +21,9 @@ import 'package:prayer_times_tv/presentation/base/ui/values/sky_palette.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/backdrop_of.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/board.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/design_layout.dart';
+import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/fitted_canvas.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/quran_board.dart';
-import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/sky_painter.dart';
+import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/sky_layer.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/menu/home_menu_items.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/menu/menu_panel.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/overlay/clock_warning.dart';
@@ -30,11 +31,8 @@ import 'package:prayer_times_tv/presentation/board/pages/home/widgets/overlay/co
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/overlay/corner_button.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/overlay/design_name_pill.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/overlay/footer_notice.dart';
-import 'package:prayer_times_tv/presentation/board/pages/home/widgets/phone/design_dots.dart';
+import 'package:prayer_times_tv/presentation/board/pages/home/widgets/phone/phone_layout.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/phone/phone_menu_sheet.dart';
-import 'package:prayer_times_tv/presentation/board/pages/home/widgets/phone/phone_player_bar.dart';
-import 'package:prayer_times_tv/presentation/board/pages/home/widgets/phone/phone_tab_bar.dart';
-import 'package:prayer_times_tv/presentation/board/pages/home/widgets/phone/phone_top_bar.dart';
 import 'package:quran_sync/quran_sync.dart';
 
 /// The board on its fixed 1280×720 canvas, scaled to the screen with tight
@@ -49,7 +47,9 @@ import 'package:quran_sync/quran_sync.dart';
 /// (▲ ▼ / channel ±), and texts in touch wording ([TouchWording]). Its
 /// menus and pickers are a bottom sheet at the screen's own size
 /// ([PhoneMenuSheet]): a tap outside or a swipe down closes it, ← and the
-/// phone's Back go one level up (`_parentOf`; at the top they close). TVs,
+/// phone's Back go one level up (`_parentOf`; at the top they close).
+/// Sideways, the system bars hide (`_syncSystemBars`; a swipe from the edge
+/// brings them back) so the board gets the whole screen. TVs,
 /// Macs and desktop/TV browsers keep the panel. A browser on a phone is
 /// touch too (the web reports `tv`, so it is checked apart).
 ///
@@ -75,8 +75,6 @@ class HomeBody extends StatefulWidget {
 class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
   static const int _maxMenuRows = 24;
   static const int _settingsColumns = 2;
-  static const Duration _skyFade = Duration(seconds: 2);
-  static const double _swipeSpeed = 250;
 
   final FocusNode _root = FocusNode();
   final List<FocusNode> _rows = List<FocusNode>.generate(
@@ -84,6 +82,7 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
     (_) => FocusNode(),
   );
   HomeMenuItems? _items;
+  bool _barsHidden = false;
 
   HomeCubit get _cubit => context.read<HomeCubit>();
 
@@ -320,13 +319,11 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
     );
   }
 
-  void _swipe(DragEndDetails d, HomeCubit cubit) {
-    final double v = d.primaryVelocity ?? ValueConstants.zeroDouble;
-    if (v.abs() < _swipeSpeed) return;
-    cubit.switchDesign(
-      v < ValueConstants.zeroDouble
-          ? ValueConstants.one
-          : ValueConstants.minusOne,
+  void _syncSystemBars({required bool hide}) {
+    if (hide == _barsHidden) return;
+    _barsHidden = hide;
+    SystemChrome.setEnabledSystemUIMode(
+      hide ? SystemUiMode.immersiveSticky : SystemUiMode.edgeToEdge,
     );
   }
 
@@ -369,41 +366,25 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
     final bool quranMode = s.design.isQuran;
     final bool quranScreen = quranMode && (q?.player.isActive ?? false);
     TouchWording.on = touch;
+    _syncSystemBars(hide: touch && !portrait);
     _items = menu == null ? null : HomeMenuItems(menu, cubit);
     final Size canvas = portrait
         ? const Size(AppSizes.portraitWidth, AppSizes.portraitHeight)
         : const Size(AppSizes.canvasWidth, AppSizes.canvasHeight);
-    final Widget fitted = FittedBox(
-      child: SizedBox(
-        width: canvas.width,
-        height: canvas.height,
+    final Widget skyLayer = SkyLayer(
+      palette: sky,
+      horizonY: backdrop.horizonY,
+      mosqueScale: backdrop.mosqueScale,
+      baseHeight: canvas.height,
+      fadeKey: (state.board.schedule.phase, backdrop, s.colors),
+    );
+    final Widget fitted = FittedCanvas(
+      base: canvas,
+      stretch: touch && !portrait,
+      child: SizedBox.expand(
         child: Stack(
           children: <Widget>[
-            Positioned.fill(
-              child: RepaintBoundary(
-                child: AnimatedSwitcher(
-                  duration: _skyFade,
-                  layoutBuilder: (Widget? current, List<Widget> previous) =>
-                      Stack(
-                        fit: StackFit.expand,
-                        children: <Widget>[...previous, ?current],
-                      ),
-                  child: CustomPaint(
-                    key: ValueKey<Object>((
-                      state.board.schedule.phase,
-                      backdrop,
-                      s.colors,
-                    )),
-                    size: canvas,
-                    painter: SkyPainter(
-                      palette: sky,
-                      horizonY: backdrop.horizonY,
-                      mosqueScale: backdrop.mosqueScale,
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            if (!touch) Positioned.fill(child: skyLayer),
             Positioned.fill(
               child: KeyedSubtree(
                 key: ValueKey<Object>(s.colors),
@@ -473,39 +454,15 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
             child: touch
                 ? Stack(
                     children: <Widget>[
+                      Positioned.fill(child: skyLayer),
                       SafeArea(
-                        child: Column(
-                          children: <Widget>[
-                            PhoneTopBar(
-                              onSettings: cubit.openMenu,
-                              onQuranMenu: quranMode
-                                  ? () => cubit.openMenu(quranMenu: true)
-                                  : null,
-                            ),
-                            Expanded(
-                              child: GestureDetector(
-                                behavior: HitTestBehavior.opaque,
-                                onHorizontalDragEnd: menu != null
-                                    ? null
-                                    : (DragEndDetails d) => _swipe(d, cubit),
-                                child: Center(child: fitted),
-                              ),
-                            ),
-                            DesignDots(
-                              design: s.design,
-                              onStep: cubit.switchDesign,
-                            ),
-                            if (quranScreen && q != null)
-                              PhonePlayerBar(cubit: cubit, player: q.player),
-                            if (q != null)
-                              PhoneTabBar(
-                                quranMode: quranMode,
-                                onSwitch: () {
-                                  if (menu != null) cubit.closeMenu();
-                                  cubit.switchMode();
-                                },
-                              ),
-                          ],
+                        child: PhoneLayout(
+                          cubit: cubit,
+                          board: fitted,
+                          design: s.design,
+                          menuOpen: menu != null,
+                          portrait: portrait,
+                          player: quranScreen ? q?.player : null,
                         ),
                       ),
                       if (menu != null)
