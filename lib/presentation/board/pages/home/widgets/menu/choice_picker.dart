@@ -6,15 +6,19 @@ import 'package:prayer_times_tv/presentation/base/ui/values/app_palette.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/app_sizes.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/app_spacing.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/strings.dart';
-import 'package:prayer_times_tv/presentation/base/ui/values/l10n/touch_wording.dart';
 import 'package:prayer_times_tv/presentation/base/ui/widgets/buttons/app_button.dart';
 import 'package:prayer_times_tv/presentation/base/ui/widgets/text/app_text.dart';
+import 'package:prayer_times_tv/presentation/board/pages/home/widgets/phone/phone_sheet_header.dart';
 
 /// A grid of choices in sections, inside the menu panel, for the remote:
 /// arrows move (by hand, like `PlacePicker`), OK picks, Back closes. Up and
 /// down keep the column inside a section and jump between sections.
 /// [sections] are (heading, labels); indexes run on across sections. A
 /// section without labels shows [emptyNote] under its heading.
+///
+/// With [touch] (phones and tablets) it is the body of the bottom sheet: a
+/// header with ← ([onClose], one level up) and ✕ ([onExit], the whole sheet),
+/// finger-sized cells, and a grid as tall as the sheet allows.
 class ChoicePicker extends StatefulWidget {
   const ChoicePicker({
     required this.title,
@@ -25,6 +29,8 @@ class ChoicePicker extends StatefulWidget {
     required this.onClose,
     super.key,
     this.columns = defaultColumns,
+    this.touch = false,
+    this.onExit,
   });
 
   static const int defaultColumns = 4;
@@ -36,6 +42,8 @@ class ChoicePicker extends StatefulWidget {
   final ValueChanged<int> onPicked;
   final VoidCallback onClose;
   final int columns;
+  final bool touch;
+  final VoidCallback? onExit;
 
   @override
   State<ChoicePicker> createState() => _ChoicePickerState();
@@ -138,6 +146,77 @@ class _ChoicePickerState extends State<ChoicePicker> {
 
   @override
   Widget build(BuildContext context) {
+    final Widget grid = SingleChildScrollView(
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final cell =
+              (box.maxWidth - _gap * (widget.columns - ValueConstants.one)) /
+              widget.columns;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (s, (heading, labels)) in widget.sections.indexed) ...[
+                Padding(
+                  padding: const EdgeInsets.only(
+                    top: _headingTop,
+                    bottom: AppSpacing.s,
+                  ),
+                  child: AppText(
+                    heading,
+                    style: TextStyle(
+                      color: AppPalette.accent,
+                      fontSize: AppSizes.textBody,
+                      letterSpacing: _headingSpacing,
+                    ),
+                  ),
+                ),
+                if (labels.isEmpty && widget.emptyNote != null)
+                  AppText(
+                    widget.emptyNote!,
+                    style: const TextStyle(
+                      color: AppPalette.muted,
+                      fontSize: AppSizes.textBody,
+                    ),
+                  ),
+                Wrap(
+                  spacing: _gap,
+                  runSpacing: _gap,
+                  children: [
+                    for (final (j, label) in labels.indexed)
+                      SizedBox(
+                        width: cell,
+                        child: AppButton(
+                          label: label,
+                          focusNode: _nodes[_sectionStart[s] + j],
+                          onPressed: () =>
+                              widget.onPicked(_sectionStart[s] + j),
+                          size: widget.touch
+                              ? AppButtonSizeEnum.touch
+                              : AppButtonSizeEnum.choice,
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ],
+          );
+        },
+      ),
+    );
+    if (widget.touch) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          PhoneSheetHeader(
+            title: widget.title,
+            onBack: widget.onClose,
+            onClose: widget.onExit ?? widget.onClose,
+          ),
+          Flexible(child: grid),
+        ],
+      );
+    }
     return Focus(
       onKeyEvent: _onKey,
       child: Column(
@@ -154,73 +233,14 @@ class _ChoicePickerState extends State<ChoicePicker> {
           ),
           const SizedBox(height: AppSpacing.xs),
           AppText(
-            TouchWording.on ? strings.pickerHintTouch : strings.pickerHint,
+            strings.pickerHint,
             style: const TextStyle(
               color: AppPalette.muted,
               fontSize: AppSizes.textSmall,
             ),
           ),
           const SizedBox(height: AppSpacing.l),
-          SizedBox(
-            height: AppSizes.pickerHeight,
-            child: SingleChildScrollView(
-              child: LayoutBuilder(
-                builder: (context, box) {
-                  final cell =
-                      (box.maxWidth -
-                          _gap * (widget.columns - ValueConstants.one)) /
-                      widget.columns;
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (final (s, (heading, labels))
-                          in widget.sections.indexed) ...[
-                        Padding(
-                          padding: const EdgeInsets.only(
-                            top: _headingTop,
-                            bottom: AppSpacing.s,
-                          ),
-                          child: AppText(
-                            heading,
-                            style: TextStyle(
-                              color: AppPalette.accent,
-                              fontSize: AppSizes.textBody,
-                              letterSpacing: _headingSpacing,
-                            ),
-                          ),
-                        ),
-                        if (labels.isEmpty && widget.emptyNote != null)
-                          AppText(
-                            widget.emptyNote!,
-                            style: const TextStyle(
-                              color: AppPalette.muted,
-                              fontSize: AppSizes.textBody,
-                            ),
-                          ),
-                        Wrap(
-                          spacing: _gap,
-                          runSpacing: _gap,
-                          children: [
-                            for (final (j, label) in labels.indexed)
-                              SizedBox(
-                                width: cell,
-                                child: AppButton(
-                                  label: label,
-                                  focusNode: _nodes[_sectionStart[s] + j],
-                                  onPressed: () =>
-                                      widget.onPicked(_sectionStart[s] + j),
-                                  size: AppButtonSizeEnum.choice,
-                                ),
-                              ),
-                          ],
-                        ),
-                      ],
-                    ],
-                  );
-                },
-              ),
-            ),
-          ),
+          SizedBox(height: AppSizes.pickerHeight, child: grid),
         ],
       ),
     );

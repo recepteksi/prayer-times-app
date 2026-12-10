@@ -670,9 +670,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'New version available · allow installing in Settings';
 
   @override
-  String get pickerHintTouch => 'Tap to choose, Back to return.';
-
-  @override
   String get quranNoAudioTouch =>
       'No sound for this part: connect to the internet or download the voice (Quran menu → Voices)';
 

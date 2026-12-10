@@ -14,7 +14,8 @@ import 'package:prayer_times_tv/presentation/prayer_times_app.dart';
 
 /// Not a check: writes a PNG of every design and the menu to `SHOTS_DIR`
 /// (`SHOTS_PHONE=1`: a 430×932 phone, reported as a touch phone — not a TV —
-/// so the phone layout shows, plus the settings opened by its icon) for a
+/// so the phone layout shows, plus the settings sheet opened by its icon,
+/// the place picker in it, and the board after a tap outside) for a
 /// visual review.
 /// `SHOTS_DIR=/some/dir flutter test test/presentation/board/pages/home/home_shots_test.dart`
 void main() {
@@ -104,6 +105,17 @@ void main() {
     }
     await tester.pump(const Duration(seconds: 1));
     await shot('10_menu');
+    if (phone) {
+      await tester.tap(find.textContaining('Konum: '));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      await shot('11_place');
+      await tester.tapAt(const Offset(215, 20));
+      await tester.pump(const Duration(seconds: 1));
+      await shot('12_closed_by_outside_tap');
+    }
     await tester.pumpWidget(const SizedBox());
   });
 }

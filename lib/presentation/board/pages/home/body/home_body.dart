@@ -31,6 +31,7 @@ import 'package:prayer_times_tv/presentation/board/pages/home/widgets/overlay/co
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/overlay/design_name_pill.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/overlay/footer_notice.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/phone/design_dots.dart';
+import 'package:prayer_times_tv/presentation/board/pages/home/widgets/phone/phone_menu_sheet.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/phone/phone_player_bar.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/phone/phone_tab_bar.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/phone/phone_top_bar.dart';
@@ -41,11 +42,16 @@ import 'package:quran_sync/quran_sync.dart';
 /// TV down), inside the chosen margin; the overlays on top; and the remote.
 /// On a phone or tablet (not a TV) it is an ordinary mobile app: the board
 /// sits between the system bars instead of the margin, and Back (menu
-/// closed) leaves the app. Used by touch (not a Mac or a browser), the
+/// closed) leaves the app. Used by touch (also a phone browser), the
 /// remote's keys become what mobile apps use: settings and Quran-menu icons
 /// at the top (OK), swiping the board with dots below (◂ ▸), a ⏮ ⏯ ⏭ bar on
 /// the Kur'an tab (▲ / media keys), "Vakitler" and "Kur'an" bottom tabs
-/// (▲ ▼ / channel ±), and texts in touch wording ([TouchWording]).
+/// (▲ ▼ / channel ±), and texts in touch wording ([TouchWording]). Its
+/// menus and pickers are a bottom sheet at the screen's own size
+/// ([PhoneMenuSheet]): a tap outside or a swipe down closes it, ← and the
+/// phone's Back go one level up (`_parentOf`; at the top they close). TVs,
+/// Macs and desktop/TV browsers keep the panel. A browser on a phone is
+/// touch too (the web reports `tv`, so it is checked apart).
 ///
 /// Keys: OK opens the settings (on a Quran design, the Quran menu); ◂ ▸ the
 /// design; ▲ ▼ on a times screen, or channel ± anywhere, the other mode; on a
@@ -123,7 +129,7 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
       _root.requestFocus();
       return;
     }
-    if (_isPicker(now)) return;
+    if (_isPicker(now) || TouchWording.on) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final HomeMenuItems? items = _items;
       final int row = switch ((was, now)) {
@@ -208,6 +214,24 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
     BoardMenuEnum.readers ||
     BoardMenuEnum.voices => false,
   };
+
+  BoardMenuEnum? _parentOf(BoardMenuEnum menu) => switch (menu) {
+    BoardMenuEnum.place => BoardMenuEnum.settings,
+    BoardMenuEnum.ayah => BoardMenuEnum.reading,
+    BoardMenuEnum.reading ||
+    BoardMenuEnum.readers ||
+    BoardMenuEnum.voices => BoardMenuEnum.quran,
+    BoardMenuEnum.settings || BoardMenuEnum.quran => null,
+  };
+
+  void _back(BoardMenuEnum menu) {
+    final BoardMenuEnum? parent = _parentOf(menu);
+    if (parent == null) {
+      _cubit.closeMenu();
+    } else {
+      _cubit.showMenu(parent);
+    }
+  }
 
   KeyEventResult _menuKey(HomeMenuState state, LogicalKeyboardKey k) {
     if (_isPicker(state.menu)) {
@@ -316,6 +340,7 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
     final SkyPalette sky = SkyPalette.of(state.board.schedule.phase);
     final ({double horizonY, double mosqueScale}) backdrop = backdropOf(
       s.design,
+      portrait: _portrait,
     );
     final Board board = Board(
       now: cubit.clock.value,
@@ -338,13 +363,13 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
             ),
     );
     final HomeMenuState? menu = state is HomeMenuState ? state : null;
-    _items = menu == null ? null : HomeMenuItems(menu, cubit);
     final bool portrait = _portrait;
     final bool mobile = !cubit.isWeb && !state.board.device.tv;
-    final bool touch = mobile && !cubit.usesPointer;
+    final bool touch = (mobile || cubit.isWeb) && !cubit.usesPointer;
     final bool quranMode = s.design.isQuran;
     final bool quranScreen = quranMode && (q?.player.isActive ?? false);
     TouchWording.on = touch;
+    _items = menu == null ? null : HomeMenuItems(menu, cubit);
     final Size canvas = portrait
         ? const Size(AppSizes.portraitWidth, AppSizes.portraitHeight)
         : const Size(AppSizes.canvasWidth, AppSizes.canvasHeight);
@@ -372,10 +397,8 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
                     size: canvas,
                     painter: SkyPainter(
                       palette: sky,
-                      horizonY: portrait ? canvas.height : backdrop.horizonY,
-                      mosqueScale: portrait
-                          ? ValueConstants.zeroDouble
-                          : backdrop.mosqueScale,
+                      horizonY: backdrop.horizonY,
+                      mosqueScale: backdrop.mosqueScale,
                     ),
                   ),
                 ),
@@ -407,7 +430,7 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
                 menu == null &&
                 cubit.usesPointer)
               CornerButton(onTap: cubit.showControls),
-            if (menu != null)
+            if (menu != null && !touch)
               MenuPanel(
                 state: menu,
                 cubit: cubit,
@@ -423,7 +446,12 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
     return PopScope(
       canPop: mobile && menu == null,
       onPopInvokedWithResult: (_, _) {
-        if (menu != null) cubit.closeMenu();
+        if (menu == null) return;
+        if (touch) {
+          _back(menu.menu);
+        } else {
+          cubit.closeMenu();
+        }
       },
       child: Listener(
         onPointerDown: (_) {
@@ -443,40 +471,55 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
               decoration: TextDecoration.none,
             ),
             child: touch
-                ? SafeArea(
-                    child: Column(
-                      children: <Widget>[
-                        PhoneTopBar(
-                          onSettings: cubit.openMenu,
-                          onQuranMenu: quranMode
-                              ? () => cubit.openMenu(quranMenu: true)
-                              : null,
+                ? Stack(
+                    children: <Widget>[
+                      SafeArea(
+                        child: Column(
+                          children: <Widget>[
+                            PhoneTopBar(
+                              onSettings: cubit.openMenu,
+                              onQuranMenu: quranMode
+                                  ? () => cubit.openMenu(quranMenu: true)
+                                  : null,
+                            ),
+                            Expanded(
+                              child: GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onHorizontalDragEnd: menu != null
+                                    ? null
+                                    : (DragEndDetails d) => _swipe(d, cubit),
+                                child: Center(child: fitted),
+                              ),
+                            ),
+                            DesignDots(
+                              design: s.design,
+                              onStep: cubit.switchDesign,
+                            ),
+                            if (quranScreen && q != null)
+                              PhonePlayerBar(cubit: cubit, player: q.player),
+                            if (q != null)
+                              PhoneTabBar(
+                                quranMode: quranMode,
+                                onSwitch: () {
+                                  if (menu != null) cubit.closeMenu();
+                                  cubit.switchMode();
+                                },
+                              ),
+                          ],
                         ),
-                        Expanded(
-                          child: GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onHorizontalDragEnd: menu != null
+                      ),
+                      if (menu != null)
+                        Positioned.fill(
+                          child: PhoneMenuSheet(
+                            state: menu,
+                            cubit: cubit,
+                            items: _items!,
+                            onBack: _parentOf(menu.menu) == null
                                 ? null
-                                : (DragEndDetails d) => _swipe(d, cubit),
-                            child: Center(child: fitted),
+                                : () => _back(menu.menu),
                           ),
                         ),
-                        DesignDots(
-                          design: s.design,
-                          onStep: cubit.switchDesign,
-                        ),
-                        if (quranScreen && q != null)
-                          PhonePlayerBar(cubit: cubit, player: q.player),
-                        if (q != null)
-                          PhoneTabBar(
-                            quranMode: quranMode,
-                            onSwitch: () {
-                              if (menu != null) cubit.closeMenu();
-                              cubit.switchMode();
-                            },
-                          ),
-                      ],
-                    ),
+                    ],
                   )
                 : SizedBox.expand(
                     child: LayoutBuilder(

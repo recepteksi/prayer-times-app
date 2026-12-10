@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,7 +17,11 @@ import 'package:prayer_times_tv/domain/settings/interfaces/settings_repository_i
 import 'package:prayer_times_tv/domain/settings/read_models/board_settings_read_model.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/quran_title_copy.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/use_board_language.dart';
+import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/day_column.dart';
+import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/prayer_grid.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/menu/choice_picker.dart';
+import 'package:prayer_times_tv/presentation/board/pages/home/widgets/menu/menu_panel.dart';
+import 'package:prayer_times_tv/presentation/board/pages/home/widgets/phone/phone_menu_sheet.dart';
 import 'package:prayer_times_tv/presentation/prayer_times_app.dart';
 
 /// The board page on the TV's 1280×720 canvas: every design in every colour
@@ -109,6 +114,18 @@ void main() {
   SettingsRepositoryInterface settings() =>
       getIt<SettingsRepositoryInterface>();
 
+  // Tests have no audio backend: the board must work on without sound, and
+  // the package logs that once per reading. Only that expected line is
+  // silenced, for the length of one test; every other message still prints.
+  void quietAudio() {
+    final DebugPrintCallback print = debugPrint;
+    debugPrint = (String? message, {int? wrapWidth}) {
+      if (message?.startsWith('quran_sync: audio failed') ?? false) return;
+      print(message, wrapWidth: wrapWidth);
+    };
+    addTearDown(() => debugPrint = print);
+  }
+
   Future<void> pumpBoard(WidgetTester tester, BoardSettingsReadModel s) async {
     await tester.pumpWidget(const SizedBox());
     await tester.runAsync(
@@ -130,6 +147,7 @@ void main() {
   testWidgets('every design × theme × language × font renders, menus fit', (
     WidgetTester tester,
   ) async {
+    quietAudio();
     tester.view.physicalSize = const Size(1280, 720);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -372,6 +390,7 @@ void main() {
   testWidgets('on an upright phone screen every design and menu fits', (
     WidgetTester tester,
   ) async {
+    quietAudio();
     tester.view.physicalSize = const Size(720, 1280);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -413,6 +432,64 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(tester.takeException(), isNull, reason: 'reading picker fits');
     await tester.runAsync(quran.stop);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a touch phone: own upright designs, menus as a bottom sheet', (
+    WidgetTester tester,
+  ) async {
+    quietAudio();
+    tv = false;
+    addTearDown(() => tv = true);
+    tester.view.physicalSize = const Size(860, 1864);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    final QuranSessionInterface quran = getIt<QuranSessionInterface>();
+    for (final ScreenDesignEnum design in ScreenDesignEnum.values) {
+      await pumpBoard(tester, defaults.withDesign(design));
+      await tester.pump(const Duration(seconds: 2));
+      expect(tester.takeException(), isNull, reason: '$design upright');
+    }
+    await tester.runAsync(quran.stop);
+    await pumpBoard(tester, defaults.withDesign(ScreenDesignEnum.classic));
+    expect(find.byType(PrayerGrid), findsOneWidget, reason: 'Klasik: tiles');
+    await pumpBoard(tester, defaults.withDesign(ScreenDesignEnum.timeline));
+    expect(find.byType(DayColumn), findsOneWidget, reason: 'upright day');
+
+    await pumpBoard(tester, defaults);
+    await tester.tap(find.byTooltip('Ayarlar'));
+    await tester.pump(const Duration(seconds: 1));
+    expect(tester.takeException(), isNull);
+    expect(find.byType(PhoneMenuSheet), findsOneWidget);
+    expect(find.byType(MenuPanel), findsNothing, reason: 'TV panel only');
+    expect(find.text('Kapat'), findsNothing, reason: 'the ✕ closes');
+    final Finder row = find.textContaining('Renk teması');
+    expect(
+      tester
+          .getSize(find.ancestor(of: row, matching: find.byType(TextButton)))
+          .height,
+      greaterThanOrEqualTo(48),
+      reason: 'rows are finger-sized at the screen scale',
+    );
+    await tester.tap(find.textContaining('Konum: Pendik'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    expect(tester.takeException(), isNull, reason: 'place picker fits');
+    expect(find.text('Konum: il seçin'), findsOneWidget);
+    await tester.tap(find.byTooltip('Geri'));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.textContaining('Renk teması'), findsOneWidget, reason: '← up');
+
+    await tester.tapAt(const Offset(215, 20));
+    await tester.pump(const Duration(seconds: 1));
+    expect(
+      find.byType(PhoneMenuSheet),
+      findsNothing,
+      reason: 'a tap outside the sheet closes it',
+    );
     await tester.pumpWidget(const SizedBox());
   });
 }

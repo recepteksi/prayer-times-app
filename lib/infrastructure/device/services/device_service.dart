@@ -14,8 +14,10 @@ import 'package:prayer_times_tv/infrastructure/platform/platform_channel.dart';
 /// The Android side over the method channel (MainActivity.kt), or the browser.
 ///
 /// A TV that does not answer is taken as the defaults and "online": the board
-/// must never wait on it. Computers and browsers ([usesPointer]) have a mouse,
-/// so they get the corner button and the control bar at start.
+/// must never wait on it. Computers and desktop/TV browsers ([usesPointer])
+/// have a mouse, so they get the corner button and the control bar at start;
+/// a browser on a phone or tablet is used by touch (Flutter web reads the OS
+/// from the user agent), so it gets the phone layout.
 @LazySingleton(as: DeviceInterface)
 class DeviceService extends BaseService implements DeviceInterface {
   DeviceService(this._channel);
@@ -27,10 +29,14 @@ class DeviceService extends BaseService implements DeviceInterface {
 
   @override
   bool get usesPointer =>
-      kIsWeb ||
+      (kIsWeb && !_phoneBrowser) ||
       defaultTargetPlatform == TargetPlatform.macOS ||
       defaultTargetPlatform == TargetPlatform.windows ||
       defaultTargetPlatform == TargetPlatform.linux;
+
+  bool get _phoneBrowser =>
+      defaultTargetPlatform == TargetPlatform.android ||
+      defaultTargetPlatform == TargetPlatform.iOS;
 
   @override
   bool get fullScreen => kIsWeb && BrowserBridge.fullScreen();
