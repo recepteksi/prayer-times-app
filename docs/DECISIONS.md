@@ -247,3 +247,13 @@ different views".** On touch only:
 `home_page_test.dart` "a touch phone…" checks the upright designs, 48 dp rows, ← and the outside
 tap; `SHOTS_PHONE=1` shots add the place picker and the board after an outside tap.
 `SHOTS_PHONE=1` in home_shots_test renders the touch layout (mocked as a phone, 430×932 @2x).
+
+## Release on merge into main (2026-12-10)
+Owner: "I want a new release when I merge to main" — modelled on Recipely's CI. `release.yml`
+reuses `ci.yml` as its gate, derives the version from conventional commits since the last `v*`
+tag (build number = last + 1, stored in the annotated tag, so pubspec.yaml is not rewritten by a
+bot commit on a protected branch), and ships per target behind repository variables
+(`RELEASE_DRIVE/PLAY/APPLE/WEB`), so a target without its secrets is skipped instead of failing.
+Apple uses cloud-managed signing with an App Store Connect API key (no certificates in GitHub);
+submitting for review stays manual. The release scripts are bash (Linux runners and the Mac).
+Details: `docs/RELEASING.md`.
