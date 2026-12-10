@@ -551,7 +551,6 @@
   "locationFailed": "Konum alınamadı. İl ve ilçeyi menüden seçebilirsiniz.",
   "locationOutside": "Konumunuza yakın bir Diyanet ilçesi yok. İl ve ilçeyi menüden seçin.",
   "updatePermissionNoticeTouch": "Yeni sürüm var · yükleme izni için Ayarlar",
-  "pickerHintTouch": "Dokunarak seçin, Geri ile dönün.",
   "quranNoAudioTouch": "Bu bölümün sesi yok: internete bağlanın ya da sesi indirin (Kur'an menüsü → Sesler)",
   "quranTapForSoundTouch": "Sesi başlatmak için ekrana dokunun",
   "quranPauseTouch": "Kur'an: duraklat",

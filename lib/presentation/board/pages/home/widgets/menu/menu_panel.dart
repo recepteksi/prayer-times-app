@@ -1,24 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:prayer_times_tv/application/board/cubit/home/home_cubit.dart';
-import 'package:prayer_times_tv/core/constants/char_constants.dart';
 import 'package:prayer_times_tv/core/constants/value_constants.dart';
 import 'package:prayer_times_tv/domain/board/enums/board_menu_enum.dart';
-import 'package:prayer_times_tv/domain/quran/interfaces/quran_session_interface.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/app_opacity.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/app_palette.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/app_radii.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/app_sizes.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/app_spacing.dart';
-import 'package:prayer_times_tv/presentation/base/ui/values/l10n/board_message_copy.dart';
-import 'package:prayer_times_tv/presentation/base/ui/values/l10n/date_copy.dart';
-import 'package:prayer_times_tv/presentation/base/ui/values/l10n/quran_title_copy.dart';
-import 'package:prayer_times_tv/presentation/base/ui/values/l10n/strings.dart';
 import 'package:prayer_times_tv/presentation/base/ui/widgets/buttons/app_button.dart';
 import 'package:prayer_times_tv/presentation/base/ui/widgets/text/app_text.dart';
-import 'package:prayer_times_tv/presentation/board/pages/home/widgets/menu/choice_picker.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/menu/home_menu_items.dart';
-import 'package:prayer_times_tv/presentation/board/pages/home/widgets/menu/place_picker.dart';
-import 'package:quran_sync/quran_sync.dart';
+import 'package:prayer_times_tv/presentation/board/pages/home/widgets/menu/menu_info.dart';
+import 'package:prayer_times_tv/presentation/board/pages/home/widgets/menu/menu_picker.dart';
 
 /// The panel over the darkened board: a picker (location, reading, first
 /// ayah), or a menu — its title, a line about the data, the version or what
@@ -37,9 +30,6 @@ class MenuPanel extends StatelessWidget {
     super.key,
   });
 
-  static const int _ayahColumns = 12;
-  static const int _portraitAyahColumns = 6;
-  static const int _portraitReadingColumns = 2;
   static const double _rowGap = 5;
   static const String _uiFont = 'Roboto';
 
@@ -91,68 +81,8 @@ class MenuPanel extends StatelessWidget {
   );
 
   Widget _content() {
-    final QuranSessionInterface? q = cubit.quran;
-    final int? surah = state.ayahSurah;
-    if (state.menu == BoardMenuEnum.ayah && q != null && surah != null) {
-      return ChoicePicker(
-        key: ValueKey<String>('ayahs$surah'),
-        title: strings.quranChooseAyah(q.surahName(surah)),
-        sections: <(String, List<String>)>[
-          (
-            strings.quranAyahs,
-            <String>[
-              for (
-                int a = ValueConstants.one;
-                a <= q.text.surah(surah).ayahCount;
-                a++
-              )
-                '$a',
-            ],
-          ),
-        ],
-        columns: portrait ? _portraitAyahColumns : _ayahColumns,
-        initial: ValueConstants.zero,
-        onPicked: (int a) => cubit.pickAyah(surah, a + ValueConstants.one),
-        onClose: () => cubit.showMenu(BoardMenuEnum.reading),
-      );
-    }
-    if (state.menu == BoardMenuEnum.reading && q != null) {
-      return ChoicePicker(
-        key: const ValueKey<String>('reading'),
-        title: strings.quranChoose,
-        sections: <(String, List<String>)>[
-          (
-            strings.quranPassages,
-            <String>[for (final Passage p in q.passages) q.passageLabel(p)],
-          ),
-          (
-            strings.quranSurahs,
-            <String>[
-              for (final SurahInfo s in q.text.surahs)
-                '${s.number}. ${s.name(q.lang)}',
-            ],
-          ),
-        ],
-        columns: portrait
-            ? _portraitReadingColumns
-            : ChoicePicker.defaultColumns,
-        emptyNote: strings.quranNoPassages(
-          q.reciter?.name(q.lang) ?? CharConstants.empty,
-        ),
-        initial: q.pickerIndex,
-        onPicked: cubit.pickReading,
-        onClose: () => cubit.showMenu(BoardMenuEnum.quran),
-      );
-    }
-    if (state.menu == BoardMenuEnum.place) {
-      return PlacePicker(
-        provinces: cubit.provinces,
-        districts: cubit.districts,
-        current: state.board.place,
-        onPicked: cubit.changePlace,
-        onClose: () => cubit.showMenu(BoardMenuEnum.settings),
-      );
-    }
+    final Widget? picker = MenuPicker.of(state, cubit, portrait: portrait);
+    if (picker != null) return picker;
     final int perColumn =
         (items.rows.length + columns - ValueConstants.one) ~/ columns;
     return Column(
@@ -160,12 +90,7 @@ class MenuPanel extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         AppText(
-          switch (state.menu) {
-            BoardMenuEnum.readers => strings.quranReadersTitle,
-            BoardMenuEnum.voices => strings.quranVoicesTitle,
-            BoardMenuEnum.quran => strings.quranMenuTitle,
-            _ => strings.settings,
-          },
+          MenuInfo.titleOf(state.menu),
           style: const TextStyle(
             color: AppPalette.ink,
             fontSize: AppSizes.textTitle,
@@ -173,17 +98,7 @@ class MenuPanel extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.s),
-        ..._lines(q),
-        if (state.message case final m?) ...<Widget>[
-          const SizedBox(height: AppSpacing.xs),
-          AppText(
-            boardMessageCopy(m),
-            style: TextStyle(
-              color: AppPalette.accent,
-              fontSize: AppSizes.textBody,
-            ),
-          ),
-        ],
+        MenuInfo(state: state, quran: cubit.quran),
         const SizedBox(height: AppSpacing.xxxl),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -219,47 +134,5 @@ class MenuPanel extends StatelessWidget {
         ),
       ],
     );
-  }
-
-  List<Widget> _lines(QuranSessionInterface? q) {
-    const TextStyle first = TextStyle(
-      color: AppPalette.muted,
-      fontSize: AppSizes.textBody,
-    );
-    final TextStyle second = TextStyle(
-      color: AppPalette.muted.withValues(alpha: AppOpacity.credit),
-      fontSize: AppSizes.textSmall,
-    );
-    final String reciter =
-        q?.playingReciter?.name(q.lang) ?? CharConstants.empty;
-    return switch (state.menu) {
-      BoardMenuEnum.voices when q != null => <Widget>[
-        AppText(strings.voicesHint(reciter), style: first),
-      ],
-      BoardMenuEnum.quran || BoardMenuEnum.readers when q != null => <Widget>[
-        AppText(
-          <String>[
-            quranTitleCopy(q.titleOf(q.player.rangeIndex.value)),
-            reciter,
-          ].where((String t) => t.isNotEmpty).join('  ·  '),
-          style: first,
-        ),
-        const SizedBox(height: AppSpacing.xxs),
-        AppText(strings.quranCredit, style: second),
-      ],
-      _ => <Widget>[
-        AppText(switch (state.board.lastOfficialDate) {
-          final DateTime last => strings.officialDataUntil(DateCopy.long(last)),
-          null => strings.noOfficialData,
-        }, style: first),
-        const SizedBox(height: AppSpacing.xxs),
-        AppText(
-          state.board.device.version.isEmpty
-              ? strings.source
-              : '${strings.source}  ·  ${strings.appVersion(state.board.device.version)}',
-          style: second,
-        ),
-      ],
-    };
   }
 }

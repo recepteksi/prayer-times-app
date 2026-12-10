@@ -22,7 +22,7 @@ List<Widget> designLayout(
   bool portrait = false,
 }) => portrait
     ? design.isQuran
-          ? portraitQuranLayout(b)
+          ? portraitQuranLayout(design, b)
           : portraitTimesLayout(design, b)
     : switch (design) {
         ScreenDesignEnum.classic => classicLayout(b),

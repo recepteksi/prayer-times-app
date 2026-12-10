@@ -11,9 +11,9 @@ import 'package:prayer_times_tv/presentation/base/ui/values/app_palette.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/app_sizes.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/app_spacing.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/strings.dart';
-import 'package:prayer_times_tv/presentation/base/ui/values/l10n/touch_wording.dart';
 import 'package:prayer_times_tv/presentation/base/ui/widgets/buttons/app_button.dart';
 import 'package:prayer_times_tv/presentation/base/ui/widgets/text/app_text.dart';
+import 'package:prayer_times_tv/presentation/board/pages/home/widgets/phone/phone_sheet_header.dart';
 
 /// Province → district chooser inside the settings panel. The remote's keys
 /// are handled here — the grid moves by hand, because the TV lost the focus
@@ -21,6 +21,11 @@ import 'package:prayer_times_tv/presentation/base/ui/widgets/text/app_text.dart'
 /// provinces, then closes. [provinces] and [districts] load the lists (the
 /// live Diyanet list, or the bundled one offline); [current] is focused
 /// first.
+///
+/// With [touch] (phones and tablets) it is the body of the bottom sheet: a
+/// header with ← (districts → provinces → [onClose]) and ✕ ([onExit], the
+/// whole sheet), two columns of finger-sized cells, as tall as the sheet
+/// allows.
 class PlacePicker extends StatefulWidget {
   const PlacePicker({
     required this.provinces,
@@ -29,6 +34,8 @@ class PlacePicker extends StatefulWidget {
     required this.onPicked,
     required this.onClose,
     super.key,
+    this.touch = false,
+    this.onExit,
   });
 
   final Future<Either<Failure, List<ProvinceEntity>>> Function() provinces;
@@ -37,6 +44,8 @@ class PlacePicker extends StatefulWidget {
   final PlaceEntity current;
   final ValueChanged<PlaceEntity> onPicked;
   final VoidCallback onClose;
+  final bool touch;
+  final VoidCallback? onExit;
 
   @override
   State<PlacePicker> createState() => _PlacePickerState();
@@ -44,6 +53,8 @@ class PlacePicker extends StatefulWidget {
 
 class _PlacePickerState extends State<PlacePicker> {
   static const int _columns = 3;
+  static const int _touchColumns = 2;
+  static const double _touchLoadingHeight = 120;
   static const double _gridHeight = 470;
   static const double _cellWidth = 172;
   static const double _centre = .5;
@@ -129,17 +140,21 @@ class _PlacePickerState extends State<PlacePicker> {
     }
   }
 
+  void _back() {
+    if (_province != null) {
+      _showProvinces();
+    } else {
+      widget.onClose();
+    }
+  }
+
   KeyEventResult _onKey(FocusNode _, KeyEvent e) {
     if (e is! KeyDownEvent && e is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
     final LogicalKeyboardKey k = e.logicalKey;
     if (k == LogicalKeyboardKey.goBack || k == LogicalKeyboardKey.escape) {
-      if (_province != null) {
-        _showProvinces();
-      } else {
-        widget.onClose();
-      }
+      _back();
       return KeyEventResult.handled;
     }
     final int step = switch (k) {
@@ -180,6 +195,62 @@ class _PlacePickerState extends State<PlacePicker> {
     final bool loading = province == null
         ? _provinces == null
         : _districts == null;
+    final String title = province == null
+        ? strings.chooseProvince
+        : strings.chooseDistrict(PlaceRules.title(province.name));
+    final Widget wait = Center(
+      child: AppText(
+        strings.loadingList,
+        style: const TextStyle(
+          color: AppPalette.muted,
+          fontSize: AppSizes.textButton,
+        ),
+      ),
+    );
+    final Widget grid = SingleChildScrollView(
+      controller: _scroll,
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints box) => Wrap(
+          spacing: AppSpacing.s,
+          runSpacing: AppSpacing.s,
+          children: <Widget>[
+            for (final (int i, (String label, VoidCallback action))
+                in items.indexed)
+              SizedBox(
+                width: widget.touch
+                    ? (box.maxWidth - AppSpacing.s) / _touchColumns
+                    : _cellWidth,
+                child: AppButton(
+                  label: label,
+                  focusNode: _nodes[i],
+                  onPressed: action,
+                  size: widget.touch
+                      ? AppButtonSizeEnum.touch
+                      : AppButtonSizeEnum.place,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (widget.touch) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          PhoneSheetHeader(
+            title: title,
+            onBack: _back,
+            onClose: widget.onExit ?? widget.onClose,
+          ),
+          const SizedBox(height: AppSpacing.s),
+          if (loading)
+            SizedBox(height: _touchLoadingHeight, child: wait)
+          else
+            Flexible(child: grid),
+        ],
+      );
+    }
     return Focus(
       onKeyEvent: _onKey,
       child: Column(
@@ -187,9 +258,7 @@ class _PlacePickerState extends State<PlacePicker> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           AppText(
-            province == null
-                ? strings.chooseProvince
-                : strings.chooseDistrict(PlaceRules.title(province.name)),
+            title,
             style: const TextStyle(
               color: AppPalette.ink,
               fontSize: AppSizes.textPickerTitle,
@@ -198,46 +267,14 @@ class _PlacePickerState extends State<PlacePicker> {
           ),
           const SizedBox(height: AppSpacing.xs),
           AppText(
-            TouchWording.on ? strings.pickerHintTouch : strings.pickerHint,
+            strings.pickerHint,
             style: const TextStyle(
               color: AppPalette.muted,
               fontSize: AppSizes.textSmall,
             ),
           ),
           const SizedBox(height: AppSpacing.xxl),
-          SizedBox(
-            height: _gridHeight,
-            child: loading
-                ? Center(
-                    child: AppText(
-                      strings.loadingList,
-                      style: const TextStyle(
-                        color: AppPalette.muted,
-                        fontSize: AppSizes.textButton,
-                      ),
-                    ),
-                  )
-                : SingleChildScrollView(
-                    controller: _scroll,
-                    child: Wrap(
-                      spacing: AppSpacing.s,
-                      runSpacing: AppSpacing.s,
-                      children: <Widget>[
-                        for (final (int i, (String label, VoidCallback action))
-                            in items.indexed)
-                          SizedBox(
-                            width: _cellWidth,
-                            child: AppButton(
-                              label: label,
-                              focusNode: _nodes[i],
-                              onPressed: action,
-                              size: AppButtonSizeEnum.place,
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-          ),
+          SizedBox(height: _gridHeight, child: loading ? wait : grid),
         ],
       ),
     );
