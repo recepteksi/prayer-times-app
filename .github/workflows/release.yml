@@ -225,7 +225,7 @@ jobs:
           packageName: ${{ env.ANDROID_PACKAGE }}
           releaseFiles: out/PrayerTimes-${{ needs.version.outputs.name }}.aab
           releaseName: ${{ needs.version.outputs.name }} (${{ needs.version.outputs.build }})
-          track: ${{ vars.PLAY_TRACK || 'alpha' }}
+          tracks: ${{ vars.PLAY_TRACK || 'alpha' }}
           status: ${{ vars.PLAY_STATUS || 'completed' }}
 
   apple:
