@@ -670,9 +670,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Yeni sürüm var · yükleme izni için Ayarlar';
 
   @override
-  String get pickerHintTouch => 'Dokunarak seçin, Geri ile dönün.';
-
-  @override
   String get quranNoAudioTouch =>
       'Bu bölümün sesi yok: internete bağlanın ya da sesi indirin (Kur\'an menüsü → Sesler)';
 

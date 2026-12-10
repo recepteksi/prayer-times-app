@@ -179,7 +179,6 @@
   "locationFailed": "Could not get your location. You can choose the province and district in the menu.",
   "locationOutside": "No Diyanet district is near your location. Choose the province and district in the menu.",
   "updatePermissionNoticeTouch": "New version available · allow installing in Settings",
-  "pickerHintTouch": "Tap to choose, Back to return.",
   "quranNoAudioTouch": "No sound for this part: connect to the internet or download the voice (Quran menu → Voices)",
   "quranTapForSoundTouch": "Tap the screen to start the sound",
   "quranPauseTouch": "Quran: pause",

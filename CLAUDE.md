@@ -1,7 +1,8 @@
-# Prayer Times TV — context for Claude
+# Prayer Times (TV, phone, tablet, Mac, web) — context for Claude
 
 **Git (2026-12-10): repo `recepteksi/prayer-times-app` (public, open source, charity). Claude runs
-no remote command, ever; the owner types every git command** (Claude writes them in its reply).
+local git (branch, add, commit); the owner runs every remote command** (push, pull, fetch, PR,
+merge — Claude writes them in its reply).
 Flow as in `../quran-app`: `main` = releases, `dev` = working branch, both protected
 (`.github/rulesets/protect-main-dev.json`, `.githooks/pre-commit`); work on
 `feat|fix|refactor|chore/<name>` from `dev`, pull request into `dev` (squash). CI (`ci.yml`)
@@ -12,7 +13,7 @@ Read this first. Details: `docs/HISTORY.md` (what was done), `docs/DECISIONS.md`
 `docs/TESTING.md` (how to verify). User-facing overview: `README.md`.
 
 ## Purpose
-Offline prayer-times board for a **mosque TV** (PEAQ 32A7000, Android, 32" HD, bought at MediaMarkt
+Offline prayer-times board, **one code base for Android TV, Android phones/tablets, iPhone/iPad, macOS and the web** (owner 2026-12-10: "not just a TV app anymore"; product name **Prayer Times**, store names "Namaz Vakti" / "Namaz Vakti Pano"; package/bundle ids keep `prayer_times_tv` — stores and installed copies depend on them). Started for a **mosque TV** (PEAQ 32A7000, Android, 32" HD, bought at MediaMarkt
 2026-11-20, 14-day return). Shows Diyanet times for a chosen district (default **Pendik / İstanbul**, changeable in the menu), a countdown to the next prayer,
 six tiles plus a **"Farza duruş"** (sabah) pill between "İmsak" and "Güneş", date/Hijri date, **verse + hadith (+ dua) of the day**, in **7 selectable screen designs** and **6 colour themes**.
 Installed as an APK from USB; later versions arrive by **remote update** (docs/UPDATES.md). Display only — **no sound**.
@@ -31,11 +32,12 @@ Installed as an APK from USB; later versions arrive by **remote update** (docs/U
   Turkish *content* (daily verses/hadiths) is data in `assets/data/daily.json`.
 - Daily verse/hadith must work **without Wi-Fi** and stay small (bundled, ~0.4 MB).
 - Chosen screen design **persists** across power cycles (`settings.json` in app storage).
-- **No GitHub** for this project (local only). Never create accounts (Play Console etc.) — owner does.
+- Never create accounts (Play Console etc.) — owner does. Git: see the rule at the top.
+- TV views stay as they are when phone/touch views change (one code, different views per device).
 - Reply to the owner in English (they write Turkish).
 
 ## Status (2026-12-05)
-**Phone touch layout (2026-12-08, not released)**: top icons, swipe + dots, ⏮⏯⏭ bar, Vakitler/Kur'an tabs on touch devices only (docs/DECISIONS.md). **iOS + store updates (2026-12-08, not released)**: `ios/` + `macos/` added (bundle `com.recep.prayerTimesTv`, runs on the iPhone simulator and the Mac; owner signs in to Xcode with their Apple account). **App Store**: record "Namaz Vakti Pano" (iOS + macOS, "Namaz Vakti" was taken; team 8PB3FJ7CPA); iOS 1.9.3 (28) uploaded 2026-12-08 (built with beta Xcode 27.1, not submittable); iOS + macOS 1.9.3 (29) uploaded 2026-12-09 with Xcode 27.2 (27B52, GM); screenshots in `~/Desktop/AppStore-screenshots` (simulator, settings.json switched per shot) (`flutter build ipa` → `xcodebuild -exportArchive` destination upload, Xcode account; owner's go per upload). Store copies (Play / App Store) never self-update: one check asks the store (Play In-App Updates / Apple lookup) → notice + "Güncelle" row opens the store (docs/DECISIONS.md).
+**Phone touch layout (2026-12-08/10, not released)**: top icons, swipe + dots, ⏮⏯⏭ bar, Vakitler/Kur'an tabs, menus as a bottom sheet (tap outside closes), own upright layout per design, phone browsers too — touch devices only, TV unchanged (docs/DECISIONS.md). **iOS + store updates (2026-12-08, not released)**: `ios/` + `macos/` added (bundle `com.recep.prayerTimesTv`, runs on the iPhone simulator and the Mac; owner signs in to Xcode with their Apple account). **App Store**: record "Namaz Vakti Pano" (iOS + macOS, "Namaz Vakti" was taken; team 8PB3FJ7CPA); iOS 1.9.3 (28) uploaded 2026-12-08 (built with beta Xcode 27.1, not submittable); iOS + macOS 1.9.3 (29) uploaded 2026-12-09 with Xcode 27.2 (27B52, GM); screenshots in `~/Desktop/AppStore-screenshots` (simulator, settings.json switched per shot) (`flutter build ipa` → `xcodebuild -exportArchive` destination upload, Xcode account; owner's go per upload). Store copies (Play / App Store) never self-update: one check asks the store (Play In-App Updates / Apple lookup) → notice + "Güncelle" row opens the store (docs/DECISIONS.md).
 **Google Play (2026-12-08)**: "Namaz Vakti" 1.9.3+28 in review on closed test; production needs ≥12 testers for 14 days; privacy page https://prayer-times-tv.vercel.app/privacy (keep in sync). **v1.9.3+28 (Play AAB, not on Drive)**: "use my location" — devices with a location service ask once at start, nearest Diyanet district (GeoNames coordinates in places.json). **v1.9.2+27**: Google Play build (`--dart-define=STORE=play`, no Drive self-update; internal test 1.9.1+26 sent) and phones/tablets behave as a mobile app (no auto-start/notification/TV rows, system bars, Back leaves) — docs/DECISIONS.md.
 **v1.9.1+26 (2026-12-08, on Drive)**: "Ekran açık kalsın" menu setting (default on; shows the TV's own sleep timer). **2026-12-08 refactor (no release)**: errors caught only in `lib/core/base/base_guard.dart` (BaseRepository/BaseService); checker refuses `catch` elsewhere (docs/ARCHITECTURE.md "Error handling"). Quran app: `../quran-app`. **v1.9.0+25 (2026-12-08, on Drive + web)**: Bicer whole Quran (114/114) + 32 checked passage recordings (`tool/quran/asr_identify.py` → `asr_passages.py` → `build_bicer.py`; new voice files are uploaded by the owner to Drive, then `drive_voices.sh bicer` → `build_audio.py`; changed files: `drive_replace.sh`). Kur'an Yolu meal, phone layouts.
 **Web version** (same code, Flutter web) live at https://prayer-times-tv.vercel.app/app for webOS/Tizen/VIDAA browsers: `tool/build_web.sh` → `site/app`, Diyanet via `site/api/diyanet.js` proxy, storage = localStorage. Untested on a real non-Android TV.
@@ -84,7 +86,8 @@ Tested on emulator Android TV 16. APK `~/Desktop/PrayerTimes.apk`, screenshots
 | `site/` | Static download site (Turkish), for Vercel: `index.html`, `img/`, `download/` (newest APK only), `update.json`, `vercel.json` (`/apk` → newest APK) |
 | `tool/brand/` | Logo masters (owner's final, 2026-11-29; crescent on top, cloud in the 5th arch) + `make_icons.py` → launcher icons, adaptive foreground, TV banner, site + web icons (`--web-only` skips Android). `v1.6.0/` = masters in APK 1.6.0 (star on top, crescent in arch 5) |
 | `tool/publish_site.sh` | Copies the release APK into `site/`, writes `site/update.json` (app update format + size/date); site now serves `/app` + download page only |
-| `tool/release.sh` | **One-command OTA release**: version guard → `flutter test` → build → `push_drive.sh` (no Desktop copy) |
+| `.github/workflows/release.yml` | **Merge into `main` = release** (tag, APK/AAB, Drive, Play, App Store Connect, web, GitHub release; each target switched on by a repo variable) — `docs/RELEASING.md` |
+| `tool/release.sh` | Local fallback: **one-command OTA release**: version guard → `flutter test` → build → `push_drive.sh` (no Desktop copy) |
 | `tool/push_drive.sh` | Overwrites the Drive APK + update.json in place via the Drive REST API, service-account auth (`--check` = test only) |
 | `.claude/skills/release/` | Claude skill: exact release steps (bump → `tool/release.sh` → record) |
 

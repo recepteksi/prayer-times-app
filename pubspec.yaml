@@ -1,5 +1,5 @@
 name: prayer_times_tv
-description: "A new Flutter project."
+description: "Prayer Times: a calm prayer-times board with the daily verse and hadith and a Quran reader, for TVs, phones, tablets, Mac and the web."
 publish_to: 'none'
 version: 1.9.3+29
 

@@ -2,7 +2,7 @@ name: CI
 
 # Checks only, never a deploy: lint (flutter analyze), the structure rules, the project map
 # and the tests. Runs on every push to dev and every pull request; release.yml calls it
-# first on main (later). `dev` is just the working branch (no dev environment, nothing deployed).
+# first on every merge into main. `dev` is just the working branch (no dev environment, nothing deployed).
 
 on:
   push:
@@ -44,7 +44,7 @@ jobs:
       - run: flutter pub get
       - name: Generated code is up to date
         run: |
-          dart run build_runner build --delete-conflicting-outputs
+          dart run build_runner build
           flutter gen-l10n
           git diff --exit-code -- lib || { echo "::error::Run build_runner / gen-l10n and commit the result"; exit 1; }
       - name: Lint

@@ -1,0 +1,368 @@
+name: Release
+
+# A merge into main = a release (owner, 2026-12-10). Modelled on Recipely's CI:
+#   1. gate      — the same checks as ci.yml (lint, structure, project map, tests).
+#   2. version   — next version from the conventional commits since the last v* tag
+#                  (breaking → major, feat → minor, else patch; "[major]" / "[minor]" / "[patch]"
+#                  in the merge commit subject overrides). Build number = last build + 1.
+#                  The tag (annotated "build N") is pushed; a re-run on the same commit reuses it.
+#                  With no tag yet, pubspec.yaml's version counts as the last release.
+#   3. android   — signed APK (sideload / Drive) + signed AAB (Google Play, STORE=play).
+#   4. ships, each switched on by a repository variable set to '1' (unset = skipped, so
+#      nothing is published before its secrets exist):
+#        RELEASE_DRIVE  → mosque TVs: overwrite the Drive APK + update.json (tool/push_drive.sh)
+#        RELEASE_PLAY   → Google Play track vars.PLAY_TRACK (default 'alpha' = closed testing)
+#        RELEASE_APPLE  → iOS + macOS builds uploaded to App Store Connect (submitting for
+#                         review stays a manual step in App Store Connect)
+#        RELEASE_WEB    → web app + download page on Vercel (site/)
+#   5. github    — a GitHub release with the APK attached (always).
+# Secrets and variables: docs/RELEASING.md. pubspec.yaml's version is not rewritten; the tags
+# are the record. No polling: every step runs once.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Tag push needs write access; nothing else is written to the repository.
+permissions:
+  contents: write
+
+# A release must never be cancelled half way (Drive APK written, update.json not yet).
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  FLUTTER_VERSION: '3.50.0'
+  ANDROID_PACKAGE: com.recep.prayer_times_tv
+
+jobs:
+  gate:
+    uses: ./.github/workflows/ci.yml
+
+  version:
+    name: Version and tag
+    needs: gate
+    runs-on: ubuntu-latest
+    outputs:
+      name: ${{ steps.bump.outputs.name }}
+      build: ${{ steps.bump.outputs.build }}
+      tag: ${{ steps.bump.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Compute the next version
+        id: bump
+        run: |
+          set -euo pipefail
+          existing="$(git tag --points-at HEAD --list 'v*' | head -n1 || true)"
+          if [ -n "$existing" ]; then
+            tag="$existing"
+            build="$(git tag -l --format='%(contents:subject)' "$tag" | sed -n 's/^build \([0-9]*\)$/\1/p')"
+            echo "Reusing $tag (build $build) on HEAD"
+          else
+            last="$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)"
+            if [ -n "$last" ]; then
+              ver="${last#v}"
+              last_build="$(git tag -l --format='%(contents:subject)' "$last" | sed -n 's/^build \([0-9]*\)$/\1/p')"
+              log="$(git log "$last"..HEAD --format='%s%n%b')"
+            else
+              pub="$(sed -n 's/^version: *//p' pubspec.yaml)"
+              ver="${pub%%+*}"; last_build="${pub##*+}"
+              log="$(git log --format='%s%n%b')"
+            fi
+            IFS='.' read -r major minor patch <<<"$ver"
+            subject="$(git log -1 --format=%s)"
+            if grep -q '\[major\]' <<<"$subject"; then level=major
+            elif grep -q '\[minor\]' <<<"$subject"; then level=minor
+            elif grep -q '\[patch\]' <<<"$subject"; then level=patch
+            elif grep -qE '^[a-z]+(\([^)]*\))?!:|BREAKING CHANGE' <<<"$log"; then level=major
+            elif grep -qE '^feat(\([^)]*\))?:' <<<"$log"; then level=minor
+            else level=patch
+            fi
+            case "$level" in
+              major) major=$((major + 1)); minor=0; patch=0 ;;
+              minor) minor=$((minor + 1)); patch=0 ;;
+              *) patch=$((patch + 1)) ;;
+            esac
+            tag="v${major}.${minor}.${patch}"
+            build=$((last_build + 1))
+            echo "Bumping $level from ${last:-pubspec $ver} to $tag (build $build)"
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git tag -a "$tag" -m "build $build"
+            git push origin "$tag"
+          fi
+          [ -n "$build" ] || { echo "::error::No build number in tag $tag"; exit 1; }
+          {
+            echo "tag=$tag"
+            echo "name=${tag#v}"
+            echo "build=$build"
+          } >>"$GITHUB_OUTPUT"
+          echo "Release **$tag** (build $build)" >>"$GITHUB_STEP_SUMMARY"
+
+  android:
+    name: Android APK + AAB
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: app
+    env:
+      NAME: ${{ needs.version.outputs.name }}
+      BUILD: ${{ needs.version.outputs.build }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: app
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/quran-sync
+          path: quran_sync
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Restore the release signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 is empty: an unsigned build can't update installed copies"
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > android/prayer-times-release.jks
+          {
+            echo "storeFile=prayer-times-release.jks"
+            echo "storePassword=$STORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > android/key.properties
+          keytool -list -keystore android/prayer-times-release.jks -alias "$KEY_ALIAS" \
+            -storepass "$STORE_PASSWORD" >/dev/null
+
+      - run: flutter pub get
+      - name: Build the APK (sideload, self-updating)
+        run: flutter build apk --release --build-name "$NAME" --build-number "$BUILD"
+      - name: Build the AAB (Google Play)
+        run: flutter build appbundle --release --dart-define=STORE=play --build-name "$NAME" --build-number "$BUILD"
+      - name: Check the APK is signed with the release key
+        run: |
+          set -euo pipefail
+          apksigner="$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)"
+          "$apksigner" verify --print-certs build/app/outputs/flutter-apk/app-release.apk | grep -q 'CN=' \
+            || { echo "::error::APK is not signed"; exit 1; }
+          if "$apksigner" verify --print-certs build/app/outputs/flutter-apk/app-release.apk | grep -q 'Android Debug'; then
+            echo "::error::APK is signed with the debug key"; exit 1
+          fi
+      - name: Clean up signing material
+        if: always()
+        run: rm -f android/prayer-times-release.jks android/key.properties
+
+      - name: Name the files
+        run: |
+          mkdir -p ../out
+          cp build/app/outputs/flutter-apk/app-release.apk "../out/PrayerTimes-$NAME.apk"
+          cp build/app/outputs/bundle/release/app-release.aab "../out/PrayerTimes-$NAME.aab"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-${{ needs.version.outputs.tag }}
+          path: out/
+          retention-days: 30
+
+  drive:
+    name: Mosque TVs (Drive OTA)
+    needs: [version, android]
+    if: vars.RELEASE_DRIVE == '1'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-${{ needs.version.outputs.tag }}
+          path: out
+      - name: Overwrite the Drive APK and update.json
+        env:
+          DRIVE_SA_JSON: ${{ secrets.DRIVE_SA_JSON }}
+          FAJR_RULE: ${{ vars.FAJR_RULE || 'winter' }}
+        run: |
+          set -euo pipefail
+          [ -n "$DRIVE_SA_JSON" ] || { echo "::error::DRIVE_SA_JSON is empty"; exit 1; }
+          key="$RUNNER_TEMP/drive-sa.json"
+          printf '%s' "$DRIVE_SA_JSON" > "$key"; chmod 600 "$key"
+          DRIVE_SA_KEY="$key" tool/push_drive.sh "out/PrayerTimes-${{ needs.version.outputs.name }}.apk"
+          rm -f "$key"
+
+  play:
+    name: Google Play
+    needs: [version, android]
+    if: vars.RELEASE_PLAY == '1'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-${{ needs.version.outputs.tag }}
+          path: out
+      - name: Upload the AAB
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: ${{ env.ANDROID_PACKAGE }}
+          releaseFiles: out/PrayerTimes-${{ needs.version.outputs.name }}.aab
+          releaseName: ${{ needs.version.outputs.name }} (${{ needs.version.outputs.build }})
+          track: ${{ vars.PLAY_TRACK || 'alpha' }}
+          status: ${{ vars.PLAY_STATUS || 'completed' }}
+
+  apple:
+    name: iOS + macOS (App Store Connect)
+    needs: version
+    if: vars.RELEASE_APPLE == '1'
+    runs-on: macos-26
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: app
+    env:
+      NAME: ${{ needs.version.outputs.name }}
+      BUILD: ${{ needs.version.outputs.build }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: app
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/quran-sync
+          path: quran_sync
+      # Apple takes uploads only from a recent SDK: use the newest stable Xcode on the runner.
+      - name: Select the newest stable Xcode
+        run: |
+          app="$(ls -d /Applications/Xcode_*.app | grep -iv beta | sort -V | tail -n1)"
+          sudo xcode-select -s "$app/Contents/Developer"
+          xcodebuild -version | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: App Store Connect API key
+        env:
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+        run: |
+          set -euo pipefail
+          [ -n "$ASC_KEY_P8_BASE64" ] || { echo "::error::ASC_KEY_P8_BASE64 is empty"; exit 1; }
+          printf '%s' "$ASC_KEY_P8_BASE64" | base64 -d > "$RUNNER_TEMP/asc.p8"
+      - run: flutter pub get
+      # Signing is automatic and cloud-managed: the API key (Admin role) lets xcodebuild
+      # fetch certificates and profiles, so no certificate is kept in the repository.
+      - name: Archive and upload iOS
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          flutter build ios --config-only --release --build-name "$NAME" --build-number "$BUILD"
+          auth=(-allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/asc.p8"
+                -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/ios.xcarchive" archive "${auth[@]}"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/ios.xcarchive" \
+            -exportOptionsPlist ios/ExportOptions.plist -exportPath "$RUNNER_TEMP/ios-export" "${auth[@]}"
+      - name: Archive and upload macOS
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          flutter build macos --config-only --release --build-name "$NAME" --build-number "$BUILD"
+          auth=(-allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/asc.p8"
+                -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          xcodebuild -workspace macos/Runner.xcworkspace -scheme Runner -configuration Release \
+            -destination 'generic/platform=macOS' -archivePath "$RUNNER_TEMP/macos.xcarchive" archive "${auth[@]}"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/macos.xcarchive" \
+            -exportOptionsPlist macos/ExportOptions.plist -exportPath "$RUNNER_TEMP/macos-export" "${auth[@]}"
+      - name: Clean up the API key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/asc.p8"
+
+  web:
+    name: Web app + download page (Vercel)
+    needs: [version, android]
+    if: vars.RELEASE_WEB == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: app
+    env:
+      APP_VERSION: ${{ needs.version.outputs.name }}
+      APP_BUILD: ${{ needs.version.outputs.build }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: app
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/quran-sync
+          path: quran_sync
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-${{ needs.version.outputs.tag }}
+          path: out
+      - run: flutter pub get
+      - name: Build the web app and the download page
+        env:
+          FAJR_RULE: ${{ vars.FAJR_RULE || 'winter' }}
+        run: |
+          set -euo pipefail
+          tool/build_web.sh
+          tool/publish_site.sh "../out/PrayerTimes-$APP_VERSION.apk"
+      - name: Deploy to Vercel (production)
+        working-directory: app/site
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          set -euo pipefail
+          [ -n "$VERCEL_TOKEN" ] || { echo "::error::VERCEL_TOKEN is empty"; exit 1; }
+          npx --yes vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN"
+
+  github:
+    name: GitHub release
+    needs: [version, android]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-${{ needs.version.outputs.tag }}
+          path: out
+      - name: Publish the release entry with the APK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" out/*.apk --clobber
+          else
+            gh release create "$TAG" out/*.apk --title "$TAG" --generate-notes --latest
+          fi

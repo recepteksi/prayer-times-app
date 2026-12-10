@@ -2,7 +2,7 @@
 # Before every commit (like Recipely's husky hook):
 #  1. main and dev are protected: work happens on feat|fix|refactor|chore/<name> branches and
 #     reaches dev and main only through pull requests (the first commit of a new repo is allowed).
-#  2. The quality gate: lint, structure rules, project map, tests.
+#  2. The quality gate: generated code current, lint, structure rules, project map, tests.
 # Emergency bypass: git commit --no-verify (say why in the message).
 set -e
 branch=$(git symbolic-ref --short HEAD 2>/dev/null || true)
@@ -11,6 +11,10 @@ if [[ ( $branch == main || $branch == dev ) ]] && git rev-parse -q --verify HEAD
   exit 1
 fi
 export JAVA_HOME=/opt/homebrew/opt/openjdk@17
+# Same check as CI "Generated code is up to date": regenerate, refuse if lib/ changed.
+flutter gen-l10n
+dart run build_runner build
+git diff --quiet -- lib || { echo "Generated code changed (gen-l10n / build_runner): git add lib and commit again"; git diff --stat -- lib; exit 1; }
 flutter analyze
 dart run tool/check_structure.dart
 dart run tool/generate_project_map.dart

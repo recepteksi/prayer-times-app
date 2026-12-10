@@ -8,7 +8,8 @@ import 'package:prayer_times_tv/presentation/base/ui/widgets/text/app_text.dart'
 /// A row or cell of a menu, made for the remote: it turns the accent colour
 /// while focused (the cursor), and it is never disabled — a disabled button
 /// cannot hold the focus, so a press that cannot act now is ignored by its
-/// [onPressed] instead. [size] picks the menu, location or choice measures.
+/// [onPressed] instead. [size] picks the menu, location, choice or touch
+/// measures; menu and touch rows wrap long labels.
 class AppButton extends StatelessWidget {
   const AppButton({
     required this.label,
@@ -24,6 +25,9 @@ class AppButton extends StatelessWidget {
   final FocusNode? focusNode;
   final AppButtonSizeEnum size;
   final String? fontFamily;
+
+  bool get _wraps =>
+      size == AppButtonSizeEnum.menu || size == AppButtonSizeEnum.touch;
 
   @override
   Widget build(BuildContext context) => TextButton(
@@ -66,8 +70,8 @@ class AppButton extends StatelessWidget {
     ),
     child: AppText(
       label,
-      maxLines: size == AppButtonSizeEnum.menu ? null : ValueConstants.one,
-      overflow: size == AppButtonSizeEnum.menu ? null : TextOverflow.ellipsis,
+      maxLines: _wraps ? null : ValueConstants.one,
+      overflow: _wraps ? null : TextOverflow.ellipsis,
     ),
   );
 }

@@ -1,4 +1,4 @@
-#!/bin/zsh
+#!/usr/bin/env bash
 # Publishes the current release APK to Google Drive as the OTA source, by
 # OVERWRITING the two fixed-id files in place (a new revision each — the Drive
 # web "Manage versions" operation), so their ids/URLs never change and every TV
@@ -7,6 +7,8 @@
 #   APK file      id 1klwoJZPw9fP30YTwkzBaa18wL1vwz3aI  (PrayerTimes.apk)
 #   update.json   id 1LSt3wycu5MQF4kYpSrynFee8W9EoIiua  (lib/data/app_update.dart)
 # Both owned by the owner's Google account, shared "anyone with link".
+#
+# Runs on macOS and on Linux (the release workflow, .github/workflows/release.yml).
 #
 # Auth: a Google **service account** (the Drive publishing service account,
 # project prayer-times-tv on the owner's account) that the owner shared the Drive folder
@@ -20,7 +22,7 @@
 #   tool/push_drive.sh [path/to/app-release.apk]      # FAJR_RULE=winter|summer (default winter)
 #   tool/push_drive.sh --check                         # auth + access test only, uploads nothing
 set -euo pipefail
-cd "${0:A:h}/.."
+cd "$(dirname "$0")/.."
 
 APK_ID=1klwoJZPw9fP30YTwkzBaa18wL1vwz3aI
 JSON_ID=1LSt3wycu5MQF4kYpSrynFee8W9EoIiua
@@ -62,12 +64,12 @@ fi
 apk=${1:-build/app/outputs/flutter-apk/app-release.apk}
 [[ -f $apk ]] || { echo "APK not found: $apk" >&2; exit 1; }
 
-aapt2=$(ls -d ~/Library/Android/sdk/build-tools/*/aapt2 | tail -1)
+aapt2=$(ls -d "${ANDROID_HOME:-$HOME/Library/Android/sdk}"/build-tools/*/aapt2 | sort -V | tail -1)
 badging=$($aapt2 dump badging "$apk")
 code=$(sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p" <<< "$badging" | head -1)
 name=$(sed -n "s/.*versionName='\([^']*\)'.*/\1/p" <<< "$badging" | head -1)
 sha=$(shasum -a 256 "$apk" | cut -d' ' -f1)
-size=$(stat -f %z "$apk")
+size=$(wc -c < "$apk" | tr -d ' ')
 
 manifest=$(mktemp)
 cat > "$manifest" <<EOF
@@ -77,7 +79,7 @@ cat > "$manifest" <<EOF
   "apk": "$APK_URL",
   "sha256": "$sha",
   "size": $size,
-  "date": "$(date -r "$apk" +%Y-%m-%d)",
+  "date": "$(date +%Y-%m-%d)",
   "fajrRule": "${FAJR_RULE:-winter}"
 }
 EOF

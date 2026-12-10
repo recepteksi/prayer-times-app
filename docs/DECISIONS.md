@@ -223,6 +223,37 @@ web and TVs keep the remote + mouse layout). The remote's keys map to mobile pat
 OK → settings icon top right (+ Quran-menu icon on the Kur'an tab); ◂ ▸ → swipe the board,
 dots below; ▲ ▼ / channel ± → "Vakitler" / "Kur'an" bottom tabs; ▲ / media keys → ⏮ ⏯ ⏭ bar
 above the tabs; volume → the phone's own keys. The hidden tap-to-show control bar is off there.
-Texts naming remote keys have `…Touch` ARB variants chosen by `TouchWording.on`. Menus are
-still the board's panels (tappable); turning them into phone sheets is a possible next step.
+Texts naming remote keys have `…Touch` ARB variants chosen by `TouchWording.on`.
+
+**2026-12-10, owner: "suit mobile screen, dialog buttons mobile too, TV must not change; one code,
+different views".** On touch only:
+- **Menus and pickers are a bottom sheet** (`widgets/phone/phone_menu_sheet.dart`) at the screen's
+  own size, outside the scaled canvas, so rows are 48 dp (`AppButtonSizeEnum.touch`). Header ← (one
+  level up: `_parentOf` in `home_body.dart`) and ✕; the "Kapat"/"Geri" rows are left out. Owner:
+  **a tap outside closes it**; a swipe down too; the phone's Back goes one level up. Same rows
+  (`HomeMenuItems`), info lines (`MenuInfo`) and pickers (`MenuPicker`, `touch: true`) as the TV
+  panel, which is unchanged.
+- **Every design has its own upright layout** (owner: "screen designs are same in mobile, user
+  can't feel changes"): `classic` 2×3 tiles over the mosque (`PrayerGrid`), `balanced` list +
+  cards, `verse` texts first + slim strip, `clock` huge clock + mosque, `mihrab` arch
+  (`ArchPainter` takes its size; defaults = the TV arch) with times below, `timeline` a vertical
+  day line (`DayColumn`), `simple` calm + the prayer of the day; `quranSide` (reader + list
+  block) / `quranBand` (reader + slim band).
+  `backdropOf(portrait:)` places the mosque upright.
+- **A browser on a phone/tablet is touch too** (owner saw buttons appear only after a tap: that is
+  the web's mouse layout). `usesPointer` is false on the web when Flutter web reports Android/iOS;
+  desktop and TV browsers (webOS/Tizen report Linux) keep the mouse layout. Caveat: a browser on an
+  Android TV would get the touch layout.
+`home_page_test.dart` "a touch phone…" checks the upright designs, 48 dp rows, ← and the outside
+tap; `SHOTS_PHONE=1` shots add the place picker and the board after an outside tap.
 `SHOTS_PHONE=1` in home_shots_test renders the touch layout (mocked as a phone, 430×932 @2x).
+
+## Release on merge into main (2026-12-10)
+Owner: "I want a new release when I merge to main" — modelled on Recipely's CI. `release.yml`
+reuses `ci.yml` as its gate, derives the version from conventional commits since the last `v*`
+tag (build number = last + 1, stored in the annotated tag, so pubspec.yaml is not rewritten by a
+bot commit on a protected branch), and ships per target behind repository variables
+(`RELEASE_DRIVE/PLAY/APPLE/WEB`), so a target without its secrets is skipped instead of failing.
+Apple uses cloud-managed signing with an App Store Connect API key (no certificates in GitHub);
+submitting for review stays manual. The release scripts are bash (Linux runners and the Mac).
+Details: `docs/RELEASING.md`.

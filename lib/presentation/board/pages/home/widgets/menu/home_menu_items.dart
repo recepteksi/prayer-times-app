@@ -30,6 +30,9 @@ import 'package:quran_sync/quran_sync.dart';
 /// voices (inside the app / download (size) / downloading n of m (stop) /
 /// downloaded (delete, asked twice)).
 ///
+/// On a touch device ([TouchWording.on]) the "Kapat" / "Geri" rows are left
+/// out: the phone sheet's ✕ and ← do that.
+///
 /// A press that cannot act now (a download already running) is ignored
 /// rather than the row disabled: a disabled row cannot hold the focus.
 /// [locationRow] and [readingRow] are where the focus goes back to when the
@@ -181,7 +184,7 @@ final class HomeMenuItems {
             () => cubit.deviceAction(DeviceActionEnum.openInstallSettings),
           ),
       ],
-      (strings.close, cubit.closeMenu),
+      if (!TouchWording.on) (strings.close, cubit.closeMenu),
     ]);
     return items;
   }
@@ -223,7 +226,7 @@ final class HomeMenuItems {
       ),
       (strings.quranVoices, () => cubit.showMenu(BoardMenuEnum.voices)),
       (strings.openSettings, () => cubit.showMenu(BoardMenuEnum.settings)),
-      (strings.close, cubit.closeMenu),
+      if (!TouchWording.on) (strings.close, cubit.closeMenu),
     ]);
     return items;
   }
@@ -235,13 +238,15 @@ final class HomeMenuItems {
             r.id == q.reciter?.id ? '✓ ${r.name(q.lang)}' : r.name(q.lang),
             () => cubit.chooseReciter(r.id),
           ),
-        (strings.back, () => cubit.showMenu(BoardMenuEnum.quran)),
+        if (!TouchWording.on)
+          (strings.back, () => cubit.showMenu(BoardMenuEnum.quran)),
       ];
 
   List<(String, VoidCallback)> _voiceItems(QuranSessionInterface q) =>
       <(String, VoidCallback)>[
         for (final Reciter r in q.catalog.reciters) _voiceItem(q, r),
-        (strings.back, () => cubit.showMenu(BoardMenuEnum.quran)),
+        if (!TouchWording.on)
+          (strings.back, () => cubit.showMenu(BoardMenuEnum.quran)),
       ];
 
   (String, VoidCallback) _voiceItem(QuranSessionInterface q, Reciter r) {
