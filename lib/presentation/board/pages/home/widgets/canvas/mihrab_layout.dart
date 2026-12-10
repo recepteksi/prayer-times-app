@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:prayer_times_tv/presentation/base/ui/values/app_sizes.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/arch_painter.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/board.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/clock.dart';
@@ -7,10 +8,18 @@ import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/dat
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/fajr_badge.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/time_cell.dart';
 
-/// A AppPalette.hairline pointed arch (mihrab) holding the clock; times on both sides.
+/// A AppPalette.hairline pointed arch (mihrab) holding the clock; times on both
+/// sides. On a wider canvas (a sideways phone) the arch stays in the middle
+/// and the times move out to the edges.
 List<Widget> mihrabLayout(Board b) => [
   const Positioned.fill(
-    child: RepaintBoundary(child: CustomPaint(painter: ArchPainter())),
+    child: Center(
+      child: SizedBox(
+        width: AppSizes.canvasWidth,
+        height: AppSizes.canvasHeight,
+        child: RepaintBoundary(child: CustomPaint(painter: ArchPainter())),
+      ),
+    ),
   ),
   Positioned(
     left: 430,
@@ -28,7 +37,8 @@ List<Widget> mihrabLayout(Board b) => [
   ),
   for (final (side, from, to) in [(-1, 0, 3), (1, 3, b.count)])
     Positioned(
-      left: side < 0 ? 12 : 880,
+      left: side < 0 ? 12 : null,
+      right: side < 0 ? null : 12,
       width: 388,
       top: 24,
       bottom: 14,
