@@ -11,13 +11,13 @@ import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/qur
 List<Widget> quranSideLayout(Board b) => [
   Positioned(left: 24, top: 14, right: 372, bottom: 14, child: QuranPanel(b)),
   Positioned(
-    left: 912,
+    right: 367,
     top: 0,
     bottom: 0,
     child: Container(width: 1, color: AppPalette.hairline),
   ),
   Positioned(
-    left: 932,
+    width: 330,
     right: 18,
     top: 12,
     bottom: 12,

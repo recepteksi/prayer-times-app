@@ -22,6 +22,7 @@ import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/pra
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/menu/choice_picker.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/menu/menu_panel.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/phone/phone_menu_sheet.dart';
+import 'package:prayer_times_tv/presentation/board/pages/home/widgets/phone/phone_tab_bar.dart';
 import 'package:prayer_times_tv/presentation/prayer_times_app.dart';
 
 /// The board page on the TV's 1280×720 canvas: every design in every colour
@@ -490,6 +491,41 @@ void main() {
       findsNothing,
       reason: 'a tap outside the sheet closes it',
     );
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a sideways touch phone: full-screen board, floating buttons', (
+    WidgetTester tester,
+  ) async {
+    quietAudio();
+    tv = false;
+    addTearDown(() => tv = true);
+    tester.view.physicalSize = const Size(1864, 860);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    final QuranSessionInterface quran = getIt<QuranSessionInterface>();
+    for (final ScreenDesignEnum design in ScreenDesignEnum.values) {
+      await pumpBoard(tester, defaults.withDesign(design));
+      await tester.pump(const Duration(seconds: 2));
+      expect(tester.takeException(), isNull, reason: '$design sideways');
+    }
+    await tester.runAsync(quran.stop);
+    await pumpBoard(tester, defaults);
+    expect(find.byType(PhoneTabBar), findsNothing, reason: 'no bottom tabs');
+    expect(
+      find.byTooltip("Kur'an"),
+      findsOneWidget,
+      reason: 'the mode button floats with the settings',
+    );
+    expect(
+      tester.getRect(find.byTooltip('Ayarlar')).right,
+      greaterThan(tester.view.physicalSize.width / 2 - 40),
+      reason: 'the buttons float at the top right',
+    );
+    await tester.tap(find.byTooltip('Ayarlar'));
+    await tester.pump(const Duration(seconds: 1));
+    expect(tester.takeException(), isNull, reason: 'sheet fits sideways');
+    expect(find.byType(PhoneMenuSheet), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 }
