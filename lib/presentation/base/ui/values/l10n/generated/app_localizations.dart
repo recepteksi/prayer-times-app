@@ -1172,12 +1172,6 @@ abstract class AppLocalizations {
   /// **'Yeni sürüm var · yükleme izni için Ayarlar'**
   String get updatePermissionNoticeTouch;
 
-  /// No description provided for @pickerHintTouch.
-  ///
-  /// In tr, this message translates to:
-  /// **'Dokunarak seçin, Geri ile dönün.'**
-  String get pickerHintTouch;
-
   /// No description provided for @quranNoAudioTouch.
   ///
   /// In tr, this message translates to:
