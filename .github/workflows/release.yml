@@ -11,11 +11,14 @@ name: Release
 #   4. ships, each switched on by a repository variable set to '1' (unset = skipped, so
 #      nothing is published before its secrets exist):
 #        RELEASE_DRIVE  → mosque TVs: overwrite the Drive APK + update.json (tool/push_drive.sh)
-#        RELEASE_PLAY   → Google Play track vars.PLAY_TRACK (default 'alpha' = closed testing)
+#        RELEASE_PLAY   → Google Play track vars.PLAY_TRACK (default 'internal'; promote from
+#                         there to closed/open/production in Play Console), with the notes
 #        RELEASE_APPLE  → iOS + macOS builds uploaded to App Store Connect (submitting for
 #                         review stays a manual step in App Store Connect)
 #        RELEASE_WEB    → web app + download page on Vercel (site/)
-#   5. github    — a GitHub release with the APK attached (always).
+#   5. github    — a GitHub release with the notes and the APK attached (always).
+# Version notes: distribution/whatsnew/whatsnew-tr-TR and whatsnew-en-US (≤ 500 characters each,
+# Play's limit). A new release fails at the version step unless they changed since the last tag.
 # Secrets and variables: docs/RELEASING.md. pubspec.yaml's version is not rewritten; the tags
 # are the record. No polling: every step runs once.
 
@@ -74,6 +77,16 @@ jobs:
               pub="$(sed -n 's/^version: *//p' pubspec.yaml)"
               ver="${pub%%+*}"; last_build="${pub##*+}"
               log="$(git log --format='%s%n%b')"
+            fi
+            notes=(distribution/whatsnew/whatsnew-tr-TR distribution/whatsnew/whatsnew-en-US)
+            for f in "${notes[@]}"; do
+              [ -s "$f" ] || { echo "::error::$f is missing or empty: write the version notes"; exit 1; }
+              n="$(wc -m <"$f")"
+              [ "$n" -le 500 ] || { echo "::error::$f has $n characters; Google Play takes at most 500"; exit 1; }
+            done
+            if [ -n "$last" ] && git diff --quiet "$last" HEAD -- "${notes[@]}"; then
+              echo "::error::The version notes did not change since $last: update distribution/whatsnew"
+              exit 1
             fi
             IFS='.' read -r major minor patch <<<"$ver"
             subject="$(git log -1 --format=%s)"
@@ -214,6 +227,7 @@ jobs:
     if: vars.RELEASE_PLAY == '1'
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: android-${{ needs.version.outputs.tag }}
@@ -225,8 +239,9 @@ jobs:
           packageName: ${{ env.ANDROID_PACKAGE }}
           releaseFiles: out/PrayerTimes-${{ needs.version.outputs.name }}.aab
           releaseName: ${{ needs.version.outputs.name }} (${{ needs.version.outputs.build }})
-          tracks: ${{ vars.PLAY_TRACK || 'alpha' }}
+          tracks: ${{ vars.PLAY_TRACK || 'internal' }}
           status: ${{ vars.PLAY_STATUS || 'completed' }}
+          whatsNewDirectory: distribution/whatsnew
 
   apple:
     name: iOS + macOS (App Store Connect)
@@ -385,8 +400,13 @@ jobs:
           TAG: ${{ needs.version.outputs.tag }}
         run: |
           set -euo pipefail
+          {
+            echo "## Türkçe"; cat distribution/whatsnew/whatsnew-tr-TR; echo
+            echo "## English"; cat distribution/whatsnew/whatsnew-en-US; echo
+            echo "Build ${{ needs.version.outputs.build }}."
+          } > notes.md
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" out/*.apk --clobber
           else
-            gh release create "$TAG" out/*.apk --title "$TAG" --generate-notes --latest
+            gh release create "$TAG" out/*.apk --title "$TAG" --notes-file notes.md --latest
           fi

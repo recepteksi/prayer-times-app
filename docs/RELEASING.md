@@ -22,14 +22,14 @@ once per merge and needs no one to watch it:
    | Variable | Target | Secrets it needs |
    |---|---|---|
    | `RELEASE_DRIVE` | Mosque TVs: overwrites the Drive APK + `update.json` in place (`tool/push_drive.sh`); TVs update within 12 h | `DRIVE_SA_JSON` |
-   | `RELEASE_PLAY` | Google Play, track `PLAY_TRACK` (default `alpha` = closed testing), status `PLAY_STATUS` (default `completed`; use `draft` while the app has never been reviewed) | `PLAY_SERVICE_ACCOUNT_JSON` |
+   | `RELEASE_PLAY` | Google Play, track `PLAY_TRACK` (default `internal`; promote to closed/open/production in Play Console), with the version notes, status `PLAY_STATUS` (default `completed`; use `draft` while the app has never been reviewed) | `PLAY_SERVICE_ACCOUNT_JSON` |
    | `RELEASE_APPLE` | iOS + macOS builds uploaded to App Store Connect. You still pick the build and press "Submit for Review" there | `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8_BASE64` |
    | `RELEASE_WEB` | Web app `/app` and the download page on Vercel (`tool/build_web.sh` + `tool/publish_site.sh`) | `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` |
 
    The Android builds always need `ANDROID_KEYSTORE_BASE64`, `ANDROID_STORE_PASSWORD`,
    `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`. Without them the release stops, so a
    debug-signed build never ships.
-5. **GitHub release**: always, with the APK attached and generated notes.
+5. **GitHub release**: always, with the version notes and the APK attached.
 
 `FAJR_RULE` (variable, `winter` or `summer`, default `winter`) goes into `update.json`.
 
@@ -84,3 +84,11 @@ re-running.
 ## Local release (fallback)
 `tool/release.sh` still builds on the Mac and pushes to Drive. It uses `pubspec.yaml`'s build
 number, so first raise it above the last tag's build.
+
+## Version notes (every release)
+
+Before merging into `main`, update `distribution/whatsnew/whatsnew-tr-TR` and
+`distribution/whatsnew/whatsnew-en-US` (what changed for users, at most 500 characters each —
+Google Play's limit). They go to Google Play ("What's new") and the GitHub release. The version
+step fails if they did not change since the last tag, so no release ships without notes.
+
