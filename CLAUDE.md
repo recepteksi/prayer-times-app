@@ -1,4 +1,4 @@
-# Prayer Times TV — context for Claude
+# Prayer Times (TV, phone, tablet, Mac, web) — context for Claude
 
 **Git (2026-12-10): repo `recepteksi/prayer-times-app` (public, open source, charity). Claude runs
 local git (branch, add, commit); the owner runs every remote command** (push, pull, fetch, PR,
@@ -13,7 +13,7 @@ Read this first. Details: `docs/HISTORY.md` (what was done), `docs/DECISIONS.md`
 `docs/TESTING.md` (how to verify). User-facing overview: `README.md`.
 
 ## Purpose
-Offline prayer-times board for a **mosque TV** (PEAQ 32A7000, Android, 32" HD, bought at MediaMarkt
+Offline prayer-times board, **one code base for Android TV, Android phones/tablets, iPhone/iPad, macOS and the web** (owner 2026-12-10: "not just a TV app anymore"; product name **Prayer Times**, store names "Namaz Vakti" / "Namaz Vakti Pano"; package/bundle ids keep `prayer_times_tv` — stores and installed copies depend on them). Started for a **mosque TV** (PEAQ 32A7000, Android, 32" HD, bought at MediaMarkt
 2026-11-20, 14-day return). Shows Diyanet times for a chosen district (default **Pendik / İstanbul**, changeable in the menu), a countdown to the next prayer,
 six tiles plus a **"Farza duruş"** (sabah) pill between "İmsak" and "Güneş", date/Hijri date, **verse + hadith (+ dua) of the day**, in **7 selectable screen designs** and **6 colour themes**.
 Installed as an APK from USB; later versions arrive by **remote update** (docs/UPDATES.md). Display only — **no sound**.
@@ -32,7 +32,8 @@ Installed as an APK from USB; later versions arrive by **remote update** (docs/U
   Turkish *content* (daily verses/hadiths) is data in `assets/data/daily.json`.
 - Daily verse/hadith must work **without Wi-Fi** and stay small (bundled, ~0.4 MB).
 - Chosen screen design **persists** across power cycles (`settings.json` in app storage).
-- **No GitHub** for this project (local only). Never create accounts (Play Console etc.) — owner does.
+- Never create accounts (Play Console etc.) — owner does. Git: see the rule at the top.
+- TV views stay as they are when phone/touch views change (one code, different views per device).
 - Reply to the owner in English (they write Turkish).
 
 ## Status (2026-12-05)
