@@ -102,7 +102,10 @@ Android release builds are signed with `android/prayer-times-release.jks` (passw
 the same key. The ids `com.recep.prayer_times_tv` (Android) and `com.recep.prayerTimesTv`
 (Apple) stay as they are: the stores and installed copies know the app by them.
 
-## Updates
+## Releases and updates
+A merge into `main` is a release: `.github/workflows/release.yml` tags the version and builds,
+then ships to the mosque TVs (Drive), Google Play, App Store Connect and the web — see
+`docs/RELEASING.md`.
 - Store copies (Google Play, App Store) are updated by the store; the app shows a notice and an
   "update" row when a newer version exists.
 - Sideloaded TV copies update themselves from `update.json` (download → SHA-256 → install),
