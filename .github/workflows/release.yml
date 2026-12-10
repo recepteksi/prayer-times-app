@@ -36,6 +36,8 @@ concurrency:
 env:
   FLUTTER_VERSION: '3.50.0'
   ANDROID_PACKAGE: com.recep.prayer_times_tv
+  # Oldest Xcode major Apple accepts without ITMS-90725 (iOS 27 SDK, required from April 2027).
+  MIN_XCODE_MAJOR: '27'
 
 jobs:
   gate:
@@ -252,6 +254,10 @@ jobs:
           app="$(ls -d /Applications/Xcode_*.app | grep -iv beta | sort -V | tail -n1)"
           sudo xcode-select -s "$app/Contents/Developer"
           xcodebuild -version | tee -a "$GITHUB_STEP_SUMMARY"
+          major="$(xcodebuild -version | awk 'NR==1 { split($2, v, "."); print v[1] }')"
+          if [ "$major" -lt "$MIN_XCODE_MAJOR" ]; then
+            echo "::warning::Newest Xcode on this runner is $major; Apple refuses uploads below $MIN_XCODE_MAJOR from April 2027 (ITMS-90725). Move runs-on to a newer macOS image."
+          fi
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
