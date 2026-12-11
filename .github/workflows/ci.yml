@@ -1,12 +1,11 @@
 name: CI
 
 # Checks only, never a deploy: lint (flutter analyze), the structure rules, the project map
-# and the tests. Runs on every push to dev and every pull request; release.yml calls it
-# first on every merge into main. `dev` is just the working branch (no dev environment, nothing deployed).
+# and the tests. Runs once per pull request (GitHub tests the PR merged into its base, so the
+# merge itself is not re-checked: no run on push to dev); release.yml calls it first on every
+# merge into main, as the last check before shipping. `dev` is just the working branch (no dev environment, nothing deployed).
 
 on:
-  push:
-    branches: [dev]
   pull_request:
     branches: [dev, main]
   workflow_call:
