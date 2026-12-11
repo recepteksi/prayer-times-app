@@ -14,8 +14,7 @@ dependencies:
   intl: any
   material_ui: ^1.1.0
   web: ^1.1.2
-  quran_sync:
-    path: ../quran_sync
+  quran_sync: ^0.3.0
   # The Turkish and English meals for offline reading (kept out of the published package).
   quran_meals:
     path: ../quran_sync/meals
