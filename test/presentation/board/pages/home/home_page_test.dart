@@ -214,14 +214,14 @@ void main() {
       findsOneWidget,
       reason: "the TV's own timer is shown while the screen is kept on",
     );
-    await tester.tap(find.text('Ekran açık kalsın: Açık'));
+    await click(tester, find.text('Ekran açık kalsın: Açık'));
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 30)),
     );
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Ekran açık kalsın: Kapalı'), findsOneWidget);
     expect(find.textContaining('10 dk sonra kapatıyor'), findsNothing);
-    await tester.tap(find.text('Ekran açık kalsın: Kapalı'));
+    await click(tester, find.text('Ekran açık kalsın: Kapalı'));
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 30)),
     );
@@ -262,7 +262,7 @@ void main() {
       1,
       reason: 'a device with location asks once by itself at start',
     );
-    await tester.tap(find.text('Konumumu kullan'));
+    await click(tester, find.text('Konumumu kullan'));
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 30)),
     );
@@ -296,7 +296,7 @@ void main() {
     expect(find.text('Sesler (indir / sil)'), findsOneWidget);
     expect(find.textContaining('Renk teması'), findsNothing);
     expect(tester.getRect(find.text('Kapat')).bottom, lessThan(712));
-    await tester.tap(find.text('Ayarlar…'));
+    await click(tester, find.text('Ayarlar…'));
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('Ayarlar'), findsOneWidget);
     expect(find.textContaining('Renk teması'), findsOneWidget);
@@ -315,7 +315,10 @@ void main() {
       findsOneWidget,
       reason: 'control bar on pointer move; the Quran opens paused',
     );
-    await tester.tap(find.byIcon(Icons.play_arrow));
+    final Offset play = tester.getCenter(find.byIcon(Icons.play_arrow));
+    await mouse.moveTo(play);
+    await mouse.down(play);
+    await mouse.up();
     await tester.pump();
     expect(quran.player.userPaused.value, isFalse);
     expect(find.byIcon(Icons.pause), findsOneWidget);
@@ -352,11 +355,11 @@ void main() {
     await pumpBoard(tester, defaults.withDesign(ScreenDesignEnum.quranSide));
     await tester.sendKeyEvent(LogicalKeyboardKey.select);
     await tester.pump(const Duration(seconds: 1));
-    await tester.tap(find.textContaining('Okunacak'));
+    await click(tester, find.textContaining('Okunacak'));
     await tester.pump(const Duration(seconds: 1));
     await tester.ensureVisible(find.text('2. Bakara'));
     await tester.pump();
-    await tester.tap(find.text('2. Bakara'));
+    await click(tester, find.text('2. Bakara'));
     await tester.pump(const Duration(seconds: 1));
     expect(find.textContaining('hangi ayetten'), findsOneWidget);
     final Finder five = find.descendant(
@@ -365,7 +368,7 @@ void main() {
     );
     await tester.ensureVisible(five);
     await tester.pump();
-    await tester.tap(five);
+    await click(tester, five);
     await tester.pump(const Duration(seconds: 1));
     expect(tester.takeException(), isNull);
     expect(quranTitleCopy(quran.readingTitle), contains('Bakara 5'));
@@ -387,6 +390,28 @@ void main() {
 
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets(
+    'a finger on a device that calls itself a TV gives the phone layout',
+    (WidgetTester tester) async {
+      quietAudio();
+      tester.view.physicalSize = const Size(860, 1864);
+      tester.view.devicePixelRatio = 2;
+      addTearDown(tester.view.reset);
+      await pumpBoard(tester, defaults);
+      expect(find.byTooltip('Ayarlar'), findsNothing, reason: 'TV board first');
+      await tester.tapAt(const Offset(215, 466));
+      await tester.pump(const Duration(seconds: 1));
+      expect(tester.takeException(), isNull);
+      expect(
+        find.byTooltip('Ayarlar'),
+        findsOneWidget,
+        reason: 'phone top bar',
+      );
+      await tester.runAsync(getIt<QuranSessionInterface>().stop);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
 
   testWidgets('on an upright phone screen every design and menu fits', (
     WidgetTester tester,
@@ -528,4 +553,17 @@ void main() {
     expect(find.byType(PhoneMenuSheet), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
+}
+
+/// A mouse click, as on a TV with a mouse (a finger would switch the board
+/// to the phone layout).
+Future<void> click(WidgetTester tester, Finder finder) async {
+  final Offset at = tester.getCenter(finder);
+  final TestGesture g = await tester.createGesture(
+    kind: PointerDeviceKind.mouse,
+  );
+  await g.addPointer(location: at);
+  await g.down(at);
+  await g.up();
+  await g.removePointer();
 }
