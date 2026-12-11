@@ -25,11 +25,12 @@ jobs:
       run:
         working-directory: app
     steps:
-      # The app needs the shared package beside it (pubspec: path ../quran_sync).
-      - uses: actions/checkout@v4
+      # quran_sync comes from pub.dev; its repo is checked out beside the app only for the
+      # unpublished offline meals (pubspec: quran_meals, path ../quran_sync/meals).
+      - uses: actions/checkout@v5
         with:
           path: app
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           repository: ${{ github.repository_owner }}/quran-sync
           path: quran_sync
