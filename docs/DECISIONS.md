@@ -146,7 +146,8 @@ forbids self-updates; `REQUEST_INSTALL_PACKAGES` would also need a declaration P
 
 ## Phones and tablets behave like a mobile app (2026-12-08, v1.9.2+27)
 Owner: "on phones the app should work like a mobile app, not like a TV app". `AutoStart.isTv()` =
-UI mode TELEVISION or the leanback feature; status reports `tv`. Not a TV →
+UI mode TELEVISION, or the leanback feature without a touchscreen (2026-12-11: a phone whose
+firmware declares leanback showed the TV layout with no usable buttons); status reports `tv`. Not a TV →
 - never opens by itself: `AutoStart.enabled()` is false, so no boot/wake launch and no WatchService
   (no permanent notification);
 - "Ekran açık kalsın" defaults to off (still in the menu);

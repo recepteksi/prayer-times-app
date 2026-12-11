@@ -49,10 +49,17 @@ object AutoStart {
         e.apply()
     }
 
-    /** A television (Android TV / Google TV, or a TV firmware with leanback). */
-    fun isTv(c: Context): Boolean =
-        c.getSystemService(UiModeManager::class.java)?.currentModeType == Configuration.UI_MODE_TYPE_TELEVISION ||
-            c.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
+    /**
+     * A television: Android TV / Google TV mode, or a TV firmware with leanback and no
+     * touchscreen. Some phone firmwares declare leanback too; a touchscreen tells them apart
+     * (a phone in the TV layout has no usable buttons).
+     */
+    fun isTv(c: Context): Boolean {
+        val pm = c.packageManager
+        return c.getSystemService(UiModeManager::class.java)?.currentModeType == Configuration.UI_MODE_TYPE_TELEVISION ||
+            (pm.hasSystemFeature(PackageManager.FEATURE_LEANBACK) &&
+                !pm.hasSystemFeature(PackageManager.FEATURE_TOUCHSCREEN))
+    }
 
     fun enabled(c: Context): Boolean =
         isTv(c) && c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_ENABLED, true)
