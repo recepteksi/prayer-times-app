@@ -604,22 +604,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.2.6"
-  media_kit_libs_linux:
-    dependency: transitive
-    description:
-      name: media_kit_libs_linux
-      sha256: "2b473399a49ec94452c4d4ae51cfc0f6585074398d74216092bf3d54aac37ecf"
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.2.1"
-  media_kit_libs_windows_audio:
-    dependency: transitive
-    description:
-      name: media_kit_libs_windows_audio
-      sha256: c2fd558cc87b9d89a801141fcdffe02e338a3b21a41a18fbd63d5b221a1b8e53
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.0.9"
   meta:
     dependency: "direct main"
     description:
@@ -796,13 +780,21 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.7.0"
+  quran_meals:
+    dependency: "direct main"
+    description:
+      path: "../quran_sync/meals"
+      relative: true
+    source: path
+    version: "1.0.0"
   quran_sync:
     dependency: "direct main"
     description:
-      path: "../quran_sync"
-      relative: true
-    source: path
-    version: "0.2.0"
+      name: quran_sync
+      sha256: fe224cf404be68b2acdd3fc552af67c0b33c6cbd4b6dbd9346cadd1bd724b820
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.3.0"
   recase:
     dependency: transitive
     description:

@@ -295,3 +295,9 @@ or `notDeclared`, and suggests power-cycling the TV when the permission already 
 - Turkish meal now from Diyanet's Kur'an Yolu meal (2020 PDF, `tool/quran/meal_pdf.py`, 6236/6236 ayahs).
 - Passage menu listed per reader from their recordings; "no passages" note otherwise.
 - Portrait layouts (phone, 720x1280 canvas); Android orientation `fullUser`.
+
+## 2026-12-11 — quran_sync from pub.dev, meals by path
+- quran_sync 0.3.0 is published on pub.dev; the board uses `quran_sync: ^0.3.0`. The package
+  bundles no translation any more: the Turkish and English meals come from the unpublished
+  `quran_meals` package (`../quran_sync/meals`), so the board's meals are unchanged.
+- Workflow actions moved to their Node 24 majors (checkout, setup-java, upload/download-artifact v5).

@@ -55,7 +55,7 @@ jobs:
       build: ${{ steps.bump.outputs.build }}
       tag: ${{ steps.bump.outputs.tag }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
       - name: Compute the next version
@@ -130,14 +130,14 @@ jobs:
       NAME: ${{ needs.version.outputs.name }}
       BUILD: ${{ needs.version.outputs.build }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           path: app
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           repository: ${{ github.repository_owner }}/quran-sync
           path: quran_sync
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -192,7 +192,7 @@ jobs:
           mkdir -p ../out
           cp build/app/outputs/flutter-apk/app-release.apk "../out/PrayerTimes-$NAME.apk"
           cp build/app/outputs/bundle/release/app-release.aab "../out/PrayerTimes-$NAME.aab"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: android-${{ needs.version.outputs.tag }}
           path: out/
@@ -204,8 +204,8 @@ jobs:
     if: vars.RELEASE_DRIVE == '1'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
         with:
           name: android-${{ needs.version.outputs.tag }}
           path: out
@@ -227,8 +227,8 @@ jobs:
     if: vars.RELEASE_PLAY == '1'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
         with:
           name: android-${{ needs.version.outputs.tag }}
           path: out
@@ -256,10 +256,10 @@ jobs:
       NAME: ${{ needs.version.outputs.name }}
       BUILD: ${{ needs.version.outputs.build }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           path: app
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           repository: ${{ github.repository_owner }}/quran-sync
           path: quran_sync
@@ -349,10 +349,10 @@ jobs:
       APP_VERSION: ${{ needs.version.outputs.name }}
       APP_BUILD: ${{ needs.version.outputs.build }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           path: app
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           repository: ${{ github.repository_owner }}/quran-sync
           path: quran_sync
@@ -361,7 +361,7 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
           cache: true
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v5
         with:
           name: android-${{ needs.version.outputs.tag }}
           path: out
@@ -389,8 +389,8 @@ jobs:
     needs: [version, android]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
         with:
           name: android-${{ needs.version.outputs.tag }}
           path: out
