@@ -8,6 +8,7 @@ import 'package:prayer_times_tv/domain/quran/rules/quran_rules.dart';
 import 'package:prayer_times_tv/domain/settings/interfaces/settings_repository_interface.dart';
 import 'package:prayer_times_tv/infrastructure/config/app_storage.dart';
 import 'package:prayer_times_tv/infrastructure/quran/services/quran_session_service.dart';
+import 'package:quran_meals/quran_meals.dart';
 import 'package:quran_sync/quran_sync.dart';
 
 /// The Quran session, loaded once before the app runs (text, reciters,
@@ -25,7 +26,7 @@ abstract class QuranModule with BaseGuard {
     DeviceInterface device,
   ) async => QuranSessionService(
     settings,
-    await guardOr<QuranText?>(QuranText.load, null),
+    await guardOr<QuranText?>(() => QuranText.load(meals: quranMeals), null),
     (await guardOr(
       _catalog,
       AudioCatalog.empty,

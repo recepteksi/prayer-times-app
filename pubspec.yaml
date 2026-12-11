@@ -16,6 +16,9 @@ dependencies:
   web: ^1.1.2
   quran_sync:
     path: ../quran_sync
+  # The Turkish and English meals for offline reading (kept out of the published package).
+  quran_meals:
+    path: ../quran_sync/meals
   flutter_bloc: ^9.1.2
   get_it: ^9.3.0
   injectable: ^3.0.0
