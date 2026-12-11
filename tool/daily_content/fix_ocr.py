@@ -19,6 +19,17 @@ FIELDS = {'v': 'verse', 'h': 'hadith', 'd': 'dua'}
 
 # (day, field, part, old, new); part = 'tr' (text) or 'ref'.
 SPECIFIC = [
+    (56, 'h', 'tr', 'küçümsemektir. demiştir.', 'küçümsemektir demiştir.'),
+    (77, 'v', 'tr', 'Îman edip', 'İman edip'),
+    (86, 'h', 'tr', 'gönderildim. buyurdu.', 'gönderildim buyurdu.'),
+    (103, 'h', 'tr', 'etmiştir. şeklinde', 'etmiştir şeklinde'),
+    (137, 'd', 'tr', "bırakma. Allah'mi i.", "bırakma Allah'ım!"),
+    (246, 'v', 'tr', 'O Halde,', 'O hâlde,'),
+    (264, 'h', 'tr', 'Ben Kureyşe', "Ben Kureyş'e"),
+    (272, 'h', 'tr', 'Şevvalden', "Şevval'den"),
+    (323, 'v', 'tr', 'Kârün,', 'Kârûn,'),
+    (339, 'd', 'tr', 'İlahi, İnayetine', 'İlahi, inayetine'),
+    (352, 'd', 'tr', "bırakma. Allah'ım i.", "bırakma Allah'ım!"),
     (4, 'h', 'tr', '(sa.s.)', '(s.a.s.)'),
     (4, 'd', 'ref', 'Tirmizi, "Salâr", 343', 'Tirmizi, Salât, 343'),
     (6, 'h', 'tr', "buyururdu: 'Emanet", 'buyururdu: Emanet'),
@@ -32,6 +43,7 @@ SPECIFIC = [
     (18, 'h', 'tr', 've ilahi olan', 've ilâhı olan'),
     (19, 'v', 'tr', 'lâyıktır:.', 'lâyıktır.'),
     (20, 'h', 'tr', 'dirilirim ”derdi', 'dirilirim” derdi'),
+    (23, 'h', 'tr', 'hoşlanmazi.', 'hoşlanmaz.'),
     (26, 'h', 'tr', "Cabir b. Semure'den (r.a.)i Resûlullah",
      "Câbir b. Semure'den (r.a.) rivayet edildiğine göre Resûlullah"),
     (26, 'h', 'tr', 'otururlard.', 'otururdu.'),
@@ -122,7 +134,6 @@ SPECIFIC = [
     (136, 'h', 'tr', "diyordu: 'Allah'ım, asıl", "diyordu: Allah'ım, asıl"),
     (136, 'h', 'tr', 'mağfiret etl.', 'mağfiret et.'),
     (137, 'h', 'tr', 'bulunacağız i buyurdu', 'bulunacağız buyurdu'),
-    (137, 'd', 'tr', "Allah'mi i.", "Allah'ım!"),
     (139, 'v', 'tr', 'defnelerini', 'definelerini'),
     (139, 'h', 'tr', 'anatılsaydı', 'anlatılsaydı'),
     (139, 'h', 'ref', 'ilim, 44', 'İlim, 44'),
@@ -324,6 +335,7 @@ SPECIFIC = [
     (324, 'h', 'tr', 'gönderinceyekadar', 'gönderinceye kadar'),
     (326, 'h', 'tr', 'Ebû Saidel-Hudriden', "Ebû Saîd el-Hudrî'den"),
     (328, 'v', 'tr', 'ümmetsiniz İyiliği', 'ümmetsiniz. İyiliği'),
+    (328, 'v', 'tr', 'çıkmıştur', 'çıkmıştır'),
     (328, 'h', 'tr', 'buyurdu:Kim', 'buyurdu: Kim'),
     (328, 'h', 'ref', 'Itisâm', "İ'tisâm"),
     (329, 'h', 'tr', "olmaktır? buyurdu", "olmaktır' buyurdu"),
@@ -356,7 +368,6 @@ SPECIFIC = [
      'ise?” Bunun'),
     (352, 'h', 'tr', "(s.a.s.), Ben ve yetime", "(s.a.s.), 'Ben ve yetime"),
     (352, 'h', 'tr', 'olacağız? buyurdu', "olacağız' buyurdu"),
-    (352, 'd', 'tr', "Allah'ım i.", "Allah'ım!"),
     (355, 'v', 'ref', 'Bakara, 2/18', 'Bakara, 2/184'),
     (356, 'v', 'tr', 'düşerseniz-Allah', 'düşerseniz -Allah'),
     (356, 'd', 'tr', 'kılma YÖNETEN ve YÖNETİLEN: TOPLUMSAL DÜZENIN İki TEMEL UNSURU.',
@@ -369,6 +380,7 @@ SPECIFIC = [
     (360, 'h', 'tr', 'kımıldatıyor vei u, Allah', 'kımıldatıyor ve “Bu, Allah'),
     (360, 'h', 'tr', 'tarzıdıri diyor', 'tarzıdır” diyor'),
     (360, 'h', 'tr', 'değil mil.', 'değil mi!'),
+    (362, 'v', 'tr', 'sükünettir', 'sükûnettir'),
     (365, 'h', 'tr', 'sevimlidiri.', 'sevimlidir.'),
 ]
 
@@ -380,7 +392,7 @@ TEXT_RULES = [
     (r'(?<=[^.])\.\.$', '.'),
     (r'!\.+$', '!'),
     (r'\bOyle', 'Öyle'),
-    (r'\bOlüm', 'Ölüm'),
+    (r'\bOl(?=ü)', 'Öl'),
     (r'\bOdül', 'Ödül'),
     (r'\bOmer', 'Ömer'),
     (r'\bUmmet', 'Ümmet'),
@@ -403,8 +415,8 @@ TEXT_RULES = [
 ]
 
 REF_RULES = [
-    (r'(\w)1-', r"\1'l-"),
     (r'Â1-i', 'Âl-i'),
+    (r'(\w)1-', r"\1'l-"),
     (r'"', ''),
     (r'\b[AÂ]l-i [Iİ]mr[âa]n', 'Âl-i İmrân'),
     (r'\bisrâ\b', 'İsrâ'),
