@@ -50,7 +50,10 @@ import 'package:quran_sync/quran_sync.dart';
 /// ([PhoneMenuSheet]): a tap outside or a swipe down closes it, ← and the
 /// phone's Back go one level up (`_parentOf`; at the top they close).
 /// Sideways, the system bars hide (`_syncSystemBars`; a swipe from the edge
-/// brings them back) so the board gets the whole screen. TVs,
+/// brings them back) so the board gets the whole screen; a TV is always full
+/// screen. The bars' state starts unset, so the first build applies it even
+/// when `main` guessed wrong (a phone taken for a TV hid its bars and left a
+/// black strip at the top). TVs,
 /// Macs and desktop/TV browsers keep the panel. A browser on a phone is
 /// touch too (the web reports `tv`, so it is checked apart). What the device
 /// reports is not trusted alone: a finger on the screen (`_fingerSeen`) also
@@ -87,7 +90,7 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
     (_) => FocusNode(),
   );
   HomeMenuItems? _items;
-  bool _barsHidden = false;
+  bool? _barsHidden;
   bool _fingerSeen = false;
 
   HomeCubit get _cubit => context.read<HomeCubit>();
@@ -375,7 +378,7 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
     final bool quranMode = s.design.isQuran;
     final bool quranScreen = quranMode && (q?.player.isActive ?? false);
     TouchWording.on = touch;
-    _syncSystemBars(hide: touch && !portrait);
+    _syncSystemBars(hide: !touch || !portrait);
     _items = menu == null ? null : HomeMenuItems(menu, cubit);
     final Size canvas = portrait
         ? const Size(AppSizes.portraitWidth, AppSizes.portraitHeight)

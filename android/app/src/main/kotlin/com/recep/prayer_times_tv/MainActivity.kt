@@ -52,8 +52,7 @@ class MainActivity : FlutterActivity() {
                             "selfUpdate" to Updater.selfUpdate(this),
                             "store" to Updater.store(this),
                             "appId" to packageName,
-                            "canInstall" to (Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
-                                packageManager.canRequestPackageInstalls()),
+                            "canInstall" to canInstall(),
                         )
                     )
                     "setKeepScreenOn" -> {
@@ -130,6 +129,17 @@ class MainActivity : FlutterActivity() {
      * Android 11+ applies it even while an app keeps the screen on, so the
      * menu points the owner to the TV's settings when it is set.
      */
+    /**
+     * May this copy install APKs (the Drive self-update)? The Google Play build drops the
+     * REQUEST_INSTALL_PACKAGES permission, and then Android throws instead of answering
+     * false: the whole "status" failed and every Play phone was taken for a TV (1.10.3).
+     */
+    private fun canInstall(): Boolean = try {
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.O || packageManager.canRequestPackageInstalls()
+    } catch (_: Exception) {
+        false
+    }
+
     private fun tvSleepMs(): Long = try {
         val res = Resources.getSystem()
         val id = res.getIdentifier("config_attentiveTimeout", "integer", "android")
