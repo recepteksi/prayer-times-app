@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -51,7 +52,11 @@ import 'package:quran_sync/quran_sync.dart';
 /// Sideways, the system bars hide (`_syncSystemBars`; a swipe from the edge
 /// brings them back) so the board gets the whole screen. TVs,
 /// Macs and desktop/TV browsers keep the panel. A browser on a phone is
-/// touch too (the web reports `tv`, so it is checked apart).
+/// touch too (the web reports `tv`, so it is checked apart). What the device
+/// reports is not trusted alone: a finger on the screen (`_fingerSeen`) also
+/// switches to touch, except in the Mac/desktop app — some phones call
+/// themselves a TV, and phone browsers in "desktop site" mode pass for a
+/// computer. A TV's remote and mouse never send a finger touch.
 ///
 /// Keys: OK opens the settings (on a Quran design, the Quran menu); ◂ ▸ the
 /// design; ▲ ▼ on a times screen, or channel ± anywhere, the other mode; on a
@@ -83,6 +88,7 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
   );
   HomeMenuItems? _items;
   bool _barsHidden = false;
+  bool _fingerSeen = false;
 
   HomeCubit get _cubit => context.read<HomeCubit>();
 
@@ -361,8 +367,11 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
     );
     final HomeMenuState? menu = state is HomeMenuState ? state : null;
     final bool portrait = _portrait;
-    final bool mobile = !cubit.isWeb && !state.board.device.tv;
-    final bool touch = (mobile || cubit.isWeb) && !cubit.usesPointer;
+    final bool desktopApp = !cubit.isWeb && cubit.usesPointer;
+    final bool reportedTouch =
+        (!state.board.device.tv || cubit.isWeb) && !cubit.usesPointer;
+    final bool touch = !desktopApp && (reportedTouch || _fingerSeen);
+    final bool mobile = !cubit.isWeb && touch;
     final bool quranMode = s.design.isQuran;
     final bool quranScreen = quranMode && (q?.player.isActive ?? false);
     TouchWording.on = touch;
@@ -435,7 +444,10 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
         }
       },
       child: Listener(
-        onPointerDown: (_) {
+        onPointerDown: (PointerDownEvent e) {
+          if (e.kind == PointerDeviceKind.touch && !_fingerSeen) {
+            setState(() => _fingerSeen = true);
+          }
           cubit.gesture();
           if (!touch) cubit.showControls();
         },
