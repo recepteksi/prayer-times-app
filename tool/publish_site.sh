@@ -43,9 +43,7 @@ cat > site/update.json <<EOF
 }
 EOF
 
-# /apk always points at the newest file (short address to type on a TV).
-# It goes through site/api/apk.js, which logs the download and redirects.
-perl -pi -e "s#/api/apk\\?f=[^\"]*\"#/api/apk?f=$file\"#" site/vercel.json
+# /apk needs nothing here: site/api/apk.js sends it to the newest APK on Drive.
 
 # Text search engines read without running the page's script: version, size, sitemap date.
 mb=$((size / 1048576))
