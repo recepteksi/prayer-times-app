@@ -1,2 +1,2 @@
-• The Quran text and translation code was renewed; reading and the translation stay the same.
-• Small maintenance and reliability fixes.
+• Clock fix: the time on screen could fall a few minutes behind; it now refreshes every minute and, when online, is checked against the internet's time.
+• A phone call pauses the Quran recitation and it goes on when the call ends. Another app playing sound, or unplugging headphones, pauses it.
