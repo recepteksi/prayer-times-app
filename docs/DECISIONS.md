@@ -265,3 +265,23 @@ bot commit on a protected branch), and ships per target behind repository variab
 Apple uses cloud-managed signing with an App Store Connect API key (no certificates in GitHub);
 submitting for review stays manual. The release scripts are bash (Linux runners and the Mac).
 Details: `docs/RELEASING.md`.
+
+## The time on screen is always the real time (2026-12-12)
+A mosque TV showed 17:52 at 18:03 (seconds and countdown right; opening the menu fixed it).
+"HH:MM" is read from `HomeCubit.clock` when the board is built, and the board rebuilt only when
+`HomeState` changed; the board model holds no time, so between two prayers a new minute gave an
+equal state and bloc skipped it. Owner: "I don't want anything like this again." Now every board
+emit bumps `revision`; the one timer re-arms in `finally`; every app lifecycle change re-reads the
+clock (`syncClock`). A cheap TV's own clock may also be wrong: each minute and lifecycle change
+the board reads a web server's `Date` header (Google's connectivity check; the site itself on the
+web, at most every 10 min) and adds the difference (`NetworkTimeRules`; untouched within 1.5 s).
+Anything time-derived on screen must listen to `clock` or be rebuilt each minute.
+
+## Quran sound and other apps (2026-12-12)
+Owner: calls must stop the recitation and it must go on after, "like Spotify and YT Music".
+`quran_sync` 0.3.1 handles interruptions itself (just_audio's own off, it restarted sound at the
+next range during a call): a call or short sound pauses and resumes; another app taking the sound
+for good or unplugged headphones pause until ▶; ducking is left to the system. Detection exists
+where the OS reports it (Android, iOS, macOS); Windows, Linux and browsers give no such signal.
+A "play alongside other apps" setting was dropped: the board pauses Quran in the background, so
+nothing else plays while it is in front.
