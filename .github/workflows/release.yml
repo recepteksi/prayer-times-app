@@ -137,10 +137,16 @@ jobs:
         with:
           repository: ${{ github.repository_owner }}/quran-sync
           path: quran_sync
+      # Gradle's downloads are cached: Maven Central answers shared runners with
+      # 429 Too Many Requests at times (release 1.10.5's first run failed so).
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
+          cache-dependency-path: |
+            app/android/**/*.gradle*
+            app/android/gradle/wrapper/gradle-wrapper.properties
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
@@ -171,7 +177,14 @@ jobs:
 
       - run: flutter pub get
       - name: Build the APK (sideload, self-updating)
-        run: flutter build apk --release --build-name "$NAME" --build-number "$BUILD"
+        # Up to three tries, minutes apart: a 429 from Maven Central passes.
+        run: |
+          for try in 1 2 3; do
+            flutter build apk --release --build-name "$NAME" --build-number "$BUILD" && break
+            [ "$try" = 3 ] && exit 1
+            echo "::warning::APK build failed (try $try), waiting before the next"
+            sleep $((try * 120))
+          done
       - name: Build the AAB (Google Play)
         run: flutter build appbundle --release --dart-define=STORE=play --build-name "$NAME" --build-number "$BUILD"
       - name: Check the APK is signed with the release key
