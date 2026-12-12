@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 import 'package:prayer_times_tv/application/board/use_cases/read_board_use_case.dart';
+import 'package:prayer_times_tv/application/board/use_cases/read_network_time_use_case.dart';
 import 'package:prayer_times_tv/application/daily/use_cases/get_daily_entry_use_case.dart';
 import 'package:prayer_times_tv/application/device/use_cases/check_online_use_case.dart';
 import 'package:prayer_times_tv/application/device/use_cases/read_device_status_use_case.dart';
@@ -34,6 +35,7 @@ import 'package:prayer_times_tv/domain/board/enums/board_message_enum.dart';
 import 'package:prayer_times_tv/domain/board/read_models/board_message_read_model.dart';
 import 'package:prayer_times_tv/domain/board/read_models/board_read_model.dart';
 import 'package:prayer_times_tv/domain/board/rules/board_clock_rules.dart';
+import 'package:prayer_times_tv/domain/board/rules/network_time_rules.dart';
 import 'package:prayer_times_tv/domain/daily/read_models/daily_entry_read_model.dart';
 import 'package:prayer_times_tv/domain/device/enums/device_action_enum.dart';
 import 'package:prayer_times_tv/domain/device/interfaces/device_interface.dart';
@@ -65,6 +67,16 @@ part 'home_state.dart';
 /// sound. [clock] moves every second (only the seconds digits and the
 /// countdowns listen); the [HomeState] changes once a minute, or when
 /// something happens.
+///
+/// Every tick reads the device's clock afresh, and the next tick is armed in
+/// `finally`, so a failing step never stops the clock. Every app lifecycle
+/// change also reads the clock again and restarts the timer ([syncClock]).
+/// The board model holds no time, so a new minute often gives an equal
+/// state: every board emit bumps `revision`, or "HH:MM" (read from [clock]
+/// at build) froze while the seconds ran on (a mosque TV showed 17:52 at
+/// 18:03, 2026-12-12). The device clock itself may be wrong on a cheap TV:
+/// each new minute and lifecycle change also asks the internet for the time
+/// (`NetworkTimeRules`) and adds the difference to every reading.
 ///
 /// Once a minute it may also download the times (when the stored data runs
 /// out, online, not tried recently: every [_syncRetryGrew] after a new year
@@ -135,6 +147,7 @@ class HomeCubit extends Cubit<HomeState> {
     this._chooseReciter,
     this._chooseReading,
     this._manageVoice,
+    this._networkTime,
     this._device,
     QuranSessionInterface quran,
   ) : quran = quran.available ? quran : null,
@@ -181,6 +194,7 @@ class HomeCubit extends Cubit<HomeState> {
   final ChooseReciterUseCase _chooseReciter;
   final ChooseReadingUseCase _chooseReading;
   final ManageVoiceUseCase _manageVoice;
+  final ReadNetworkTimeUseCase _networkTime;
   final DeviceInterface _device;
 
   final QuranSessionInterface? quran;
@@ -197,6 +211,8 @@ class HomeCubit extends Cubit<HomeState> {
   DateTime _nextUpdateAt = DateTime.now().add(UpdateRules.firstCheckAfter);
   DateTime _nextPingAt = DateTime.now().add(TelemetryRules.firstPingAfter);
   bool _pinged = false;
+  Duration _offset = Duration.zero;
+  DateTime _nextTimeAt = DateTime.fromMillisecondsSinceEpoch(0);
   bool _locating = false;
   (DateTime, BoardLanguageEnum)? _dailyFor;
 
@@ -227,14 +243,39 @@ class HomeCubit extends Cubit<HomeState> {
 
   void foreground() {
     unawaited(_controlQuran(QuranControlEnum.resume));
-    _tick();
+    syncClock();
     unawaited(_refreshDevice());
+  }
+
+  void syncClock() {
+    _timer?.cancel();
+    _timer = null;
+    _tick();
+    unawaited(_checkNetworkTime());
+  }
+
+  DateTime _deviceNow() => DateTime.now().add(_offset);
+
+  Future<void> _checkNetworkTime() async {
+    final DateTime asked = DateTime.now();
+    if (asked.isBefore(_nextTimeAt)) return;
+    _nextTimeAt = asked.add(
+      isWeb ? NetworkTimeRules.checkGapWeb : NetworkTimeRules.checkGap,
+    );
+    final Duration? measured = await _networkTime();
+    if (isClosed || measured == null) return;
+    final Duration next = NetworkTimeRules.settle(_offset, measured);
+    if (next == _offset) return;
+    _offset = next;
+    _timer?.cancel();
+    _timer = null;
+    _tick();
   }
 
   void _arm() {
     _timer?.cancel();
     Duration wait = Duration(
-      milliseconds: _msPerSecond - DateTime.now().millisecond + _armSlackMs,
+      milliseconds: _msPerSecond - _deviceNow().millisecond + _armSlackMs,
     );
     final Duration? q = _quranWait;
     if (q != null && q < wait) wait = q;
@@ -248,13 +289,20 @@ class HomeCubit extends Cubit<HomeState> {
 
   void _tick() {
     if (isClosed) return;
+    try {
+      _step();
+    } finally {
+      if (!isClosed) _arm();
+    }
+  }
+
+  void _step() {
     _quranWait = quran?.player.tick();
     final DateTime prev = clock.value;
-    final DateTime now = BoardClockRules.turkey(DateTime.now());
+    final DateTime now = BoardClockRules.turkey(_deviceNow());
     if (now.second == prev.second &&
         now.minute == prev.minute &&
         now.difference(prev).inSeconds.abs() < 2) {
-      _arm();
       return;
     }
     clock.value = now;
@@ -280,9 +328,9 @@ class HomeCubit extends Cubit<HomeState> {
       unawaited(_refreshBoard());
       unawaited(_maybeSync());
       unawaited(_maybeCheckUpdate());
+      unawaited(_checkNetworkTime());
       _maybePing();
     }
-    _arm();
   }
 
   void _emitStatus(HomeStatus status) {
@@ -303,13 +351,17 @@ class HomeCubit extends Cubit<HomeState> {
   void _emitBoard({BoardSettingsReadModel? settings}) {
     if (isClosed) return;
     emit(
-      state.withBoard(
-        _readBoard(
-          now: _now,
-          device: state.board.device,
-          daily: state.board.daily,
-        ).copyWith(settings: settings),
-      ),
+      state
+          .withBoard(
+            _readBoard(
+              now: _now,
+              device: state.board.device,
+              daily: state.board.daily,
+            ).copyWith(settings: settings),
+          )
+          .withStatus(
+            state.status.copyWith(revision: state.status.revision + 1),
+          ),
     );
   }
 

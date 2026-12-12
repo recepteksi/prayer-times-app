@@ -1,3 +1,2 @@
-• Phones with the Google Play version now open straight in the phone view; TV settings no longer show on phones.
-• The phone's status bar is no longer black; it matches the background.
-• The TV view is unchanged.
+• Clock fix: the time on screen could fall a few minutes behind; it now refreshes every minute and, when online, is checked against the internet's time.
+• A phone call pauses the Quran recitation and it goes on when the call ends. Another app playing sound, or unplugging headphones, pauses it.

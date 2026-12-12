@@ -118,6 +118,8 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
     } else if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.hidden) {
       _cubit.background();
+    } else {
+      _cubit.syncClock();
     }
   }
 

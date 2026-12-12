@@ -3,10 +3,13 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:prayer_times_tv/application/board/cubit/home/home_cubit.dart';
 import 'package:prayer_times_tv/application/di/injection.dart';
 import 'package:prayer_times_tv/application/times/use_cases/load_times_use_case.dart';
+import 'package:prayer_times_tv/domain/board/rules/board_clock_rules.dart';
 import 'package:prayer_times_tv/domain/quran/interfaces/quran_session_interface.dart';
 import 'package:prayer_times_tv/domain/settings/enums/board_colors_enum.dart';
 import 'package:prayer_times_tv/domain/settings/enums/board_font_enum.dart';
@@ -17,6 +20,7 @@ import 'package:prayer_times_tv/domain/settings/interfaces/settings_repository_i
 import 'package:prayer_times_tv/domain/settings/read_models/board_settings_read_model.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/quran_title_copy.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/use_board_language.dart';
+import 'package:prayer_times_tv/presentation/board/pages/home/body/home_body.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/day_column.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/prayer_grid.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/menu/choice_picker.dart';
@@ -412,6 +416,50 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     },
   );
+
+  testWidgets('every app lifecycle change reads the device clock again', (
+    WidgetTester tester,
+  ) async {
+    quietAudio();
+    tester.view.physicalSize = const Size(1280, 720);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpBoard(tester, defaults);
+    final HomeCubit cubit = tester
+        .element(find.byType(HomeBody))
+        .read<HomeCubit>();
+    String hhmm(DateTime t) =>
+        '${t.hour.toString().padLeft(2, '0')}:'
+        '${t.minute.toString().padLeft(2, '0')}';
+    for (final AppLifecycleState s in <AppLifecycleState>[
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      // One minute behind, same prayer period: the board model is equal,
+      // only the shown "HH:MM" differs (the 2026-12-12 mosque TV bug).
+      final DateTime stale = BoardClockRules.turkey(DateTime.now())
+          .subtract(const Duration(minutes: 1));
+      cubit.clock.value = stale;
+      tester.element(find.byType(HomeBody)).markNeedsBuild();
+      await tester.pump();
+      expect(find.text(hhmm(stale)), findsWidgets, reason: 'stale shown');
+      tester.binding.handleAppLifecycleStateChanged(s);
+      await tester.pump();
+      final DateTime now = BoardClockRules.turkey(DateTime.now());
+      expect(
+        now.difference(cubit.clock.value).inSeconds.abs(),
+        lessThan(2),
+        reason: 'the clock reads the device again after $s',
+      );
+      expect(
+        find.text(hhmm(now)),
+        findsWidgets,
+        reason: 'the board shows the real HH:MM after $s',
+      );
+    }
+    await tester.runAsync(getIt<QuranSessionInterface>().stop);
+    await tester.pumpWidget(const SizedBox());
+  });
 
   testWidgets('on an upright phone screen every design and menu fits', (
     WidgetTester tester,

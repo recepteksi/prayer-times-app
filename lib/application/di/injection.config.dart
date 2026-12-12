@@ -17,6 +17,8 @@ import 'package:prayer_times_tv/application/board/cubit/home/home_cubit.dart'
     as _i645;
 import 'package:prayer_times_tv/application/board/use_cases/read_board_use_case.dart'
     as _i141;
+import 'package:prayer_times_tv/application/board/use_cases/read_network_time_use_case.dart'
+    as _i303;
 import 'package:prayer_times_tv/application/daily/use_cases/get_daily_entry_use_case.dart'
     as _i652;
 import 'package:prayer_times_tv/application/device/use_cases/check_online_use_case.dart'
@@ -59,6 +61,8 @@ import 'package:prayer_times_tv/application/update/use_cases/check_app_update_us
     as _i982;
 import 'package:prayer_times_tv/application/update/use_cases/open_store_update_use_case.dart'
     as _i938;
+import 'package:prayer_times_tv/domain/board/interfaces/network_time_interface.dart'
+    as _i952;
 import 'package:prayer_times_tv/domain/daily/interfaces/daily_repository_interface.dart'
     as _i253;
 import 'package:prayer_times_tv/domain/device/interfaces/device_interface.dart'
@@ -75,6 +79,8 @@ import 'package:prayer_times_tv/domain/times/interfaces/times_repository_interfa
     as _i494;
 import 'package:prayer_times_tv/domain/update/interfaces/update_interface.dart'
     as _i805;
+import 'package:prayer_times_tv/infrastructure/board/services/network_time_service.dart'
+    as _i967;
 import 'package:prayer_times_tv/infrastructure/config/app_storage.dart'
     as _i907;
 import 'package:prayer_times_tv/infrastructure/config/platform_module.dart'
@@ -128,6 +134,9 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i71.DeviceService(gh<_i281.MethodChannel>()),
     );
     gh.lazySingleton<_i123.TelemetryInterface>(() => _i94.TelemetryService());
+    gh.lazySingleton<_i952.NetworkTimeInterface>(
+      () => _i967.NetworkTimeService(),
+    );
     gh.factory<_i497.ListDistrictsUseCase>(
       () => _i497.ListDistrictsUseCase(gh<_i395.PlacesRepositoryInterface>()),
     );
@@ -196,6 +205,9 @@ extension GetItInjectableX on _i174.GetIt {
       ),
       preResolve: true,
     );
+    gh.factory<_i303.ReadNetworkTimeUseCase>(
+      () => _i303.ReadNetworkTimeUseCase(gh<_i952.NetworkTimeInterface>()),
+    );
     gh.factory<_i652.GetDailyEntryUseCase>(
       () => _i652.GetDailyEntryUseCase(
         gh<_i253.DailyRepositoryInterface>(),
@@ -262,6 +274,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i1061.ChooseReciterUseCase>(),
         gh<_i677.ChooseReadingUseCase>(),
         gh<_i853.ManageVoiceUseCase>(),
+        gh<_i303.ReadNetworkTimeUseCase>(),
         gh<_i378.DeviceInterface>(),
         gh<_i380.QuranSessionInterface>(),
       ),
