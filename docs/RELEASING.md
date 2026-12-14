@@ -100,4 +100,5 @@ run time, so new photos need **no app version**. A merge into `main` that change
 the site alone, without changing what the last release put there: stage a copy of `site/` with
 `site/app` built as the live version (`APP_VERSION=<live> APP_BUILD=<live> tool/build_web.sh`), the
 live `update.json`, `index.html`, `sitemap.xml` and the live APK in `download/` (its SHA-256 must
-match the live `update.json`), then `vercel deploy --prod` from that copy.
+match the live `update.json`), then `vercel deploy --prod` from that copy. `tool/backgrounds/publish_site.sh` does all of this (the
+photo panel's **Publish** button runs it; `DRY_RUN=1` checks without deploying).

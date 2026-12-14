@@ -19,6 +19,8 @@ PREVIEW_QUALITY = 78
 WIDE = (2560, 1440)
 UPRIGHT = (1440, 2560)
 PREVIEW = (480, 270)
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..',
+                   'site', 'backgrounds')
 
 
 def cover(img, size, focus_x=0.5):
@@ -38,18 +40,21 @@ def save(img, path, quality):
              subsampling='4:2:0')
 
 
-def main():
-    src, pid = sys.argv[1], sys.argv[2]
-    focus = float(sys.argv[3]) if len(sys.argv) > 3 else 0.5
-    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..',
-                       'site', 'backgrounds')
+def make(img, pid, focus=0.5, out=OUT):
+    """Writes <pid>-l/-p/-s.jpg for an opened image into out."""
     os.makedirs(out, exist_ok=True)
-    img = ImageOps.exif_transpose(Image.open(src)).convert('RGB')
+    img = ImageOps.exif_transpose(img).convert('RGB')
     wide = cover(img, WIDE)
     save(wide, os.path.join(out, f'{pid}-l.jpg'), QUALITY)
     save(cover(img, UPRIGHT, focus), os.path.join(out, f'{pid}-p.jpg'), QUALITY)
     save(wide.resize(PREVIEW, Image.LANCZOS),
          os.path.join(out, f'{pid}-s.jpg'), PREVIEW_QUALITY)
+
+
+def main():
+    src, pid = sys.argv[1], sys.argv[2]
+    focus = float(sys.argv[3]) if len(sys.argv) > 3 else 0.5
+    make(Image.open(src), pid, focus)
 
 
 if __name__ == '__main__':
