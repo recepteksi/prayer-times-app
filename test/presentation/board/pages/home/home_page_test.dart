@@ -330,19 +330,38 @@ void main() {
     await tester.runAsync(quran.stop);
 
     await pumpBoard(tester, defaults.withDesign(ScreenDesignEnum.balanced));
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
-    await tester.pump(const Duration(seconds: 1));
+    for (final LogicalKeyboardKey key in <LogicalKeyboardKey>[
+      LogicalKeyboardKey.arrowUp,
+      LogicalKeyboardKey.arrowDown,
+      LogicalKeyboardKey.channelUp,
+      LogicalKeyboardKey.channelDown,
+    ]) {
+      await tester.sendKeyEvent(key);
+      await tester.pump(const Duration(seconds: 1));
+    }
     expect(
       settings().read().design,
       ScreenDesignEnum.balanced,
-      reason: '◂ does not change the design (only the settings do)',
+      reason: 'no key changes the mode: only the menu does',
     );
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump(const Duration(seconds: 1));
+    expect(
+      settings().read().design,
+      ScreenDesignEnum.verse,
+      reason: '▸ steps to the next times design',
+    );
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.pump(const Duration(seconds: 1));
+    expect(settings().read().design, ScreenDesignEnum.balanced);
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
     await tester.pump(const Duration(seconds: 1));
     expect(
       settings().read().design.isQuran,
       isTrue,
-      reason: '▲ goes to the Quran mode',
+      reason: "the settings' first row goes to the Quran mode",
     );
     expect(quran.player.isActive, isTrue);
     expect(
@@ -353,14 +372,9 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
     await tester.pump(const Duration(seconds: 1));
     expect(quran.player.userPaused.value, isFalse);
-    final ScreenDesignEnum quranDesign = settings().read().design;
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
     await tester.pump(const Duration(seconds: 1));
-    expect(
-      settings().read().design,
-      quranDesign,
-      reason: '▸ does not change the design (only the settings do)',
-    );
+    expect(settings().read().design.isQuran, isTrue);
     await tester.sendKeyEvent(LogicalKeyboardKey.select);
     await tester.pump(const Duration(seconds: 1));
     await tester.sendKeyEvent(LogicalKeyboardKey.select);
@@ -394,6 +408,11 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pump(const Duration(seconds: 1));
     await tester.sendKeyEvent(LogicalKeyboardKey.channelDown);
+    await tester.pump(const Duration(seconds: 1));
+    expect(settings().read().design.isQuran, isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
     await tester.pump(const Duration(seconds: 1));
     final BoardSettingsReadModel kept = settings().read();
     expect(kept.design.isQuran, isFalse);

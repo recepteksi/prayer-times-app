@@ -8,8 +8,12 @@ name: Release
 #                  The tag (annotated "build N") is pushed; a re-run on the same commit reuses it.
 #                  With no tag yet, pubspec.yaml's version counts as the last release.
 #   3. android   — signed APK (sideload / Drive) + signed AAB (Google Play, STORE=play).
-#   4. ships, each switched on by a repository variable set to '1' (unset = skipped, so
-#      nothing is published before its secrets exist):
+#   4. ships. Each runs only when BOTH gates allow it:
+#      - distribution/release-targets names it (the per-release choice, kept in the repository;
+#        owner 2026-12-14: "I just want to make drive release"). "Run workflow" can override
+#        the file for one run with its `targets` box, e.g. "drive web".
+#      - its repository variable is '1' (unset = skipped, so nothing is published before its
+#        secrets exist):
 #        RELEASE_DRIVE  → mosque TVs: overwrite the Drive APK + update.json (tool/push_drive.sh)
 #        RELEASE_PLAY   → Google Play track vars.PLAY_TRACK (default 'internal'; promote from
 #                         there to closed/open/production in Play Console), with the notes
@@ -25,7 +29,16 @@ name: Release
 on:
   push:
     branches: [main]
+    # Background photos are site data, read by the apps at run time: a merge that changes only
+    # them is no release (owner, 2026-12-14). Deploy them with the site alone (docs/RELEASING.md).
+    paths-ignore:
+      - 'site/backgrounds/**'
   workflow_dispatch:
+    inputs:
+      targets:
+        description: 'Targets for this run only (drive play apple web); empty = distribution/release-targets'
+        required: false
+        default: ''
 
 # Tag push needs write access; nothing else is written to the repository.
 permissions:
@@ -54,10 +67,32 @@ jobs:
       name: ${{ steps.bump.outputs.name }}
       build: ${{ steps.bump.outputs.build }}
       tag: ${{ steps.bump.outputs.tag }}
+      targets: ${{ steps.targets.outputs.targets }}
     steps:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
+      - name: Release targets
+        id: targets
+        env:
+          OVERRIDE: ${{ inputs.targets }}
+        run: |
+          set -euo pipefail
+          if [ -n "${OVERRIDE:-}" ]; then
+            t="$OVERRIDE"; from='the Run workflow box'
+          else
+            t="$(sed 's/#.*//' distribution/release-targets | tr -s '[:space:],' ' ')"; from='distribution/release-targets'
+          fi
+          t="$(tr -s '[:space:],' ' ' <<<"$t" | xargs)"
+          for x in $t; do
+            case "$x" in drive|play|apple|web) ;;
+              *) echo "::error::Unknown release target '$x' (from $from): use drive, play, apple, web"; exit 1 ;;
+            esac
+          done
+          [ -n "$t" ] || { echo "::error::No release targets (from $from)"; exit 1; }
+          # Spaces around each name so contains() matches whole words only.
+          echo "targets= $t " >>"$GITHUB_OUTPUT"
+          echo "Targets: **$t** (from $from)" >>"$GITHUB_STEP_SUMMARY"
       - name: Compute the next version
         id: bump
         run: |
@@ -214,7 +249,7 @@ jobs:
   drive:
     name: Mosque TVs (Drive OTA)
     needs: [version, android]
-    if: vars.RELEASE_DRIVE == '1'
+    if: vars.RELEASE_DRIVE == '1' && contains(needs.version.outputs.targets, ' drive ')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -237,7 +272,7 @@ jobs:
   play:
     name: Google Play
     needs: [version, android]
-    if: vars.RELEASE_PLAY == '1'
+    if: vars.RELEASE_PLAY == '1' && contains(needs.version.outputs.targets, ' play ')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -259,7 +294,7 @@ jobs:
   apple:
     name: iOS + macOS (App Store Connect)
     needs: version
-    if: vars.RELEASE_APPLE == '1'
+    if: vars.RELEASE_APPLE == '1' && contains(needs.version.outputs.targets, ' apple ')
     runs-on: macos-26
     timeout-minutes: 60
     defaults:
@@ -352,7 +387,7 @@ jobs:
   web:
     name: Web app + download page (Vercel)
     needs: [version, android]
-    if: vars.RELEASE_WEB == '1'
+    if: vars.RELEASE_WEB == '1' && contains(needs.version.outputs.targets, ' web ')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults:

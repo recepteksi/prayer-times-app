@@ -1,0 +1,6 @@
+# Where a merge into main releases to (.github/workflows/release.yml reads this file).
+# Names, separated by spaces or lines: drive (mosque TVs, OTA), play (Google Play),
+# apple (App Store Connect, iOS + macOS), web (web app + download page on Vercel).
+# A target also needs its repository variable RELEASE_<NAME>=1 (secrets set up).
+# Owner 2026-12-14: Drive only for now.
+drive

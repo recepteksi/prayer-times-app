@@ -224,12 +224,22 @@ Owner asked whether it can run on a Mac too. `flutter create --platforms=macos` 
 display-sleep assertion). Updates: Mac App Store via the same lookup (`entity=macSoftware`).
 Mouse UI already existed (control bar + corner button: `usesPointer` is true on macOS).
 
+## Design keys back, mode only from the menus (2026-12-14)
+Owner, the same day the design was moved into the settings only: "We should add back design change
+with right left but mod change should be made with just menu". ◂ ▸ (remote/keyboard), the mouse
+bar's ◂ ▸, the phone swipe and dots change the design within the mode again (and the settings'
+"Ekran tasarımı" row). The mode (Vakitler ⇄ Kur'an) no longer changes by ▲ ▼ on a times screen,
+channel ± or the mouse bar's mode button: only the settings' first row "Kur'an moduna geç" and the
+Kur'an menu's first row "Vakitler moduna dön". A stray ▲ on the mosque TV must not turn the board
+into the Quran screen. Phones keep their "Vakitler" / "Kur'an" bottom tabs (a deliberate tap, the
+mobile pattern). On a Quran screen ▲ / ▼ still play-pause / replay the ayah.
+
 ## Phone/tablet touch layout (2026-12-08)
 Owner: the app "is still not like a mobile app"; TV and similar products must stay the same.
 Only for touch devices (`!web && !tv && !usesPointer`: Android/iOS phones and tablets; Mac,
 web and TVs keep the remote + mouse layout). The remote's keys map to mobile patterns:
 OK → settings icon top right (+ Quran-menu icon on the Kur'an tab); ◂ ▸ → swipe the board,
-dots below (removed 2026-12-14, see "Design only in settings"); ▲ ▼ / channel ± → "Vakitler" / "Kur'an" bottom tabs; ▲ / media keys → ⏮ ⏯ ⏭ bar
+dots below; ▲ ▼ / channel ± → "Vakitler" / "Kur'an" bottom tabs; ▲ / media keys → ⏮ ⏯ ⏭ bar
 above the tabs; volume → the phone's own keys. The hidden tap-to-show control bar is off there.
 Texts naming remote keys have `…Touch` ARB variants chosen by `TouchWording.on`.
 
@@ -285,11 +295,3 @@ for good or unplugged headphones pause until ▶; ducking is left to the system.
 where the OS reports it (Android, iOS, macOS); Windows, Linux and browsers give no such signal.
 A "play alongside other apps" setting was dropped: the board pauses Quran in the background, so
 nothing else plays while it is in front.
-
-## Design only in settings (2026-12-14)
-Owner: "user shouldn't be able to change design with right left buttons, it should just be in
-settings". ◂ ▸ on the remote/keyboard no longer change the design (they do nothing on the board),
-the mouse bar lost its ◂ ▸ buttons, and phones lost the sideways swipe and the design dots. The
-design is changed only by the settings row "Ekran tasarımı" (next design of the current mode; in
-Kur'an mode it switches between the two Quran designs). Why: a design changed by an accidental
-key press or swipe on a mosque TV is confusing; the choice is a setting, not a gesture.

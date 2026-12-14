@@ -944,6 +944,18 @@ abstract class AppLocalizations {
   /// **'Ayarlar…'**
   String get openSettings;
 
+  /// No description provided for @barPreviousDesign.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önceki ekran tasarımı'**
+  String get barPreviousDesign;
+
+  /// No description provided for @barNextDesign.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonraki ekran tasarımı'**
+  String get barNextDesign;
+
   /// No description provided for @barPreviousAyah.
   ///
   /// In tr, this message translates to:
@@ -977,7 +989,7 @@ abstract class AppLocalizations {
   /// No description provided for @modeToQuran.
   ///
   /// In tr, this message translates to:
-  /// **'Kur\'an moduna geç (▲)'**
+  /// **'Kur\'an moduna geç'**
   String get modeToQuran;
 
   /// No description provided for @modeToTimes.
@@ -989,7 +1001,7 @@ abstract class AppLocalizations {
   /// No description provided for @hintToQuran.
   ///
   /// In tr, this message translates to:
-  /// **'▲ Kur\'an'**
+  /// **'OK → Kur\'an'**
   String get hintToQuran;
 
   /// No description provided for @hintToTimes.

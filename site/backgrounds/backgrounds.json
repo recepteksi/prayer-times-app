@@ -61,30 +61,6 @@
    "portrait": "medina-arcade-p.jpg"
   },
   {
-   "id": "kaaba-above",
-   "category": "haram",
-   "name": {
-    "tr": "Kâbe, yukarıdan",
-    "en": "The Kaaba from above"
-   },
-   "credit": "Rushdi Fatani · Pexels",
-   "preview": "kaaba-above-s.jpg",
-   "landscape": "kaaba-above-l.jpg",
-   "portrait": "kaaba-above-p.jpg"
-  },
-  {
-   "id": "masjid-al-haram",
-   "category": "haram",
-   "name": {
-    "tr": "Mescid-i Haram",
-    "en": "Masjid al-Haram"
-   },
-   "credit": "Shahbaz Hussain · Pexels",
-   "preview": "masjid-al-haram-s.jpg",
-   "landscape": "masjid-al-haram-l.jpg",
-   "portrait": "masjid-al-haram-p.jpg"
-  },
-  {
    "id": "green-dome",
    "category": "haram",
    "name": {
@@ -107,6 +83,30 @@
    "preview": "green-dome-day-s.jpg",
    "landscape": "green-dome-day-l.jpg",
    "portrait": "green-dome-day-p.jpg"
+  },
+  {
+   "id": "kaaba-arch",
+   "category": "haram",
+   "name": {
+    "tr": "Kemerin ardından Kâbe",
+    "en": "The Kaaba through an arch"
+   },
+   "credit": "Arjan Carja · Pexels",
+   "preview": "kaaba-arch-s.jpg",
+   "landscape": "kaaba-arch-l.jpg",
+   "portrait": "kaaba-arch-p.jpg"
+  },
+  {
+   "id": "kaaba-close",
+   "category": "haram",
+   "name": {
+    "tr": "Kâbe",
+    "en": "The Kaaba"
+   },
+   "credit": "zokirkodirov · Pexels",
+   "preview": "kaaba-close-s.jpg",
+   "landscape": "kaaba-close-l.jpg",
+   "portrait": "kaaba-close-p.jpg"
   },
   {
    "id": "white-mosque",
@@ -215,6 +215,54 @@
    "preview": "istanbul-ferry-s.jpg",
    "landscape": "istanbul-ferry-l.jpg",
    "portrait": "istanbul-ferry-p.jpg"
+  },
+  {
+   "id": "yeni-cami",
+   "category": "mosque",
+   "name": {
+    "tr": "Yeni Cami avlusu",
+    "en": "Yeni Mosque courtyard"
+   },
+   "credit": "Brett A · Pexels",
+   "preview": "yeni-cami-s.jpg",
+   "landscape": "yeni-cami-l.jpg",
+   "portrait": "yeni-cami-p.jpg"
+  },
+  {
+   "id": "dome-of-the-rock",
+   "category": "mosque",
+   "name": {
+    "tr": "Kubbetü’s-Sahra",
+    "en": "The Dome of the Rock"
+   },
+   "credit": "Mohamed Zarandah · Pexels",
+   "preview": "dome-of-the-rock-s.jpg",
+   "landscape": "dome-of-the-rock-l.jpg",
+   "portrait": "dome-of-the-rock-p.jpg"
+  },
+  {
+   "id": "suleymaniye-dusk",
+   "category": "mosque",
+   "name": {
+    "tr": "Süleymaniye Camii, akşam",
+    "en": "Süleymaniye Mosque at dusk"
+   },
+   "credit": "omeraydin · Pexels",
+   "preview": "suleymaniye-dusk-s.jpg",
+   "landscape": "suleymaniye-dusk-l.jpg",
+   "portrait": "suleymaniye-dusk-p.jpg"
+  },
+  {
+   "id": "hagia-sophia",
+   "category": "mosque",
+   "name": {
+    "tr": "Ayasofya-i Kebir Camii",
+    "en": "Hagia Sophia Grand Mosque"
+   },
+   "credit": "Zafer Erdogan · Pexels",
+   "preview": "hagia-sophia-s.jpg",
+   "landscape": "hagia-sophia-l.jpg",
+   "portrait": "hagia-sophia-p.jpg"
   },
   {
    "id": "mountain-lake",
