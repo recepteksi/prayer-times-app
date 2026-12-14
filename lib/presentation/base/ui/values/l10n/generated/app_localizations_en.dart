@@ -712,4 +712,59 @@ class AppLocalizationsEn extends AppLocalizations {
   String quranOfferDownloadTouch(String size) {
     return 'To listen without internet, download the voice $size · Quran menu → Voices';
   }
+
+  @override
+  String background(String name) {
+    return 'Background: $name';
+  }
+
+  @override
+  String get backgroundSky => 'Sky (default)';
+
+  @override
+  String get backgroundPhoto => 'Photo';
+
+  @override
+  String get backgroundsTitle => 'Background';
+
+  @override
+  String get backgroundDefault => 'Default';
+
+  @override
+  String get backgroundMosques => 'Mosques';
+
+  @override
+  String get backgroundInteriors => 'Mosque interiors';
+
+  @override
+  String get backgroundNature => 'Nature';
+
+  @override
+  String get backgroundHaram => 'Mecca and Medina';
+
+  @override
+  String get backgroundOther => 'Other';
+
+  @override
+  String get backgroundManage => 'Downloads';
+
+  @override
+  String get backgroundsClear => 'Delete downloaded backgrounds';
+
+  @override
+  String get backgroundsLoading =>
+      'Getting the photo list… (needs the internet)';
+
+  @override
+  String backgroundDownloading(String name) {
+    return 'Downloading $name…';
+  }
+
+  @override
+  String backgroundFailed(String name) {
+    return 'Could not download $name: check the internet connection.';
+  }
+
+  @override
+  String get backgroundsCleared => 'Downloaded backgrounds deleted.';
 }

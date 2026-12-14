@@ -189,5 +189,21 @@
   "quranPausedTouch": "Tap ▶ to start",
   "modeToQuranTouch": "Switch to Quran mode",
   "voiceConfirmDeleteTouch": "{name} · delete? Tap again = yes",
-  "quranOfferDownloadTouch": "To listen without internet, download the voice {size} · Quran menu → Voices"
+  "quranOfferDownloadTouch": "To listen without internet, download the voice {size} · Quran menu → Voices",
+  "background": "Background: {name}",
+  "backgroundSky": "Sky (default)",
+  "backgroundPhoto": "Photo",
+  "backgroundsTitle": "Background",
+  "backgroundDefault": "Default",
+  "backgroundMosques": "Mosques",
+  "backgroundInteriors": "Mosque interiors",
+  "backgroundNature": "Nature",
+  "backgroundHaram": "Mecca and Medina",
+  "backgroundOther": "Other",
+  "backgroundManage": "Downloads",
+  "backgroundsClear": "Delete downloaded backgrounds",
+  "backgroundsLoading": "Getting the photo list… (needs the internet)",
+  "backgroundDownloading": "Downloading {name}…",
+  "backgroundFailed": "Could not download {name}: check the internet connection.",
+  "backgroundsCleared": "Downloaded backgrounds deleted."
 }

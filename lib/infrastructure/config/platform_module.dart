@@ -5,6 +5,7 @@ import 'package:prayer_times_tv/core/base/base_guard.dart';
 import 'package:prayer_times_tv/infrastructure/config/app_storage.dart';
 import 'package:prayer_times_tv/infrastructure/platform/platform_channel.dart';
 import 'package:prayer_times_tv/infrastructure/platform/platform_file_store.dart';
+import 'package:prayer_times_tv/infrastructure/platform/platform_photo_files.dart';
 import 'package:prayer_times_tv/infrastructure/platform/platform_voice_files.dart';
 
 /// Registrations that are values rather than classes: the method channel, and
@@ -25,6 +26,7 @@ abstract class PlatformModule with BaseGuard {
     return AppStorage(
       files: guardSyncOr(() => PlatformFileStore.open(dir), null),
       voices: PlatformVoiceFiles.open(dir),
+      photos: PlatformPhotoFiles.open(dir),
     );
   }
 }

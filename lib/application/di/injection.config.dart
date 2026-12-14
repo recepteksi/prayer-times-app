@@ -13,6 +13,16 @@
 import 'package:flutter/services.dart' as _i281;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
+import 'package:prayer_times_tv/application/background/use_cases/choose_background_use_case.dart'
+    as _i689;
+import 'package:prayer_times_tv/application/background/use_cases/clear_backgrounds_use_case.dart'
+    as _i648;
+import 'package:prayer_times_tv/application/background/use_cases/list_backgrounds_use_case.dart'
+    as _i423;
+import 'package:prayer_times_tv/application/background/use_cases/load_background_preview_use_case.dart'
+    as _i192;
+import 'package:prayer_times_tv/application/background/use_cases/read_background_use_case.dart'
+    as _i911;
 import 'package:prayer_times_tv/application/board/cubit/home/home_cubit.dart'
     as _i645;
 import 'package:prayer_times_tv/application/board/use_cases/read_board_use_case.dart'
@@ -61,6 +71,8 @@ import 'package:prayer_times_tv/application/update/use_cases/check_app_update_us
     as _i982;
 import 'package:prayer_times_tv/application/update/use_cases/open_store_update_use_case.dart'
     as _i938;
+import 'package:prayer_times_tv/domain/background/interfaces/background_repository_interface.dart'
+    as _i460;
 import 'package:prayer_times_tv/domain/board/interfaces/network_time_interface.dart'
     as _i952;
 import 'package:prayer_times_tv/domain/daily/interfaces/daily_repository_interface.dart'
@@ -79,6 +91,8 @@ import 'package:prayer_times_tv/domain/times/interfaces/times_repository_interfa
     as _i494;
 import 'package:prayer_times_tv/domain/update/interfaces/update_interface.dart'
     as _i805;
+import 'package:prayer_times_tv/infrastructure/background/repositories/background_repository.dart'
+    as _i873;
 import 'package:prayer_times_tv/infrastructure/board/services/network_time_service.dart'
     as _i967;
 import 'package:prayer_times_tv/infrastructure/config/app_storage.dart'
@@ -167,6 +181,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i858.DiyanetClient>(),
       ),
     );
+    gh.lazySingleton<_i460.BackgroundRepositoryInterface>(
+      () => _i873.BackgroundRepository(gh<_i907.AppStorage>()),
+    );
     gh.factory<_i697.SyncTimesUseCase>(
       () => _i697.SyncTimesUseCase(gh<_i494.TimesRepositoryInterface>()),
     );
@@ -197,6 +214,24 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i360.SettingsRepositoryInterface>(),
       ),
     );
+    gh.factory<_i689.ChooseBackgroundUseCase>(
+      () => _i689.ChooseBackgroundUseCase(
+        gh<_i460.BackgroundRepositoryInterface>(),
+        gh<_i360.SettingsRepositoryInterface>(),
+      ),
+    );
+    gh.factory<_i648.ClearBackgroundsUseCase>(
+      () => _i648.ClearBackgroundsUseCase(
+        gh<_i460.BackgroundRepositoryInterface>(),
+        gh<_i360.SettingsRepositoryInterface>(),
+      ),
+    );
+    gh.factory<_i911.ReadBackgroundUseCase>(
+      () => _i911.ReadBackgroundUseCase(
+        gh<_i460.BackgroundRepositoryInterface>(),
+        gh<_i360.SettingsRepositoryInterface>(),
+      ),
+    );
     await gh.lazySingletonAsync<_i380.QuranSessionInterface>(
       () => quranModule.quran(
         gh<_i360.SettingsRepositoryInterface>(),
@@ -204,6 +239,16 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i378.DeviceInterface>(),
       ),
       preResolve: true,
+    );
+    gh.factory<_i423.ListBackgroundsUseCase>(
+      () => _i423.ListBackgroundsUseCase(
+        gh<_i460.BackgroundRepositoryInterface>(),
+      ),
+    );
+    gh.factory<_i192.LoadBackgroundPreviewUseCase>(
+      () => _i192.LoadBackgroundPreviewUseCase(
+        gh<_i460.BackgroundRepositoryInterface>(),
+      ),
     );
     gh.factory<_i303.ReadNetworkTimeUseCase>(
       () => _i303.ReadNetworkTimeUseCase(gh<_i952.NetworkTimeInterface>()),
@@ -276,6 +321,11 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i853.ManageVoiceUseCase>(),
         gh<_i303.ReadNetworkTimeUseCase>(),
         gh<_i378.DeviceInterface>(),
+        gh<_i423.ListBackgroundsUseCase>(),
+        gh<_i192.LoadBackgroundPreviewUseCase>(),
+        gh<_i689.ChooseBackgroundUseCase>(),
+        gh<_i911.ReadBackgroundUseCase>(),
+        gh<_i648.ClearBackgroundsUseCase>(),
         gh<_i380.QuranSessionInterface>(),
       ),
     );

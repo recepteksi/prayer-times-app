@@ -19,6 +19,7 @@ abstract final class Conventions {
     'quran',
     'settings',
     'telemetry',
+    'background',
     'times',
     'update',
   ];

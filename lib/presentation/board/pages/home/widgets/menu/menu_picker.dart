@@ -5,12 +5,14 @@ import 'package:prayer_times_tv/core/constants/value_constants.dart';
 import 'package:prayer_times_tv/domain/board/enums/board_menu_enum.dart';
 import 'package:prayer_times_tv/domain/quran/interfaces/quran_session_interface.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/strings.dart';
+import 'package:prayer_times_tv/presentation/board/pages/home/widgets/menu/background_picker.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/menu/choice_picker.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/menu/place_picker.dart';
 import 'package:quran_sync/quran_sync.dart';
 
 /// The picker of the open menu, shared by the TV panel and the phone sheet:
-/// the location, the reading (passages and surahs) or the first ayah; `null`
+/// the location, the reading (passages and surahs), the first ayah or the
+/// background photo; `null`
 /// for an ordinary menu. `portrait` (an upright TV canvas) and `touch` (the
 /// phone sheet) set the columns; `touch` also gives the pickers their sheet
 /// header, whose ✕ closes the menu.
@@ -19,6 +21,8 @@ abstract final class MenuPicker {
   static const int _portraitAyahColumns = 6;
   static const int _touchAyahColumns = 5;
   static const int _portraitReadingColumns = 2;
+  static const int _backgroundColumns = 4;
+  static const int _portraitBackgroundColumns = 2;
 
   static Widget? of(
     HomeMenuState state,
@@ -86,6 +90,17 @@ abstract final class MenuPicker {
         initial: q.pickerIndex,
         onPicked: cubit.pickReading,
         onClose: () => cubit.showMenu(BoardMenuEnum.quran),
+        touch: touch,
+        onExit: exit,
+      );
+    }
+    if (state.menu == BoardMenuEnum.background) {
+      return BackgroundPicker(
+        cubit: cubit,
+        language: state.board.settings.language,
+        columns: touch || portrait
+            ? _portraitBackgroundColumns
+            : _backgroundColumns,
         touch: touch,
         onExit: exit,
       );

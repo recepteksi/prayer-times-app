@@ -590,5 +590,36 @@
         "type": "String"
       }
     }
-  }
+  },
+  "background": "Arka plan: {name}",
+  "@background": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "backgroundSky": "Gökyüzü (varsayılan)",
+  "backgroundPhoto": "Fotoğraf",
+  "backgroundsTitle": "Arka plan",
+  "backgroundDefault": "Varsayılan",
+  "backgroundMosques": "Camiler",
+  "backgroundInteriors": "Cami içleri",
+  "backgroundNature": "Doğa",
+  "backgroundHaram": "Mekke ve Medine",
+  "backgroundOther": "Diğer",
+  "backgroundManage": "İndirilenler",
+  "backgroundsClear": "İndirilen arka planları sil",
+  "backgroundsLoading": "Fotoğraf listesi alınıyor… (internet gerekir)",
+  "backgroundDownloading": "{name} indiriliyor…",
+  "@backgroundDownloading": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "backgroundFailed": "{name} indirilemedi: internet bağlantısını kontrol edin.",
+  "@backgroundFailed": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "backgroundsCleared": "İndirilen arka planlar silindi."
 }

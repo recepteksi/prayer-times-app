@@ -5,6 +5,11 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
+import 'package:prayer_times_tv/application/background/use_cases/choose_background_use_case.dart';
+import 'package:prayer_times_tv/application/background/use_cases/clear_backgrounds_use_case.dart';
+import 'package:prayer_times_tv/application/background/use_cases/list_backgrounds_use_case.dart';
+import 'package:prayer_times_tv/application/background/use_cases/load_background_preview_use_case.dart';
+import 'package:prayer_times_tv/application/background/use_cases/read_background_use_case.dart';
 import 'package:prayer_times_tv/application/board/use_cases/read_board_use_case.dart';
 import 'package:prayer_times_tv/application/board/use_cases/read_network_time_use_case.dart';
 import 'package:prayer_times_tv/application/daily/use_cases/get_daily_entry_use_case.dart';
@@ -30,6 +35,8 @@ import 'package:prayer_times_tv/application/update/use_cases/open_store_update_u
 import 'package:prayer_times_tv/core/constants/char_constants.dart';
 import 'package:prayer_times_tv/core/constants/failure_message_key.dart';
 import 'package:prayer_times_tv/core/failure/failure.dart';
+import 'package:prayer_times_tv/domain/background/read_models/background_images_read_model.dart';
+import 'package:prayer_times_tv/domain/background/read_models/background_option_read_model.dart';
 import 'package:prayer_times_tv/domain/board/enums/board_menu_enum.dart';
 import 'package:prayer_times_tv/domain/board/enums/board_message_enum.dart';
 import 'package:prayer_times_tv/domain/board/read_models/board_message_read_model.dart';
@@ -120,6 +127,11 @@ part 'home_state.dart';
 /// menu.
 /// [showMenu]: Opens `menu` in the panel already shown, keeping the message.
 /// [askDelete]: A voice's delete was pressed once; the next press deletes.
+/// [openBackgrounds]: The background picker: the site's photo list
+/// ([photoChoices]), then each preview ([photoPreviews], kept on the device).
+/// [pickBackground]: A photo: its full-size crops are downloaded, then it is
+/// behind the board ([photo]); null = the default sky. [clearBackgrounds]:
+/// every downloaded preview and photo is deleted; the sky comes back.
 /// [closeMenu]: Back to the board; a reading paused by the menu goes on.
 /// [controlQuran]: A remote key or bar button for the reading; false when
 /// nothing is read.
@@ -155,6 +167,11 @@ class HomeCubit extends Cubit<HomeState> {
     this._manageVoice,
     this._networkTime,
     this._device,
+    this._listBackgrounds,
+    this._loadPreview,
+    this._chooseBackground,
+    this._readBackground,
+    this._clearBackgrounds,
     QuranSessionInterface quran,
   ) : quran = quran.available ? quran : null,
       clock = ValueNotifier<DateTime>(BoardClockRules.turkey(DateTime.now())),
@@ -202,9 +219,23 @@ class HomeCubit extends Cubit<HomeState> {
   final ManageVoiceUseCase _manageVoice;
   final ReadNetworkTimeUseCase _networkTime;
   final DeviceInterface _device;
+  final ListBackgroundsUseCase _listBackgrounds;
+  final LoadBackgroundPreviewUseCase _loadPreview;
+  final ChooseBackgroundUseCase _chooseBackground;
+  final ReadBackgroundUseCase _readBackground;
+  final ClearBackgroundsUseCase _clearBackgrounds;
 
   final QuranSessionInterface? quran;
   final ValueNotifier<DateTime> clock;
+  final ValueNotifier<BackgroundImagesReadModel?> photo =
+      ValueNotifier<BackgroundImagesReadModel?>(null);
+  final ValueNotifier<List<BackgroundOptionReadModel>> photoChoices =
+      ValueNotifier<List<BackgroundOptionReadModel>>(
+        const <BackgroundOptionReadModel>[],
+      );
+  final ValueNotifier<Map<String, Uint8List>> photoPreviews =
+      ValueNotifier<Map<String, Uint8List>>(const <String, Uint8List>{});
+  bool _savingPhoto = false;
 
   Timer? _timer;
   Duration? _quranWait;
@@ -234,6 +265,7 @@ class HomeCubit extends Cubit<HomeState> {
     if (usesPointer) _controlsUntil = _now.add(_controlsFor);
     _voices = quran?.voices.changes.listen((_) => _refresh());
     _emitStatus(state.status.copyWith(controlsShown: _controlsUntil != null));
+    photo.value = _readBackground();
     _arm();
     await _refreshBoard();
     unawaited(_refreshDevice());
@@ -766,6 +798,66 @@ class HomeCubit extends Cubit<HomeState> {
     );
   }
 
+  Future<void> openBackgrounds() async {
+    showMenu(BoardMenuEnum.background);
+    final List<BackgroundOptionReadModel> list = await _listBackgrounds();
+    if (isClosed) return;
+    photoChoices.value = list;
+    for (final BackgroundOptionReadModel o in list) {
+      if (photoPreviews.value.containsKey(o.id)) continue;
+      final Uint8List? bytes = await _loadPreview(o);
+      if (isClosed) return;
+      if (bytes != null) {
+        photoPreviews.value = <String, Uint8List>{
+          ...photoPreviews.value,
+          o.id: bytes,
+        };
+      }
+    }
+  }
+
+  Future<void> pickBackground(BackgroundOptionReadModel? option) async {
+    if (_savingPhoto) return;
+    if (option == null) {
+      await _chooseBackground(null);
+      if (isClosed) return;
+      photo.value = null;
+      _emitBoard(settings: _readSettings());
+      closeMenu();
+      return;
+    }
+    _savingPhoto = true;
+    final String name = _settings.language == BoardLanguageEnum.tr
+        ? option.nameTr
+        : option.nameEn;
+    _say(
+      BoardMessageReadModel(
+        BoardMessageEnum.backgroundDownloading,
+        detail: name,
+      ),
+    );
+    final BackgroundImagesReadModel? images = await _chooseBackground(option);
+    _savingPhoto = false;
+    if (isClosed) return;
+    if (images == null) {
+      _say(
+        BoardMessageReadModel(BoardMessageEnum.backgroundFailed, detail: name),
+      );
+      return;
+    }
+    photo.value = images;
+    _emitBoard(settings: _readSettings());
+    closeMenu();
+  }
+
+  void clearBackgrounds() {
+    _clearBackgrounds();
+    photo.value = null;
+    photoPreviews.value = const <String, Uint8List>{};
+    _emitBoard(settings: _readSettings());
+    _say(const BoardMessageReadModel(BoardMessageEnum.backgroundsCleared));
+  }
+
   void askDelete(String? reciterId) {
     final HomeState s = state;
     if (s is! HomeMenuState) return;
@@ -863,6 +955,9 @@ class HomeCubit extends Cubit<HomeState> {
     final QuranSessionInterface? q = quran;
     Future<void>.microtask(() => q?.stop());
     clock.dispose();
+    photo.dispose();
+    photoChoices.dispose();
+    photoPreviews.dispose();
     return super.close();
   }
 }

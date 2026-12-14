@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:prayer_times_tv/application/board/cubit/home/home_cubit.dart';
 import 'package:prayer_times_tv/core/constants/char_constants.dart';
 import 'package:prayer_times_tv/core/constants/value_constants.dart';
+import 'package:prayer_times_tv/domain/background/read_models/background_images_read_model.dart';
 import 'package:prayer_times_tv/domain/board/enums/board_menu_enum.dart';
 import 'package:prayer_times_tv/domain/board/rules/board_clock_rules.dart';
 import 'package:prayer_times_tv/domain/quran/enums/quran_control_enum.dart';
@@ -23,6 +24,7 @@ import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/bac
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/board.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/design_layout.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/fitted_canvas.dart';
+import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/photo_backdrop.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/quran_board.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/sky_layer.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/menu/home_menu_items.dart';
@@ -149,6 +151,8 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
           items?.readingRow ?? ValueConstants.zero,
         (BoardMenuEnum.place, BoardMenuEnum.settings) =>
           items?.locationRow ?? ValueConstants.zero,
+        (BoardMenuEnum.background, BoardMenuEnum.settings) =>
+          items?.backgroundRow ?? ValueConstants.zero,
         _ => ValueConstants.zero,
       };
       if (row < _rows.length) _rows[row].requestFocus();
@@ -218,7 +222,10 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
   }
 
   bool _isPicker(BoardMenuEnum menu) => switch (menu) {
-    BoardMenuEnum.place || BoardMenuEnum.reading || BoardMenuEnum.ayah => true,
+    BoardMenuEnum.place ||
+    BoardMenuEnum.reading ||
+    BoardMenuEnum.ayah ||
+    BoardMenuEnum.background => true,
     BoardMenuEnum.settings ||
     BoardMenuEnum.quran ||
     BoardMenuEnum.readers ||
@@ -226,7 +233,7 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
   };
 
   BoardMenuEnum? _parentOf(BoardMenuEnum menu) => switch (menu) {
-    BoardMenuEnum.place => BoardMenuEnum.settings,
+    BoardMenuEnum.place || BoardMenuEnum.background => BoardMenuEnum.settings,
     BoardMenuEnum.ayah => BoardMenuEnum.reading,
     BoardMenuEnum.reading ||
     BoardMenuEnum.readers ||
@@ -246,11 +253,7 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
   KeyEventResult _menuKey(HomeMenuState state, LogicalKeyboardKey k) {
     if (_isPicker(state.menu)) {
       if (_isBack(k)) {
-        _cubit.showMenu(
-          state.menu == BoardMenuEnum.place
-              ? BoardMenuEnum.settings
-              : BoardMenuEnum.quran,
-        );
+        _back(state.menu);
       }
       return k == LogicalKeyboardKey.select || k == LogicalKeyboardKey.enter
           ? KeyEventResult.ignored
@@ -344,7 +347,8 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
     final HomeState state = widget.state;
     final BoardSettingsReadModel s = state.board.settings;
     final QuranSessionInterface? q = cubit.quran;
-    AppPalette.apply(s.colors);
+    final BackgroundImagesReadModel? photo = cubit.photo.value;
+    AppPalette.apply(s.colors, photo: photo != null);
     final SkyPalette sky = SkyPalette.of(state.board.schedule.phase);
     final ({double horizonY, double mosqueScale}) backdrop = backdropOf(
       s.design,
@@ -401,7 +405,7 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
       child: SizedBox.expand(
         child: Stack(
           children: <Widget>[
-            if (!touch) Positioned.fill(child: skyLayer),
+            if (!touch && photo == null) Positioned.fill(child: skyLayer),
             Positioned.fill(
               child: KeyedSubtree(
                 key: ValueKey<Object>(s.colors),
@@ -465,7 +469,7 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
           autofocus: true,
           onKeyEvent: _onKey,
           child: Material(
-            color: sky.top,
+            color: photo == null ? sky.top : AppPalette.background,
             textStyle: TextStyle(
               color: AppPalette.ink,
               fontFamily: s.font.family,
@@ -474,7 +478,9 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
             child: touch
                 ? Stack(
                     children: <Widget>[
-                      Positioned.fill(child: skyLayer),
+                      Positioned.fill(
+                        child: photo == null ? skyLayer : PhotoBackdrop(photo),
+                      ),
                       SafeArea(
                         child: PhoneLayout(
                           cubit: cubit,
@@ -498,19 +504,24 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
                         ),
                     ],
                   )
-                : SizedBox.expand(
-                    child: LayoutBuilder(
-                      builder: (BuildContext context, BoxConstraints c) =>
-                          Padding(
-                            padding: mobile
-                                ? MediaQuery.viewPaddingOf(context)
-                                : EdgeInsets.symmetric(
-                                    horizontal: c.maxWidth * s.margin.fraction,
-                                    vertical: c.maxHeight * s.margin.fraction,
-                                  ),
-                            child: fitted,
-                          ),
-                    ),
+                : Stack(
+                    fit: StackFit.expand,
+                    children: <Widget>[
+                      if (photo != null) PhotoBackdrop(photo),
+                      LayoutBuilder(
+                        builder: (BuildContext context, BoxConstraints c) =>
+                            Padding(
+                              padding: mobile
+                                  ? MediaQuery.viewPaddingOf(context)
+                                  : EdgeInsets.symmetric(
+                                      horizontal:
+                                          c.maxWidth * s.margin.fraction,
+                                      vertical: c.maxHeight * s.margin.fraction,
+                                    ),
+                              child: fitted,
+                            ),
+                      ),
+                    ],
                   ),
           ),
         ),

@@ -25,7 +25,7 @@ class QuranPanel extends StatelessWidget {
       textScale: q.textScale,
       arabicScale: q.arabicScale,
     );
-    return Column(
+    final Widget panel = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ValueListenableBuilder(
@@ -132,5 +132,14 @@ class QuranPanel extends StatelessWidget {
         ),
       ],
     );
+    return AppPalette.photo
+        ? DecoratedBox(
+            decoration: BoxDecoration(
+              color: AppPalette.box,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Padding(padding: const EdgeInsets.all(16), child: panel),
+          )
+        : panel;
   }
 }
