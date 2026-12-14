@@ -40,8 +40,8 @@ adb emu kill
   auto_time 0; adb shell date 010509002027.00` → corner notice "Hesaplanmış vakitler…".
 - CPU: `adb shell top -b -n 3 -d 3 -p $(adb shell pidof $PKG)` (~1%).
 - Feature walk (done 2026-12-05 after the restructure, shots `~/Desktop/PrayerTimes-screens/v2-arch/emu/`):
-  Quran ▲ play, Quran menu, readers (✓, instant switch), surah → ayah, voices; channel ± mode
-  switch; ◂ ▸ change nothing on the board; design row in settings; settings: colours, language, font, margin, location (live district
+  Quran ▲ play, Quran menu, readers (✓, instant switch), surah → ayah, voices; mode only from the menus (▲ ▼ / channel ± change nothing on a times screen)
+  switch; ◂ ▸ designs; settings: colours, language, font, margin, location (live district
   download, offline switch to a bundled one), fajr rule, update now, app update check, auto-start;
   wake + reboot auto-open; everything persists across restart.
 

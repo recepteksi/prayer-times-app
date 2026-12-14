@@ -8,7 +8,7 @@ import 'package:prayer_times_tv/presentation/base/ui/values/l10n/screen_design_c
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/strings.dart';
 import 'package:prayer_times_tv/presentation/base/ui/widgets/notice/app_pill.dart';
 
-/// At the top for a moment after a design change: the design's name, its place in the
+/// At the top for a moment after ◂ ▸: the design's name, its place in the
 /// mode ("3/7") and, when there is a Quran mode ([withModes]), how to reach
 /// the other mode.
 class DesignNamePill extends StatelessWidget {
