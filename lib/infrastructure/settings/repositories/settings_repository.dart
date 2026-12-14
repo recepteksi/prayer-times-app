@@ -11,6 +11,7 @@ import 'package:prayer_times_tv/domain/settings/enums/board_language_enum.dart';
 import 'package:prayer_times_tv/domain/settings/enums/fajr_mode_enum.dart';
 import 'package:prayer_times_tv/domain/settings/enums/screen_design_enum.dart';
 import 'package:prayer_times_tv/domain/settings/enums/screen_margin_enum.dart';
+import 'package:prayer_times_tv/domain/settings/enums/text_scale_enum.dart';
 import 'package:prayer_times_tv/domain/settings/interfaces/settings_repository_interface.dart';
 import 'package:prayer_times_tv/domain/settings/read_models/board_settings_read_model.dart';
 import 'package:prayer_times_tv/domain/times/enums/fajr_rule_enum.dart';
@@ -23,7 +24,8 @@ import 'package:prayer_times_tv/infrastructure/platform/file_store_interface.dar
 /// keeps the owner's choices: `design`, `designTimes`, `designQuran`,
 /// `colors`, `font`, `margin`, `fajrMode`, `fajrRemote`, `place`
 /// (`{id, district, province}`), `language`, `quranReciter`, `quranPassage`,
-/// `quranSurah`, `quranAyah`, `installId`, `locationAsked`. A value that is missing or no
+/// `quranSurah`, `quranAyah`, `installId`, `locationAsked`, `quranTextScale`,
+/// `quranArabicScale`. A value that is missing or no
 /// longer known falls back to [BoardSettingsReadModel.defaults]; the install
 /// id is made once ([_idBytes] random bytes, hex) and kept.
 @LazySingleton(as: SettingsRepositoryInterface)
@@ -70,6 +72,16 @@ class SettingsRepository extends BaseRepository
       quranAyah: v['quranAyah'] as int? ?? d.quranAyah,
       installId: id == null || id.isEmpty ? _newId() : id,
       locationAsked: v['locationAsked'] == true,
+      quranTextScale: pick(
+        TextScaleEnum.values,
+        'quranTextScale',
+        d.quranTextScale,
+      ),
+      quranArabicScale: pick(
+        TextScaleEnum.values,
+        'quranArabicScale',
+        d.quranArabicScale,
+      ),
     );
     _current = settings;
     if (settings.installId != id) _save(settings);
@@ -113,6 +125,8 @@ class SettingsRepository extends BaseRepository
         'quranAyah': s.quranAyah,
         'installId': s.installId,
         'locationAsked': s.locationAsked,
+        'quranTextScale': s.quranTextScale.name,
+        'quranArabicScale': s.quranArabicScale.name,
       }),
     ),
     null,

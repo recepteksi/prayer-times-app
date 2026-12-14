@@ -44,10 +44,25 @@ object PlayUpdate {
                         done(mapOf("result" to "inStore", "version" to name, "store" to "play") + keep)
                     }
                 }
-                .addOnFailureListener { e -> done(mapOf("result" to "error:${e.javaClass.simpleName}") + keep) }
+                .addOnFailureListener { e -> done(fromManifest(c, manifest, e) + keep) }
         } catch (e: Exception) {
-            done(mapOf("result" to "error:${e.javaClass.simpleName}") + keep)
+            done(fromManifest(c, manifest, e) + keep)
         }
+    }
+
+    /**
+     * Play could not answer (not signed in to Play, a copy Play does not own, an old Play
+     * Store…): update.json, read just before, says whether a newer version is published.
+     * Only when that read failed too is the check an error.
+     */
+    private fun fromManifest(c: Context, manifest: Map<String, String>, e: Exception): Map<String, String> {
+        if (manifest["result"]?.startsWith("error") != false) {
+            return mapOf("result" to (manifest["result"] ?: "error:${e.javaClass.simpleName}"))
+        }
+        val code = manifest["manifestCode"]?.toLongOrNull() ?: return mapOf("result" to "none")
+        if (code <= Updater.currentVersionCode(c)) return mapOf("result" to "none")
+        val name = manifest["manifestName"]?.ifEmpty { null } ?: code.toString()
+        return mapOf("result" to "inStore", "version" to name, "store" to "play")
     }
 
     fun open(a: Activity): Boolean {

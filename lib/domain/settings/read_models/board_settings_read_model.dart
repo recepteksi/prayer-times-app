@@ -8,6 +8,7 @@ import 'package:prayer_times_tv/domain/settings/enums/board_language_enum.dart';
 import 'package:prayer_times_tv/domain/settings/enums/fajr_mode_enum.dart';
 import 'package:prayer_times_tv/domain/settings/enums/screen_design_enum.dart';
 import 'package:prayer_times_tv/domain/settings/enums/screen_margin_enum.dart';
+import 'package:prayer_times_tv/domain/settings/enums/text_scale_enum.dart';
 import 'package:prayer_times_tv/domain/times/enums/fajr_rule_enum.dart';
 
 /// Everything the owner chose, as one immutable snapshot that survives power
@@ -20,6 +21,8 @@ import 'package:prayer_times_tv/domain/times/enums/fajr_rule_enum.dart';
 /// Quran, read on from [quranSurah] / [quranAyah]. [quranReciter] null means
 /// the first reciter. [installId] is the random id of the anonymous ping.
 /// [locationAsked]: a phone already asked once by itself for its location.
+/// [quranTextScale] sizes the Quran's Arabic and meal together,
+/// [quranArabicScale] the Arabic alone.
 /// [defaults] is a TV that never chose anything: the owner's pick of
 /// 2026-11-21 (times list left, verse and hadith right), navy and gold,
 /// Pendik.
@@ -41,6 +44,8 @@ final class BoardSettingsReadModel extends BaseReadModel {
     required this.installId,
     this.quranReciter,
     this.locationAsked = false,
+    this.quranTextScale = TextScaleEnum.p100,
+    this.quranArabicScale = TextScaleEnum.p100,
   });
 
   static const BoardSettingsReadModel defaults = BoardSettingsReadModel(
@@ -76,6 +81,8 @@ final class BoardSettingsReadModel extends BaseReadModel {
   final int quranAyah;
   final String installId;
   final bool locationAsked;
+  final TextScaleEnum quranTextScale;
+  final TextScaleEnum quranArabicScale;
 
   FajrRuleEnum get fajrRule => fajrMode.fixed ?? fajrRemote;
 
@@ -107,6 +114,8 @@ final class BoardSettingsReadModel extends BaseReadModel {
     int? quranAyah,
     String? installId,
     bool? locationAsked,
+    TextScaleEnum? quranTextScale,
+    TextScaleEnum? quranArabicScale,
   }) => BoardSettingsReadModel(
     design: design ?? this.design,
     timesDesign: timesDesign ?? this.timesDesign,
@@ -124,6 +133,8 @@ final class BoardSettingsReadModel extends BaseReadModel {
     quranAyah: quranAyah ?? this.quranAyah,
     installId: installId ?? this.installId,
     locationAsked: locationAsked ?? this.locationAsked,
+    quranTextScale: quranTextScale ?? this.quranTextScale,
+    quranArabicScale: quranArabicScale ?? this.quranArabicScale,
   );
 
   @override
@@ -144,5 +155,7 @@ final class BoardSettingsReadModel extends BaseReadModel {
     quranAyah,
     installId,
     locationAsked,
+    quranTextScale,
+    quranArabicScale,
   ];
 }
