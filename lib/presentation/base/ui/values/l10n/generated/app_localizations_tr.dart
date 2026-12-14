@@ -527,6 +527,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get openSettings => 'Ayarlar…';
 
   @override
+  String get barPreviousDesign => 'Önceki ekran tasarımı';
+
+  @override
+  String get barNextDesign => 'Sonraki ekran tasarımı';
+
+  @override
   String get barPreviousAyah => 'Önceki ayet';
 
   @override
@@ -542,13 +548,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get barShowControls => 'Kontrolleri göster';
 
   @override
-  String get modeToQuran => 'Kur\'an moduna geç (▲)';
+  String get modeToQuran => 'Kur\'an moduna geç';
 
   @override
   String get modeToTimes => 'Vakitler moduna dön';
 
   @override
-  String get hintToQuran => '▲ Kur\'an';
+  String get hintToQuran => 'OK → Kur\'an';
 
   @override
   String get hintToTimes => 'OK → Vakitler';

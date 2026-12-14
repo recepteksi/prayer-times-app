@@ -82,7 +82,7 @@ final class HomeMenuState extends HomeState {
 /// The board's moving parts: a times download running ([syncing]), an update
 /// being checked or installed, or waiting for the install permission, a newer
 /// version waiting in the app store ([storeVersion], empty = none); the new
-/// design's name shown after a design change ([designNameShown]); the mouse / touch
+/// design's name shown after ◂ ▸ ([designNameShown]); the mouse / touch
 /// control bar up ([controlsShown]); [fullScreen] is the browser's.
 /// [revision] grows whenever something the state does not hold changed — a
 /// voice download moved, the Quran's reader, reading or pause — so the board

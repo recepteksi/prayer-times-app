@@ -1,5 +1,12 @@
 # History
 
+## 2026-12-14 — Design keys back, mode only from the menus (not released)
+- Owner reversed the morning's change: ◂ ▸ (remote, keyboard), the mouse bar's ◂ ▸, the phone
+  swipe and dots change the design within the mode again. The mode changes only in the menus
+  (settings' first row / Kur'an menu's first row): ▲ ▼ on a times screen, channel ± and the mouse
+  bar's mode button no longer switch it; phones keep the bottom tabs. Hints "▲ Kur'an" → "OK →
+  Kur'an". Site guide, README, DECISIONS, TESTING updated; home page test covers it.
+
 ## 2026-12-14 — Photo backgrounds (not released yet)
 - Ayarlar → **Arka plan**: the default sky, or a real photo from `site/backgrounds/backgrounds.json`
   (31 Pexels photos the owner chose: Mecca and Medina, mosques, nature). Previews download when the

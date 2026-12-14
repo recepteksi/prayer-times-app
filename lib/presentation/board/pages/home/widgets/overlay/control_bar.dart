@@ -8,13 +8,11 @@ import 'package:prayer_times_tv/presentation/base/ui/values/app_radii.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/app_spacing.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/strings.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/overlay/bar_button.dart';
-import 'package:prayer_times_tv/presentation/board/pages/home/widgets/overlay/mode_button.dart';
 import 'package:quran_sync/quran_sync.dart';
 
 /// For a mouse or touch screen (computer, tablet, TV browser with a pointer):
-/// the remote's functions as buttons along the bottom — the mode, and on a
-/// Quran screen ⏮ ⏯ ⏭, the volume and the Quran menu, then the settings (the
-/// design is changed only there). While the pointer is
+/// the remote's functions as buttons along the bottom — ◂ ▸ (the design), and on
+/// a Quran screen ⏮ ⏯ ⏭, the volume and the Quran menu. While the pointer is
 /// over it, it stays up. [quranScreen] is a Quran design with a reading.
 class ControlBar extends StatelessWidget {
   const ControlBar({
@@ -59,11 +57,11 @@ class ControlBar extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                if (cubit.quran != null)
-                  ModeButton(
-                    quranMode: cubit.state.board.settings.design.isQuran,
-                    onTap: cubit.switchMode,
-                  ),
+                BarButton(
+                  Icons.chevron_left,
+                  strings.barPreviousDesign,
+                  () => cubit.switchDesign(ValueConstants.minusOne),
+                ),
                 if (quranScreen && p != null) ...<Widget>[
                   BarButton(
                     Icons.skip_previous,
@@ -108,6 +106,11 @@ class ControlBar extends StatelessWidget {
                   ),
                 ],
                 BarButton(Icons.settings, strings.settings, onSettings),
+                BarButton(
+                  Icons.chevron_right,
+                  strings.barNextDesign,
+                  () => cubit.switchDesign(ValueConstants.one),
+                ),
               ],
             ),
           ),
