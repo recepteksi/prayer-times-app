@@ -89,4 +89,21 @@ void main() {
     repo.clear();
     expect(photos.names(), isEmpty);
   });
+
+  test(
+    'clear keeps the photo in use (not one whose id starts the same)',
+    () async {
+      final _Photos photos = _Photos();
+      final BackgroundRepository repo = BackgroundRepository(
+        AppStorage(photos: photos),
+      );
+      await repo.preview(_option('a'));
+      await repo.preview(_option('a-day'));
+      await repo.preview(_option('b'));
+      await repo.save(_option('a'));
+      repo.clear(keep: 'a');
+      expect(photos.names().toSet(), <String>{'a-s.jpg', 'a-l.jpg', 'a-p.jpg'});
+      expect(repo.saved('a'), isNotNull);
+    },
+  );
 }

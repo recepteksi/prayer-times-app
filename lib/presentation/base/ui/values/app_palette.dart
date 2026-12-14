@@ -37,8 +37,8 @@ abstract final class AppPalette {
     FontFeature.tabularFigures(),
   ];
   static const double _tintAmount = .6;
-  static const Color photoShade = Color(0x73000000);
-  static const Color _photoBox = Color(0x8C000000);
+  static const Color photoShade = Color(0x94000000);
+  static const Color _photoBox = Color(0xA6000000);
   static const Color _plainBox = Color(0x0BFFFFFF);
 
   static const Map<BoardColorsEnum, (Color, Color?)> _themes =

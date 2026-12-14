@@ -147,5 +147,20 @@ class BackgroundRepository extends BaseRepository
   }
 
   @override
-  void clear() => guardSyncOr<void>(() => _photos?.clear(), null);
+  void clear({String keep = CharConstants.empty}) => guardSyncOr<void>(() {
+    final PhotoFilesInterface? photos = _photos;
+    if (photos == null) return;
+    if (keep.isEmpty) {
+      photos.clear();
+      return;
+    }
+    final Set<String> kept = <String>{
+      '$keep$_preview',
+      '$keep$_landscape',
+      '$keep$_portrait',
+    };
+    for (final String n in photos.names().toList()) {
+      if (!kept.contains(n)) photos.delete(n);
+    }
+  }, null);
 }

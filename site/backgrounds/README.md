@@ -10,7 +10,7 @@ download a photo only when someone picks it; the apps carry none.
   "id": "suleymaniye",
   "category": "mosque",
   "name": {"tr": "Süleymaniye Camii", "en": "Süleymaniye Mosque"},
-  "credit": "Photographer · CC BY-SA 4.0 · Wikimedia Commons",
+  "credit": "Photographer · Pexels",
   "preview": "suleymaniye-s.jpg",
   "landscape": "suleymaniye-l.jpg",
   "portrait": "suleymaniye-p.jpg"
@@ -23,4 +23,7 @@ download a photo only when someone picks it; the apps carry none.
 - Only freely licensed photos (CC0, public domain, CC BY, CC BY-SA), credited in
   `credit`. A file never changes once published (cached for a year): a new
   version gets a new id.
-- `tool/backgrounds/make_background.sh <source> <id> [x-focus]` makes the three files.
+- `python3 tool/backgrounds/make_background.py <source> <id> [focus]` makes the three files
+  (Pillow; focus 0..1 = where the upright crop is centred across the width).
+- First set (2026-12-14): 31 Pexels photos chosen by the owner (Pexels licence: free use, credit
+  given anyway). Sources stay on the owner's Mac (`~/Downloads/backgrounds-source`), not in git.

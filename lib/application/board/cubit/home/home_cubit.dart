@@ -131,7 +131,7 @@ part 'home_state.dart';
 /// ([photoChoices]), then each preview ([photoPreviews], kept on the device).
 /// [pickBackground]: A photo: its full-size crops are downloaded, then it is
 /// behind the board ([photo]); null = the default sky. [clearBackgrounds]:
-/// every downloaded preview and photo is deleted; the sky comes back.
+/// every downloaded preview and photo is deleted except the photo in use.
 /// [closeMenu]: Back to the board; a reading paused by the menu goes on.
 /// [controlQuran]: A remote key or bar button for the reading; false when
 /// nothing is read.
@@ -852,9 +852,11 @@ class HomeCubit extends Cubit<HomeState> {
 
   void clearBackgrounds() {
     _clearBackgrounds();
-    photo.value = null;
-    photoPreviews.value = const <String, Uint8List>{};
-    _emitBoard(settings: _readSettings());
+    final String kept = _readSettings().background;
+    photoPreviews.value = <String, Uint8List>{
+      for (final MapEntry<String, Uint8List> e in photoPreviews.value.entries)
+        if (e.key == kept) e.key: e.value,
+    };
     _say(const BoardMessageReadModel(BoardMessageEnum.backgroundsCleared));
   }
 

@@ -13,7 +13,8 @@ import 'package:prayer_times_tv/domain/background/read_models/background_option_
 /// full-size crops of a photo and drops those of any other; false when
 /// either download fails, keeping nothing half. [saved] reads the crops of
 /// a saved photo; null when they are not on the device. [clear] deletes
-/// every preview and photo.
+/// every preview and photo except those of the photo `keep` (the one in
+/// use; empty = keep none).
 abstract interface class BackgroundRepositoryInterface {
   Future<List<BackgroundOptionReadModel>> catalog();
 
@@ -23,5 +24,5 @@ abstract interface class BackgroundRepositoryInterface {
 
   BackgroundImagesReadModel? saved(String id);
 
-  void clear();
+  void clear({String keep});
 }
