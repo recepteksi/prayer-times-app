@@ -92,3 +92,12 @@ Before merging into `main`, update `distribution/whatsnew/whatsnew-tr-TR` and
 Google Play's limit). They go to Google Play ("What's new") and the GitHub release. The version
 step fails if they did not change since the last tag, so no release ships without notes.
 
+
+## Background photos (no release)
+Photos are site data (`site/backgrounds/`, see its README); the apps read `backgrounds.json` at
+run time, so new photos need **no app version**. A merge into `main` that changes only
+`site/backgrounds/**` starts no release (`paths-ignore` in `release.yml`). To put photos live, deploy
+the site alone, without changing what the last release put there: stage a copy of `site/` with
+`site/app` built as the live version (`APP_VERSION=<live> APP_BUILD=<live> tool/build_web.sh`), the
+live `update.json`, `index.html`, `sitemap.xml` and the live APK in `download/` (its SHA-256 must
+match the live `update.json`), then `vercel deploy --prod` from that copy.
