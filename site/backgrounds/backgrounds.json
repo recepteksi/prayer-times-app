@@ -61,30 +61,6 @@
    "portrait": "medina-arcade-p.jpg"
   },
   {
-   "id": "kaaba-above",
-   "category": "haram",
-   "name": {
-    "tr": "Kâbe, yukarıdan",
-    "en": "The Kaaba from above"
-   },
-   "credit": "Rushdi Fatani · Pexels",
-   "preview": "kaaba-above-s.jpg",
-   "landscape": "kaaba-above-l.jpg",
-   "portrait": "kaaba-above-p.jpg"
-  },
-  {
-   "id": "masjid-al-haram",
-   "category": "haram",
-   "name": {
-    "tr": "Mescid-i Haram",
-    "en": "Masjid al-Haram"
-   },
-   "credit": "Shahbaz Hussain · Pexels",
-   "preview": "masjid-al-haram-s.jpg",
-   "landscape": "masjid-al-haram-l.jpg",
-   "portrait": "masjid-al-haram-p.jpg"
-  },
-  {
    "id": "green-dome",
    "category": "haram",
    "name": {

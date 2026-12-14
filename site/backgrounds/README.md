@@ -25,5 +25,5 @@ download a photo only when someone picks it; the apps carry none.
   version gets a new id.
 - `python3 tool/backgrounds/make_background.py <source> <id> [focus]` makes the three files
   (Pillow; focus 0..1 = where the upright crop is centred across the width).
-- First set (2026-12-14): 31 Pexels photos chosen by the owner, 6 more the same evening (37) (Pexels licence: free use, credit
+- First set (2026-12-14): 31 Pexels photos chosen by the owner, 6 more the same evening; "kaaba-above" and "masjid-al-haram" taken off the list by the owner (files kept for devices that already use them), 35 listed (Pexels licence: free use, credit
   given anyway). Sources stay on the owner's Mac (`~/Downloads/backgrounds-source`), not in git.
