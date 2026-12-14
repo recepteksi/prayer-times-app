@@ -1,27 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/board.dart';
-import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/clock.dart';
-import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/inline_countdown.dart';
+import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/board_header.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/prayer_strip.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/quran_panel.dart';
 
-/// Quran across the whole width; the times at the bottom as large as on
-/// "Vakitler ve ayet" (same full-width strip, so switching screens keeps
-/// their size), the clock and countdown on one line just above them, right.
+/// Laid out exactly like "Vakitler ve ayet": the same header (date left,
+/// large clock and countdown right) and the same full-width times strip, so
+/// switching modes moves nothing; the Quran takes the verse/hadith area.
 List<Widget> quranBandLayout(Board b) => [
-  Positioned(left: 40, right: 40, top: 14, bottom: 254, child: QuranPanel(b)),
-  Positioned(
-    right: 16,
-    bottom: 198,
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        inlineCountdown(b, size: 20),
-        const SizedBox(width: 24),
-        Clock(b, size: 50),
-      ],
-    ),
-  ),
+  Positioned(left: 20, right: 20, top: 12, child: BoardHeader(b)),
+  Positioned(left: 40, right: 40, top: 168, bottom: 222, child: QuranPanel(b)),
   Positioned(
     left: 10,
     right: 10,
