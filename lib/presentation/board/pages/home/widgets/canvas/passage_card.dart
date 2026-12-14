@@ -30,7 +30,7 @@ class PassageCard extends StatelessWidget {
         ),
       ],
     );
-    if (!card) return content;
+    if (!card && !AppPalette.photo) return content;
     return Container(
       padding: EdgeInsets.fromLTRB(
         textSize * .4,
@@ -39,7 +39,9 @@ class PassageCard extends StatelessWidget {
         textSize * .3,
       ),
       decoration: BoxDecoration(
-        color: AppPalette.tinted(AppPalette.cardShade).withValues(alpha: .55),
+        color: AppPalette.photo
+            ? AppPalette.box
+            : AppPalette.tinted(AppPalette.cardShade).withValues(alpha: .55),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: AppPalette.white.withValues(alpha: .08)),
       ),

@@ -25,7 +25,7 @@ import 'package:prayer_times_tv/infrastructure/platform/file_store_interface.dar
 /// `colors`, `font`, `margin`, `fajrMode`, `fajrRemote`, `place`
 /// (`{id, district, province}`), `language`, `quranReciter`, `quranPassage`,
 /// `quranSurah`, `quranAyah`, `installId`, `locationAsked`, `quranTextScale`,
-/// `quranArabicScale`. A value that is missing or no
+/// `quranArabicScale`, `background`. A value that is missing or no
 /// longer known falls back to [BoardSettingsReadModel.defaults]; the install
 /// id is made once ([_idBytes] random bytes, hex) and kept.
 @LazySingleton(as: SettingsRepositoryInterface)
@@ -82,6 +82,7 @@ class SettingsRepository extends BaseRepository
         'quranArabicScale',
         d.quranArabicScale,
       ),
+      background: v['background'] as String? ?? d.background,
     );
     _current = settings;
     if (settings.installId != id) _save(settings);
@@ -127,6 +128,7 @@ class SettingsRepository extends BaseRepository
         'locationAsked': s.locationAsked,
         'quranTextScale': s.quranTextScale.name,
         'quranArabicScale': s.quranArabicScale.name,
+        'background': s.background,
       }),
     ),
     null,

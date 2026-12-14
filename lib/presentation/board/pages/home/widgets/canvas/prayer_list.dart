@@ -44,7 +44,9 @@ class PrayerList extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 4),
       padding: const EdgeInsets.symmetric(horizontal: 20),
       decoration: BoxDecoration(
-        color: current ? AppPalette.accent.withValues(alpha: .14) : null,
+        color: current
+            ? AppPalette.accent.withValues(alpha: .14)
+            : (AppPalette.photo ? AppPalette.box : null),
         borderRadius: BorderRadius.circular(12),
         border: current
             ? Border.all(color: AppPalette.accent, width: 1.5)

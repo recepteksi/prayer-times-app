@@ -49,7 +49,9 @@ class MenuPanel extends StatelessWidget {
 
   double get _landscapeWidth => switch (state.menu) {
     BoardMenuEnum.place => AppSizes.placeMenuWidth,
-    BoardMenuEnum.reading || BoardMenuEnum.ayah => AppSizes.readingMenuWidth,
+    BoardMenuEnum.reading ||
+    BoardMenuEnum.ayah ||
+    BoardMenuEnum.background => AppSizes.readingMenuWidth,
     BoardMenuEnum.quran ||
     BoardMenuEnum.readers ||
     BoardMenuEnum.voices => AppSizes.quranMenuWidth,

@@ -35,8 +35,8 @@ import 'package:quran_sync/quran_sync.dart';
 ///
 /// A press that cannot act now (a download already running) is ignored
 /// rather than the row disabled: a disabled row cannot hold the focus.
-/// [locationRow] and [readingRow] are where the focus goes back to when the
-/// location or reading picker closes; [chosenReciterRow] is where the reciter
+/// [locationRow], [readingRow] and [backgroundRow] are where the focus goes
+/// back to when the location, reading or background picker closes; [chosenReciterRow] is where the reciter
 /// list and the voices open.
 final class HomeMenuItems {
   HomeMenuItems(this.state, this.cubit) {
@@ -61,6 +61,7 @@ final class HomeMenuItems {
   late final List<(String, VoidCallback)> rows;
   int locationRow = ValueConstants.zero;
   int readingRow = ValueConstants.zero;
+  int backgroundRow = ValueConstants.zero;
   late final int chosenReciterRow;
 
   BoardSettingsReadModel get _s => state.board.settings;
@@ -89,9 +90,18 @@ final class HomeMenuItems {
       (strings.colorTheme(boardColorsCopy(_s.colors)), cubit.cycleColors),
       (strings.language(boardLanguageCopy(_s.language)), cubit.cycleLanguage),
       (strings.font(boardFontCopy(_s.font)), cubit.cycleFont),
+      (
+        strings.background(
+          _s.hasPhoto ? strings.backgroundPhoto : strings.backgroundSky,
+        ),
+        cubit.openBackgrounds,
+      ),
       if (d.tv)
         (strings.screenMargin(screenMarginCopy(_s.margin)), cubit.cycleMargin),
     ];
+    backgroundRow = items.indexWhere(
+      ((String, VoidCallback) row) => row.$2 == cubit.openBackgrounds,
+    );
     locationRow = items.length;
     items.addAll(<(String, VoidCallback)>[
       (

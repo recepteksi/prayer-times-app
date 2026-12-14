@@ -706,4 +706,59 @@ class AppLocalizationsTr extends AppLocalizations {
   String quranOfferDownloadTouch(String size) {
     return 'Tüm Kur\'an\'ı internetsiz dinlemek için sesi indirin $size · Kur\'an menüsü → Sesler';
   }
+
+  @override
+  String background(String name) {
+    return 'Arka plan: $name';
+  }
+
+  @override
+  String get backgroundSky => 'Gökyüzü (varsayılan)';
+
+  @override
+  String get backgroundPhoto => 'Fotoğraf';
+
+  @override
+  String get backgroundsTitle => 'Arka plan';
+
+  @override
+  String get backgroundDefault => 'Varsayılan';
+
+  @override
+  String get backgroundMosques => 'Camiler';
+
+  @override
+  String get backgroundInteriors => 'Cami içleri';
+
+  @override
+  String get backgroundNature => 'Doğa';
+
+  @override
+  String get backgroundHaram => 'Mekke ve Medine';
+
+  @override
+  String get backgroundOther => 'Diğer';
+
+  @override
+  String get backgroundManage => 'İndirilenler';
+
+  @override
+  String get backgroundsClear => 'İndirilen arka planları sil';
+
+  @override
+  String get backgroundsLoading =>
+      'Fotoğraf listesi alınıyor… (internet gerekir)';
+
+  @override
+  String backgroundDownloading(String name) {
+    return '$name indiriliyor…';
+  }
+
+  @override
+  String backgroundFailed(String name) {
+    return '$name indirilemedi: internet bağlantısını kontrol edin.';
+  }
+
+  @override
+  String get backgroundsCleared => 'İndirilen arka planlar silindi.';
 }

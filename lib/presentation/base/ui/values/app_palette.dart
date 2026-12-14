@@ -12,6 +12,11 @@ import 'package:prayer_times_tv/domain/settings/enums/board_colors_enum.dart';
 /// [timeline] the day line, [warning] the wrong-clock notice, [focusInk] the
 /// text on a focused (accent) button, [white] the faint fills, [mosque] the
 /// silhouette. [tabular] keeps figures from jumping as they change.
+///
+/// Over a background photo ([photo], set with [apply]) the whole photo is
+/// darkened by [photoShade], and tiles and text boxes get a see-through
+/// black [box] (else [box] is the usual faint white fill), so the text keeps
+/// its contrast on any photo.
 abstract final class AppPalette {
   static const Color ink = Color(0xFFF3EEE4);
   static const Color muted = Color(0xFF9AA3B5);
@@ -32,6 +37,9 @@ abstract final class AppPalette {
     FontFeature.tabularFigures(),
   ];
   static const double _tintAmount = .6;
+  static const Color photoShade = Color(0x94000000);
+  static const Color _photoBox = Color(0xA6000000);
+  static const Color _plainBox = Color(0x0BFFFFFF);
 
   static const Map<BoardColorsEnum, (Color, Color?)> _themes =
       <BoardColorsEnum, (Color, Color?)>{
@@ -45,11 +53,15 @@ abstract final class AppPalette {
 
   static Color accent = _themes[BoardColorsEnum.navyGold]!.$1;
   static Color? _tint;
+  static bool photo = false;
 
-  static void apply(BoardColorsEnum colors) {
+  static Color get box => photo ? _photoBox : _plainBox;
+
+  static void apply(BoardColorsEnum colors, {bool photo = false}) {
     final (Color, Color?) theme = _themes[colors]!;
     accent = theme.$1;
     _tint = theme.$2;
+    AppPalette.photo = photo;
   }
 
   static Color tinted(Color c) =>

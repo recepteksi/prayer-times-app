@@ -1225,6 +1225,102 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Tüm Kur\'an\'ı internetsiz dinlemek için sesi indirin {size} · Kur\'an menüsü → Sesler'**
   String quranOfferDownloadTouch(String size);
+
+  /// No description provided for @background.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arka plan: {name}'**
+  String background(String name);
+
+  /// No description provided for @backgroundSky.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gökyüzü (varsayılan)'**
+  String get backgroundSky;
+
+  /// No description provided for @backgroundPhoto.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraf'**
+  String get backgroundPhoto;
+
+  /// No description provided for @backgroundsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arka plan'**
+  String get backgroundsTitle;
+
+  /// No description provided for @backgroundDefault.
+  ///
+  /// In tr, this message translates to:
+  /// **'Varsayılan'**
+  String get backgroundDefault;
+
+  /// No description provided for @backgroundMosques.
+  ///
+  /// In tr, this message translates to:
+  /// **'Camiler'**
+  String get backgroundMosques;
+
+  /// No description provided for @backgroundInteriors.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cami içleri'**
+  String get backgroundInteriors;
+
+  /// No description provided for @backgroundNature.
+  ///
+  /// In tr, this message translates to:
+  /// **'Doğa'**
+  String get backgroundNature;
+
+  /// No description provided for @backgroundHaram.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mekke ve Medine'**
+  String get backgroundHaram;
+
+  /// No description provided for @backgroundOther.
+  ///
+  /// In tr, this message translates to:
+  /// **'Diğer'**
+  String get backgroundOther;
+
+  /// No description provided for @backgroundManage.
+  ///
+  /// In tr, this message translates to:
+  /// **'İndirilenler'**
+  String get backgroundManage;
+
+  /// No description provided for @backgroundsClear.
+  ///
+  /// In tr, this message translates to:
+  /// **'İndirilen arka planları sil'**
+  String get backgroundsClear;
+
+  /// No description provided for @backgroundsLoading.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraf listesi alınıyor… (internet gerekir)'**
+  String get backgroundsLoading;
+
+  /// No description provided for @backgroundDownloading.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} indiriliyor…'**
+  String backgroundDownloading(String name);
+
+  /// No description provided for @backgroundFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} indirilemedi: internet bağlantısını kontrol edin.'**
+  String backgroundFailed(String name);
+
+  /// No description provided for @backgroundsCleared.
+  ///
+  /// In tr, this message translates to:
+  /// **'İndirilen arka planlar silindi.'**
+  String get backgroundsCleared;
 }
 
 class _AppLocalizationsDelegate
