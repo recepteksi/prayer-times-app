@@ -5,7 +5,7 @@ one Flutter code base for every screen:
 
 | Where | How it looks and works |
 |---|---|
-| **Android TV** (the original target: a mosque TV) | Full-screen 1280×720 board, remote control (◂ ▸, OK = menu), opens by itself when the TV turns on, remote updates |
+| **Android TV** (the original target: a mosque TV) | Full-screen 1280×720 board, remote control (OK = menu), opens by itself when the TV turns on, remote updates |
 | **Android phones and tablets** | Touch layout: buttons always on screen, swipe between designs, menus as a bottom sheet, upright layout for every design; Google Play |
 | **iPhone, iPad** | Same touch layout; App Store ("Namaz Vakti Pano") |
 | **macOS** | The TV board in a window, mouse control bar; Mac App Store |
@@ -66,7 +66,7 @@ texts (notification, chooser) are sent from Dart at startup; the app name is loc
 Two modes, switched with ▲/▼ on a remote or the mode button / tabs on touch and mouse devices.
 - **Prayer times**: 7 designs — Classic, Times and verse (default), Verse and hadith, Big clock,
   Mihrab, Day timeline, Simple with dua — and 6 colour themes, 3 fonts, overscan margin.
-  Remote ◂ ▸, a swipe, or the menu switch designs; every choice is saved.
+  The design is chosen in the settings menu only; every choice is saved.
 - **Quran**: 2 designs (side panel, band) with word-by-word highlighting, Turkish/English meal and
   several reciters; voices are downloaded from the Quran menu.
 

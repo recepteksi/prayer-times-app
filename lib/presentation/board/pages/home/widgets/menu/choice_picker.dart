@@ -7,6 +7,7 @@ import 'package:prayer_times_tv/presentation/base/ui/values/app_sizes.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/app_spacing.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/strings.dart';
 import 'package:prayer_times_tv/presentation/base/ui/widgets/buttons/app_button.dart';
+import 'package:prayer_times_tv/presentation/base/ui/widgets/buttons/app_preview_button.dart';
 import 'package:prayer_times_tv/presentation/base/ui/widgets/text/app_text.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/phone/phone_sheet_header.dart';
 
@@ -15,6 +16,9 @@ import 'package:prayer_times_tv/presentation/board/pages/home/widgets/phone/phon
 /// down keep the column inside a section and jump between sections.
 /// [sections] are (heading, labels); indexes run on across sections. A
 /// section without labels shows [emptyNote] under its heading.
+/// [pictureOf] makes a cell a picture choice (`AppPreviewButton`): it gives
+/// the cell's preview bytes (null while loading) and caption, or null for a
+/// plain cell.
 ///
 /// With [touch] (phones and tablets) it is the body of the bottom sheet: a
 /// header with ← ([onClose], one level up) and ✕ ([onExit], the whole sheet),
@@ -31,6 +35,7 @@ class ChoicePicker extends StatefulWidget {
     this.columns = defaultColumns,
     this.touch = false,
     this.onExit,
+    this.pictureOf,
   });
 
   static const int defaultColumns = 4;
@@ -44,6 +49,7 @@ class ChoicePicker extends StatefulWidget {
   final int columns;
   final bool touch;
   final VoidCallback? onExit;
+  final ({Uint8List? preview, String caption})? Function(int index)? pictureOf;
 
   @override
   State<ChoicePicker> createState() => _ChoicePickerState();
@@ -185,15 +191,27 @@ class _ChoicePickerState extends State<ChoicePicker> {
                     for (final (j, label) in labels.indexed)
                       SizedBox(
                         width: cell,
-                        child: AppButton(
-                          label: label,
-                          focusNode: _nodes[_sectionStart[s] + j],
-                          onPressed: () =>
-                              widget.onPicked(_sectionStart[s] + j),
-                          size: widget.touch
-                              ? AppButtonSizeEnum.touch
-                              : AppButtonSizeEnum.choice,
-                        ),
+                        child: switch (widget.pictureOf?.call(
+                          _sectionStart[s] + j,
+                        )) {
+                          final picture? => AppPreviewButton(
+                            label: label,
+                            caption: picture.caption,
+                            preview: picture.preview,
+                            focusNode: _nodes[_sectionStart[s] + j],
+                            onPressed: () =>
+                                widget.onPicked(_sectionStart[s] + j),
+                          ),
+                          null => AppButton(
+                            label: label,
+                            focusNode: _nodes[_sectionStart[s] + j],
+                            onPressed: () =>
+                                widget.onPicked(_sectionStart[s] + j),
+                            size: widget.touch
+                                ? AppButtonSizeEnum.touch
+                                : AppButtonSizeEnum.choice,
+                          ),
+                        },
                       ),
                   ],
                 ),

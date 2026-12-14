@@ -16,7 +16,9 @@ import 'package:prayer_times_tv/presentation/prayer_times_app.dart';
 /// (`SHOTS_PHONE=1`: a 430×932 phone, reported as a touch phone — not a TV —
 /// so the phone layout shows, plus the settings sheet opened by its icon,
 /// the place picker in it, and the board after a tap outside) for a
-/// visual review.
+/// visual review. `SHOTS_PHOTO=<folder with test-l.jpg and test-p.jpg>`
+/// shows that photo as the background (it is copied into a temporary app
+/// folder, as if it had been downloaded).
 /// `SHOTS_DIR=/some/dir flutter test test/presentation/board/pages/home/home_shots_test.dart`
 void main() {
   final String? out = Platform.environment['SHOTS_DIR'];
@@ -29,12 +31,30 @@ void main() {
       (MethodCall call) async => <String, Object?>{},
     );
     final bool phone = Platform.environment['SHOTS_PHONE'] == '1';
+    final String? photo = Platform.environment['SHOTS_PHOTO'];
+    final String? filesDir = photo == null
+        ? null
+        : Directory.systemTemp.createTempSync('shots').path;
+    if (photo != null) {
+      Directory('$filesDir/backgrounds').createSync(recursive: true);
+      for (final String side in <String>['l', 'p']) {
+        File('$photo/test-$side.jpg')
+            .copySync('$filesDir/backgrounds/test-$side.jpg');
+      }
+    }
+    if (filesDir != null && !phone) {
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('prayer_tv/platform'),
+        (MethodCall call) async => call.method == 'filesDir' ? filesDir : null,
+      );
+    }
     if (phone) {
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         const MethodChannel('prayer_tv/platform'),
         (MethodCall call) async => switch (call.method) {
           'status' => <String, Object?>{'tv': false, 'version': '1.9.3'},
           'isOnline' => false,
+          'filesDir' => filesDir,
           _ => null,
         },
       );
@@ -84,7 +104,8 @@ void main() {
 
     for (final ScreenDesignEnum design in ScreenDesignEnum.values) {
       final BoardSettingsReadModel s = BoardSettingsReadModel.defaults
-          .withDesign(design);
+          .withDesign(design)
+          .copyWith(background: photo == null ? null : 'test');
       await tester.pumpWidget(const SizedBox());
       getIt<SettingsRepositoryInterface>().write(s);
       await tester.pumpWidget(

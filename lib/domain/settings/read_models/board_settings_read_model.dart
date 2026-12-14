@@ -22,7 +22,8 @@ import 'package:prayer_times_tv/domain/times/enums/fajr_rule_enum.dart';
 /// the first reciter. [installId] is the random id of the anonymous ping.
 /// [locationAsked]: a phone already asked once by itself for its location.
 /// [quranTextScale] sizes the Quran's Arabic and meal together,
-/// [quranArabicScale] the Arabic alone.
+/// [quranArabicScale] the Arabic alone. [background] is the id of the
+/// background photo in use; empty is the default sky.
 /// [defaults] is a TV that never chose anything: the owner's pick of
 /// 2026-11-21 (times list left, verse and hadith right), navy and gold,
 /// Pendik.
@@ -46,6 +47,7 @@ final class BoardSettingsReadModel extends BaseReadModel {
     this.locationAsked = false,
     this.quranTextScale = TextScaleEnum.p100,
     this.quranArabicScale = TextScaleEnum.p100,
+    this.background = CharConstants.empty,
   });
 
   static const BoardSettingsReadModel defaults = BoardSettingsReadModel(
@@ -83,6 +85,9 @@ final class BoardSettingsReadModel extends BaseReadModel {
   final bool locationAsked;
   final TextScaleEnum quranTextScale;
   final TextScaleEnum quranArabicScale;
+  final String background;
+
+  bool get hasPhoto => background.isNotEmpty;
 
   FajrRuleEnum get fajrRule => fajrMode.fixed ?? fajrRemote;
 
@@ -116,6 +121,7 @@ final class BoardSettingsReadModel extends BaseReadModel {
     bool? locationAsked,
     TextScaleEnum? quranTextScale,
     TextScaleEnum? quranArabicScale,
+    String? background,
   }) => BoardSettingsReadModel(
     design: design ?? this.design,
     timesDesign: timesDesign ?? this.timesDesign,
@@ -135,6 +141,7 @@ final class BoardSettingsReadModel extends BaseReadModel {
     locationAsked: locationAsked ?? this.locationAsked,
     quranTextScale: quranTextScale ?? this.quranTextScale,
     quranArabicScale: quranArabicScale ?? this.quranArabicScale,
+    background: background ?? this.background,
   );
 
   @override
@@ -157,5 +164,6 @@ final class BoardSettingsReadModel extends BaseReadModel {
     locationAsked,
     quranTextScale,
     quranArabicScale,
+    background,
   ];
 }

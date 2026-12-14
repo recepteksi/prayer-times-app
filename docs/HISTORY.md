@@ -1,5 +1,19 @@
 # History
 
+## 2026-12-14 — Photo backgrounds (not released yet)
+- Ayarlar → **Arka plan**: the default sky, or a real photo from `site/backgrounds/backgrounds.json`
+  (31 Pexels photos the owner chose: Mecca and Medina, mosques, nature). Previews download when the
+  picker opens and stay; the full-size wide + upright crops only when a photo is chosen. "Delete
+  downloaded backgrounds" keeps the photo in use. Nothing bundled (APK size unchanged). Photos are
+  added any time without an app update (`tool/backgrounds/make_background.py`, then deploy the site).
+- Over a photo the screen is darkened and tiles, lists, passages and the Quran panel get see-through
+  black boxes (checked on a bright photo). Same feature in the Quran app (shared catalog).
+
+## 2026-12-14 — Design changes only in settings (not released)
+- ◂ ▸ (remote, keyboard), the mouse bar's ◂ ▸ buttons, the phone swipe and the design dots no
+  longer change the screen design; only Ayarlar → "Ekran tasarımı" does (docs/DECISIONS.md).
+  Site guide, README and review notes updated.
+
 ## 2026-12-08 — v1.9.1+26 released: "Keep the screen on" setting (OTA via Drive, site guide deployed)
 - Owner: the TV turned its screen off; it should stay on until they close it. New menu row
   **"Ekran açık kalsın"** (default on, stored on the Android side so it applies before Flutter starts):

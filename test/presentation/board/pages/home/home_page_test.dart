@@ -330,6 +330,13 @@ void main() {
     await tester.runAsync(quran.stop);
 
     await pumpBoard(tester, defaults.withDesign(ScreenDesignEnum.balanced));
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.pump(const Duration(seconds: 1));
+    expect(
+      settings().read().design,
+      ScreenDesignEnum.balanced,
+      reason: '◂ does not change the design (only the settings do)',
+    );
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
     await tester.pump(const Duration(seconds: 1));
     expect(
@@ -346,9 +353,14 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
     await tester.pump(const Duration(seconds: 1));
     expect(quran.player.userPaused.value, isFalse);
+    final ScreenDesignEnum quranDesign = settings().read().design;
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
     await tester.pump(const Duration(seconds: 1));
-    expect(settings().read().design.isQuran, isTrue);
+    expect(
+      settings().read().design,
+      quranDesign,
+      reason: '▸ does not change the design (only the settings do)',
+    );
     await tester.sendKeyEvent(LogicalKeyboardKey.select);
     await tester.pump(const Duration(seconds: 1));
     await tester.sendKeyEvent(LogicalKeyboardKey.select);

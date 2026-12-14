@@ -28,7 +28,7 @@ class PrayerTile extends StatelessWidget {
       decoration: BoxDecoration(
         color: current
             ? AppPalette.accent.withValues(alpha: .14)
-            : AppPalette.white.withValues(alpha: .045),
+            : AppPalette.box,
         borderRadius: BorderRadius.circular(18 * k.clamp(.7, 1)),
         border: Border.all(
           color: current
