@@ -7,7 +7,7 @@ import 'package:prayer_times_tv/presentation/base/ui/values/app_spacing.dart';
 import 'package:prayer_times_tv/presentation/base/ui/widgets/text/app_text.dart';
 
 /// A small rounded notice in the accent colour: the corner notice asking for
-/// Wi-Fi, or the design's name after ◂ ▸ ([solid] on a dark glass so it reads
+/// Wi-Fi, or the design's name after a design change ([solid] on a dark glass so it reads
 /// over any design). Never a pop-up over the times.
 class AppPill extends StatelessWidget {
   const AppPill({

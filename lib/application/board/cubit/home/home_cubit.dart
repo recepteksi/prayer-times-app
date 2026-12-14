@@ -100,7 +100,8 @@ part 'home_state.dart';
 /// When it fails, the connection is checked at that moment: "check the
 /// internet" only when there is none, else "the server or store did not
 /// answer" with the reason.
-/// [switchDesign]: ◂ ▸: the next or previous design of the current mode; its
+/// [switchDesign]: the settings' design row: the next or previous design of
+/// the current mode; its
 /// name shows for a moment (`announce`).
 /// [switchMode]: Times mode ⇄ Quran mode, back to the design last used there.
 /// [cycleFajrMode]: automatic → winter → summer → automatic.

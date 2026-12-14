@@ -527,12 +527,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get openSettings => 'Ayarlar…';
 
   @override
-  String get barPreviousDesign => 'Önceki ekran tasarımı';
-
-  @override
-  String get barNextDesign => 'Sonraki ekran tasarımı';
-
-  @override
   String get barPreviousAyah => 'Önceki ayet';
 
   @override

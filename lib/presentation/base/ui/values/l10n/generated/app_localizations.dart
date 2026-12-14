@@ -944,18 +944,6 @@ abstract class AppLocalizations {
   /// **'Ayarlar…'**
   String get openSettings;
 
-  /// No description provided for @barPreviousDesign.
-  ///
-  /// In tr, this message translates to:
-  /// **'Önceki ekran tasarımı'**
-  String get barPreviousDesign;
-
-  /// No description provided for @barNextDesign.
-  ///
-  /// In tr, this message translates to:
-  /// **'Sonraki ekran tasarımı'**
-  String get barNextDesign;
-
   /// No description provided for @barPreviousAyah.
   ///
   /// In tr, this message translates to:

@@ -1,5 +1,10 @@
 # History
 
+## 2026-12-14 — Design changes only in settings (not released)
+- ◂ ▸ (remote, keyboard), the mouse bar's ◂ ▸ buttons, the phone swipe and the design dots no
+  longer change the screen design; only Ayarlar → "Ekran tasarımı" does (docs/DECISIONS.md).
+  Site guide, README and review notes updated.
+
 ## 2026-12-08 — v1.9.1+26 released: "Keep the screen on" setting (OTA via Drive, site guide deployed)
 - Owner: the TV turned its screen off; it should stay on until they close it. New menu row
   **"Ekran açık kalsın"** (default on, stored on the Android side so it applies before Flutter starts):

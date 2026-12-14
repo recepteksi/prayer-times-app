@@ -527,12 +527,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openSettings => 'Settings…';
 
   @override
-  String get barPreviousDesign => 'Previous screen design';
-
-  @override
-  String get barNextDesign => 'Next screen design';
-
-  @override
   String get barPreviousAyah => 'Previous ayah';
 
   @override

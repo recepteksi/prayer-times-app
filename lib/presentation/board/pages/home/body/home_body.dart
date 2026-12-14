@@ -43,7 +43,7 @@ import 'package:quran_sync/quran_sync.dart';
 /// sits between the system bars instead of the margin, and Back (menu
 /// closed) leaves the app. Used by touch (also a phone browser), the
 /// remote's keys become what mobile apps use: settings and Quran-menu icons
-/// at the top (OK), swiping the board with dots below (◂ ▸), a ⏮ ⏯ ⏭ bar on
+/// at the top (OK), a ⏮ ⏯ ⏭ bar on
 /// the Kur'an tab (▲ / media keys), "Vakitler" and "Kur'an" bottom tabs
 /// (▲ ▼ / channel ±), and texts in touch wording ([TouchWording]). Its
 /// menus and pickers are a bottom sheet at the screen's own size
@@ -61,8 +61,8 @@ import 'package:quran_sync/quran_sync.dart';
 /// themselves a TV, and phone browsers in "desktop site" mode pass for a
 /// computer. A TV's remote and mouse never send a finger touch.
 ///
-/// Keys: OK opens the settings (on a Quran design, the Quran menu); ◂ ▸ the
-/// design; ▲ ▼ on a times screen, or channel ± anywhere, the other mode; on a
+/// Keys: OK opens the settings (on a Quran design, the Quran menu); ◂ ▸ do
+/// nothing on the board (the design is changed only in the settings); ▲ ▼ on a times screen, or channel ± anywhere, the other mode; on a
 /// Quran screen ▲ / play-pause, ▼ the ayah again, ⏮ ⏭ the ayah back / on.
 /// In a menu the rows move by hand (`_moveInMenu`, `_moveAcross`) — the
 /// default directional traversal lost the focus on the real TV — and the
@@ -203,15 +203,6 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
     }
     if (_isSelect(k)) {
       cubit.openMenu(quranMenu: quranDesign);
-      return KeyEventResult.handled;
-    }
-    if (k == LogicalKeyboardKey.arrowRight ||
-        k == LogicalKeyboardKey.arrowLeft) {
-      cubit.switchDesign(
-        k == LogicalKeyboardKey.arrowRight
-            ? ValueConstants.one
-            : ValueConstants.minusOne,
-      );
       return KeyEventResult.handled;
     }
     return KeyEventResult.ignored;

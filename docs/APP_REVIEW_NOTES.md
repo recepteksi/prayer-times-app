@@ -32,12 +32,12 @@ No login or setup is needed. Open the app: today's times appear at once (default
 - On first start the app may ask for location permission once to pick the nearest district; "Don't
   allow" is fine, the district can be chosen by hand.
 - Tap the menu (top icons) → Location to pick a province and district.
-- Swipe left/right (or use the dots) to change the screen design; the menu also changes the colour
+- The settings menu (gear icon) changes the screen design; it also changes the colour
   theme, font and text size.
 - The "Kur'an" tab opens the Quran reader: pick a surah, play/pause with the ⏮ ⏯ ⏭ bar. Reciter
   voices are optional downloads from the Kur'an menu → Sesler.
 The interface is in Turkish.
-On the Mac: move the mouse to show the control bar at the bottom (mode, ◂ ▸ designs, ⏮ ⏯ ⏭,
+On the Mac: move the mouse to show the control bar at the bottom (mode, ⏮ ⏯ ⏭,
 volume, Kur'an menu, settings); the arrow keys also change designs and Enter opens the menu.
 
 4. EXTERNAL SERVICES
