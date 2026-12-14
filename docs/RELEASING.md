@@ -100,3 +100,12 @@ step fails if they did not change since the last tag, so no release ships withou
 a store. Actions → Release → "Run workflow" has a `targets` box that overrides the file for that
 run (e.g. `drive web`). A target also needs its repository variable `RELEASE_<NAME>=1`. The tag,
 the APK/AAB build and the GitHub release always run; skipped stores just get a later build.
+## Background photos (no release)
+Photos are site data (`site/backgrounds/`, see its README); the apps read `backgrounds.json` at
+run time, so new photos need **no app version**. A merge into `main` that changes only
+`site/backgrounds/**` starts no release (`paths-ignore` in `release.yml`). To put photos live, deploy
+the site alone, without changing what the last release put there: stage a copy of `site/` with
+`site/app` built as the live version (`APP_VERSION=<live> APP_BUILD=<live> tool/build_web.sh`), the
+live `update.json`, `index.html`, `sitemap.xml` and the live APK in `download/` (its SHA-256 must
+match the live `update.json`), then `vercel deploy --prod` from that copy. `tool/backgrounds/publish_site.sh` does all of this (the
+photo panel's **Publish** button runs it; `DRY_RUN=1` checks without deploying).
