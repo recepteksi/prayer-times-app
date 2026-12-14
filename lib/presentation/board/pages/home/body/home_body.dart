@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:prayer_times_tv/application/board/cubit/home/home_cubit.dart';
 import 'package:prayer_times_tv/core/constants/char_constants.dart';
 import 'package:prayer_times_tv/core/constants/value_constants.dart';
+import 'package:prayer_times_tv/domain/background/read_models/background_images_read_model.dart';
 import 'package:prayer_times_tv/domain/board/enums/board_menu_enum.dart';
 import 'package:prayer_times_tv/domain/board/rules/board_clock_rules.dart';
 import 'package:prayer_times_tv/domain/quran/enums/quran_control_enum.dart';
@@ -23,6 +24,7 @@ import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/bac
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/board.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/design_layout.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/fitted_canvas.dart';
+import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/photo_backdrop.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/quran_board.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/sky_layer.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/menu/home_menu_items.dart';
@@ -43,7 +45,7 @@ import 'package:quran_sync/quran_sync.dart';
 /// sits between the system bars instead of the margin, and Back (menu
 /// closed) leaves the app. Used by touch (also a phone browser), the
 /// remote's keys become what mobile apps use: settings and Quran-menu icons
-/// at the top (OK), swiping the board with dots below (◂ ▸), a ⏮ ⏯ ⏭ bar on
+/// at the top (OK), a ⏮ ⏯ ⏭ bar on
 /// the Kur'an tab (▲ / media keys), "Vakitler" and "Kur'an" bottom tabs
 /// (▲ ▼ / channel ±), and texts in touch wording ([TouchWording]). Its
 /// menus and pickers are a bottom sheet at the screen's own size
@@ -61,8 +63,8 @@ import 'package:quran_sync/quran_sync.dart';
 /// themselves a TV, and phone browsers in "desktop site" mode pass for a
 /// computer. A TV's remote and mouse never send a finger touch.
 ///
-/// Keys: OK opens the settings (on a Quran design, the Quran menu); ◂ ▸ the
-/// design; ▲ ▼ on a times screen, or channel ± anywhere, the other mode; on a
+/// Keys: OK opens the settings (on a Quran design, the Quran menu); ◂ ▸ do
+/// nothing on the board (the design is changed only in the settings); ▲ ▼ on a times screen, or channel ± anywhere, the other mode; on a
 /// Quran screen ▲ / play-pause, ▼ the ayah again, ⏮ ⏭ the ayah back / on.
 /// In a menu the rows move by hand (`_moveInMenu`, `_moveAcross`) — the
 /// default directional traversal lost the focus on the real TV — and the
@@ -149,6 +151,8 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
           items?.readingRow ?? ValueConstants.zero,
         (BoardMenuEnum.place, BoardMenuEnum.settings) =>
           items?.locationRow ?? ValueConstants.zero,
+        (BoardMenuEnum.background, BoardMenuEnum.settings) =>
+          items?.backgroundRow ?? ValueConstants.zero,
         _ => ValueConstants.zero,
       };
       if (row < _rows.length) _rows[row].requestFocus();
@@ -205,20 +209,14 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
       cubit.openMenu(quranMenu: quranDesign);
       return KeyEventResult.handled;
     }
-    if (k == LogicalKeyboardKey.arrowRight ||
-        k == LogicalKeyboardKey.arrowLeft) {
-      cubit.switchDesign(
-        k == LogicalKeyboardKey.arrowRight
-            ? ValueConstants.one
-            : ValueConstants.minusOne,
-      );
-      return KeyEventResult.handled;
-    }
     return KeyEventResult.ignored;
   }
 
   bool _isPicker(BoardMenuEnum menu) => switch (menu) {
-    BoardMenuEnum.place || BoardMenuEnum.reading || BoardMenuEnum.ayah => true,
+    BoardMenuEnum.place ||
+    BoardMenuEnum.reading ||
+    BoardMenuEnum.ayah ||
+    BoardMenuEnum.background => true,
     BoardMenuEnum.settings ||
     BoardMenuEnum.quran ||
     BoardMenuEnum.readers ||
@@ -226,7 +224,7 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
   };
 
   BoardMenuEnum? _parentOf(BoardMenuEnum menu) => switch (menu) {
-    BoardMenuEnum.place => BoardMenuEnum.settings,
+    BoardMenuEnum.place || BoardMenuEnum.background => BoardMenuEnum.settings,
     BoardMenuEnum.ayah => BoardMenuEnum.reading,
     BoardMenuEnum.reading ||
     BoardMenuEnum.readers ||
@@ -246,11 +244,7 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
   KeyEventResult _menuKey(HomeMenuState state, LogicalKeyboardKey k) {
     if (_isPicker(state.menu)) {
       if (_isBack(k)) {
-        _cubit.showMenu(
-          state.menu == BoardMenuEnum.place
-              ? BoardMenuEnum.settings
-              : BoardMenuEnum.quran,
-        );
+        _back(state.menu);
       }
       return k == LogicalKeyboardKey.select || k == LogicalKeyboardKey.enter
           ? KeyEventResult.ignored
@@ -344,7 +338,8 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
     final HomeState state = widget.state;
     final BoardSettingsReadModel s = state.board.settings;
     final QuranSessionInterface? q = cubit.quran;
-    AppPalette.apply(s.colors);
+    final BackgroundImagesReadModel? photo = cubit.photo.value;
+    AppPalette.apply(s.colors, photo: photo != null);
     final SkyPalette sky = SkyPalette.of(state.board.schedule.phase);
     final ({double horizonY, double mosqueScale}) backdrop = backdropOf(
       s.design,
@@ -401,7 +396,7 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
       child: SizedBox.expand(
         child: Stack(
           children: <Widget>[
-            if (!touch) Positioned.fill(child: skyLayer),
+            if (!touch && photo == null) Positioned.fill(child: skyLayer),
             Positioned.fill(
               child: KeyedSubtree(
                 key: ValueKey<Object>(s.colors),
@@ -465,7 +460,7 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
           autofocus: true,
           onKeyEvent: _onKey,
           child: Material(
-            color: sky.top,
+            color: photo == null ? sky.top : AppPalette.background,
             textStyle: TextStyle(
               color: AppPalette.ink,
               fontFamily: s.font.family,
@@ -474,7 +469,9 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
             child: touch
                 ? Stack(
                     children: <Widget>[
-                      Positioned.fill(child: skyLayer),
+                      Positioned.fill(
+                        child: photo == null ? skyLayer : PhotoBackdrop(photo),
+                      ),
                       SafeArea(
                         child: PhoneLayout(
                           cubit: cubit,
@@ -498,19 +495,24 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
                         ),
                     ],
                   )
-                : SizedBox.expand(
-                    child: LayoutBuilder(
-                      builder: (BuildContext context, BoxConstraints c) =>
-                          Padding(
-                            padding: mobile
-                                ? MediaQuery.viewPaddingOf(context)
-                                : EdgeInsets.symmetric(
-                                    horizontal: c.maxWidth * s.margin.fraction,
-                                    vertical: c.maxHeight * s.margin.fraction,
-                                  ),
-                            child: fitted,
-                          ),
-                    ),
+                : Stack(
+                    fit: StackFit.expand,
+                    children: <Widget>[
+                      if (photo != null) PhotoBackdrop(photo),
+                      LayoutBuilder(
+                        builder: (BuildContext context, BoxConstraints c) =>
+                            Padding(
+                              padding: mobile
+                                  ? MediaQuery.viewPaddingOf(context)
+                                  : EdgeInsets.symmetric(
+                                      horizontal:
+                                          c.maxWidth * s.margin.fraction,
+                                      vertical: c.maxHeight * s.margin.fraction,
+                                    ),
+                              child: fitted,
+                            ),
+                      ),
+                    ],
                   ),
           ),
         ),

@@ -1,4 +1,4 @@
-/// Screen layouts chosen with ◂ ▸ or in the menu. The first seven show the
+/// Screen layouts chosen in the settings menu. The first seven show the
 /// times; [isQuran] marks the two that recite the Quran (sound plays only
 /// while one of them is on screen).
 enum ScreenDesignEnum {

@@ -17,12 +17,12 @@ core  ←  domain  ←  application  ←  infrastructure
   calculation, times, fajr, Turkish upper case…), interfaces for repositories and services.
 - **application/<feature>**: one use case per action; `HomeCubit` (board state); DI setup.
 - **infrastructure/<feature>**: repositories and services behind the domain interfaces
-  (files / localStorage, Diyanet HTTP, Drive voices, Android channel, update, telemetry).
+  (files / localStorage, Diyanet HTTP, Drive voices, background photos, Android channel, update, telemetry).
 - **presentation**: the app widget and the home page; text only through the ARB files.
 - **Composition root**: `main.dart` and `application/di/` (get_it + injectable; run
   `dart run build_runner build` after adding an `@injectable` class).
 
-Features: board, times, place, daily, settings, quran, device, update, telemetry.
+Features: board, times, place, daily, settings, quran, device, update, telemetry, background.
 
 ## Rules (checked)
 - Layer imports as above; presentation reaches services only through use cases and the cubit.

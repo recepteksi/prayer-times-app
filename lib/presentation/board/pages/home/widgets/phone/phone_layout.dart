@@ -1,9 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:prayer_times_tv/application/board/cubit/home/home_cubit.dart';
-import 'package:prayer_times_tv/core/constants/value_constants.dart';
 import 'package:prayer_times_tv/domain/settings/enums/screen_design_enum.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/app_spacing.dart';
-import 'package:prayer_times_tv/presentation/board/pages/home/widgets/phone/design_dots.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/phone/phone_glass.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/phone/phone_player_bar.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/phone/phone_tab_bar.dart';
@@ -16,9 +14,8 @@ import 'package:quran_sync/quran_sync.dart';
 /// whole screen and the buttons float over it in glass pills, each design's
 /// emptiest spot ([_buttonsAt]: mode, Quran menu, settings; the player on a
 /// Quran screen at the top left, over the reader line and its "tap ▶" hint),
-/// the dots at the bottom middle. The board keeps [_cornerSafe] off the edges, clear of the
-/// screen's rounded corners. A fast sideways swipe on the board steps
-/// the design (the remote's ◂ ▸), not while a menu is open.
+/// The board keeps [_cornerSafe] off the edges, clear of the screen's
+/// rounded corners. The design is changed only in the settings.
 class PhoneLayout extends StatelessWidget {
   const PhoneLayout({
     required this.cubit,
@@ -30,7 +27,6 @@ class PhoneLayout extends StatelessWidget {
     super.key,
   });
 
-  static const double _swipeSpeed = 250;
   static const Alignment _sidePanelGap = Alignment(1, -0.13);
   static const EdgeInsets _cornerSafe = EdgeInsets.symmetric(
     horizontal: AppSpacing.panelSide,
@@ -56,16 +52,6 @@ class PhoneLayout extends StatelessWidget {
     ScreenDesignEnum.quranBand => Alignment.topRight,
   };
 
-  void _swipe(DragEndDetails d) {
-    final double v = d.primaryVelocity ?? ValueConstants.zeroDouble;
-    if (v.abs() < _swipeSpeed) return;
-    cubit.switchDesign(
-      v < ValueConstants.zeroDouble
-          ? ValueConstants.one
-          : ValueConstants.minusOne,
-    );
-  }
-
   void _switchMode() {
     if (menuOpen) cubit.closeMenu();
     cubit.switchMode();
@@ -85,18 +71,12 @@ class PhoneLayout extends StatelessWidget {
       final QuranPlayer p => PhonePlayerBar(cubit: cubit, player: p),
       null => null,
     };
-    final Widget swipeable = GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onHorizontalDragEnd: menuOpen ? null : _swipe,
-      child: Center(child: board),
-    );
-    final Widget dots = DesignDots(design: design, onStep: cubit.switchDesign);
+    final Widget boardArea = Center(child: board);
     if (portrait) {
       return Column(
         children: <Widget>[
           Align(alignment: Alignment.centerRight, child: top),
-          Expanded(child: swipeable),
-          dots,
+          Expanded(child: boardArea),
           ?playerBar,
           if (modes) PhoneTabBar(quranMode: quranMode, onSwitch: _switchMode),
         ],
@@ -105,13 +85,7 @@ class PhoneLayout extends StatelessWidget {
     return Stack(
       children: <Widget>[
         Positioned.fill(
-          child: Padding(padding: _cornerSafe, child: swipeable),
-        ),
-        Positioned(
-          left: ValueConstants.zeroDouble,
-          right: ValueConstants.zeroDouble,
-          bottom: ValueConstants.zeroDouble,
-          child: Center(child: dots),
+          child: Padding(padding: _cornerSafe, child: boardArea),
         ),
         Positioned.fill(
           child: Padding(

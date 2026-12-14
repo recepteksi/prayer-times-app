@@ -40,4 +40,9 @@ String boardMessageCopy(BoardMessageReadModel m) => switch (m.kind) {
   BoardMessageEnum.locationOff => strings.locationOff,
   BoardMessageEnum.locationFailed => strings.locationFailed,
   BoardMessageEnum.locationOutside => strings.locationOutside,
+  BoardMessageEnum.backgroundDownloading => strings.backgroundDownloading(
+    m.detail,
+  ),
+  BoardMessageEnum.backgroundFailed => strings.backgroundFailed(m.detail),
+  BoardMessageEnum.backgroundsCleared => strings.backgroundsCleared,
 };
