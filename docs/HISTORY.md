@@ -301,3 +301,16 @@ or `notDeclared`, and suggests power-cycling the TV when the permission already 
   bundles no translation any more: the Turkish and English meals come from the unpublished
   `quran_meals` package (`../quran_sync/meals`), so the board's meals are unchanged.
 - Workflow actions moved to their Node 24 majors (checkout, setup-java, upload/download-artifact v5).
+
+## 2026-12-14 — owner's feedback: update check, bigger times, Quran text size
+- Manual update check: a failure now asks for the connection at that moment. "Check the
+  internet" only when there is none; otherwise "the server or store did not answer (reason)".
+  A Play copy whose In-App Updates call fails (not signed in, a copy Play does not own…) falls
+  back to update.json's versionCode instead of reporting an error (`PlayUpdate.fromManifest`).
+- "quranBand": the times strip is full width and as tall as on "Vakitler ve ayet" (176), so
+  the times keep their size when the screen changes; clock + countdown on one line above it,
+  right. Upright phone "quranBand" strip 128 → 170.
+- On a phone, tablet or computer the Quran screen no longer shows the passage/reciter line
+  and the "▲ or ▶ to start" hint (`QuranBoard.header`); the TV keeps them.
+- Kur'an menu: "Yazı boyutu (Arapça ve meal)" and "Arapça yazı boyutu", 80–150 % as in the
+  Quran app (`TextScaleEnum`, settings.json `quranTextScale` / `quranArabicScale`).

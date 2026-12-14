@@ -47,7 +47,7 @@
   "rewrites": [
     {
       "source": "/apk",
-      "destination": "/api/apk?f=PrayerTimes-1.7.0.apk"
+      "destination": "/api/apk"
     },
     {
       "source": "/logs",

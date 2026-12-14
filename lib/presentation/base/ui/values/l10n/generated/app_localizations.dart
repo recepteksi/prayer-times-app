@@ -596,6 +596,12 @@ abstract class AppLocalizations {
   /// **'Güncelleme denetlenemedi: internet bağlantısını kontrol edin.'**
   String get appUpdateFailed;
 
+  /// No description provided for @appUpdateCheckFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Güncelleme denetlenemedi, internet var; sunucu ya da mağaza yanıt vermedi ({reason}). Biraz sonra tekrar deneyin.'**
+  String appUpdateCheckFailed(String reason);
+
   /// No description provided for @appUpdateNotConfigured.
   ///
   /// In tr, this message translates to:
@@ -823,6 +829,18 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'English'**
   String get languageEnglish;
+
+  /// No description provided for @quranTextSize.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yazı boyutu (Arapça ve meal): %{percent}'**
+  String quranTextSize(int percent);
+
+  /// No description provided for @quranArabicSize.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arapça yazı boyutu: %{percent}'**
+  String quranArabicSize(int percent);
 
   /// No description provided for @quranReciter.
   ///

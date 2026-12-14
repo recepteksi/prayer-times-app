@@ -12,8 +12,8 @@ import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/qur
 
 /// The Quran on the upright 720×1280 canvas (a phone). "quranSide": the
 /// reader on top, below a hairline the date, clock and countdown beside the
-/// six times as a list. "quranBand": the reader almost full height, the
-/// clock and the times as a slim band at the bottom.
+/// six times as a list. "quranBand": the reader on top, the clock and the
+/// times at the bottom as large as on the upright times designs.
 List<Widget> portraitQuranLayout(ScreenDesignEnum design, Board b) =>
     design == ScreenDesignEnum.quranSide
     ? [
@@ -65,13 +65,13 @@ List<Widget> portraitQuranLayout(ScreenDesignEnum design, Board b) =>
           left: 28,
           right: 28,
           top: 20,
-          bottom: 230,
+          bottom: 272,
           child: QuranPanel(b),
         ),
         Positioned(
           left: 24,
           right: 24,
-          bottom: 158,
+          bottom: 200,
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
@@ -85,6 +85,6 @@ List<Widget> portraitQuranLayout(ScreenDesignEnum design, Board b) =>
           left: 10,
           right: 10,
           bottom: 16,
-          child: PrayerStrip(b, height: 128, gap: 6),
+          child: PrayerStrip(b, height: 170, gap: 6),
         ),
       ];

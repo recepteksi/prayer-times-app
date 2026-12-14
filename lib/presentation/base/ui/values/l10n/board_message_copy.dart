@@ -30,6 +30,7 @@ String boardMessageCopy(BoardMessageReadModel m) => switch (m.kind) {
   ),
   BoardMessageEnum.storeNotOpened => strings.storeNotOpened,
   BoardMessageEnum.updateFailed => strings.appUpdateFailed,
+  BoardMessageEnum.updateCheckFailed => strings.appUpdateCheckFailed(m.reason),
   BoardMessageEnum.placeDownloading => strings.placeDownloading(m.detail),
   BoardMessageEnum.placeChanged => strings.placeChanged(m.detail),
   BoardMessageEnum.placeNeedsInternet => strings.placeNeedsInternet(m.detail),

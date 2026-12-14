@@ -304,6 +304,11 @@ class AppLocalizationsTr extends AppLocalizations {
       'Güncelleme denetlenemedi: internet bağlantısını kontrol edin.';
 
   @override
+  String appUpdateCheckFailed(String reason) {
+    return 'Güncelleme denetlenemedi, internet var; sunucu ya da mağaza yanıt vermedi ($reason). Biraz sonra tekrar deneyin.';
+  }
+
+  @override
   String get appUpdateNotConfigured =>
       'Uzaktan güncelleme adresi bu sürümde ayarlı değil.';
 
@@ -448,6 +453,16 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get languageEnglish => 'English';
+
+  @override
+  String quranTextSize(int percent) {
+    return 'Yazı boyutu (Arapça ve meal): %$percent';
+  }
+
+  @override
+  String quranArabicSize(int percent) {
+    return 'Arapça yazı boyutu: %$percent';
+  }
 
   @override
   String quranReciter(String name) {

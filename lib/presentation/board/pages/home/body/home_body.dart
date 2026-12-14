@@ -350,6 +350,10 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
       s.design,
       portrait: _portrait,
     );
+    final bool desktopApp = !cubit.isWeb && cubit.usesPointer;
+    final bool reportedTouch =
+        (!state.board.device.tv || cubit.isWeb) && !cubit.usesPointer;
+    final bool touch = !desktopApp && (reportedTouch || _fingerSeen);
     final Board board = Board(
       now: cubit.clock.value,
       clock: cubit.clock,
@@ -368,14 +372,13 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
               titleOf: (int i) => quranTitleCopy(q.titleOf(i)),
               fontFamily: s.font.family,
               downloadHint: _downloadHint(q),
+              header: !touch && !desktopApp,
+              textScale: s.quranTextScale.factor,
+              arabicScale: s.quranArabicScale.factor,
             ),
     );
     final HomeMenuState? menu = state is HomeMenuState ? state : null;
     final bool portrait = _portrait;
-    final bool desktopApp = !cubit.isWeb && cubit.usesPointer;
-    final bool reportedTouch =
-        (!state.board.device.tv || cubit.isWeb) && !cubit.usesPointer;
-    final bool touch = !desktopApp && (reportedTouch || _fingerSeen);
     final bool mobile = !cubit.isWeb && touch;
     final bool quranMode = s.design.isQuran;
     final bool quranScreen = quranMode && (q?.player.isActive ?? false);
