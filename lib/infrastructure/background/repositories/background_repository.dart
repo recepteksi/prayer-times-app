@@ -139,7 +139,11 @@ class BackgroundRepository extends BaseRepository
     final Uint8List? portrait = _photos?.read('$id$_portrait');
     return landscape == null || portrait == null
         ? null
-        : BackgroundImagesReadModel(landscape: landscape, portrait: portrait);
+        : BackgroundImagesReadModel(
+            id: id,
+            landscape: landscape,
+            portrait: portrait,
+          );
   }
 
   @override
