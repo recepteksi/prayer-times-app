@@ -81,8 +81,9 @@ class UpdateService extends BaseService implements UpdateInterface {
             'checkUpdate',
             <String, Object>{'url': manifestUrl, 'force': force},
           );
+    final String raw = r?['result'] ?? CharConstants.empty;
     return UpdateCheckReadModel(
-      result: switch (r?['result']) {
+      result: switch (raw) {
         'none' => UpdateResultEnum.none,
         'installing' => UpdateResultEnum.installing,
         'needsPermission' => UpdateResultEnum.needsPermission,
@@ -91,7 +92,7 @@ class UpdateService extends BaseService implements UpdateInterface {
         _ => UpdateResultEnum.error,
       },
       version: r?['version'] ?? CharConstants.empty,
-      why: r?['why'] ?? CharConstants.empty,
+      why: r?['why'] ?? UpdateRules.errorReason(raw),
       fajrRule: FajrRuleEnum.fromRemote(r?['fajrRule']),
       store: AppStoreEnum.values.asNameMap()[r?['store']] ?? AppStoreEnum.none,
     );

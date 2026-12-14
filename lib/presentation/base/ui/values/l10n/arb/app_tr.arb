@@ -223,6 +223,12 @@
     }
   },
   "appUpdateFailed": "Güncelleme denetlenemedi: internet bağlantısını kontrol edin.",
+  "appUpdateCheckFailed": "Güncelleme denetlenemedi, internet var; sunucu ya da mağaza yanıt vermedi ({reason}). Biraz sonra tekrar deneyin.",
+  "@appUpdateCheckFailed": {
+    "placeholders": {
+      "reason": {"type": "String"}
+    }
+  },
   "appUpdateNotConfigured": "Uzaktan güncelleme adresi bu sürümde ayarlı değil.",
   "grantInstall": "Güncelleme iznini ver",
   "updatePermissionNotice": "Yeni sürüm var · yükleme izni için OK → Menü",
@@ -378,6 +384,18 @@
   },
   "languageTurkish": "Türkçe",
   "languageEnglish": "English",
+  "quranTextSize": "Yazı boyutu (Arapça ve meal): %{percent}",
+  "@quranTextSize": {
+    "placeholders": {
+      "percent": {"type": "int"}
+    }
+  },
+  "quranArabicSize": "Arapça yazı boyutu: %{percent}",
+  "@quranArabicSize": {
+    "placeholders": {
+      "percent": {"type": "int"}
+    }
+  },
   "quranReciter": "Kur'an okuyan: {name}",
   "@quranReciter": {
     "placeholders": {

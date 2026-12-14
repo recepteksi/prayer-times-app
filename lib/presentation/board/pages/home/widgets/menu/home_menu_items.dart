@@ -225,6 +225,14 @@ final class HomeMenuItems {
         () => cubit.showMenu(BoardMenuEnum.reading),
       ),
       (strings.quranVoices, () => cubit.showMenu(BoardMenuEnum.voices)),
+      (
+        strings.quranTextSize(_s.quranTextScale.percent),
+        cubit.cycleQuranTextScale,
+      ),
+      (
+        strings.quranArabicSize(_s.quranArabicScale.percent),
+        cubit.cycleQuranArabicScale,
+      ),
       (strings.openSettings, () => cubit.showMenu(BoardMenuEnum.settings)),
       if (!TouchWording.on) (strings.close, cubit.closeMenu),
     ]);

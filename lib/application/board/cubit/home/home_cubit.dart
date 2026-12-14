@@ -50,6 +50,7 @@ import 'package:prayer_times_tv/domain/settings/enums/board_font_enum.dart';
 import 'package:prayer_times_tv/domain/settings/enums/board_language_enum.dart';
 import 'package:prayer_times_tv/domain/settings/enums/fajr_mode_enum.dart';
 import 'package:prayer_times_tv/domain/settings/enums/screen_margin_enum.dart';
+import 'package:prayer_times_tv/domain/settings/enums/text_scale_enum.dart';
 import 'package:prayer_times_tv/domain/settings/read_models/board_settings_read_model.dart';
 import 'package:prayer_times_tv/domain/settings/rules/settings_rules.dart';
 import 'package:prayer_times_tv/domain/telemetry/rules/telemetry_rules.dart';
@@ -96,10 +97,15 @@ part 'home_state.dart';
 /// granted meanwhile).
 /// [checkUpdateNow]: The menu's "check for an app update" (a Google Play /
 /// App Store copy only asks its store; [openStoreUpdate] opens the store).
+/// When it fails, the connection is checked at that moment: "check the
+/// internet" only when there is none, else "the server or store did not
+/// answer" with the reason.
 /// [switchDesign]: ◂ ▸: the next or previous design of the current mode; its
 /// name shows for a moment (`announce`).
 /// [switchMode]: Times mode ⇄ Quran mode, back to the design last used there.
 /// [cycleFajrMode]: automatic → winter → summer → automatic.
+/// [cycleQuranTextScale], [cycleQuranArabicScale]: the Kur'an menu's text
+/// sizes (Arabic and meal; Arabic only), 80 % → 150 % → 80 %.
 /// [cycleLanguage]: The next language; the page sends the Android side its
 /// texts in it ([sendDeviceTexts]).
 /// [syncNow]: The menu's "update now": the times download, unless one is
@@ -513,6 +519,9 @@ class HomeCubit extends Cubit<HomeState> {
       ),
     );
     _emitBoard(settings: _readSettings());
+    final bool offline =
+        manual && r.result == UpdateResultEnum.error && !await _online();
+    if (isClosed) return;
     if (manual || needsPermission || r.result == UpdateResultEnum.blocked) {
       _say(
         BoardMessageReadModel(
@@ -523,6 +532,8 @@ class HomeCubit extends Cubit<HomeState> {
               BoardMessageEnum.updateNeedsPermission,
             UpdateResultEnum.blocked => BoardMessageEnum.updateBlocked,
             UpdateResultEnum.inStore => BoardMessageEnum.updateInStore,
+            UpdateResultEnum.error when !offline =>
+              BoardMessageEnum.updateCheckFailed,
             UpdateResultEnum.error ||
             UpdateResultEnum.notConfigured => BoardMessageEnum.updateFailed,
           },
@@ -603,6 +614,26 @@ class HomeCubit extends Cubit<HomeState> {
   void cycleMargin() => _saveAndShow(
     _settings.copyWith(
       margin: SettingsRules.cycle(ScreenMarginEnum.values, _settings.margin, 1),
+    ),
+  );
+
+  void cycleQuranTextScale() => _saveAndShow(
+    _settings.copyWith(
+      quranTextScale: SettingsRules.cycle(
+        TextScaleEnum.values,
+        _settings.quranTextScale,
+        1,
+      ),
+    ),
+  );
+
+  void cycleQuranArabicScale() => _saveAndShow(
+    _settings.copyWith(
+      quranArabicScale: SettingsRules.cycle(
+        TextScaleEnum.values,
+        _settings.quranArabicScale,
+        1,
+      ),
     ),
   );
 

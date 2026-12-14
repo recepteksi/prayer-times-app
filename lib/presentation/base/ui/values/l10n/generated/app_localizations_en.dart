@@ -303,6 +303,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not check for updates: check the internet connection.';
 
   @override
+  String appUpdateCheckFailed(String reason) {
+    return 'Could not check for updates although the internet works; the server or store did not answer ($reason). Try again a little later.';
+  }
+
+  @override
   String get appUpdateNotConfigured =>
       'No remote update address is set in this version.';
 
@@ -448,6 +453,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get languageEnglish => 'English';
+
+  @override
+  String quranTextSize(int percent) {
+    return 'Text size (Arabic and translation): $percent%';
+  }
+
+  @override
+  String quranArabicSize(int percent) {
+    return 'Arabic text size: $percent%';
+  }
 
   @override
   String quranReciter(String name) {

@@ -6,7 +6,8 @@ import 'package:prayer_times_tv/presentation/base/ui/widgets/text/app_text.dart'
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/board.dart';
 import 'package:quran_sync/quran_sync.dart';
 
-/// Passage title and reciter, then the reader (current ayah, word highlighted, meal).
+/// Passage title and reciter (on a TV, `QuranBoard.header`), then the reader
+/// (current ayah, word highlighted, meal).
 class QuranPanel extends StatelessWidget {
   const QuranPanel(this.b, {super.key});
 
@@ -21,6 +22,8 @@ class QuranPanel extends StatelessWidget {
       muted: AppPalette.muted,
       accent: AppPalette.accent,
       mealFontFamily: q.fontFamily,
+      textScale: q.textScale,
+      arabicScale: q.arabicScale,
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -31,23 +34,29 @@ class QuranPanel extends StatelessWidget {
             valueListenable: q.player.hasAudio,
             builder: (_, audio, _) => ValueListenableBuilder(
               valueListenable: q.player.loading,
-              builder: (_, loading, _) => AppText(
-                [
-                  q.titleOf(i),
-                  if (q.reciter.isNotEmpty && (audio || loading)) q.reciter,
+              builder: (_, loading, _) {
+                final line = [
+                  if (q.header) q.titleOf(i),
+                  if (q.header && q.reciter.isNotEmpty && (audio || loading))
+                    q.reciter,
                   if (!audio && !loading && q.player.isActive)
                     TouchWording.on
                         ? strings.quranNoAudioTouch
                         : strings.quranNoAudio,
-                ].join('  ·  '),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: AppPalette.muted,
-                  fontSize: 17,
-                  letterSpacing: .3,
-                ),
-              ),
+                ];
+                return line.isEmpty
+                    ? const SizedBox.shrink()
+                    : AppText(
+                        line.join('  ·  '),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: AppPalette.muted,
+                          fontSize: 17,
+                          letterSpacing: .3,
+                        ),
+                      );
+              },
             ),
           ),
         ),
@@ -63,7 +72,7 @@ class QuranPanel extends StatelessWidget {
           ),
         ValueListenableBuilder(
           valueListenable: q.player.userPaused,
-          builder: (_, paused, _) => paused
+          builder: (_, paused, _) => paused && q.header
               ? Padding(
                   padding: const EdgeInsets.only(top: 4),
                   child: AppText(
