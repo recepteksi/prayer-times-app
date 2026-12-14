@@ -1,2 +1,4 @@
-• Clock fix: the time on screen could fall a few minutes behind; it now refreshes every minute and, when online, is checked against the internet's time.
-• A phone call pauses the Quran recitation and it goes on when the call ends. Another app playing sound, or unplugging headphones, pauses it.
+• On the Quran screen the prayer times are now large and keep their size when the screen changes.
+• Quran menu: text size for the Arabic and translation together, or the Arabic alone (80–150%).
+• A simpler Quran screen on phones, tablets and computers.
+• Update check: no more "check the internet connection" while online; it says when the server did not answer.
