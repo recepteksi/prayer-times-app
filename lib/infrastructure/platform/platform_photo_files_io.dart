@@ -9,7 +9,8 @@ import 'package:prayer_times_tv/infrastructure/platform/photo_files_interface.da
 final class PlatformPhotoFiles implements PhotoFilesInterface {
   PlatformPhotoFiles(this.root);
 
-  static PhotoFilesInterface? open(String? filesDir) => filesDir == null
+  static Future<PhotoFilesInterface?> open(String? filesDir) async =>
+      filesDir == null
       ? null
       : PlatformPhotoFiles(Directory('$filesDir/backgrounds'));
 
@@ -24,9 +25,9 @@ final class PlatformPhotoFiles implements PhotoFilesInterface {
   File _file(String name) => File('${root.path}/$name');
 
   @override
-  Uint8List? read(String name) {
+  Future<Uint8List?> read(String name) async {
     final File f = _file(name);
-    return f.existsSync() ? f.readAsBytesSync() : null;
+    return f.existsSync() ? await f.readAsBytes() : null;
   }
 
   @override
@@ -74,9 +75,4 @@ final class PlatformPhotoFiles implements PhotoFilesInterface {
             if (!f.path.endsWith(_part)) f.uri.pathSegments.last,
         ]
       : const <String>[];
-
-  @override
-  void clear() {
-    if (root.existsSync()) root.deleteSync(recursive: true);
-  }
 }

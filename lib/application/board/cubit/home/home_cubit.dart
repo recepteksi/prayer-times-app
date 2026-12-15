@@ -7,9 +7,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 import 'package:prayer_times_tv/application/background/use_cases/choose_background_use_case.dart';
 import 'package:prayer_times_tv/application/background/use_cases/clear_backgrounds_use_case.dart';
+import 'package:prayer_times_tv/application/background/use_cases/download_backgrounds_use_case.dart';
 import 'package:prayer_times_tv/application/background/use_cases/list_backgrounds_use_case.dart';
 import 'package:prayer_times_tv/application/background/use_cases/load_background_preview_use_case.dart';
 import 'package:prayer_times_tv/application/background/use_cases/read_background_use_case.dart';
+import 'package:prayer_times_tv/application/background/use_cases/update_backgrounds_use_case.dart';
 import 'package:prayer_times_tv/application/board/use_cases/read_board_use_case.dart';
 import 'package:prayer_times_tv/application/board/use_cases/read_network_time_use_case.dart';
 import 'package:prayer_times_tv/application/daily/use_cases/get_daily_entry_use_case.dart';
@@ -35,6 +37,7 @@ import 'package:prayer_times_tv/application/update/use_cases/open_store_update_u
 import 'package:prayer_times_tv/core/constants/char_constants.dart';
 import 'package:prayer_times_tv/core/constants/failure_message_key.dart';
 import 'package:prayer_times_tv/core/failure/failure.dart';
+import 'package:prayer_times_tv/domain/background/read_models/background_download_read_model.dart';
 import 'package:prayer_times_tv/domain/background/read_models/background_images_read_model.dart';
 import 'package:prayer_times_tv/domain/background/read_models/background_option_read_model.dart';
 import 'package:prayer_times_tv/domain/board/enums/board_menu_enum.dart';
@@ -128,10 +131,14 @@ part 'home_state.dart';
 /// [showMenu]: Opens `menu` in the panel already shown, keeping the message.
 /// [askDelete]: A voice's delete was pressed once; the next press deletes.
 /// [openBackgrounds]: The background picker: the site's photo list
-/// ([photoChoices]), then each preview ([photoPreviews], kept on the device).
-/// [pickBackground]: A photo: its full-size crops are downloaded, then it is
-/// behind the board ([photo]); null = the default sky. [clearBackgrounds]:
-/// every downloaded preview and photo is deleted except the photo in use.
+/// ([photoChoices]), each preview ([photoPreviews]), then every photo at full
+/// size ([photoDownload]), all kept on the device; it goes on when the menu
+/// closes. [updateBackgrounds]: the list again, without the photos the site
+/// took away, and the new ones downloaded.
+/// [pickBackground]: A photo: its full-size crops are read (or downloaded),
+/// then it is behind the board ([photo]); null = the default sky.
+/// [clearBackgrounds]: every downloaded preview and photo is deleted except
+/// the photo in use.
 /// [closeMenu]: Back to the board; a reading paused by the menu goes on.
 /// [controlQuran]: A remote key or bar button for the reading; false when
 /// nothing is read.
@@ -172,6 +179,8 @@ class HomeCubit extends Cubit<HomeState> {
     this._chooseBackground,
     this._readBackground,
     this._clearBackgrounds,
+    this._downloadBackgrounds,
+    this._updateBackgrounds,
     QuranSessionInterface quran,
   ) : quran = quran.available ? quran : null,
       clock = ValueNotifier<DateTime>(BoardClockRules.turkey(DateTime.now())),
@@ -224,6 +233,8 @@ class HomeCubit extends Cubit<HomeState> {
   final ChooseBackgroundUseCase _chooseBackground;
   final ReadBackgroundUseCase _readBackground;
   final ClearBackgroundsUseCase _clearBackgrounds;
+  final DownloadBackgroundsUseCase _downloadBackgrounds;
+  final UpdateBackgroundsUseCase _updateBackgrounds;
 
   final QuranSessionInterface? quran;
   final ValueNotifier<DateTime> clock;
@@ -235,7 +246,11 @@ class HomeCubit extends Cubit<HomeState> {
       );
   final ValueNotifier<Map<String, Uint8List>> photoPreviews =
       ValueNotifier<Map<String, Uint8List>>(const <String, Uint8List>{});
+  final ValueNotifier<BackgroundDownloadReadModel?> photoDownload =
+      ValueNotifier<BackgroundDownloadReadModel?>(null);
   bool _savingPhoto = false;
+  int _photoRound = 0;
+  StreamSubscription<void>? _photoDownloads;
 
   Timer? _timer;
   Duration? _quranWait;
@@ -265,12 +280,17 @@ class HomeCubit extends Cubit<HomeState> {
     if (usesPointer) _controlsUntil = _now.add(_controlsFor);
     _voices = quran?.voices.changes.listen((_) => _refresh());
     _emitStatus(state.status.copyWith(controlsShown: _controlsUntil != null));
-    photo.value = _readBackground();
+    unawaited(_showKeptPhoto());
     _arm();
     await _refreshBoard();
     unawaited(_refreshDevice());
     unawaited(_maybeSync());
     unawaited(_quranOnScreen(restart: false));
+  }
+
+  Future<void> _showKeptPhoto() async {
+    final BackgroundImagesReadModel? kept = await _readBackground();
+    if (!isClosed && kept != null) photo.value ??= kept;
   }
 
   void background() {
@@ -799,14 +819,38 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   Future<void> openBackgrounds() async {
-    showMenu(BoardMenuEnum.background);
-    final List<BackgroundOptionReadModel> list = await _listBackgrounds();
+    final HomeState s = state;
+    emit(
+      HomeMenuState(
+        board: s.board,
+        status: s.status,
+        menu: BoardMenuEnum.background,
+      ),
+    );
+    await _fetchPhotos(_listBackgrounds());
+  }
+
+  Future<void> updateBackgrounds() async {
+    if (_savingPhoto) return;
+    _photoRound++;
+    _say(const BoardMessageReadModel(BoardMessageEnum.backgroundsUpdating));
+    await _stopPhotoDownload();
     if (isClosed) return;
+    photoDownload.value = null;
+    await _fetchPhotos(_updateBackgrounds());
+  }
+
+  Future<void> _fetchPhotos(
+    Future<List<BackgroundOptionReadModel>> read,
+  ) async {
+    final int round = ++_photoRound;
+    final List<BackgroundOptionReadModel> list = await read;
+    if (isClosed || round != _photoRound) return;
     photoChoices.value = list;
     for (final BackgroundOptionReadModel o in list) {
       if (photoPreviews.value.containsKey(o.id)) continue;
       final Uint8List? bytes = await _loadPreview(o);
-      if (isClosed) return;
+      if (isClosed || round != _photoRound) return;
       if (bytes != null) {
         photoPreviews.value = <String, Uint8List>{
           ...photoPreviews.value,
@@ -814,7 +858,13 @@ class HomeCubit extends Cubit<HomeState> {
         };
       }
     }
+    await _stopPhotoDownload();
+    if (isClosed || round != _photoRound || list.isEmpty) return;
+    _photoDownloads = _downloadBackgrounds(list)
+        .listen((BackgroundDownloadReadModel d) => photoDownload.value = d);
   }
+
+  Future<void> _stopPhotoDownload() async => _photoDownloads?.cancel();
 
   Future<void> pickBackground(BackgroundOptionReadModel? option) async {
     if (_savingPhoto) return;
@@ -850,7 +900,12 @@ class HomeCubit extends Cubit<HomeState> {
     closeMenu();
   }
 
-  void clearBackgrounds() {
+  Future<void> clearBackgrounds() async {
+    if (_savingPhoto) return;
+    _photoRound++;
+    await _stopPhotoDownload();
+    if (isClosed) return;
+    photoDownload.value = null;
     _clearBackgrounds();
     final String kept = _readSettings().background;
     photoPreviews.value = <String, Uint8List>{
@@ -954,12 +1009,14 @@ class HomeCubit extends Cubit<HomeState> {
   Future<void> close() async {
     _timer?.cancel();
     await _voices?.cancel();
+    unawaited(_stopPhotoDownload());
     final QuranSessionInterface? q = quran;
     Future<void>.microtask(() => q?.stop());
     clock.dispose();
     photo.dispose();
     photoChoices.dispose();
     photoPreviews.dispose();
+    photoDownload.dispose();
     return super.close();
   }
 }

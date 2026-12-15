@@ -59,6 +59,7 @@ The other targets need keys that only the owner can create:
 - **Apple**:
   1. In App Store Connect → Users and Access → Integrations → Team Keys, create a key with the
      **Admin** role. Cloud-managed signing needs Admin; no certificate is stored anywhere.
+     Only the export is signed; never development-sign the archive (it creates a certificate per run).
   2. Set the secrets:
      ```bash
      gh secret set ASC_KEY_ID --body <Key ID>

@@ -13,7 +13,7 @@ final class _Photos implements PhotoFilesInterface {
   int downloads = 0;
 
   @override
-  Uint8List? read(String name) => files[name];
+  Future<Uint8List?> read(String name) async => files[name];
 
   @override
   Future<void> download(String url, String name) async {
@@ -27,9 +27,6 @@ final class _Photos implements PhotoFilesInterface {
 
   @override
   Iterable<String> names() => files.keys.toList();
-
-  @override
-  void clear() => files.clear();
 }
 
 BackgroundOptionReadModel _option(String id, {String host = 'site'}) =>
@@ -55,28 +52,40 @@ void main() {
     expect(photos.downloads, 1);
   });
 
-  test('saving keeps only the chosen photo, previews stay', () async {
+  test('every saved photo stays; a saved one is not fetched again', () async {
     final _Photos photos = _Photos();
     final BackgroundRepository repo = BackgroundRepository(
       AppStorage(photos: photos),
     );
-    await repo.preview(_option('a'));
     expect(await repo.save(_option('a')), isTrue);
     expect(await repo.save(_option('b')), isTrue);
-    expect(repo.saved('a'), isNull);
-    expect(repo.saved('b'), isNotNull);
-    expect(photos.names(), containsAll(<String>['a-s.jpg', 'b-l.jpg']));
+    expect(await repo.save(_option('a')), isTrue);
+    expect(photos.downloads, 4);
+    expect(repo.savedIds(), <String>{'a', 'b'});
+    expect(await repo.saved('a'), isNotNull);
   });
 
-  test('a failed download keeps nothing half and the old photo', () async {
+  test('a photo asked for twice at once is downloaded once', () async {
+    final _Photos photos = _Photos();
+    final BackgroundRepository repo = BackgroundRepository(
+      AppStorage(photos: photos),
+    );
+    await Future.wait(<Future<bool>>[
+      repo.save(_option('a')),
+      repo.save(_option('a')),
+    ]);
+    expect(photos.downloads, 2);
+  });
+
+  test('a failed download leaves the other photos', () async {
     final _Photos photos = _Photos();
     final BackgroundRepository repo = BackgroundRepository(
       AppStorage(photos: photos),
     );
     await repo.save(_option('a'));
     expect(await repo.save(_option('c', host: 'broken')), isFalse);
-    expect(repo.saved('c'), isNull);
-    expect(repo.saved('a'), isNotNull);
+    expect(await repo.saved('c'), isNull);
+    expect(repo.savedIds(), <String>{'a'});
   });
 
   test('clear deletes every preview and photo', () async {
@@ -101,9 +110,9 @@ void main() {
       await repo.preview(_option('a-day'));
       await repo.preview(_option('b'));
       await repo.save(_option('a'));
-      repo.clear(keep: 'a');
+      repo.clear(keep: <String>{'a'});
       expect(photos.names().toSet(), <String>{'a-s.jpg', 'a-l.jpg', 'a-p.jpg'});
-      expect(repo.saved('a'), isNotNull);
+      expect(await repo.saved('a'), isNotNull);
     },
   );
 }

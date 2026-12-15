@@ -1333,6 +1333,30 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'İndirilen arka planlar silindi.'**
   String get backgroundsCleared;
+
+  /// No description provided for @backgroundsUpdate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğrafları güncelle'**
+  String get backgroundsUpdate;
+
+  /// No description provided for @backgroundsDownloading.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraflar indiriliyor: {done} / {total}'**
+  String backgroundsDownloading(int done, int total);
+
+  /// No description provided for @backgroundsReady.
+  ///
+  /// In tr, this message translates to:
+  /// **'{total} fotoğrafın hepsi bu cihazda; internetsiz de açılır.'**
+  String backgroundsReady(int total);
+
+  /// No description provided for @backgroundsPartly.
+  ///
+  /// In tr, this message translates to:
+  /// **'{done} / {total} fotoğraf bu cihazda. Kalanlar için internete bağlanıp \"Fotoğrafları güncelle\" seçin.'**
+  String backgroundsPartly(int done, int total);
 }
 
 class _AppLocalizationsDelegate

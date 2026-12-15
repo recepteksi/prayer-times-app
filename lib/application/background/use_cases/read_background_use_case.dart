@@ -13,10 +13,10 @@ final class ReadBackgroundUseCase {
   final BackgroundRepositoryInterface _backgrounds;
   final SettingsRepositoryInterface _settings;
 
-  BackgroundImagesReadModel? call() {
+  Future<BackgroundImagesReadModel?> call() async {
     final String id = _settings.read().background;
     if (id.isEmpty) return null;
-    final BackgroundImagesReadModel? images = _backgrounds.saved(id);
+    final BackgroundImagesReadModel? images = await _backgrounds.saved(id);
     if (images == null) {
       _settings.write(
         _settings.read().copyWith(background: CharConstants.empty),

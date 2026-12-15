@@ -17,12 +17,16 @@ import 'package:prayer_times_tv/application/background/use_cases/choose_backgrou
     as _i689;
 import 'package:prayer_times_tv/application/background/use_cases/clear_backgrounds_use_case.dart'
     as _i648;
+import 'package:prayer_times_tv/application/background/use_cases/download_backgrounds_use_case.dart'
+    as _i410;
 import 'package:prayer_times_tv/application/background/use_cases/list_backgrounds_use_case.dart'
     as _i423;
 import 'package:prayer_times_tv/application/background/use_cases/load_background_preview_use_case.dart'
     as _i192;
 import 'package:prayer_times_tv/application/background/use_cases/read_background_use_case.dart'
     as _i911;
+import 'package:prayer_times_tv/application/background/use_cases/update_backgrounds_use_case.dart'
+    as _i343;
 import 'package:prayer_times_tv/application/board/cubit/home/home_cubit.dart'
     as _i645;
 import 'package:prayer_times_tv/application/board/use_cases/read_board_use_case.dart'
@@ -232,6 +236,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i360.SettingsRepositoryInterface>(),
       ),
     );
+    gh.factory<_i343.UpdateBackgroundsUseCase>(
+      () => _i343.UpdateBackgroundsUseCase(
+        gh<_i460.BackgroundRepositoryInterface>(),
+        gh<_i360.SettingsRepositoryInterface>(),
+      ),
+    );
     await gh.lazySingletonAsync<_i380.QuranSessionInterface>(
       () => quranModule.quran(
         gh<_i360.SettingsRepositoryInterface>(),
@@ -239,6 +249,11 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i378.DeviceInterface>(),
       ),
       preResolve: true,
+    );
+    gh.factory<_i410.DownloadBackgroundsUseCase>(
+      () => _i410.DownloadBackgroundsUseCase(
+        gh<_i460.BackgroundRepositoryInterface>(),
+      ),
     );
     gh.factory<_i423.ListBackgroundsUseCase>(
       () => _i423.ListBackgroundsUseCase(
@@ -326,6 +341,8 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i689.ChooseBackgroundUseCase>(),
         gh<_i911.ReadBackgroundUseCase>(),
         gh<_i648.ClearBackgroundsUseCase>(),
+        gh<_i410.DownloadBackgroundsUseCase>(),
+        gh<_i343.UpdateBackgroundsUseCase>(),
         gh<_i380.QuranSessionInterface>(),
       ),
     );
