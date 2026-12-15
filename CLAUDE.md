@@ -68,6 +68,8 @@ Tested on emulator Android TV 16. APK `~/Desktop/PrayerTimes.apk`, screenshots
 | `web/`, `tool/build_web.sh` | Web shell (index.html, wake lock, Roboto weights) and build → `site/app` |
 | `site/api/diyanet.js`, `site/api/voice.js` | Vercel functions: Diyanet proxy, Drive voice proxy (web only) |
 | `site/api/{_log,t,apk,logs}.js` | Usage log in Upstash Redis: page views/clicks (`/api/t` beacon), every `/apk` download (logs then 302), app pings; private page `/logs?key=<LOG_KEY>` (+`&csv=1`). No cookies, no raw IPs (HMAC visitor id). LOG_KEY in `~/.config/prayer-times-tv/log-key` |
+| `site/photos.html`, `site/api/{photos,backgrounds,_photos}.js` | Background photo panel `/photos?key=<LOG_KEY>` (add, edit, publish without a deploy; stored in the same Redis) and the list + photos the apps read |
+| `tool/deploy_site_only.sh` | Site-only deploy that keeps the live release files; never `vercel deploy` straight from `site/` |
 | `tool/check_structure.dart` | Architecture checker (layers, names, no bare numbers/strings, docs, tests mirror lib) — must be clean |
 | `android/.../AutoStart.kt` | Auto-start prefs, open board (with 1-px overlay anchor), home-mode alias toggle |
 | `android/.../WatchService.kt` | Foreground service; listens SCREEN_ON → open board |
