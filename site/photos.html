@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
 <title>Background photos</title>
 <style>
   :root {
@@ -60,8 +62,18 @@
   .fields .wide { grid-column: 1 / -1; }
   .actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; align-items: center; }
   .actions .msg { color: var(--danger); font-size: 13px; margin-right: auto; }
-  #log { white-space: pre-wrap; font: 12px/1.5 ui-monospace, Menlo, monospace; color: var(--muted);
-    background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 12px; max-height: 50vh; overflow: auto; }
+  @media (max-width: 640px) {
+    header { padding: 12px 14px; flex-wrap: wrap; gap: 8px 12px; }
+    #status { order: 3; flex-basis: 100%; }
+    h1 { flex: 1; }
+    main { padding: 4px 14px 50px; }
+    .sechead { flex-wrap: wrap; }
+    .sechead .hint { display: none; }
+    .sechead button { margin-left: auto; }
+    .card input, .card select, dialog input, dialog select { font-size: 16px; }
+    .crops canvas { max-width: 56vw; height: auto; }
+    .crops figure + figure canvas { max-width: 22vw; }
+  }
   #toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: var(--panel);
     border: 1px solid var(--line); border-radius: 8px; padding: 9px 16px; display: none; z-index: 9; }
 </style>
@@ -95,12 +107,6 @@
   </div>
 </dialog>
 
-<dialog id="pub">
-  <h3>Publishing to the site</h3>
-  <div id="log">Working… (1–3 minutes)</div>
-  <div class="actions"><button id="pubClose" disabled>Close</button></div>
-</dialog>
-
 <div id="toast"></div>
 
 <script>
@@ -127,19 +133,21 @@ function toast(text) {
   toast.timer = setTimeout(() => (t.style.display = 'none'), 3500);
 }
 
-async function api(path, body, query = '') {
-  const r = await fetch(path + query, {
-    method: body === undefined ? 'GET' : 'POST',
-    headers: { 'X-Panel': '1' },
-    body: body instanceof Blob ? body : body === undefined ? undefined : JSON.stringify(body),
+const KEY = new URLSearchParams(location.search).get('key') || '';
+
+async function api(action, args = {}) {
+  const r = await fetch('/api/photos', {
+    method: action ? 'POST' : 'GET',
+    headers: { 'X-Panel-Key': KEY, 'Content-Type': 'application/json' },
+    body: action ? JSON.stringify({ action, ...args }) : undefined,
   });
-  const data = await r.json();
-  if (!r.ok) throw new Error(data.error || r.statusText);
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || `error ${r.status}`);
   return data;
 }
 
 async function load() {
-  S = await api('/api/state');
+  S = await api();
   render();
 }
 
@@ -148,10 +156,9 @@ function render() {
   const status = $('status');
   status.innerHTML = '';
   status.append(el('b', { textContent: `${S.images.length} photos` }), ' here · ');
-  if (live === null) status.append(el('span', { className: 'warn', textContent: 'live site not reachable' }));
-  else if (S.published) status.append(el('span', { className: 'ok', textContent: `same as the live site (${live.length})` }));
+  if (S.published) status.append(el('span', { className: 'ok', textContent: `same as the live site (${live.length})` }));
   else status.append(el('span', { className: 'warn', textContent: `changes not on the site yet (live: ${live.length})` }));
-  $('publish').disabled = S.published || live === null;
+  $('publish').disabled = S.published;
 
   const main = $('main');
   main.innerHTML = '';
@@ -183,7 +190,7 @@ function render() {
 }
 
 function card(im, index, count) {
-  const isNew = S.live !== null && !S.live.includes(im.id);
+  const isNew = !S.live.includes(im.id);
   const tr = el('input', { value: im.name.tr, title: 'Turkish name' });
   const en = el('input', { value: im.name.en, title: 'English name' });
   const credit = el('input', { value: im.credit, title: 'Credit' });
@@ -191,14 +198,14 @@ function card(im, index, count) {
     el('option', { value: c, textContent: LABELS[c].split(' · ')[0], selected: c === im.category })));
   const save = async () => {
     try {
-      S = await api('/api/update', { id: im.id, tr: tr.value, en: en.value, credit: credit.value, category: cat.value });
+      S = await api('update', { id: im.id, tr: tr.value, en: en.value, credit: credit.value, category: cat.value });
       render();
       toast('Saved');
     } catch (e) { toast(e.message); render(); }
   };
   for (const f of [tr, en, credit]) f.onchange = save;
   cat.onchange = save;
-  const move = (dir) => api('/api/move', { id: im.id, dir }).then((s) => { S = s; render(); }, (e) => toast(e.message));
+  const move = (dir) => api('move', { id: im.id, dir }).then((s) => { S = s; render(); }, (e) => toast(e.message));
   const remove = el('button', { className: 'small danger', textContent: 'Remove' });
   remove.onclick = async () => {
     if (remove.dataset.armed !== '1') {
@@ -207,11 +214,11 @@ function card(im, index, count) {
       setTimeout(() => { remove.dataset.armed = ''; remove.textContent = 'Remove'; }, 3000);
       return;
     }
-    try { S = await api('/api/remove', { id: im.id }); render(); toast(`Removed ${im.name.en}`); }
+    try { S = await api('remove', { id: im.id }); render(); toast(`Removed ${im.name.en}`); }
     catch (e) { toast(e.message); }
   };
   return el('div', { className: 'card' }, [
-    el('img', { src: `/bg/${im.preview}`, loading: 'lazy', alt: im.name.en }),
+    el('img', { src: `/backgrounds/${im.preview}`, loading: 'lazy', alt: im.name.en }),
     el('div', { className: 'body' }, [
       tr, en, credit,
       el('div', { className: 'row' }, [
@@ -246,14 +253,9 @@ function slug(text) {
 function drawCover(canvas, img, focus) {
   const ctx = canvas.getContext('2d');
   const tw = canvas.width, th = canvas.height;
+  ctx.imageSmoothingQuality = 'high';
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, tw, th);
-  if (!img) {
-    ctx.fillStyle = '#8d98ad';
-    ctx.font = '13px sans-serif';
-    ctx.fillText('no preview', 10, th / 2);
-    return;
-  }
   const scale = Math.max(tw / img.width, th / img.height);
   const sw = img.width * scale, sh = img.height * scale;
   const left = Math.min(Math.max(sw * focus - tw / 2, 0), sw - tw);
@@ -265,22 +267,47 @@ function loadImage(file) {
     const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => resolve(img);
-    img.onerror = () => resolve(null); // e.g. HEIC: the server still converts it
+    img.onerror = () => resolve(null);
     img.src = url;
   });
 }
 
+/// One of the photo's files as a base64 JPEG.
+async function jpeg(img, [width, height, quality], focus) {
+  const canvas = el('canvas', { width, height });
+  drawCover(canvas, img, focus);
+  return canvas.toDataURL('image/jpeg', quality).split(',')[1];
+}
+
+const FILES = { l: [2560, 1440, 0.8], p: [1440, 2560, 0.8], s: [480, 270, 0.78] };
+
+async function upload(img, meta) {
+  // The first photos are plain files on the site, also those no longer listed.
+  const taken = await fetch(`/backgrounds/${encodeURIComponent(meta.id)}-s.jpg?check=${Date.now()}`, { method: 'HEAD', cache: 'no-store' });
+  if (meta.id && taken.ok) throw new Error(`"${meta.id}" is taken; pick another id`);
+  for (const size of Object.keys(FILES)) {
+    const data = await jpeg(img, FILES[size], size === 'p' ? meta.focus : 0.5);
+    await api('file', { id: meta.id, size, data });
+  }
+  return api('add', meta);
+}
+
 async function addFiles(files, category) {
-  files = files.filter((f) => f.type.startsWith('image/') || /\.heic$/i.test(f.name));
+  files = files.filter((f) => f.type.startsWith('image/') || /\.hei[cf]$/i.test(f.name));
   let added = 0;
   for (const [i, file] of files.entries()) {
     if (await askAndAdd(file, category, `${i + 1} of ${files.length}`)) added++;
   }
-  if (files.length) toast(`${added} photo${added === 1 ? '' : 's'} added`);
+  if (added) toast(`${added} photo${added === 1 ? '' : 's'} added`);
 }
 
 async function askAndAdd(file, category, counter) {
   const img = await loadImage(file);
+  if (!img || Math.min(img.width, img.height) < 1000) {
+    toast(img ? `${file.name}: too small (${img.width}×${img.height})`
+      : `${file.name}: this browser can't open it (HEIC works in Safari)`);
+    return false;
+  }
   const d = $('add');
   $('addTitle').textContent = `Add photo (${counter}): ${file.name}`;
   $('fCat').replaceChildren(...S.categories.map((c) =>
@@ -304,23 +331,25 @@ async function askAndAdd(file, category, counter) {
   $('fTr').focus();
   return new Promise((resolve) => {
     $('addSkip').onclick = () => { d.close(); resolve(false); };
-    d.oncancel = () => resolve(false);
+    d.oncancel = (e) => { if ($('addOk').disabled) e.preventDefault(); else resolve(false); };
     $('addOk').onclick = async () => {
       const meta = {
         id: $('fId').value.trim(), tr: $('fTr').value, en: $('fEn').value,
         credit: $('fCredit').value, category: $('fCat').value, focus: Number($('fFocus').value),
       };
-      $('addOk').disabled = true;
+      $('addOk').disabled = $('addSkip').disabled = true;
+      $('addOk').textContent = 'Uploading…';
       $('addMsg').textContent = '';
       try {
-        S = await api('/api/add', file, `?meta=${encodeURIComponent(JSON.stringify(meta))}`);
+        S = await upload(img, meta);
         render();
         d.close();
         resolve(true);
       } catch (e) {
         $('addMsg').textContent = e.message;
       } finally {
-        $('addOk').disabled = false;
+        $('addOk').disabled = $('addSkip').disabled = false;
+        $('addOk').textContent = 'Add';
       }
     };
   });
@@ -328,22 +357,13 @@ async function askAndAdd(file, category, counter) {
 
 // ---- publishing ----
 $('publish').onclick = async () => {
-  const d = $('pub');
-  $('log').textContent = 'Working… (1–3 minutes). Keep this window open.';
-  $('pubClose').disabled = true;
-  d.showModal();
+  $('publish').disabled = true;
   try {
-    const r = await api('/api/publish', {});
-    $('log').textContent = (r.ok ? '✓ Published.\n\n' : '✗ Not published.\n\n') + r.log;
-    S = r.state;
-    render();
-  } catch (e) {
-    $('log').textContent = '✗ ' + e.message;
-  }
-  $('pubClose').disabled = false;
+    S = await api('publish');
+    toast('Published: live within a minute');
+  } catch (e) { toast(e.message); }
+  render();
 };
-$('pubClose').onclick = () => $('pub').close();
-$('pub').oncancel = (e) => { if ($('pubClose').disabled) e.preventDefault(); };
 
 load().catch((e) => { $('status').textContent = 'Error: ' + e.message; });
 </script>

@@ -1,18 +1,12 @@
 // Private log page: /logs?key=<LOG_KEY>   (CSV of the newest events: &csv=1, more rows: &n=5000)
 // Shows counts per day, the TVs that report in, and the newest events one by one.
-const crypto = require('crypto');
+const keyOk = require('./_key');
 const { redis, enabled } = require('./_log');
 
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const tr = (iso) => new Date(iso).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', dateStyle: 'short', timeStyle: 'medium' });
 const EVENTS = ['view', 'click', 'download', 'app_open', 'ping'];
 const COLS = ['t', 'e', 'path', 'target', 'ref', 'country', 'city', 'kind', 'os', 'browser', 'visitor', 'install', 'v', 'place', 'design', 'colors', 'platform', 'ua'];
-
-function keyOk(given) {
-  const want = process.env.LOG_KEY || '';
-  if (!want || typeof given !== 'string' || given.length !== want.length) return false;
-  return crypto.timingSafeEqual(Buffer.from(given), Buffer.from(want));
-}
 
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');

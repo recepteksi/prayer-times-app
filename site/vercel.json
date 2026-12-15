@@ -68,6 +68,23 @@
           "value": "*"
         }
       ]
+    },
+    {
+      "source": "/photos",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
     }
   ],
   "rewrites": [
@@ -78,6 +95,14 @@
     {
       "source": "/logs",
       "destination": "/api/logs"
+    },
+    {
+      "source": "/backgrounds/backgrounds.json",
+      "destination": "/api/backgrounds"
+    },
+    {
+      "source": "/backgrounds/:file.jpg",
+      "destination": "/api/backgrounds?file=:file"
     }
   ]
 }

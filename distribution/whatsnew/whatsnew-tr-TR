@@ -1,2 +1,3 @@
-• Ekran tasarımı yine kumandanın sağ/sol tuşlarıyla (fareyle ◂ ▸, telefonda kaydırarak) değişiyor.
-• Vakitler ⇄ Kur'an modu artık yalnızca menüden değişiyor (OK → "Kur'an moduna geç" / "Vakitler moduna dön"); yanlışlıkla bir tuşa basınca ekran Kur'an'a geçmiyor.
+• Kur'an kaldığı yerden devam ediyor: uygulama kapansa ya da elektrik kesilse de son okunan ayette açılır, oynat'a basınca ses oradan başlar.
+• "Önceki ayet" ve "baştan" ile daha önceki ayetlere dönebilirsiniz.
+• Okuyucu değişince tüm Kur'an okuması aynı ayetten sürer.

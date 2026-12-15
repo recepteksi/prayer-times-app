@@ -34,7 +34,7 @@ final class ControlQuranUseCase {
       case QuranControlEnum.nextAyah:
         p.nextAyah();
       case QuranControlEnum.previousAyah:
-        p.previousAyah();
+        await _quran.previousAyah();
       case QuranControlEnum.volumeUp:
         p.setVolume(p.volume.value + volumeStep);
       case QuranControlEnum.volumeDown:

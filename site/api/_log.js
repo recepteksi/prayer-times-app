@@ -11,15 +11,18 @@ const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TO
 const KEEP = 100000; // newest events kept in the list
 const enabled = () => Boolean(URL_ && TOKEN);
 
-async function redis(commands) {
+async function redis(commands, timeout = 5000) {
   const r = await fetch(URL_ + '/pipeline', {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + TOKEN, 'Content-Type': 'application/json' },
     body: JSON.stringify(commands),
-    signal: AbortSignal.timeout(5000),
+    signal: AbortSignal.timeout(timeout),
   });
   if (!r.ok) throw new Error('redis ' + r.status);
-  return (await r.json()).map((x) => x.result);
+  return (await r.json()).map((x) => {
+    if (x.error) throw new Error('redis ' + x.error);
+    return x.result;
+  });
 }
 
 const clip = (v, n) => (typeof v === 'string' ? v.slice(0, n) : undefined);

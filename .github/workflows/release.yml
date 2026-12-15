@@ -30,7 +30,7 @@ on:
   push:
     branches: [main]
     # Background photos are site data, read by the apps at run time: a merge that changes only
-    # them is no release (owner, 2026-12-14). Deploy them with the site alone (docs/RELEASING.md).
+    # them is no release (owner, 2026-12-14). New ones are added at /photos (docs/RELEASING.md).
     paths-ignore:
       - 'site/backgrounds/**'
   workflow_dispatch:
