@@ -1,5 +1,16 @@
 # History
 
+## 2026-12-15 — All photos offline; Apple signing in CI (not released)
+- Background photos: opening the page downloads every photo at full size (33 photos, ~40 MB, once),
+  with a count under the title; afterwards any photo works without the internet (checked on the TV
+  emulator with no DNS). "Update photos" reads the site's list again, drops photos taken off it and
+  fetches new ones; "delete downloaded" keeps the photo in use. The web keeps them in the browser's
+  cache storage, so a chosen photo survives a reload.
+- Apple release job: the archive is no longer signed with a development certificate (every runner made
+  a new one until the account's limit: "Choose a certificate to revoke"). iOS is archived unsigned,
+  macOS ad hoc (keeps the sandbox entitlements); only the export signs, with Apple's cloud-managed
+  distribution certificate. Both apps' iOS and macOS archives exported locally this way.
+
 ## 2026-12-15 — The recitation goes on from the ayah reached (1.15.0, all platforms)
 - Every ayah reached is saved (whole Quran and passages), not only the surah: after closing the app,
   a power cut or a mode switch the Quran screen opens there, paused. "Previous ayah" and "restart"

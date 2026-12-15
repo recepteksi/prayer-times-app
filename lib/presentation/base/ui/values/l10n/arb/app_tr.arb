@@ -621,5 +621,18 @@
       "name": {"type": "String"}
     }
   },
-  "backgroundsCleared": "İndirilen arka planlar silindi."
+  "backgroundsCleared": "İndirilen arka planlar silindi.",
+  "backgroundsUpdate": "Fotoğrafları güncelle",
+  "backgroundsDownloading": "Fotoğraflar indiriliyor: {done} / {total}",
+  "@backgroundsDownloading": {
+    "placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}
+  },
+  "backgroundsReady": "{total} fotoğrafın hepsi bu cihazda; internetsiz de açılır.",
+  "@backgroundsReady": {
+    "placeholders": {"total": {"type": "int"}}
+  },
+  "backgroundsPartly": "{done} / {total} fotoğraf bu cihazda. Kalanlar için internete bağlanıp \"Fotoğrafları güncelle\" seçin.",
+  "@backgroundsPartly": {
+    "placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}
+  }
 }

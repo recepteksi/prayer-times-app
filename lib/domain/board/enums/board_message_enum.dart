@@ -6,7 +6,7 @@
 /// change (downloading, changed, needs internet), or "use
 /// my location" (locating, already there, permission denied, location off,
 /// no position, no district near), or a background photo (downloading,
-/// failed, all deleted).
+/// failed, all deleted, the list being read again).
 enum BoardMessageEnum {
   downloading,
   daysSaved,
@@ -34,4 +34,5 @@ enum BoardMessageEnum {
   backgroundDownloading,
   backgroundFailed,
   backgroundsCleared,
+  backgroundsUpdating,
 }

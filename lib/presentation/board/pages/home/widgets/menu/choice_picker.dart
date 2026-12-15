@@ -15,7 +15,8 @@ import 'package:prayer_times_tv/presentation/board/pages/home/widgets/phone/phon
 /// arrows move (by hand, like `PlacePicker`), OK picks, Back closes. Up and
 /// down keep the column inside a section and jump between sections.
 /// [sections] are (heading, labels); indexes run on across sections. A
-/// section without labels shows [emptyNote] under its heading.
+/// section without labels shows [emptyNote] under its heading. [note] is a
+/// line under the title that stays while the grid scrolls.
 /// [pictureOf] makes a cell a picture choice (`AppPreviewButton`): it gives
 /// the cell's preview bytes (null while loading) and caption, or null for a
 /// plain cell.
@@ -28,6 +29,7 @@ class ChoicePicker extends StatefulWidget {
     required this.title,
     required this.sections,
     this.emptyNote,
+    this.note,
     required this.initial,
     required this.onPicked,
     required this.onClose,
@@ -43,6 +45,7 @@ class ChoicePicker extends StatefulWidget {
   final String title;
   final List<(String, List<String>)> sections;
   final String? emptyNote;
+  final Widget? note;
   final int initial;
   final ValueChanged<int> onPicked;
   final VoidCallback onClose;
@@ -231,6 +234,7 @@ class _ChoicePickerState extends State<ChoicePicker> {
             onBack: widget.onClose,
             onClose: widget.onExit ?? widget.onClose,
           ),
+          ?widget.note,
           Flexible(child: grid),
         ],
       );
@@ -257,6 +261,7 @@ class _ChoicePickerState extends State<ChoicePicker> {
               fontSize: AppSizes.textSmall,
             ),
           ),
+          ?widget.note,
           const SizedBox(height: AppSpacing.l),
           SizedBox(height: AppSizes.pickerHeight, child: grid),
         ],

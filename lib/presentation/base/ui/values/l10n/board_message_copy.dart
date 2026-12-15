@@ -45,4 +45,5 @@ String boardMessageCopy(BoardMessageReadModel m) => switch (m.kind) {
   ),
   BoardMessageEnum.backgroundFailed => strings.backgroundFailed(m.detail),
   BoardMessageEnum.backgroundsCleared => strings.backgroundsCleared,
+  BoardMessageEnum.backgroundsUpdating => strings.backgroundsLoading,
 };
