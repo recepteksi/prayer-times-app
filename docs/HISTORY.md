@@ -1,5 +1,10 @@
 # History
 
+## 2026-12-15 — The recitation goes on from the ayah reached (not released)
+- Every ayah reached is saved (whole Quran and passages), not only the surah: after closing the app,
+  a power cut or a mode switch the Quran screen opens there, paused. "Previous ayah" and "restart"
+  still reach the ayahs before it. Checked on the TV emulator with sound (killed and reopened).
+
 ## 2026-12-15 — Photo panel on the site
 - `/photos?key=<LOG_KEY>` replaces the Mac-only panel (`tool/backgrounds/`, removed): the browser
   makes the JPEGs, photos and lists are kept in the Upstash store of `/logs`, Publish needs no deploy.
