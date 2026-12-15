@@ -9,11 +9,14 @@ import 'package:prayer_times_tv/domain/board/enums/board_menu_enum.dart';
 import 'package:prayer_times_tv/domain/settings/enums/board_language_enum.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/background_category_copy.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/strings.dart';
+import 'package:prayer_times_tv/presentation/board/pages/home/widgets/menu/background_note.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/menu/choice_picker.dart';
 
 /// The background picker: the default sky first, then the site's photos by
 /// group, each with its preview (fetched as the picker opens, then kept on
-/// the device) and credit, and last "delete downloaded backgrounds". The
+/// the device) and credit, and last "update photos" and "delete downloaded
+/// backgrounds". Every photo is downloaded at full size while it is open
+/// ([BackgroundNote] counts them). The
 /// grid is rebuilt when the photo list arrives; previews fill in as they
 /// come.
 class BackgroundPicker extends StatelessWidget {
@@ -73,9 +76,13 @@ class BackgroundPicker extends StatelessWidget {
                   if (o.category == c) name(o),
               ],
             ),
-        (strings.backgroundManage, <String>[strings.backgroundsClear]),
+        (
+          strings.backgroundManage,
+          <String>[strings.backgroundsUpdate, strings.backgroundsClear],
+        ),
       ],
       emptyNote: strings.backgroundsLoading,
+      note: BackgroundNote(cubit: cubit),
       columns: columns,
       initial: chosen < ValueConstants.zero
           ? ValueConstants.zero
@@ -92,6 +99,8 @@ class BackgroundPicker extends StatelessWidget {
           cubit.pickBackground(null);
         } else if (at < ordered.length) {
           cubit.pickBackground(ordered[at]);
+        } else if (at == ordered.length) {
+          cubit.updateBackgrounds();
         } else {
           cubit.clearBackgrounds();
         }

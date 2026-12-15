@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:injectable/injectable.dart';
 import 'package:prayer_times_tv/core/base/base_guard.dart';
 import 'package:prayer_times_tv/infrastructure/config/app_storage.dart';
+import 'package:prayer_times_tv/infrastructure/platform/photo_files_interface.dart';
 import 'package:prayer_times_tv/infrastructure/platform/platform_channel.dart';
 import 'package:prayer_times_tv/infrastructure/platform/platform_file_store.dart';
 import 'package:prayer_times_tv/infrastructure/platform/platform_photo_files.dart';
@@ -26,7 +27,10 @@ abstract class PlatformModule with BaseGuard {
     return AppStorage(
       files: guardSyncOr(() => PlatformFileStore.open(dir), null),
       voices: PlatformVoiceFiles.open(dir),
-      photos: PlatformPhotoFiles.open(dir),
+      photos: await guardOr<PhotoFilesInterface?>(
+        () => PlatformPhotoFiles.open(dir),
+        null,
+      ),
     );
   }
 }

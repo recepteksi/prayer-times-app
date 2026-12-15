@@ -334,8 +334,11 @@ jobs:
           [ -n "$ASC_KEY_P8_BASE64" ] || { echo "::error::ASC_KEY_P8_BASE64 is empty"; exit 1; }
           printf '%s' "$ASC_KEY_P8_BASE64" | base64 -d > "$RUNNER_TEMP/asc.p8"
       - run: flutter pub get
-      # Signing is automatic and cloud-managed: the API key (Admin role) lets xcodebuild
-      # fetch certificates and profiles, so no certificate is kept in the repository.
+      # Only the export signs, with Apple's cloud-managed distribution certificate (API key,
+      # Admin role). The archive itself must NOT be signed with a development certificate: each
+      # fresh runner would create a new one until the account's limit is reached ("Choose a
+      # certificate to revoke", 1.15.0). iOS: unsigned; macOS: ad hoc, which keeps the sandbox
+      # entitlements in the app.
       - name: Archive and upload iOS
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
@@ -346,7 +349,8 @@ jobs:
           auth=(-allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/asc.p8"
                 -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
           xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release \
-            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/ios.xcarchive" archive "${auth[@]}"
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/ios.xcarchive" archive \
+            CODE_SIGNING_ALLOWED=NO
           # A re-run of the same release meets Apple's "bundle version must be higher": the build
           # is already in App Store Connect, so that is a warning, not a failure.
           if ! xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/ios.xcarchive" \
@@ -368,7 +372,8 @@ jobs:
           auth=(-allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/asc.p8"
                 -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
           xcodebuild -workspace macos/Runner.xcworkspace -scheme Runner -configuration Release \
-            -destination 'generic/platform=macOS' -archivePath "$RUNNER_TEMP/macos.xcarchive" archive "${auth[@]}"
+            -destination 'generic/platform=macOS' -archivePath "$RUNNER_TEMP/macos.xcarchive" archive \
+            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=-
           # A re-run of the same release meets Apple's "bundle version must be higher": the build
           # is already in App Store Connect, so that is a warning, not a failure.
           if ! xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/macos.xcarchive" \
@@ -383,6 +388,31 @@ jobs:
       - name: Clean up the API key
         if: always()
         run: rm -f "$RUNNER_TEMP/asc.p8"
+
+  apple_texts:
+    name: App Store texts (What's New, What to Test)
+    needs: [version, apple]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      # One wait, one look (no polling): Apple lists an uploaded build after a few minutes.
+      - name: Give Apple time to list the build
+        run: sleep 600
+      - name: Fill the texts from distribution/whatsnew
+        env:
+          ASC_KEY: ${{ secrets.ASC_KEY_P8_BASE64 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_FILE: ${{ runner.temp }}/asc.p8
+          BUNDLE_ID: com.recep.prayerTimesTv
+          NAME: ${{ needs.version.outputs.name }}
+          BUILD: ${{ needs.version.outputs.build }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$ASC_KEY" | base64 -d > "$ASC_KEY_FILE"
+          trap 'rm -f "$ASC_KEY_FILE"' EXIT
+          ruby tool/app_store_notes.rb
 
   web:
     name: Web app + download page (Vercel)

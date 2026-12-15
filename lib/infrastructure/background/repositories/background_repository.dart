@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:injectable/injectable.dart';
 import 'package:prayer_times_tv/core/base/base_repository.dart';
 import 'package:prayer_times_tv/core/constants/char_constants.dart';
+import 'package:prayer_times_tv/core/constants/value_constants.dart';
 import 'package:prayer_times_tv/domain/background/enums/background_category_enum.dart';
 import 'package:prayer_times_tv/domain/background/interfaces/background_repository_interface.dart';
 import 'package:prayer_times_tv/domain/background/read_models/background_images_read_model.dart';
@@ -19,8 +20,9 @@ import 'package:prayer_times_tv/infrastructure/platform/platform_http.dart';
 /// Photos are added there any time, with no app update.
 ///
 /// The catalog's text is kept in the small file store ([_catalogFile]) for
-/// offline use. Previews are kept as `<id>-s.jpg`, the photo in use as
-/// `<id>-l.jpg` and `<id>-p.jpg` ([PhotoFilesInterface]).
+/// offline use. Previews are kept as `<id>-s.jpg`, the full-size
+/// crops as `<id>-l.jpg` and `<id>-p.jpg` ([PhotoFilesInterface]); a photo
+/// asked for twice at once is downloaded once ([_saving]).
 @LazySingleton(as: BackgroundRepositoryInterface)
 class BackgroundRepository extends BaseRepository
     implements BackgroundRepositoryInterface {
@@ -43,6 +45,7 @@ class BackgroundRepository extends BaseRepository
 
   final FileStoreInterface? _files;
   final PhotoFilesInterface? _photos;
+  final Map<String, Future<bool>> _saving = <String, Future<bool>>{};
 
   @override
   Future<List<BackgroundOptionReadModel>> catalog() async {
@@ -101,63 +104,70 @@ class BackgroundRepository extends BaseRepository
     final PhotoFilesInterface? photos = _photos;
     if (photos == null) return null;
     final String name = '${option.id}$_preview';
-    return photos.read(name) ??
-        await guardOr<Uint8List?>(() async {
-          await photos.download(option.previewUrl, name);
-          return photos.read(name);
-        }, null);
+    return guardOr<Uint8List?>(() async {
+      final Uint8List? kept = await photos.read(name);
+      if (kept != null) return kept;
+      await photos.download(option.previewUrl, name);
+      return photos.read(name);
+    }, null);
   }
 
   @override
-  Future<bool> save(BackgroundOptionReadModel option) async {
+  Future<bool> save(BackgroundOptionReadModel option) =>
+      _saving[option.id] ??= _save(option).whenComplete(() {
+        _saving.remove(option.id);
+      });
+
+  Future<bool> _save(BackgroundOptionReadModel option) async {
     final PhotoFilesInterface? photos = _photos;
     if (photos == null) return false;
-    final String landscape = '${option.id}$_landscape';
-    final String portrait = '${option.id}$_portrait';
-    final bool done = await guardOr(() async {
-      await photos.download(option.landscapeUrl, landscape);
-      await photos.download(option.portraitUrl, portrait);
+    return guardOr(() async {
+      for (final (String url, String name) in <(String, String)>[
+        (option.landscapeUrl, '${option.id}$_landscape'),
+        (option.portraitUrl, '${option.id}$_portrait'),
+      ]) {
+        if (!photos.names().contains(name)) await photos.download(url, name);
+      }
       return true;
     }, false);
-    if (!done) {
-      photos
-        ..delete(landscape)
-        ..delete(portrait);
-      return false;
-    }
-    for (final String n in photos.names().toList()) {
-      if (n != landscape && n != portrait && !n.endsWith(_preview)) {
-        photos.delete(n);
-      }
-    }
-    return true;
   }
 
   @override
-  BackgroundImagesReadModel? saved(String id) {
-    final Uint8List? landscape = _photos?.read('$id$_landscape');
-    final Uint8List? portrait = _photos?.read('$id$_portrait');
-    return landscape == null || portrait == null
-        ? null
-        : BackgroundImagesReadModel(
-            id: id,
-            landscape: landscape,
-            portrait: portrait,
-          );
-  }
+  Set<String> savedIds() => guardSyncOr(() {
+    final Set<String> names = _photos?.names().toSet() ?? const <String>{};
+    return <String>{
+      for (final String n in names)
+        if (n.endsWith(_landscape))
+          if (n.substring(ValueConstants.zero, n.length - _landscape.length)
+              case final String id when names.contains('$id$_portrait'))
+            id,
+    };
+  }, const <String>{});
 
   @override
-  void clear({String keep = CharConstants.empty}) => guardSyncOr<void>(() {
+  Future<BackgroundImagesReadModel?> saved(String id) =>
+      guardOr<BackgroundImagesReadModel?>(() async {
+        final Uint8List? landscape = await _photos?.read('$id$_landscape');
+        final Uint8List? portrait = await _photos?.read('$id$_portrait');
+        return landscape == null || portrait == null
+            ? null
+            : BackgroundImagesReadModel(
+                id: id,
+                landscape: landscape,
+                portrait: portrait,
+              );
+      }, null);
+
+  @override
+  void clear({Set<String> keep = const <String>{}}) => guardSyncOr<void>(() {
     final PhotoFilesInterface? photos = _photos;
     if (photos == null) return;
-    if (keep.isEmpty) {
-      photos.clear();
-      return;
-    }
     final Set<String> kept = <String>{
-      '$keep$_preview',
-      '$keep$_landscape',
-      '$keep$_portrait',
+      for (final String id in keep) ...<String>[
+        '$id$_preview',
+        '$id$_landscape',
+        '$id$_portrait',
+      ],
     };
     for (final String n in photos.names().toList()) {
       if (!kept.contains(n)) photos.delete(n);

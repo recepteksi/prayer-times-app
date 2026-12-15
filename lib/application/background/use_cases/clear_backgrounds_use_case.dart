@@ -12,5 +12,6 @@ final class ClearBackgroundsUseCase {
   final BackgroundRepositoryInterface _backgrounds;
   final SettingsRepositoryInterface _settings;
 
-  void call() => _backgrounds.clear(keep: _settings.read().background);
+  void call() =>
+      _backgrounds.clear(keep: <String>{_settings.read().background});
 }

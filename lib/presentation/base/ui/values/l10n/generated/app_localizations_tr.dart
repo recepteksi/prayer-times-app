@@ -767,4 +767,22 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get backgroundsCleared => 'İndirilen arka planlar silindi.';
+
+  @override
+  String get backgroundsUpdate => 'Fotoğrafları güncelle';
+
+  @override
+  String backgroundsDownloading(int done, int total) {
+    return 'Fotoğraflar indiriliyor: $done / $total';
+  }
+
+  @override
+  String backgroundsReady(int total) {
+    return '$total fotoğrafın hepsi bu cihazda; internetsiz de açılır.';
+  }
+
+  @override
+  String backgroundsPartly(int done, int total) {
+    return '$done / $total fotoğraf bu cihazda. Kalanlar için internete bağlanıp \"Fotoğrafları güncelle\" seçin.';
+  }
 }

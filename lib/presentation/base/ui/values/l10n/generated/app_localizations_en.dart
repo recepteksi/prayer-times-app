@@ -767,4 +767,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backgroundsCleared => 'Downloaded backgrounds deleted.';
+
+  @override
+  String get backgroundsUpdate => 'Update photos';
+
+  @override
+  String backgroundsDownloading(int done, int total) {
+    return 'Downloading photos: $done / $total';
+  }
+
+  @override
+  String backgroundsReady(int total) {
+    return 'All $total photos are on this device; they open without the internet.';
+  }
+
+  @override
+  String backgroundsPartly(int done, int total) {
+    return '$done / $total photos are on this device. Connect to the internet and choose \"Update photos\" for the rest.';
+  }
 }

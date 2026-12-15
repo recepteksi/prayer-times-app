@@ -6,8 +6,7 @@ import 'package:prayer_times_tv/domain/background/enums/background_category_enum
 /// [id] names it in the settings; [nameTr] / [nameEn] are shown in the
 /// picker; [credit] is the photographer and licence, shown under it. The
 /// three addresses are a small [previewUrl] (kept on the device once the
-/// picker showed it), and the full-size [landscapeUrl] and [portraitUrl]
-/// (kept only for the photo in use).
+/// picker showed it), and the full-size [landscapeUrl] and [portraitUrl].
 final class BackgroundOptionReadModel extends BaseReadModel {
   const BackgroundOptionReadModel({
     required this.id,

@@ -205,5 +205,9 @@
   "backgroundsLoading": "Getting the photo list… (needs the internet)",
   "backgroundDownloading": "Downloading {name}…",
   "backgroundFailed": "Could not download {name}: check the internet connection.",
-  "backgroundsCleared": "Downloaded backgrounds deleted."
+  "backgroundsCleared": "Downloaded backgrounds deleted.",
+  "backgroundsUpdate": "Update photos",
+  "backgroundsDownloading": "Downloading photos: {done} / {total}",
+  "backgroundsReady": "All {total} photos are on this device; they open without the internet.",
+  "backgroundsPartly": "{done} / {total} photos are on this device. Connect to the internet and choose \"Update photos\" for the rest."
 }
