@@ -1,2 +1,3 @@
-• The screen design changes with the remote's left/right keys again (◂ ▸ with a mouse, a swipe on phones).
-• Prayer times ⇄ Quran mode now changes only from the menu (OK → "Switch to Quran mode" / "Back to prayer times"); a stray key press no longer opens the Quran screen.
+• The Quran goes on where you left it: after closing the app or a power cut it opens at the last ayah, and play starts the sound from there.
+• "Previous ayah" and "restart" still take you back to earlier ayahs.
+• With a new reciter, reading the whole Quran continues from the same ayah.

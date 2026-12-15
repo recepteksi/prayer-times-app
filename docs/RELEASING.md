@@ -95,9 +95,9 @@ step fails if they did not change since the last tag, so no release ships withou
 
 ## Choosing where a release goes
 `distribution/release-targets` lists the targets a merge into `main` releases to: `drive`, `play`,
-`apple`, `web` (spaces, commas or lines; `#` comments). Since 2026-12-14 it says **`drive`** only
-(owner: "I just want to make drive release"). Change the file in the release pull request to add
-a store. Actions → Release → "Run workflow" has a `targets` box that overrides the file for that
+`apple`, `web` (spaces, commas or lines; `#` comments). Since 2026-12-15 it names all four
+(owner: "all version for all platforms"). Change the file in the release pull request to leave
+a target out. Actions → Release → "Run workflow" has a `targets` box that overrides the file for that
 run (e.g. `drive web`). A target also needs its repository variable `RELEASE_<NAME>=1`. The tag,
 the APK/AAB build and the GitHub release always run; skipped stores just get a later build.
 ## Background photos (no release)
