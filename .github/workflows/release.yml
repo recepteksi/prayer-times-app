@@ -389,6 +389,31 @@ jobs:
         if: always()
         run: rm -f "$RUNNER_TEMP/asc.p8"
 
+  apple_texts:
+    name: App Store texts (What's New, What to Test)
+    needs: [version, apple]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      # One wait, one look (no polling): Apple lists an uploaded build after a few minutes.
+      - name: Give Apple time to list the build
+        run: sleep 600
+      - name: Fill the texts from distribution/whatsnew
+        env:
+          ASC_KEY: ${{ secrets.ASC_KEY_P8_BASE64 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_FILE: ${{ runner.temp }}/asc.p8
+          BUNDLE_ID: com.recep.prayerTimesTv
+          NAME: ${{ needs.version.outputs.name }}
+          BUILD: ${{ needs.version.outputs.build }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$ASC_KEY" | base64 -d > "$ASC_KEY_FILE"
+          trap 'rm -f "$ASC_KEY_FILE"' EXIT
+          ruby tool/app_store_notes.rb
+
   web:
     name: Web app + download page (Vercel)
     needs: [version, android]

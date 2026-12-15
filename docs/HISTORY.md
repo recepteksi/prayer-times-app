@@ -10,6 +10,10 @@
   a new one until the account's limit: "Choose a certificate to revoke"). iOS is archived unsigned,
   macOS ad hoc (keeps the sandbox entitlements); only the export signs, with Apple's cloud-managed
   distribution certificate. Both apps' iOS and macOS archives exported locally this way.
+- The App Store texts are filled from `distribution/whatsnew` after the upload (`tool/app_store_notes.rb`):
+  "What's New" of the next version (its page is made if none is open) and TestFlight's "What to Test",
+  iOS and macOS, Turkish and English. Apple takes no "What's New" for an app's first version.
+  Tested against a fake App Store Connect server only.
 
 ## 2026-12-15 — The recitation goes on from the ayah reached (1.15.0, all platforms)
 - Every ayah reached is saved (whole Quran and passages), not only the surah: after closing the app,
