@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Puts site/backgrounds live WITHOUT a release: deploys the site from a staged copy
-# that keeps everything the last release put there (docs/RELEASING.md "Background photos").
+# Deploys the site WITHOUT a release, from a staged copy that keeps everything the last
+# release put there (docs/RELEASING.md "Site only"). Photos need no deploy: they are added
+# on the site itself (/photos?key=…).
 #
 #   live update.json, download page (/), sitemap.xml  → fetched from the live site
 #   live APK                                          → fetched, SHA-256 must match update.json
@@ -8,10 +9,11 @@
 #                                                       main.dart.js must equal the live one
 #
 # Stops before deploying if anything would differ from the live release, so mosque TVs
-# and the web app never change here. Usage: tool/backgrounds/publish_site.sh
-# DRY_RUN=1 runs every check and stops before deploying.
+# and the web app never change here. Usage: tool/deploy_site_only.sh
+# SITE_CHANGES=1 lets changed site files (API, /photos, vercel.json) go live; the download page
+# stays the live one. DRY_RUN=1 runs every check and stops before deploying.
 set -euo pipefail
-cd "$(dirname "$0")/../.."
+cd "$(dirname "$0")/.."
 
 live=${SITE_URL:-https://prayer-times-tv.vercel.app}
 tmp=$(mktemp -d)
@@ -28,10 +30,13 @@ d = json.load(open(sys.argv[1]))
 print(d["versionName"], d["versionCode"], d["apk"], d["sha256"])' "$tmp/update.json")
 echo "    live version $name ($code)"
 
-# Unreleased edits elsewhere in site/ must not go live with the photos.
-if git rev-parse -q --verify "refs/tags/v$name" >/dev/null; then
+# Unreleased edits in site/ go live only on purpose.
+if [[ ${SITE_CHANGES:-} == 1 ]]; then
+  echo "    site files going live with this deploy:"
+  git diff --stat "v$name" -- site ':(exclude)site/index.html' || true
+elif git rev-parse -q --verify "refs/tags/v$name" >/dev/null; then
   git diff --quiet "v$name" -- site ':(exclude)site/backgrounds' \
-    || fail "site/ has changes besides backgrounds since v$name; release them first"
+    || fail "site/ has changes besides backgrounds since v$name; release them first, or SITE_CHANGES=1"
 else
   echo "    (tag v$name not here; run 'git fetch --tags' for the extra site/ check)"
 fi
@@ -61,6 +66,7 @@ echo "4/5 Deploying…"
 
 echo "5/5 Checking the live site…"
 curl -sf "$live/backgrounds/backgrounds.json" -o "$tmp/bg.json"
-cmp -s "$tmp/bg.json" site/backgrounds/backgrounds.json || fail "live backgrounds.json differs after deploy"
+python3 -c 'import json,sys; assert json.load(open(sys.argv[1]))["images"]' "$tmp/bg.json" \
+  || fail "the live photo list is broken after the deploy"
 curl -sf "$live/update.json" | cmp -s - "$tmp/update.json" || fail "live update.json changed!"
 echo "Done: $(python3 -c 'import json,sys;print(len(json.load(open(sys.argv[1]))["images"]))' "$tmp/bg.json") photos live, app still $name ($code)."
