@@ -1,6 +1,6 @@
 # History
 
-## 2026-12-16 — User feedback: countdown back after 2 minutes, full phone screen, own meal size (not released)
+## 2026-12-16 — User feedback: countdown back after 2 minutes, full phone screen, own meal size (1.17.0)
 - "… vakti girdi" stays 2 minutes (was 10), then the countdown is back.
 - Upright phones: the board takes the phone's own shape instead of a fixed 9:16, the times are about
   twice as large in "Saat" and "Sade", the mosque stands on the tiles, and the "Farza duruş" pill no

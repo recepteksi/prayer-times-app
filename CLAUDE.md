@@ -52,7 +52,7 @@ Installed as an APK from USB; later versions arrive by **remote update** (docs/U
 11. A release needs new `distribution/whatsnew` texts (tr + en, ≤ 500 characters) and a `docs/HISTORY.md` entry.
 
 ## Status
-Released: 1.16.0 (2026-12-15, every platform, from the CI release). What each version brought, and the
+Released: 1.17.0 (2026-12-16, every platform, from the CI release). What each version brought, and the
 older status notes: `docs/HISTORY.md`. Quran voices, default reader and OTA: "Open items" below.
 
 ## Map
