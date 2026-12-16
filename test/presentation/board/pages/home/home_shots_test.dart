@@ -3,17 +3,22 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:prayer_times_tv/application/board/cubit/home/home_cubit.dart';
 import 'package:prayer_times_tv/application/di/injection.dart';
 import 'package:prayer_times_tv/application/times/use_cases/load_times_use_case.dart';
+import 'package:prayer_times_tv/domain/quran/interfaces/quran_session_interface.dart';
 import 'package:prayer_times_tv/domain/settings/enums/screen_design_enum.dart';
 import 'package:prayer_times_tv/domain/settings/interfaces/settings_repository_interface.dart';
 import 'package:prayer_times_tv/domain/settings/read_models/board_settings_read_model.dart';
+import 'package:prayer_times_tv/presentation/board/pages/home/body/home_body.dart';
 import 'package:prayer_times_tv/presentation/prayer_times_app.dart';
+import 'package:quran_sync/quran_sync.dart';
 
 /// Not a check: writes a PNG of every design and the menu to `SHOTS_DIR`
-/// (`SHOTS_PHONE=1`: a 430×932 phone, reported as a touch phone — not a TV —
+/// (`SHOTS_PHONE=1`: a 430×932 phone, or `SHOTS_SIZE=360x640`, reported as a touch phone — not a TV —
 /// so the phone layout shows, plus the settings sheet opened by its icon,
 /// the place picker in it, and the board after a tap outside) for a
 /// visual review. `SHOTS_PHOTO=<folder with test-l.jpg and test-p.jpg>`
@@ -26,6 +31,10 @@ void main() {
     if (out == null) return;
     const String fonts =
         'web/fonts'; // the repo's own copy (CI has no Flutter font cache)
+    final String icons = Platform.resolvedExecutable.replaceFirst(
+      RegExp(r'artifacts/.*'),
+      'artifacts/material_fonts',
+    );
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       const MethodChannel('com.ryanheise.just_audio.methods'),
       (MethodCall call) async => <String, Object?>{},
@@ -74,7 +83,7 @@ void main() {
       }
       await roboto.load();
       await (FontLoader('MaterialIcons')..addFont(
-            File('$fonts/MaterialIcons-Regular.otf')
+            File('$icons/MaterialIcons-Regular.otf')
                 .readAsBytes()
                 .then(ByteData.sublistView),
           ))
@@ -88,7 +97,14 @@ void main() {
       await configureDependencies();
       await getIt<LoadTimesUseCase>()(now: DateTime.now());
     });
-    final Size view = phone ? const Size(860, 1864) : const Size(1280, 720);
+    final List<double> given = <double>[
+      for (final String side
+          in (Platform.environment['SHOTS_SIZE'] ?? '430x932').split('x'))
+        double.parse(side) * 2,
+    ];
+    final Size view = phone
+        ? Size(given.first, given.last)
+        : const Size(1280, 720);
     tester.view.physicalSize = view;
     tester.view.devicePixelRatio = phone ? 2 : 1;
     addTearDown(tester.view.reset);
@@ -115,6 +131,18 @@ void main() {
         () => Future<void>.delayed(const Duration(milliseconds: 100)),
       );
       await tester.pump(const Duration(seconds: 3));
+      if (design.isQuran) {
+        final QuranSessionInterface? q = tester
+            .element(find.byType(HomeBody))
+            .read<HomeCubit>()
+            .quran;
+        q?.player.position.value = const ReadingPosition(2, 282, word: 60);
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 400)),
+        );
+        await tester.pump();
+        await tester.pump();
+      }
       final Object? e = tester.takeException();
       if (e != null) debugPrint('OVERFLOW $design: $e');
       await shot('${design.index + 1}_${design.name}');

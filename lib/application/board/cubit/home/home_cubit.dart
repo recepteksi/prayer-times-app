@@ -114,7 +114,7 @@ part 'home_state.dart';
 /// name shows for a moment (`announce`).
 /// [switchMode]: Times mode ⇄ Quran mode, back to the design last used there.
 /// [cycleFajrMode]: automatic → winter → summer → automatic.
-/// [cycleQuranTextScale], [cycleQuranArabicScale]: the Kur'an menu's text
+/// [cycleQuranMealScale], [cycleQuranArabicScale]: the Kur'an menu's text
 /// sizes (Arabic and meal; Arabic only), 80 % → 150 % → 80 %.
 /// [cycleLanguage]: The next language; the page sends the Android side its
 /// texts in it ([sendDeviceTexts]).
@@ -669,11 +669,11 @@ class HomeCubit extends Cubit<HomeState> {
     ),
   );
 
-  void cycleQuranTextScale() => _saveAndShow(
+  void cycleQuranMealScale() => _saveAndShow(
     _settings.copyWith(
-      quranTextScale: SettingsRules.cycle(
+      quranMealScale: SettingsRules.cycle(
         TextScaleEnum.values,
-        _settings.quranTextScale,
+        _settings.quranMealScale,
         1,
       ),
     ),

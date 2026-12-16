@@ -44,7 +44,7 @@
   },
   "prayerStarted": "{prayer} VAKTİ GİRDİ",
   "@prayerStarted": {
-    "description": "Shown for 10 minutes after a prayer time. Prayer name is upper-cased.",
+    "description": "Shown for 2 minutes after a prayer time. Prayer name is upper-cased.",
     "placeholders": {
       "prayer": {
         "type": "String"
@@ -384,8 +384,8 @@
   },
   "languageTurkish": "Türkçe",
   "languageEnglish": "English",
-  "quranTextSize": "Yazı boyutu (Arapça ve meal): %{percent}",
-  "@quranTextSize": {
+  "quranMealSize": "Meal yazı boyutu: %{percent}",
+  "@quranMealSize": {
     "placeholders": {
       "percent": {"type": "int"}
     }

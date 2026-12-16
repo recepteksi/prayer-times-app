@@ -24,10 +24,12 @@ import 'package:prayer_times_tv/infrastructure/platform/file_store_interface.dar
 /// keeps the owner's choices: `design`, `designTimes`, `designQuran`,
 /// `colors`, `font`, `margin`, `fajrMode`, `fajrRemote`, `place`
 /// (`{id, district, province}`), `language`, `quranReciter`, `quranPassage`,
-/// `quranSurah`, `quranAyah`, `installId`, `locationAsked`, `quranTextScale`,
+/// `quranSurah`, `quranAyah`, `installId`, `locationAsked`, `quranMealScale`,
 /// `quranArabicScale`, `background`. A value that is missing or no
 /// longer known falls back to [BoardSettingsReadModel.defaults]; the install
-/// id is made once ([_idBytes] random bytes, hex) and kept.
+/// id is made once ([_idBytes] random bytes, hex) and kept. Up to 1.16.0
+/// `quranTextScale` sized the Arabic and the meal together and the Arabic's own
+/// size came on top of it: both sizes start from what that showed.
 @LazySingleton(as: SettingsRepositoryInterface)
 class SettingsRepository extends BaseRepository
     implements SettingsRepositoryInterface {
@@ -55,6 +57,16 @@ class SettingsRepository extends BaseRepository
       d.design,
     );
     final String? id = v['installId'] as String?;
+    final TextScaleEnum oldText = pick(
+      TextScaleEnum.values,
+      'quranTextScale',
+      d.quranMealScale,
+    );
+    final TextScaleEnum arabic = pick(
+      TextScaleEnum.values,
+      'quranArabicScale',
+      d.quranArabicScale,
+    );
     final BoardSettingsReadModel settings = BoardSettingsReadModel(
       design: design,
       timesDesign: pick(ScreenDesignEnum.values, 'designTimes', d.timesDesign),
@@ -72,16 +84,10 @@ class SettingsRepository extends BaseRepository
       quranAyah: v['quranAyah'] as int? ?? d.quranAyah,
       installId: id == null || id.isEmpty ? _newId() : id,
       locationAsked: v['locationAsked'] == true,
-      quranTextScale: pick(
-        TextScaleEnum.values,
-        'quranTextScale',
-        d.quranTextScale,
-      ),
-      quranArabicScale: pick(
-        TextScaleEnum.values,
-        'quranArabicScale',
-        d.quranArabicScale,
-      ),
+      quranMealScale: pick(TextScaleEnum.values, 'quranMealScale', oldText),
+      quranArabicScale: v.containsKey('quranMealScale')
+          ? arabic
+          : TextScaleEnum.nearest(oldText.factor * arabic.factor),
       background: v['background'] as String? ?? d.background,
     );
     _current = settings;
@@ -126,7 +132,7 @@ class SettingsRepository extends BaseRepository
         'quranAyah': s.quranAyah,
         'installId': s.installId,
         'locationAsked': s.locationAsked,
-        'quranTextScale': s.quranTextScale.name,
+        'quranMealScale': s.quranMealScale.name,
         'quranArabicScale': s.quranArabicScale.name,
         'background': s.background,
       }),

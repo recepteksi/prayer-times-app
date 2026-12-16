@@ -20,13 +20,13 @@ import 'package:prayer_times_tv/presentation/base/ui/values/l10n/strings.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/touch_wording.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/use_board_language.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/sky_palette.dart';
-import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/backdrop_of.dart';
+import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/backdrop/backdrop_of.dart';
+import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/backdrop/photo_backdrop.dart';
+import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/backdrop/sky_layer.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/board.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/design_layout.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/fitted_canvas.dart';
-import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/photo_backdrop.dart';
-import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/quran_board.dart';
-import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/sky_layer.dart';
+import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/reading/quran_board.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/menu/home_menu_items.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/menu/menu_panel.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/overlay/clock_warning.dart';
@@ -341,14 +341,16 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
     final BackgroundImagesReadModel? photo = cubit.photo.value;
     AppPalette.apply(s.colors, photo: photo != null);
     final SkyPalette sky = SkyPalette.of(state.board.schedule.phase);
-    final ({double horizonY, double mosqueScale}) backdrop = backdropOf(
-      s.design,
-      portrait: _portrait,
-    );
     final bool desktopApp = !cubit.isWeb && cubit.usesPointer;
     final bool reportedTouch =
         (!state.board.device.tv || cubit.isWeb) && !cubit.usesPointer;
     final bool touch = !desktopApp && (reportedTouch || _fingerSeen);
+    final ({double horizonY, double mosqueScale}) backdrop = backdropOf(
+      s.design,
+      portrait: _portrait,
+      upright: touch && _portrait ? MediaQuery.sizeOf(context) : null,
+      inset: MediaQuery.viewPaddingOf(context).bottom,
+    );
     final Board board = Board(
       now: cubit.clock.value,
       clock: cubit.clock,
@@ -368,7 +370,7 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
               fontFamily: s.font.family,
               downloadHint: _downloadHint(q),
               header: !touch && !desktopApp,
-              textScale: s.quranTextScale.factor,
+              mealScale: s.quranMealScale.factor,
               arabicScale: s.quranArabicScale.factor,
             ),
     );
@@ -392,7 +394,7 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
     );
     final Widget fitted = FittedCanvas(
       base: canvas,
-      stretch: touch && !portrait,
+      stretch: touch,
       child: SizedBox.expand(
         child: Stack(
           children: <Widget>[

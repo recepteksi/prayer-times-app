@@ -6,6 +6,7 @@ import 'structure/folder_rules.dart';
 import 'structure/literal_rules.dart';
 import 'structure/native_rules.dart';
 import 'structure/project_map.dart';
+import 'structure/size_rules.dart';
 import 'structure/source_file.dart';
 
 /// The project's rules that the analyzer cannot see, checked in one pass.
@@ -13,7 +14,7 @@ import 'structure/source_file.dart';
 /// Folders (the folder method, kinds, bases, pages, Cubits, tests), code (one
 /// declaration per file, comments, the layer line, the app's own widgets,
 /// English code and docs, sealed states, DI, DTOs, the kit, unused copy), literals
-/// (rule 7), the native wiring a regenerating tool can undo, and a current
+/// (rule 7), the native wiring a regenerating tool can undo, sizes, and a current
 /// `PROJECT-MAP.md`. Each problem names the path and the rule it breaks.
 ///
 /// Run it with `dart run tool/check_structure.dart`; CI and the pre-commit
@@ -26,6 +27,7 @@ void main() {
     ...docRules(),
     ...literalRules(lib),
     ...nativeRules(),
+    ...sizeRules(),
     if (File('PROJECT-MAP.md').readAsStringSync() != buildProjectMap())
       'PROJECT-MAP.md  stale — run dart run tool/generate_project_map.dart',
   ];

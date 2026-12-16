@@ -4,7 +4,7 @@ import 'package:prayer_times_tv/domain/daily/read_models/daily_entry_read_model.
 import 'package:prayer_times_tv/domain/times/read_models/day_times_read_model.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/date_copy.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/prayer_name_copy.dart';
-import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/quran_board.dart';
+import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/reading/quran_board.dart';
 
 /// Everything a screen design needs. Rebuilt once a minute; only [clock]
 /// ticks every second (seconds digits and countdowns listen to it).

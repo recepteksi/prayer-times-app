@@ -198,7 +198,8 @@ List<String> _tests() {
 
 /// A page ships with a test that pumps it on the TV's canvas, 1280×720:
 /// every design is laid out on that canvas, and text that overflows it shows
-/// on the mosque's screen.
+/// on the mosque's screen — and on a small phone, 360×640, where the same page
+/// has its upright layouts.
 List<String> _pageTest(Directory owner, String page) {
   final String folder = 'test/presentation/${_name(owner.path)}/pages/$page';
   final Directory directory = Directory(folder);
@@ -212,10 +213,12 @@ List<String> _pageTest(Directory owner, String page) {
   if (tests.isEmpty) {
     return <String>['$folder  every page has a test (rule 11)'];
   }
-  final bool tv = tests.any(
-    (File file) => file.readAsStringSync().contains('Size(1280, 720)'),
-  );
-  return tv
-      ? <String>[]
-      : <String>['$folder  a page test pumps the 1280×720 TV canvas'];
+  bool pumps(String size) =>
+      tests.any((File file) => file.readAsStringSync().contains(size));
+  return <String>[
+    if (!pumps('Size(1280, 720)'))
+      '$folder  a page test pumps the 1280×720 TV canvas',
+    if (!pumps('Size(360, 640)'))
+      '$folder  a page test pumps a small 360×640 phone',
+  ];
 }

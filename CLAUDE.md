@@ -9,8 +9,8 @@ Flow as in `../quran-app`: `main` = releases, `dev` = working branch, both prote
 checks out `quran-sync` beside the app. Never commit the signing key, `key.properties`, the
 Drive service-account key, `tool/quran/cache/` (13 GB) or `tool/quran/.venv/` (.gitignore).
 
-Read this first. Details: `docs/HISTORY.md` (what was done), `docs/DECISIONS.md` (why),
-`docs/TESTING.md` (how to verify). User-facing overview: `README.md`.
+Read this first. Details: `docs/ARCHITECTURE.md` (rules), `docs/regressions.md` (mistakes not to
+repeat), `docs/HISTORY.md` (what was done), `docs/DECISIONS.md` (why), `docs/TESTING.md` (how to verify). User-facing overview: `README.md`.
 
 ## Purpose
 Offline prayer-times board, **one code base for Android TV, Android phones/tablets, iPhone/iPad, macOS and the web** (owner 2026-12-10: "not just a TV app anymore"; product name **Prayer Times**, store names "Namaz Vakti" / "Namaz Vakti Pano"; package/bundle ids keep `prayer_times_tv` — stores and installed copies depend on them). Started for a **mosque TV** (PEAQ 32A7000, Android, 32" HD, bought at MediaMarkt
@@ -36,17 +36,24 @@ Installed as an APK from USB; later versions arrive by **remote update** (docs/U
 - TV views stay as they are when phone/touch views change (one code, different views per device).
 - Reply to the owner in English (they write Turkish).
 
-## Status (2026-12-05)
-**Phone touch layout (2026-12-08/10, not released)**: top icons, swipe + dots, ⏮⏯⏭ bar, Vakitler/Kur'an tabs, menus as a bottom sheet (tap outside closes), own upright layout per design, phone browsers too — touch devices only, TV unchanged (docs/DECISIONS.md). **iOS + store updates (2026-12-08, not released)**: `ios/` + `macos/` added (bundle `com.recep.prayerTimesTv`, runs on the iPhone simulator and the Mac; owner signs in to Xcode with their Apple account). **App Store**: record "Namaz Vakti Pano" (iOS + macOS, "Namaz Vakti" was taken; team 8PB3FJ7CPA); iOS 1.9.3 (28) uploaded 2026-12-08 (built with beta Xcode 27.1, not submittable); iOS + macOS 1.9.3 (29) uploaded 2026-12-09 with Xcode 27.2 (27B52, GM); screenshots in `~/Desktop/AppStore-screenshots` (simulator, settings.json switched per shot) (`flutter build ipa` → `xcodebuild -exportArchive` destination upload, Xcode account; owner's go per upload). Store copies (Play / App Store) never self-update: one check asks the store (Play In-App Updates / Apple lookup) → notice + "Güncelle" row opens the store (docs/DECISIONS.md).
-**Google Play (2026-12-08)**: "Namaz Vakti" 1.9.3+28 in review on closed test; production needs ≥12 testers for 14 days; privacy page https://prayer-times-tv.vercel.app/privacy (keep in sync). **v1.9.3+28 (Play AAB, not on Drive)**: "use my location" — devices with a location service ask once at start, nearest Diyanet district (GeoNames coordinates in places.json). **v1.9.2+27**: Google Play build (`--dart-define=STORE=play`, no Drive self-update; internal test 1.9.1+26 sent) and phones/tablets behave as a mobile app (no auto-start/notification/TV rows, system bars, Back leaves) — docs/DECISIONS.md.
-**v1.9.1+26 (2026-12-08, on Drive)**: "Ekran açık kalsın" menu setting (default on; shows the TV's own sleep timer). **2026-12-08 refactor (no release)**: errors caught only in `lib/core/base/base_guard.dart` (BaseRepository/BaseService); checker refuses `catch` elsewhere (docs/ARCHITECTURE.md "Error handling"). Quran app: `../quran-app`. **v1.9.0+25 (2026-12-08, on Drive + web)**: Bicer whole Quran (114/114) + 32 checked passage recordings (`tool/quran/asr_identify.py` → `asr_passages.py` → `build_bicer.py`; new voice files are uploaded by the owner to Drive, then `drive_voices.sh bicer` → `build_audio.py`; changed files: `drive_replace.sh`). Kur'an Yolu meal, phone layouts.
-**Web version** (same code, Flutter web) live at https://prayer-times-tv.vercel.app/app for webOS/Tizen/VIDAA browsers: `tool/build_web.sh` → `site/app`, Diyanet via `site/api/diyanet.js` proxy, storage = localStorage. Untested on a real non-Android TV.
-Web voices (2026-12-05, site only): Drive files via `site/api/voice.js` proxy (4 MB parts) → blob → exact Opus seeking; fixes silent Altıkulaç + 2.6 s MP3 desync on the web. v1.8.2+24 (2026-12-05): **Tayyar Altıkulaç default** (own MMS word timings), **voices are downloads** (Kur'an menu → Sesler; files on the owner's Drive `prayer_times/quran_app/readers/<id>/` (moved from `quran_online` 2026-12-08, ids unchanged), `tool/quran/drive_voices.sh` → `build_audio.py`; nothing bundled, APK 51.6 MB), surah → ayah choice, replay removed. Checks: `tool/quran/check_module.py <id>`, `test/voice_manager_test.dart`. · v1.8.1+23 (2026-12-05, on Drive + web): **Quran mode** (see Open items) + English UI, mouse/touch control bar, separate Kur'an menu, playback continues under menus, whole Quran online (Afâsî), web plays each range in a fresh audio player (one reused element kept playing the old file), cleaned ayah/word timings, logo v2 icons, telemetry ping. v1.8.0+22 same day (first Quran release, web bug). Checks: `test/quran_data_test.dart` (timings ↔ shown words; 13 known source faults allow-listed), `packages/quran_sync/test/player_sources_test.dart` (fake audio backend: right file per range, fresh player on web), `tool/quran/.venv/bin/python tool/quran/check_sync.py` (bundled clips sample-aligned to the timed recording: 110/110). · v1.7.1+21 (**OTA source moved back from the site to Google Drive** — owner's choice. `UPDATE_URL` = the Drive update.json download URL (fixed id `1LSt3…IiUa`); a release overwrites that file **and** the APK file (id `1klwoJ…z3aI`) **in place** via the Drive REST API with `tool/push_drive.sh` + a short-lived OAuth token the owner mints — the Drive MCP connector can't content-replace. Every field TV (all ≤1.6.0, already polling this Drive id) auto-updates with **no migration**. Pushed to Drive 2026-12-02.) · v1.7.0+20 (menu now also picks **"Yazı tipi"** (Standart/Serif/Yuvarlak — bundled NotoSerif + Rubik variable fonts, Latin+Turkish, line-metrics patched to Roboto's so the fixed layouts hold) and **"Kenar boşluğu"** (overscan safe-area margin "None/Az/Orta/Çok"); both persisted. **OTA source moved from Drive to the site** — `UPDATE_URL` = `<site>/update.json`, `publish_site.sh` defaults `SITE_URL` to the live site so the `apk` URL is absolute; releases are now scriptable end-to-end. PassageView fit-cache now keyed by font too.) · v1.6.0+19 (app name by system language: values-xx/strings.xml, 14 languages, default "Prayer Times"; Turkish banner with name in drawable-tr-*, others symbol only; on the site) · v1.5.9+18 (new logo: icon, adaptive icon, TV banner) · v1.5.8+17 (menu update check installs even if Android wrongly reports the install permission missing; shows a diagnosis code) · v1.5.7+16 (version in menu) · v1.5.6+15 (passages fill their box, no scrolling) · v1.5.5+14 (scrolling passages) · v1.5.4+13 (max text size) · v1.5.3+12: "Farza duruş" pill (sabah; Otomatik via update.json / "Kış" imsak+30 / Yaz sunrise−30), no footer, true-scale timeline, minimal margins,
-larger text, remote update live (owner's Drive update.json, docs/UPDATES.md), storage clean-up, two-column menu.
-v1.4.0+8: 3 new designs (Mihrap, "Gün çizelgesi", Sade ve dua) + 6 colour themes (menu, persisted). v1.3.0: location menu (il → "ilçe", Diyanet list live + bundled), default Pendik. v1.2.3: real-TV fixes (menu focus, Skia, launch retries). On the PEAQ auto-open works only via **home mode** (owner confirmed). v1.2.2: ARB localization, daily verse/hadith (365 days), 4 designs (◂ ▸ on the remote or menu);
-default design = "Vakitler ve ayet" (owner's final pick).
-Tested on emulator Android TV 16. APK `~/Desktop/PrayerTimes.apk`, screenshots
-`~/Desktop/PrayerTimes-screens/`. Real PEAQ = AOSP Android 14, 1 GB, no Play, no developer options (USB install only).
+## Rules (⚙ = checked by the gate; details in `docs/ARCHITECTURE.md`)
+1. ⚙ Layers: core ← domain ← application ← infrastructure; presentation never imports infrastructure.
+2. ⚙ One public declaration per file, named after it with its kind suffix; comments only above declarations.
+3. ⚙ No bare numbers or strings (except `widgets/canvas/`, drawn by hand); words only in the ARB files; everything else English.
+4. ⚙ `catch` only in `lib/core/base/`; across layers a failure is a value.
+5. ⚙ Presentation files and Cubits ≤ 300 lines, folders ≤ 15 files; `knownDebt` in
+   `tool/structure/size_rules.dart` only shrinks.
+6. ⚙ Every page is pumped on the 1280×720 TV and on a 360×640 phone; tests mirror `lib/`.
+7. No functions that return widgets: one widget class per file.
+8. Text is never shrunk until it is unreadable and never cut: wrap it, page it or give it room.
+9. A saved setting's key or meaning changes only with a migration and a test of the old value.
+10. **Fixes**: a test that fails without the fix, a guard where possible, a row in
+    `docs/regressions.md` (skill `bug-fix`). Look for the same fault in the sister app.
+11. A release needs new `distribution/whatsnew` texts (tr + en, ≤ 500 characters) and a `docs/HISTORY.md` entry.
+
+## Status
+Released: 1.17.0 (2026-12-16, every platform, from the CI release). What each version brought, and the
+older status notes: `docs/HISTORY.md`. Quran voices, default reader and OTA: "Open items" below.
 
 ## Map
 | Path | What |
@@ -61,7 +68,7 @@ Tested on emulator Android TV 16. APK `~/Desktop/PrayerTimes.apk`, screenshots
 | `lib/infrastructure/network/diyanet_client.dart` | Diyanet lists + yearly-table download/parser |
 | `lib/infrastructure/platform/` | Android vs web: file store, HTTP, browser bridge (web update, full screen, fonts) |
 | `lib/presentation/board/pages/home/` | `home_page.dart` (BlocProvider) → `body/home_body.dart` (1280×720 canvas, keys, focus) |
-| `…/home/widgets/canvas/` | One file per board part and layout (7 times designs + 2 Quran designs, painters) |
+| `…/home/widgets/canvas/` | The board: `wide/` (TV layouts), `upright/` (phone layouts), `times/`, `clock/`, `reading/` (daily texts, Quran), `backdrop/` |
 | `…/home/widgets/menu/` | `home_menu_items.dart` (rows of each menu), `menu_panel.dart`, `place_picker.dart`, `choice_picker.dart` |
 | `…/home/widgets/overlay/` | Mouse control bar, corner button, footer notice, design pill |
 | `lib/presentation/base/ui/values/` | Palette/themes, sizes, spacing; `l10n/` = ARB files, `strings`, `*_copy.dart` (enum → text) |
