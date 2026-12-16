@@ -455,8 +455,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageEnglish => 'English';
 
   @override
-  String quranTextSize(int percent) {
-    return 'Text size (Arabic and translation): $percent%';
+  String quranMealSize(int percent) {
+    return 'Translation text size: $percent%';
   }
 
   @override

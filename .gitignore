@@ -69,3 +69,6 @@ __pycache__/
 /.claude/settings.local.json
 /android/build/
 /.claude/
+
+# A local quran_sync while it is being changed (never committed)
+pubspec_overrides.yaml

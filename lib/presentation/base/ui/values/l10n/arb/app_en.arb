@@ -122,7 +122,7 @@
   "language": "Language: {name}",
   "languageTurkish": "Türkçe",
   "languageEnglish": "English",
-  "quranTextSize": "Text size (Arabic and translation): {percent}%",
+  "quranMealSize": "Translation text size: {percent}%",
   "quranArabicSize": "Arabic text size: {percent}%",
   "quranReciter": "Reciter: {name}",
   "quranReading": "Reading: {what}",

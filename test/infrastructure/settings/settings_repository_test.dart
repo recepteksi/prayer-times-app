@@ -5,6 +5,7 @@ import 'package:prayer_times_tv/domain/place/entities/place_entity.dart';
 import 'package:prayer_times_tv/domain/place/rules/place_rules.dart';
 import 'package:prayer_times_tv/domain/settings/enums/fajr_mode_enum.dart';
 import 'package:prayer_times_tv/domain/settings/enums/screen_design_enum.dart';
+import 'package:prayer_times_tv/domain/settings/enums/text_scale_enum.dart';
 import 'package:prayer_times_tv/domain/settings/read_models/board_settings_read_model.dart';
 import 'package:prayer_times_tv/domain/times/enums/fajr_rule_enum.dart';
 import 'package:prayer_times_tv/infrastructure/config/app_storage.dart';
@@ -78,5 +79,20 @@ void main() {
     const List<int> day = <int>[387, 477, 776, 922, 1065, 1149];
     expect(FajrRuleEnum.afterImsak.minutes(day), 417);
     expect(FajrRuleEnum.beforeSunrise.minutes(day), 447);
+  });
+
+  test('text sizes of 1.16.0 and older look the same as two own sizes', () {
+    final Directory dir = Directory.systemTemp.createTempSync('settings_size');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    File(
+      '${dir.path}/settings.json',
+    ).writeAsStringSync('{"quranTextScale":"p150","quranArabicScale":"p80"}');
+    final BoardSettingsReadModel s = _read(dir);
+    expect(
+      (s.quranMealScale, s.quranArabicScale),
+      (TextScaleEnum.p150, TextScaleEnum.p115),
+    );
+    _write(dir, s.copyWith(quranMealScale: TextScaleEnum.p80));
+    expect(_read(dir).quranArabicScale, TextScaleEnum.p115);
   });
 }

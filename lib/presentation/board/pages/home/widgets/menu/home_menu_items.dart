@@ -236,8 +236,8 @@ final class HomeMenuItems {
       ),
       (strings.quranVoices, () => cubit.showMenu(BoardMenuEnum.voices)),
       (
-        strings.quranTextSize(_s.quranTextScale.percent),
-        cubit.cycleQuranTextScale,
+        strings.quranMealSize(_s.quranMealScale.percent),
+        cubit.cycleQuranMealScale,
       ),
       (
         strings.quranArabicSize(_s.quranArabicScale.percent),

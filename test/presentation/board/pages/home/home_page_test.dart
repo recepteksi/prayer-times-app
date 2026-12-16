@@ -21,8 +21,9 @@ import 'package:prayer_times_tv/domain/settings/read_models/board_settings_read_
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/quran_title_copy.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/use_board_language.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/body/home_body.dart';
-import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/day_column.dart';
-import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/prayer_grid.dart';
+import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/times/day_column.dart';
+import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/times/fajr_badge.dart';
+import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/times/prayer_grid.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/menu/choice_picker.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/menu/menu_panel.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/phone/phone_menu_sheet.dart';
@@ -597,6 +598,53 @@ void main() {
     );
     await tester.pumpWidget(const SizedBox());
   });
+
+  // A user's photo (2026-12-16): the pill was cut off at the screen's left edge
+  // and lay over the times.
+  for (final Size phone in const <Size>[Size(360, 640), Size(412, 915)]) {
+    testWidgets('the morning pill is whole and covers no time: $phone', (
+      WidgetTester tester,
+    ) async {
+      quietAudio();
+      tv = false;
+      addTearDown(() => tv = true);
+      tester.view.physicalSize = phone;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final RegExp nameOrTime = RegExp(
+        r'^(İmsak|İMSAK|Güneş|GÜNEŞ|\d\d:\d\d)$',
+      );
+      final Finder inPill = find.descendant(
+        of: find.byType(FajrBadge),
+        matching: find.byType(Text),
+      );
+      for (final ScreenDesignEnum design in ScreenDesignEnum.values) {
+        await pumpBoard(
+          tester,
+          defaults.withDesign(design).copyWith(font: BoardFontEnum.rounded),
+        );
+        expect(tester.takeException(), isNull, reason: '$design fits');
+        final Rect pill = tester.getRect(find.byType(FajrBadge));
+        expect(pill.left, greaterThanOrEqualTo(0), reason: '$design');
+        expect(pill.right, lessThanOrEqualTo(phone.width), reason: '$design');
+        final Set<Element> own = inPill.evaluate().toSet();
+        for (final Element e in find.byType(Text).evaluate()) {
+          final String words = (e.widget as Text).data ?? '';
+          if (own.contains(e) || !nameOrTime.hasMatch(words)) continue;
+          final Rect text = tester.getRect(
+            find.byElementPredicate((Element x) => x == e),
+          );
+          expect(
+            pill.overlaps(text.deflate(text.height / 5)),
+            isFalse,
+            reason: '$design: the pill over $words',
+          );
+        }
+      }
+      await tester.runAsync(getIt<QuranSessionInterface>().stop);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
 
   testWidgets('a sideways touch phone: full-screen board, floating buttons', (
     WidgetTester tester,
