@@ -1,5 +1,9 @@
 # History
 
+## 2026-12-16 — Site: "Neler yeni?" fills itself (site only)
+- The list had stopped at 1.10. `tool/site_version_notes.py` now builds it from every release's notes; the
+  release and `tool/deploy_site_only.sh` run it. Older versions fold away.
+
 ## 2026-12-16 — User feedback: countdown back after 2 minutes, full phone screen, own meal size (1.17.0)
 - "… vakti girdi" stays 2 minutes (was 10), then the countdown is back.
 - Upright phones: the board takes the phone's own shape instead of a fixed 9:16, the times are about

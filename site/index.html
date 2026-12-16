@@ -192,6 +192,9 @@
   .log li { display: grid; grid-template-columns: 70px 1fr; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line-soft); }
   .log li b { font-family: var(--serif); color: var(--gold); font-weight: 500; }
   .log li span { color: var(--muted); font-size: 15px; }
+  .log li ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 15px; }
+  .log li ul li { display: list-item; padding: 0 0 6px; border: 0; }
+  .log + details { border: 0; }
   details { border-bottom: 1px solid var(--line-soft); padding: 16px 0; }
   summary { cursor: pointer; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
   summary::-webkit-details-marker { display: none; }
@@ -464,6 +467,16 @@
           <h2>Neler yeni?</h2>
         </div>
         <ul class="log">
+          <li><b>1.17.0</b><ul><li>"Vakti girdi" yazısı 2 dakika görünür, sonra geri sayım döner.</li><li>Telefonda ekranın tamamı kullanılır; vakitler çok daha büyük.</li><li>"Farza duruş" artık ekrandan taşmaz, vakitlerin üstünü kapatmaz.</li><li>Kur'an: uzun mealler kesilmeden sayfa sayfa gösterilir.</li><li>Arapça ve meal yazı boyutu ayrı ayrı ayarlanır (%80–%200).</li></ul></li>
+          <li><b>1.16.0</b><ul><li>Arka plan fotoğrafları artık internetsiz de açılır: sayfa ilk açıldığında hepsi tam boyutta indirilir.</li><li>"Fotoğrafları güncelle" yeni fotoğrafları getirir; indirilenleri silebilirsiniz.</li></ul></li>
+          <li><b>1.15.0</b><ul><li>Kur'an kaldığı yerden devam ediyor: uygulama kapansa ya da elektrik kesilse de son okunan ayette açılır, oynat'a basınca ses oradan başlar.</li><li>"Önceki ayet" ve "baştan" ile daha önceki ayetlere dönebilirsiniz.</li><li>Okuyucu değişince tüm Kur'an okuması aynı ayetten sürer.</li></ul></li>
+          <li><b>1.14.0</b><ul><li>Ekran tasarımı yine kumandanın sağ/sol tuşlarıyla (fareyle ◂ ▸, telefonda kaydırarak) değişiyor.</li><li>Vakitler ⇄ Kur'an modu artık yalnızca menüden değişiyor (OK → "Kur'an moduna geç" / "Vakitler moduna dön"); yanlışlıkla bir tuşa basınca ekran Kur'an'a geçmiyor.</li></ul></li>
+        </ul>
+        <details class="older"><summary>Önceki sürümler</summary>
+        <ul class="log">
+          <li><b>1.13.0</b><ul><li>Kur'an ekranı: saat, tarih ve geri sayım artık vakitler ekranındaki gibi en üstte.</li></ul></li>
+          <li><b>1.12.0</b><ul><li>Yeni: Ayarlar → Arka plan. Gökyüzü yerine gerçek bir fotoğraf (Mekke ve Medine, camiler, doğa); seçilince indirilir, yazılar koyu kutularda okunur kalır.</li><li>Ekran tasarımı artık yalnızca Ayarlar menüsünden değişiyor; sağ/sol tuşlar, kaydırma ya da noktalar onu yanlışlıkla değiştirmiyor.</li></ul></li>
+          <li><b>1.11.0</b><ul><li>Kur'an ekranında namaz vakitleri artık büyük; ekran değişince boyutları aynı kalıyor.</li><li>Kur'an menüsünde yazı boyutu: Arapça ve meal birlikte, ya da yalnızca Arapça (%80–%150).</li><li>Telefon, tablet ve bilgisayarda Kur'an ekranı daha sade.</li><li>Güncelleme denetimi: internet varken artık "internet bağlantısını kontrol edin" demiyor; sorun sunucudaysa onu söylüyor.</li></ul></li>
           <li><b>1.10</b><span>Telefon ve tablet için dokunmatik düzen (yatay ve dikey), 365 günün ayet, hadis ve duaları yeniden gözden geçirildi, mağaza sürümleri için hazırlık.</span></li>
           <li><b>1.9</b><span>İsmail Biçer'in Kur'an'ın tamamı ve 32 aşır, “Ekran açık kalsın” ayarı, “Konumumu kullan” ile en yakın ilçe.</span></li>
           <li><b>1.8</b><span>Kur'an modu: okunan kelime işaretlenir, Diyanet meali; Tayyar Altıkulaç varsayılan hafız, sesler indirilince internetsiz.</span></li>
@@ -475,7 +488,7 @@
           <li><b>1.5.3</b><span>Farza duruş göstergesi, daha büyük yazılar, uzaktan güncelleme.</span></li>
           <li><b>1.4.0</b><span>Üç yeni tasarım (Mihrap, Gün çizelgesi, Sade ve dua) ve 6 renk teması.</span></li>
           <li><b>1.3.0</b><span>Konum menüsü: il ve ilçe seçimi.</span></li>
-        </ul>
+        </ul></details>
       </div>
       <div>
         <div class="section-head">
