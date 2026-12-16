@@ -266,7 +266,7 @@ abstract class AppLocalizations {
   /// **'{prayer} VAKTİNE'**
   String untilPrayer(String prayer);
 
-  /// Shown for 10 minutes after a prayer time. Prayer name is upper-cased.
+  /// Shown for 2 minutes after a prayer time. Prayer name is upper-cased.
   ///
   /// In tr, this message translates to:
   /// **'{prayer} VAKTİ GİRDİ'**
@@ -830,11 +830,11 @@ abstract class AppLocalizations {
   /// **'English'**
   String get languageEnglish;
 
-  /// No description provided for @quranTextSize.
+  /// No description provided for @quranMealSize.
   ///
   /// In tr, this message translates to:
-  /// **'Yazı boyutu (Arapça ve meal): %{percent}'**
-  String quranTextSize(int percent);
+  /// **'Meal yazı boyutu: %{percent}'**
+  String quranMealSize(int percent);
 
   /// No description provided for @quranArabicSize.
   ///

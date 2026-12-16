@@ -1,0 +1,18 @@
+# Regressions — the class of each mistake, and what now catches it
+
+Git records every fix; this records the lesson. One row per CLASS of mistake (CLAUDE.md
+"Rules", fixes): a test that fails without the fix, a mechanical guard where one is possible
+(`check_structure` or a lint beats a written rule), and a row here. Delete a row when it stops
+teaching anything.
+
+| Class | What happened | Guard |
+|---|---|---|
+| A notice that hides what it stands on | "… vakti girdi" replaced the countdown for 10 minutes; users want it for one or two (2026-12-16). | `ScheduleRules.enteredMinutes` = 2; `schedule_rules_test.dart`. |
+| A layout made for one screen shape | Upright phones got a fixed 9:16 board: empty bands, small times, the morning pill cut off at the edge and lying over times (2026-12-16). | `FittedCanvas` takes the phone's shape, `FajrBadgeDelegate` keeps the pill inside; `home_page_test.dart` pumps 360×640 and 412×915; `check_structure` requires the 360×640 phone. |
+| A clock that only ticks | HH:MM froze on a mosque TV after standby (2026-12-12). | The device time is read again on every lifecycle change; `home_page_test.dart`. |
+| A stale snapshot written back | Switching the mode saved an old settings snapshot over the chosen reader. | Settings are read live from the repository (docs/ARCHITECTURE.md); `home_page_test.dart`. |
+| A reused web audio element | The web went on playing the previous file after a range change. | A fresh player per range on the web; `player_sources_test.dart` in `quran_sync`. |
+| Text squeezed until it cannot be read | A long meal was shrunk to 10 px, then faded and cut; a user could not read it on a car screen (2026-12-16). | `quran_sync` pages a long ayah instead of shrinking it: `quran_sync_test.dart` (whole meal shown, readable size). |
+| One setting that moves two things | "Text size" scaled the Arabic and the meal together, so the meal could not be made larger alone (2026-12-16). | Two settings, `quranArabicScale` and `quranMealScale`; a test changes one and checks the other, and that older saved sizes look the same (`settings_repository_test.dart`). |
+| CI that uses up an account limit | Every Apple build made a new development certificate until the account was full (2026-12-15). | Archives are not signed with a development certificate; only the export signs (`release.yml`, docs/HISTORY.md). |
+| Driving a remote service too hard | GitHub suspended the account twice (2026-11-18/19) after bursts of pull requests and CI polling. | `github-safety` skill, `~/.claude/hooks/github-guard.sh`; no polling loops. |

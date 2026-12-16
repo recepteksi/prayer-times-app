@@ -31,7 +31,10 @@ Features: board, times, place, daily, settings, quran, device, update, telemetry
 - No bare numbers or strings in code: constants, theme values or ARB keys.
   Exception: `widgets/canvas/` (the fixed 1280×720 layouts are drawn by hand).
 - Every ARB key is used; docs are English (Turkish UI words quoted, proper nouns allowed).
-- Every page has a test on the TV canvas (`Size(1280, 720)`); tests mirror `lib/`.
+- Every page has a test on the TV canvas (`Size(1280, 720)`) and on a small phone
+  (`Size(360, 640)`); tests mirror `lib/`.
+- Presentation files and Cubits ≤ 300 lines, folders ≤ 15 files (`tool/structure/size_rules.dart`;
+  its `knownDebt` only shrinks).
 - Failures are values (`Either<Failure, T>`), not exceptions, across layers.
 - **`catch` only in `lib/core/base/`** (also no `.catchError`). See Error handling.
 

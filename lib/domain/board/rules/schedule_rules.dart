@@ -5,14 +5,15 @@ import 'package:prayer_times_tv/domain/times/read_models/day_times_read_model.da
 /// Builds the [ScheduleReadModel] for `now` from `today` and tomorrow's imsak
 /// (`tomorrowImsak`, needed after isha).
 ///
-/// "Just entered" lasts [enteredMinutes] and skips sunrise ([sunrise]); the
+/// "Just entered" lasts [enteredMinutes] (long enough to notice; then the
+/// countdown is back) and skips sunrise ([sunrise]); the
 /// sky is dawn from imsak until [twilightMinutes] after sunrise, day until
 /// that long before maghrib, then dusk, and night after isha.
 abstract final class ScheduleRules {
   static const int sunrise = 1;
   static const int maghrib = 4;
   static const int isha = 5;
-  static const int enteredMinutes = 10;
+  static const int enteredMinutes = 2;
   static const int twilightMinutes = 40;
   static const int minutesPerHour = 60;
 
