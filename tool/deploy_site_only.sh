@@ -11,7 +11,7 @@
 # Stops before deploying if anything would differ from the live release, so mosque TVs
 # and the web app never change here. Usage: tool/deploy_site_only.sh
 # SITE_CHANGES=1 lets changed site files (API, /photos, vercel.json) go live; the download page
-# stays the live one. DRY_RUN=1 runs every check and stops before deploying.
+# stays the live one unless PAGE=1 (its version list is refreshed either way). DRY_RUN=1 runs every check and stops before deploying.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -53,6 +53,17 @@ echo "3/5 Staging the site with the live release files…"
 cp -R site "$stage"
 cp "$tmp/update.json" "$stage/update.json"
 curl -sf "$live/" -o "$stage/index.html" || fail "cannot read the live page"
+# PAGE=1: this checkout's download page with the live version's number and size on it.
+if [[ ${PAGE:-} == 1 ]]; then
+  python3 - "$stage/index.html" site/index.html <<'PY'
+import re, sys
+live, page = (open(p, encoding="utf-8").read() for p in sys.argv[1:])
+for field in (r'"softwareVersion": "[^"]*"', r'"fileSize": "[^"]*"', r"Sürüm [0-9.]* · APK · [0-9]* MB"):
+    page = re.sub(field, lambda _: re.search(field, live)[0], page)
+open(sys.argv[1], "w", encoding="utf-8").write(page)
+PY
+fi
+python3 tool/site_version_notes.py "$stage/index.html" "$name"
 curl -sf "$live/sitemap.xml" -o "$stage/sitemap.xml" || fail "cannot read the live sitemap"
 (( $(wc -c < "$stage/index.html") > 10000 )) || fail "the live page looks wrong (too small)"
 rm -rf "$stage/download" && mkdir "$stage/download"
