@@ -634,5 +634,53 @@
   "backgroundsPartly": "{done} / {total} fotoğraf bu cihazda. Kalanlar için internete bağlanıp \"Fotoğrafları güncelle\" seçin.",
   "@backgroundsPartly": {
     "placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}
-  }
+  },
+  "quranVolume": "Ses düzeyi: %{percent}",
+  "@quranVolume": {
+    "placeholders": {"percent": {"type": "int"}}
+  },
+  "quranSpeed": "Okuma hızı: {speed}",
+  "@quranSpeed": {
+    "placeholders": {"speed": {"type": "String"}}
+  },
+  "speedHalf": "0,5×",
+  "speedSlow": "0,75×",
+  "speedNormal": "1×",
+  "speedBrisk": "1,25×",
+  "speedFast": "1,5×",
+  "speedTwice": "2×",
+  "quranRepeat": "Tekrar: {mode}",
+  "@quranRepeat": {
+    "placeholders": {"mode": {"type": "String"}}
+  },
+  "repeatOff": "Yok, okuma sonunda durur",
+  "repeatAyah": "Her ayet, sonra sonraki",
+  "repeatRange": "Ayet aralığı ({from}–{to}. ayetler)",
+  "@repeatRange": {
+    "placeholders": {"from": {"type": "int"}, "to": {"type": "int"}}
+  },
+  "repeatAll": "Tamamı, bitince baştan",
+  "quranRepeatTimes": "Kaç kez: {times}",
+  "@quranRepeatTimes": {
+    "placeholders": {"times": {"type": "String"}}
+  },
+  "repeatEndless": "Sürekli",
+  "repeatTimesValue": "{count} kez",
+  "@repeatTimesValue": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "quranRepeatGap": "Tekrar öncesi sessizlik: {gap}",
+  "@quranRepeatGap": {
+    "placeholders": {"gap": {"type": "String"}}
+  },
+  "repeatGapNone": "Yok",
+  "repeatGapValue": "{seconds} sn",
+  "@repeatGapValue": {
+    "placeholders": {"seconds": {"type": "int"}}
+  },
+  "quranRangeEnd": "Aralık sonu: {ayah}. ayet",
+  "@quranRangeEnd": {
+    "placeholders": {"ayah": {"type": "int"}}
+  },
+  "quranRangeHere": "Aralığı okunan ayetten başlat"
 }

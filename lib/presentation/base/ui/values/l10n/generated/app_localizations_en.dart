@@ -785,4 +785,85 @@ class AppLocalizationsEn extends AppLocalizations {
   String backgroundsPartly(int done, int total) {
     return '$done / $total photos are on this device. Connect to the internet and choose \"Update photos\" for the rest.';
   }
+
+  @override
+  String quranVolume(int percent) {
+    return 'Volume: $percent%';
+  }
+
+  @override
+  String quranSpeed(String speed) {
+    return 'Reading speed: $speed';
+  }
+
+  @override
+  String get speedHalf => '0.5×';
+
+  @override
+  String get speedSlow => '0.75×';
+
+  @override
+  String get speedNormal => '1×';
+
+  @override
+  String get speedBrisk => '1.25×';
+
+  @override
+  String get speedFast => '1.5×';
+
+  @override
+  String get speedTwice => '2×';
+
+  @override
+  String quranRepeat(String mode) {
+    return 'Repeat: $mode';
+  }
+
+  @override
+  String get repeatOff => 'None, stops at the end';
+
+  @override
+  String get repeatAyah => 'Each ayah, then the next';
+
+  @override
+  String repeatRange(int from, int to) {
+    return 'Ayahs $from–$to';
+  }
+
+  @override
+  String get repeatAll => 'All of it, again from the start';
+
+  @override
+  String quranRepeatTimes(String times) {
+    return 'How many times: $times';
+  }
+
+  @override
+  String get repeatEndless => 'Endless';
+
+  @override
+  String repeatTimesValue(int count) {
+    return '$count times';
+  }
+
+  @override
+  String quranRepeatGap(String gap) {
+    return 'Silence before a repeat: $gap';
+  }
+
+  @override
+  String get repeatGapNone => 'None';
+
+  @override
+  String repeatGapValue(int seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String quranRangeEnd(int ayah) {
+    return 'Range ends at ayah $ayah';
+  }
+
+  @override
+  String get quranRangeHere => 'Start the range at the ayah being read';
 }

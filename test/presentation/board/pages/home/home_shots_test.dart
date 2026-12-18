@@ -154,6 +154,13 @@ void main() {
     }
     await tester.pump(const Duration(seconds: 1));
     await shot('10_menu');
+    if (!phone) {
+      for (int i = 0; i < 3; i++) {
+        await tester.tap(find.textContaining('Tekrar: '));
+        await tester.pump(const Duration(milliseconds: 300));
+      }
+      await shot('10b_quran_menu_range');
+    }
     if (phone) {
       await tester.tap(find.textContaining('Konum: '));
       await tester.runAsync(

@@ -1357,6 +1357,132 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{done} / {total} fotoğraf bu cihazda. Kalanlar için internete bağlanıp \"Fotoğrafları güncelle\" seçin.'**
   String backgroundsPartly(int done, int total);
+
+  /// No description provided for @quranVolume.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ses düzeyi: %{percent}'**
+  String quranVolume(int percent);
+
+  /// No description provided for @quranSpeed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Okuma hızı: {speed}'**
+  String quranSpeed(String speed);
+
+  /// No description provided for @speedHalf.
+  ///
+  /// In tr, this message translates to:
+  /// **'0,5×'**
+  String get speedHalf;
+
+  /// No description provided for @speedSlow.
+  ///
+  /// In tr, this message translates to:
+  /// **'0,75×'**
+  String get speedSlow;
+
+  /// No description provided for @speedNormal.
+  ///
+  /// In tr, this message translates to:
+  /// **'1×'**
+  String get speedNormal;
+
+  /// No description provided for @speedBrisk.
+  ///
+  /// In tr, this message translates to:
+  /// **'1,25×'**
+  String get speedBrisk;
+
+  /// No description provided for @speedFast.
+  ///
+  /// In tr, this message translates to:
+  /// **'1,5×'**
+  String get speedFast;
+
+  /// No description provided for @speedTwice.
+  ///
+  /// In tr, this message translates to:
+  /// **'2×'**
+  String get speedTwice;
+
+  /// No description provided for @quranRepeat.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tekrar: {mode}'**
+  String quranRepeat(String mode);
+
+  /// No description provided for @repeatOff.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yok, okuma sonunda durur'**
+  String get repeatOff;
+
+  /// No description provided for @repeatAyah.
+  ///
+  /// In tr, this message translates to:
+  /// **'Her ayet, sonra sonraki'**
+  String get repeatAyah;
+
+  /// No description provided for @repeatRange.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayet aralığı ({from}–{to}. ayetler)'**
+  String repeatRange(int from, int to);
+
+  /// No description provided for @repeatAll.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tamamı, bitince baştan'**
+  String get repeatAll;
+
+  /// No description provided for @quranRepeatTimes.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaç kez: {times}'**
+  String quranRepeatTimes(String times);
+
+  /// No description provided for @repeatEndless.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sürekli'**
+  String get repeatEndless;
+
+  /// No description provided for @repeatTimesValue.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} kez'**
+  String repeatTimesValue(int count);
+
+  /// No description provided for @quranRepeatGap.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tekrar öncesi sessizlik: {gap}'**
+  String quranRepeatGap(String gap);
+
+  /// No description provided for @repeatGapNone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yok'**
+  String get repeatGapNone;
+
+  /// No description provided for @repeatGapValue.
+  ///
+  /// In tr, this message translates to:
+  /// **'{seconds} sn'**
+  String repeatGapValue(int seconds);
+
+  /// No description provided for @quranRangeEnd.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aralık sonu: {ayah}. ayet'**
+  String quranRangeEnd(int ayah);
+
+  /// No description provided for @quranRangeHere.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aralığı okunan ayetten başlat'**
+  String get quranRangeHere;
 }
 
 class _AppLocalizationsDelegate

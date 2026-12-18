@@ -1,5 +1,16 @@
 # History
 
+## 2026-12-18 — Quran listening as in the Quran app; daily text no longer cut (not released yet)
+- Kur'an menu rows like the Quran app's "Dinleme" sheet: volume (100 → 25 %), reading speed
+  (0.5–2×), repeat (all = before, off, each ayah, a range of ayahs from the one being read), how many
+  times, and a silence before an ayah or range repeat. Each row moves one step on OK (a remote has
+  only OK); everything is kept in `settings.json` (new keys, older files read as before: all, endless,
+  1×, full volume). The control bar's volume is kept too. On a landscape TV the Kur'an menu now has
+  two columns like the settings.
+- Fix: the daily verse/hadith box measured its text without the Turkish locale, so some passages (the
+  hadith of 2026-12-18 among them) were cut at the bottom. Every passage of `daily.json` is now tested.
+- Quran app: the speed chips in "Dinleme" were cut to "0…" / "1…" on phones; they now wrap.
+
 ## 2026-12-16 — Site: "Neler yeni?" fills itself (site only)
 - The list had stopped at 1.10. `tool/site_version_notes.py` now builds it from every release's notes; the
   release and `tool/deploy_site_only.sh` run it. Older versions fold away.
