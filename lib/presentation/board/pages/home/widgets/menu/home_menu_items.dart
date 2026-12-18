@@ -1,11 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:prayer_times_tv/application/board/cubit/home/home_cubit.dart';
-import 'package:prayer_times_tv/core/constants/char_constants.dart';
 import 'package:prayer_times_tv/core/constants/value_constants.dart';
 import 'package:prayer_times_tv/domain/board/enums/board_menu_enum.dart';
 import 'package:prayer_times_tv/domain/device/enums/device_action_enum.dart';
 import 'package:prayer_times_tv/domain/device/read_models/device_status_read_model.dart';
-import 'package:prayer_times_tv/domain/quran/enums/quran_control_enum.dart';
 import 'package:prayer_times_tv/domain/quran/enums/voice_action_enum.dart';
 import 'package:prayer_times_tv/domain/quran/interfaces/quran_session_interface.dart';
 import 'package:prayer_times_tv/domain/quran/read_models/voice_state_read_model.dart';
@@ -16,17 +14,16 @@ import 'package:prayer_times_tv/presentation/base/ui/values/l10n/board_colors_co
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/board_font_copy.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/board_language_copy.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/fajr_mode_copy.dart';
-import 'package:prayer_times_tv/presentation/base/ui/values/l10n/quran_title_copy.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/screen_design_copy.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/screen_margin_copy.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/string_lists.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/strings.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/touch_wording.dart';
+import 'package:prayer_times_tv/presentation/board/pages/home/widgets/menu/quran_menu_rows.dart';
 import 'package:quran_sync/quran_sync.dart';
 
 /// The rows of the open menu, each a label and what OK does, built from the
-/// state: the settings, the Quran menu (playback first, then what is read and
-/// by whom, then the settings), the reciter list (✓ on the chosen one) or the
+/// state: the settings, the Quran menu ([QuranMenuRows]), the reciter list (✓ on the chosen one) or the
 /// voices (inside the app / download (size) / downloading n of m (stop) /
 /// downloaded (delete, asked twice)).
 ///
@@ -200,53 +197,9 @@ final class HomeMenuItems {
   }
 
   List<(String, VoidCallback)> _quranItems(QuranSessionInterface q) {
-    final List<(String, VoidCallback)> items = <(String, VoidCallback)>[
-      (strings.modeToTimes, () => _leaveThen(cubit.switchMode)),
-      if (q.player.isActive) ...<(String, VoidCallback)>[
-        (
-          q.player.userPaused.value
-              ? (TouchWording.on
-                    ? strings.quranResumeTouch
-                    : strings.quranResume)
-              : (TouchWording.on
-                    ? strings.quranPauseTouch
-                    : strings.quranPause),
-          () => _leaveThen(
-            () => cubit.controlQuran(QuranControlEnum.togglePause),
-          ),
-        ),
-        (
-          strings.quranRestart,
-          () => _leaveThen(() => cubit.controlQuran(QuranControlEnum.restart)),
-        ),
-      ],
-      if (q.catalog.reciters.isNotEmpty)
-        (
-          strings.quranReciter(
-            q.playingReciter?.name(q.lang) ?? CharConstants.empty,
-          ),
-          () => cubit.showMenu(BoardMenuEnum.readers),
-        ),
-    ];
-    readingRow = items.length;
-    items.addAll(<(String, VoidCallback)>[
-      (
-        strings.quranReading(quranTitleCopy(q.readingTitle)),
-        () => cubit.showMenu(BoardMenuEnum.reading),
-      ),
-      (strings.quranVoices, () => cubit.showMenu(BoardMenuEnum.voices)),
-      (
-        strings.quranMealSize(_s.quranMealScale.percent),
-        cubit.cycleQuranMealScale,
-      ),
-      (
-        strings.quranArabicSize(_s.quranArabicScale.percent),
-        cubit.cycleQuranArabicScale,
-      ),
-      (strings.openSettings, () => cubit.showMenu(BoardMenuEnum.settings)),
-      if (!TouchWording.on) (strings.close, cubit.closeMenu),
-    ]);
-    return items;
+    final QuranMenuRows quran = QuranMenuRows(state, cubit, q);
+    readingRow = quran.readingRow;
+    return quran.rows;
   }
 
   List<(String, VoidCallback)> _readerItems(QuranSessionInterface q) =>

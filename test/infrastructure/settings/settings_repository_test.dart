@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:prayer_times_tv/domain/place/entities/place_entity.dart';
 import 'package:prayer_times_tv/domain/place/rules/place_rules.dart';
+import 'package:prayer_times_tv/domain/quran/enums/reading_speed_enum.dart';
+import 'package:prayer_times_tv/domain/quran/enums/repeat_mode_enum.dart';
 import 'package:prayer_times_tv/domain/settings/enums/fajr_mode_enum.dart';
 import 'package:prayer_times_tv/domain/settings/enums/screen_design_enum.dart';
 import 'package:prayer_times_tv/domain/settings/enums/text_scale_enum.dart';
@@ -94,5 +96,59 @@ void main() {
     );
     _write(dir, s.copyWith(quranMealScale: TextScaleEnum.p80));
     expect(_read(dir).quranArabicScale, TextScaleEnum.p115);
+  });
+
+  test('listening: older files read on without end at full volume; the '
+      'choices are kept; unknown values fall back', () {
+    final Directory dir = Directory.systemTemp.createTempSync('settings_ear');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    File('${dir.path}/settings.json').writeAsStringSync('{"design":"verse"}');
+    final BoardSettingsReadModel old = _read(dir);
+    expect(
+      (old.quranVolume, old.quranSpeed, old.quranRepeat, old.quranRepeatTimes),
+      (1.0, ReadingSpeedEnum.normal, RepeatModeEnum.all, 0),
+    );
+    _write(
+      dir,
+      old.copyWith(
+        quranVolume: .5,
+        quranSpeed: ReadingSpeedEnum.slow,
+        quranRepeat: RepeatModeEnum.range,
+        quranRepeatTimes: 3,
+        quranRepeatGap: 5,
+        quranRepeatSurah: 2,
+        quranRepeatFrom: 255,
+        quranRepeatTo: 257,
+      ),
+    );
+    final BoardSettingsReadModel s = _read(dir);
+    expect(
+      (
+        s.quranVolume,
+        s.quranSpeed,
+        s.quranRepeat,
+        s.quranRepeatTimes,
+        s.quranRepeatGap,
+        s.quranRepeatSurah,
+        s.quranRepeatFrom,
+        s.quranRepeatTo,
+      ),
+      (.5, ReadingSpeedEnum.slow, RepeatModeEnum.range, 3, 5, 2, 255, 257),
+    );
+    File('${dir.path}/settings.json').writeAsStringSync(
+      '{"quranVolume":7,"quranSpeed":"warp","quranRepeat":"some",'
+      '"quranRepeatTimes":4,"quranRepeatGap":-1}',
+    );
+    final BoardSettingsReadModel bad = _read(dir);
+    expect(
+      (
+        bad.quranVolume,
+        bad.quranSpeed,
+        bad.quranRepeat,
+        bad.quranRepeatTimes,
+        bad.quranRepeatGap,
+      ),
+      (1.0, ReadingSpeedEnum.normal, RepeatModeEnum.all, 0, 0),
+    );
   });
 }

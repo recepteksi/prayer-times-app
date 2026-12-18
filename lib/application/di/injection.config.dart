@@ -57,6 +57,8 @@ import 'package:prayer_times_tv/application/quran/use_cases/choose_reciter_use_c
     as _i1061;
 import 'package:prayer_times_tv/application/quran/use_cases/control_quran_use_case.dart'
     as _i520;
+import 'package:prayer_times_tv/application/quran/use_cases/cycle_quran_option_use_case.dart'
+    as _i491;
 import 'package:prayer_times_tv/application/quran/use_cases/manage_voice_use_case.dart'
     as _i853;
 import 'package:prayer_times_tv/application/quran/use_cases/sync_quran_use_case.dart'
@@ -302,14 +304,23 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i1061.ChooseReciterUseCase>(
       () => _i1061.ChooseReciterUseCase(gh<_i380.QuranSessionInterface>()),
     );
-    gh.factory<_i520.ControlQuranUseCase>(
-      () => _i520.ControlQuranUseCase(gh<_i380.QuranSessionInterface>()),
-    );
     gh.factory<_i853.ManageVoiceUseCase>(
       () => _i853.ManageVoiceUseCase(gh<_i380.QuranSessionInterface>()),
     );
     gh.factory<_i992.SyncQuranUseCase>(
       () => _i992.SyncQuranUseCase(gh<_i380.QuranSessionInterface>()),
+    );
+    gh.factory<_i520.ControlQuranUseCase>(
+      () => _i520.ControlQuranUseCase(
+        gh<_i380.QuranSessionInterface>(),
+        gh<_i360.SettingsRepositoryInterface>(),
+      ),
+    );
+    gh.factory<_i491.CycleQuranOptionUseCase>(
+      () => _i491.CycleQuranOptionUseCase(
+        gh<_i380.QuranSessionInterface>(),
+        gh<_i360.SettingsRepositoryInterface>(),
+      ),
     );
     gh.factory<_i645.HomeCubit>(
       () => _i645.HomeCubit(
@@ -331,6 +342,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i454.SendPingUseCase>(),
         gh<_i992.SyncQuranUseCase>(),
         gh<_i520.ControlQuranUseCase>(),
+        gh<_i491.CycleQuranOptionUseCase>(),
         gh<_i1061.ChooseReciterUseCase>(),
         gh<_i677.ChooseReadingUseCase>(),
         gh<_i853.ManageVoiceUseCase>(),

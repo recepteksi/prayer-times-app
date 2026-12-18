@@ -1,6 +1,8 @@
 /// Which panel is open over the board: the settings, the Quran menu, its
 /// reciter list or voices, the location picker, the reading picker, or the
-/// first-ayah picker of a surah, or the background photo picker.
+/// first-ayah picker of a surah, or the background photo picker. [wide]:
+/// a menu of many rows (settings, Quran), in two columns on a landscape
+/// screen so that it fits the 720-px canvas.
 enum BoardMenuEnum {
   settings,
   quran,
@@ -9,5 +11,7 @@ enum BoardMenuEnum {
   place,
   reading,
   ayah,
-  background,
+  background;
+
+  bool get wide => this == settings || this == quran;
 }

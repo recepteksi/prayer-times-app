@@ -2,6 +2,9 @@ import 'package:prayer_times_tv/core/base/base_read_model.dart';
 import 'package:prayer_times_tv/core/constants/char_constants.dart';
 import 'package:prayer_times_tv/domain/place/entities/place_entity.dart';
 import 'package:prayer_times_tv/domain/place/rules/place_rules.dart';
+import 'package:prayer_times_tv/domain/quran/enums/reading_speed_enum.dart';
+import 'package:prayer_times_tv/domain/quran/enums/repeat_mode_enum.dart';
+import 'package:prayer_times_tv/domain/quran/rules/listening_rules.dart';
 import 'package:prayer_times_tv/domain/settings/enums/board_colors_enum.dart';
 import 'package:prayer_times_tv/domain/settings/enums/board_font_enum.dart';
 import 'package:prayer_times_tv/domain/settings/enums/board_language_enum.dart';
@@ -22,7 +25,12 @@ import 'package:prayer_times_tv/domain/times/enums/fajr_rule_enum.dart';
 /// the first reciter. [installId] is the random id of the anonymous ping.
 /// [locationAsked]: a phone already asked once by itself for its location.
 /// [quranArabicScale] and [quranMealScale] size the Quran's Arabic and its
-/// meal, each on its own. [background] is the id of the
+/// meal, each on its own. Listening, as in the Quran app: [quranVolume]
+/// (0–1, on top of the device's), [quranSpeed], the repeater's [quranRepeat]
+/// mode, [quranRepeatTimes] (`ListeningRules.endless` = until stopped),
+/// [quranRepeatGap] seconds of silence before a repeat, and the range
+/// [quranRepeatSurah]:[quranRepeatFrom]-[quranRepeatTo]. Their defaults read
+/// on without end at full volume, as the board did before. [background] is the id of the
 /// background photo in use; empty is the default sky.
 /// [defaults] is a TV that never chose anything: the owner's pick of
 /// 2026-11-21 (times list left, verse and hadith right), navy and gold,
@@ -48,6 +56,14 @@ final class BoardSettingsReadModel extends BaseReadModel {
     this.quranMealScale = TextScaleEnum.p100,
     this.quranArabicScale = TextScaleEnum.p100,
     this.background = CharConstants.empty,
+    this.quranVolume = ListeningRules.fullVolume,
+    this.quranSpeed = ReadingSpeedEnum.normal,
+    this.quranRepeat = RepeatModeEnum.all,
+    this.quranRepeatTimes = ListeningRules.endless,
+    this.quranRepeatGap = ListeningRules.noGap,
+    this.quranRepeatSurah = 1,
+    this.quranRepeatFrom = 1,
+    this.quranRepeatTo = 1,
   });
 
   static const BoardSettingsReadModel defaults = BoardSettingsReadModel(
@@ -86,6 +102,14 @@ final class BoardSettingsReadModel extends BaseReadModel {
   final TextScaleEnum quranMealScale;
   final TextScaleEnum quranArabicScale;
   final String background;
+  final double quranVolume;
+  final ReadingSpeedEnum quranSpeed;
+  final RepeatModeEnum quranRepeat;
+  final int quranRepeatTimes;
+  final int quranRepeatGap;
+  final int quranRepeatSurah;
+  final int quranRepeatFrom;
+  final int quranRepeatTo;
 
   bool get hasPhoto => background.isNotEmpty;
 
@@ -122,6 +146,14 @@ final class BoardSettingsReadModel extends BaseReadModel {
     TextScaleEnum? quranMealScale,
     TextScaleEnum? quranArabicScale,
     String? background,
+    double? quranVolume,
+    ReadingSpeedEnum? quranSpeed,
+    RepeatModeEnum? quranRepeat,
+    int? quranRepeatTimes,
+    int? quranRepeatGap,
+    int? quranRepeatSurah,
+    int? quranRepeatFrom,
+    int? quranRepeatTo,
   }) => BoardSettingsReadModel(
     design: design ?? this.design,
     timesDesign: timesDesign ?? this.timesDesign,
@@ -142,6 +174,14 @@ final class BoardSettingsReadModel extends BaseReadModel {
     quranMealScale: quranMealScale ?? this.quranMealScale,
     quranArabicScale: quranArabicScale ?? this.quranArabicScale,
     background: background ?? this.background,
+    quranVolume: quranVolume ?? this.quranVolume,
+    quranSpeed: quranSpeed ?? this.quranSpeed,
+    quranRepeat: quranRepeat ?? this.quranRepeat,
+    quranRepeatTimes: quranRepeatTimes ?? this.quranRepeatTimes,
+    quranRepeatGap: quranRepeatGap ?? this.quranRepeatGap,
+    quranRepeatSurah: quranRepeatSurah ?? this.quranRepeatSurah,
+    quranRepeatFrom: quranRepeatFrom ?? this.quranRepeatFrom,
+    quranRepeatTo: quranRepeatTo ?? this.quranRepeatTo,
   );
 
   @override
@@ -165,5 +205,13 @@ final class BoardSettingsReadModel extends BaseReadModel {
     quranMealScale,
     quranArabicScale,
     background,
+    quranVolume,
+    quranSpeed,
+    quranRepeat,
+    quranRepeatTimes,
+    quranRepeatGap,
+    quranRepeatSurah,
+    quranRepeatFrom,
+    quranRepeatTo,
   ];
 }

@@ -109,4 +109,6 @@ Photos are added, edited and published on the site itself: `/photos?key=<LOG_KEY
 `tool/deploy_site_only.sh` deploys `site/` from a staged copy that keeps the live release files
 (`update.json`, download page, sitemap, APK, web app), so TVs never go backwards. Never run
 `vercel deploy` straight from `site/`: its `update.json` is stale. `SITE_CHANGES=1` lets changed
-site files (API, `/photos`, `vercel.json`) go live; `DRY_RUN=1` checks without deploying.
+site files (API, `/photos`, `vercel.json`) go live, `PAGE=1` also the download page; `DRY_RUN=1`
+checks without deploying. "Neler yeni?" is filled by `tool/site_version_notes.py` from each release's
+`distribution/whatsnew/whatsnew-tr-TR` (at every release and site deploy); never edit it by hand.

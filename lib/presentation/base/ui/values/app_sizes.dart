@@ -2,7 +2,7 @@
 ///
 /// The board is drawn on a fixed [canvasWidth] × [canvasHeight] canvas and
 /// scaled to the screen (the TV: 960×540 logical pixels). The menu panel is
-/// [menuWidth] wide ([quranMenuWidth] for the Quran menu, [placeMenuWidth]
+/// [menuWidth] wide ([quranMenuWidth] for the reciter and voice lists, [placeMenuWidth]
 /// for the location picker, [readingMenuWidth] for the reading picker); the
 /// pickers' grid is [pickerHeight] tall. On an upright screen (a phone) the
 /// canvas is [portraitWidth] × [portraitHeight] and no panel is wider than

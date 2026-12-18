@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:prayer_times_tv/core/constants/char_constants.dart';
+import 'package:prayer_times_tv/domain/quran/enums/repeat_mode_enum.dart';
 import 'package:prayer_times_tv/domain/quran/interfaces/quran_session_interface.dart';
 import 'package:prayer_times_tv/domain/quran/read_models/quran_title_read_model.dart';
+import 'package:prayer_times_tv/domain/quran/rules/listening_rules.dart';
 import 'package:prayer_times_tv/domain/quran/rules/quran_rules.dart';
 import 'package:prayer_times_tv/domain/settings/enums/board_language_enum.dart';
 import 'package:prayer_times_tv/domain/settings/interfaces/settings_repository_interface.dart';
@@ -30,6 +34,10 @@ import 'package:quran_sync/quran_sync.dart';
 /// back when the reading leaves it); [previousAyah] and [restart] reach the
 /// ayahs before it. Between a choice and [start] nothing is saved
 /// ([_following]): the old reading may still move.
+///
+/// [applyListening] sets the volume, speed and repeater, as in the Quran app.
+/// A reading that starts inside the saved range starts at its first ayah; a
+/// new range before the trimmed start puts the ayahs before it back.
 class QuranSessionService implements QuranSessionInterface {
   QuranSessionService(
     this._settings,
@@ -160,10 +168,12 @@ class QuranSessionService implements QuranSessionInterface {
         from = s.quranAyah;
       }
     }
+    if (_inRange(s, queue[start].surah, from)) from = s.quranRepeatFrom;
     _queue = queue;
     _owner = owner;
     _startAt(start, from);
     _following = true;
+    applyListening();
     await player.play(
       queue,
       reciterId: reciter?.id ?? CharConstants.empty,
@@ -171,6 +181,47 @@ class QuranSessionService implements QuranSessionInterface {
       paused: paused,
     );
   }
+
+  @override
+  void applyListening() {
+    final BoardSettingsReadModel s = _s;
+    player
+      ..setVolume(s.quranVolume)
+      ..setSpeed(s.quranSpeed.factor)
+      ..setRepeat(
+        QuranRepeat(
+          switch (s.quranRepeat) {
+            RepeatModeEnum.off => QuranRepeatMode.off,
+            RepeatModeEnum.ayah => QuranRepeatMode.ayah,
+            RepeatModeEnum.range => QuranRepeatMode.range,
+            RepeatModeEnum.all => QuranRepeatMode.all,
+          },
+          surah: s.quranRepeatSurah,
+          from: s.quranRepeatFrom,
+          to: s.quranRepeatTo,
+          times: s.quranRepeatTimes,
+          gapMs: s.quranRepeatGap * ListeningRules.msPerSecond,
+        ),
+      );
+    final AyahRange? entire = _entire;
+    final int i = player.rangeIndex.value;
+    if (entire != null &&
+        i == _trimmed &&
+        i < _queue.length &&
+        s.quranRepeat == RepeatModeEnum.range &&
+        s.quranRepeatSurah == entire.surah &&
+        s.quranRepeatFrom < _queue[i].from) {
+      _untrim();
+      _startAt(i, s.quranRepeatFrom);
+      unawaited(player.jumpTo(i));
+    }
+  }
+
+  static bool _inRange(BoardSettingsReadModel s, int surah, int ayah) =>
+      s.quranRepeat == RepeatModeEnum.range &&
+      s.quranRepeatSurah == surah &&
+      ayah >= s.quranRepeatFrom &&
+      ayah <= s.quranRepeatTo;
 
   @override
   Future<void> stop() => player.stop();

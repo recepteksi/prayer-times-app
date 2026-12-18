@@ -48,6 +48,7 @@ EOF
 # Text search engines read without running the page's script: version, size, sitemap date.
 mb=$((size / 1048576))
 perl -CSD -Mutf8 -pi -e "s/\"softwareVersion\": \"[^\"]*\"/\"softwareVersion\": \"$name\"/; s/\"fileSize\": \"[^\"]*\"/\"fileSize\": \"$mb MB\"/; s/Sürüm [0-9.]* · APK · [0-9]* MB/Sürüm $name · APK · $mb MB/g" site/index.html
+python3 tool/site_version_notes.py site/index.html "$name"
 perl -pi -e "s#<lastmod>[^<]*</lastmod>#<lastmod>$(date +%Y-%m-%d)</lastmod>#" site/sitemap.xml
 
 echo "site/ now offers $file ($((size / 1048576)) MB, sha256 $sha)"

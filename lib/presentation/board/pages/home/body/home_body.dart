@@ -84,7 +84,7 @@ class HomeBody extends StatefulWidget {
 
 class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
   static const int _maxMenuRows = 24;
-  static const int _settingsColumns = 2;
+  static const int _wideColumns = 2;
 
   final FocusNode _root = FocusNode();
   final List<FocusNode> _rows = List<FocusNode>.generate(
@@ -282,9 +282,8 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
     return size.height > size.width;
   }
 
-  int _columns(HomeMenuState s) =>
-      s.menu == BoardMenuEnum.settings && !_portrait
-      ? _settingsColumns
+  int _columns(HomeMenuState s) => s.menu.wide && !_portrait
+      ? _wideColumns
       : ValueConstants.one;
 
   void _moveInMenu(int step) {
