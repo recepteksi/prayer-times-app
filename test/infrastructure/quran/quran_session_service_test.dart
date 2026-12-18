@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:prayer_times_tv/domain/quran/enums/reading_speed_enum.dart';
+import 'package:prayer_times_tv/domain/quran/enums/repeat_mode_enum.dart';
 import 'package:prayer_times_tv/domain/settings/read_models/board_settings_read_model.dart';
 import 'package:prayer_times_tv/infrastructure/config/app_storage.dart';
 import 'package:prayer_times_tv/infrastructure/platform/platform_file_store.dart';
@@ -126,5 +128,57 @@ void main() {
     player.reach(0, 3);
     final BoardSettingsReadModel s = settings.read();
     expect((s.quranSurah, s.quranAyah), (18, 10));
+  });
+
+  test('listening: the saved volume, speed and repeater reach the player; a '
+      'reading inside the saved range starts at its first ayah', () async {
+    final QuranSessionService session = await open();
+    settings.write(
+      settings.read().copyWith(
+        quranVolume: .5,
+        quranSpeed: ReadingSpeedEnum.fast,
+        quranRepeat: RepeatModeEnum.range,
+        quranRepeatTimes: 3,
+        quranRepeatGap: 2,
+        quranRepeatSurah: 2,
+        quranRepeatFrom: 255,
+        quranRepeatTo: 257,
+      ),
+    );
+    session.chooseWhole(2, ayah: 256);
+    await session.start(paused: false);
+    expect((player.volume.value, player.speed.value), (.5, 1.5));
+    expect(
+      player.repeat.value,
+      const QuranRepeat(
+        QuranRepeatMode.range,
+        surah: 2,
+        from: 255,
+        to: 257,
+        times: 3,
+        gapMs: 2000,
+      ),
+    );
+    expect(player.position.value?.ayah, 255);
+  });
+
+  test('a range set before where the reading started puts those ayahs back '
+      'and goes there', () async {
+    final QuranSessionService session = await open();
+    session.chooseWhole(2, ayah: 256);
+    await session.start(paused: false);
+    expect(player.queue[1], const AyahRange(2, 256, 286));
+    settings.write(
+      settings.read().copyWith(
+        quranRepeat: RepeatModeEnum.range,
+        quranRepeatSurah: 2,
+        quranRepeatFrom: 250,
+        quranRepeatTo: 252,
+      ),
+    );
+    session.applyListening();
+    await Future<void>.delayed(Duration.zero);
+    expect(player.queue[1], const AyahRange(2, 250, 286));
+    expect(player.position.value?.ayah, 250);
   });
 }

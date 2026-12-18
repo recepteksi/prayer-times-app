@@ -11,7 +11,8 @@ import 'package:prayer_times_tv/presentation/base/ui/widgets/text/app_text.dart'
 /// only when it still leaves the translation at least [textSize].
 ///
 /// [_cache]: Fitted sizes of recent passages (the board rebuilds once a minute).
-/// [_height]: Height of `text` exactly as a [Text] here draws it (same inherited font and scale).
+/// [_height]: Height of `text` exactly as a [Text] here draws it (same inherited font, scale,
+/// locale and line-height behaviour; without the locale a hadith measured 6 px short and was cut).
 /// [_fit]: Largest size in [minSize, textSize × maxGrow] whose block fits `w`×`h`.
 class PassageView extends StatelessWidget {
   const PassageView(this.passage, {super.key, required this.textSize});
@@ -42,14 +43,17 @@ class PassageView extends StatelessWidget {
     double width, {
     TextDirection dir = TextDirection.ltr,
   }) {
+    final DefaultTextStyle inherited = DefaultTextStyle.of(context);
     final tp = TextPainter(
-      text: TextSpan(
-        text: text,
-        style: DefaultTextStyle.of(context).style.merge(style),
-      ),
+      text: TextSpan(text: text, style: inherited.style.merge(style)),
       textAlign: TextAlign.center,
       textDirection: dir,
       textScaler: MediaQuery.textScalerOf(context),
+      locale: Localizations.maybeLocaleOf(context),
+      textWidthBasis: inherited.textWidthBasis,
+      textHeightBehavior:
+          inherited.textHeightBehavior ??
+          DefaultTextHeightBehavior.maybeOf(context),
     )..layout(maxWidth: width);
     final h = tp.height;
     tp.dispose();

@@ -5,6 +5,9 @@ import 'package:injectable/injectable.dart';
 import 'package:prayer_times_tv/core/base/base_repository.dart';
 import 'package:prayer_times_tv/core/constants/char_constants.dart';
 import 'package:prayer_times_tv/domain/place/entities/place_entity.dart';
+import 'package:prayer_times_tv/domain/quran/enums/reading_speed_enum.dart';
+import 'package:prayer_times_tv/domain/quran/enums/repeat_mode_enum.dart';
+import 'package:prayer_times_tv/domain/quran/rules/listening_rules.dart';
 import 'package:prayer_times_tv/domain/settings/enums/board_colors_enum.dart';
 import 'package:prayer_times_tv/domain/settings/enums/board_font_enum.dart';
 import 'package:prayer_times_tv/domain/settings/enums/board_language_enum.dart';
@@ -25,7 +28,11 @@ import 'package:prayer_times_tv/infrastructure/platform/file_store_interface.dar
 /// `colors`, `font`, `margin`, `fajrMode`, `fajrRemote`, `place`
 /// (`{id, district, province}`), `language`, `quranReciter`, `quranPassage`,
 /// `quranSurah`, `quranAyah`, `installId`, `locationAsked`, `quranMealScale`,
-/// `quranArabicScale`, `background`. A value that is missing or no
+/// `quranArabicScale`, `background`, and since 1.18 the listening:
+/// `quranVolume`, `quranSpeed`, `quranRepeat`, `quranRepeatTimes`,
+/// `quranRepeatGap`, `quranRepeatSurah`, `quranRepeatFrom`, `quranRepeatTo`
+/// (a count or silence not offered, or a volume outside 0–1, falls back or is
+/// held to the bounds). A value that is missing or no
 /// longer known falls back to [BoardSettingsReadModel.defaults]; the install
 /// id is made once ([_idBytes] random bytes, hex) and kept. Up to 1.16.0
 /// `quranTextScale` sized the Arabic and the meal together and the Arabic's own
@@ -89,6 +96,24 @@ class SettingsRepository extends BaseRepository
           ? arabic
           : TextScaleEnum.nearest(oldText.factor * arabic.factor),
       background: v['background'] as String? ?? d.background,
+      quranVolume: ((v['quranVolume'] as num?)?.toDouble() ?? d.quranVolume)
+          .clamp(0, ListeningRules.fullVolume)
+          .toDouble(),
+      quranSpeed: pick(ReadingSpeedEnum.values, 'quranSpeed', d.quranSpeed),
+      quranRepeat: pick(RepeatModeEnum.values, 'quranRepeat', d.quranRepeat),
+      quranRepeatTimes: _oneOf(
+        ListeningRules.repeatTimes,
+        v['quranRepeatTimes'],
+        d.quranRepeatTimes,
+      ),
+      quranRepeatGap: _oneOf(
+        ListeningRules.repeatGaps,
+        v['quranRepeatGap'],
+        d.quranRepeatGap,
+      ),
+      quranRepeatSurah: v['quranRepeatSurah'] as int? ?? d.quranRepeatSurah,
+      quranRepeatFrom: v['quranRepeatFrom'] as int? ?? d.quranRepeatFrom,
+      quranRepeatTo: v['quranRepeatTo'] as int? ?? d.quranRepeatTo,
     );
     _current = settings;
     if (settings.installId != id) _save(settings);
@@ -135,10 +160,21 @@ class SettingsRepository extends BaseRepository
         'quranMealScale': s.quranMealScale.name,
         'quranArabicScale': s.quranArabicScale.name,
         'background': s.background,
+        'quranVolume': s.quranVolume,
+        'quranSpeed': s.quranSpeed.name,
+        'quranRepeat': s.quranRepeat.name,
+        'quranRepeatTimes': s.quranRepeatTimes,
+        'quranRepeatGap': s.quranRepeatGap,
+        'quranRepeatSurah': s.quranRepeatSurah,
+        'quranRepeatFrom': s.quranRepeatFrom,
+        'quranRepeatTo': s.quranRepeatTo,
       }),
     ),
     null,
   );
+
+  static int _oneOf(List<int> offered, Object? saved, int fallback) =>
+      saved is int && offered.contains(saved) ? saved : fallback;
 
   static PlaceEntity? _place(Object? json) => switch (json) {
     {

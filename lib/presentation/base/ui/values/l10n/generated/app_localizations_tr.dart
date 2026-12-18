@@ -785,4 +785,85 @@ class AppLocalizationsTr extends AppLocalizations {
   String backgroundsPartly(int done, int total) {
     return '$done / $total fotoğraf bu cihazda. Kalanlar için internete bağlanıp \"Fotoğrafları güncelle\" seçin.';
   }
+
+  @override
+  String quranVolume(int percent) {
+    return 'Ses düzeyi: %$percent';
+  }
+
+  @override
+  String quranSpeed(String speed) {
+    return 'Okuma hızı: $speed';
+  }
+
+  @override
+  String get speedHalf => '0,5×';
+
+  @override
+  String get speedSlow => '0,75×';
+
+  @override
+  String get speedNormal => '1×';
+
+  @override
+  String get speedBrisk => '1,25×';
+
+  @override
+  String get speedFast => '1,5×';
+
+  @override
+  String get speedTwice => '2×';
+
+  @override
+  String quranRepeat(String mode) {
+    return 'Tekrar: $mode';
+  }
+
+  @override
+  String get repeatOff => 'Yok, okuma sonunda durur';
+
+  @override
+  String get repeatAyah => 'Her ayet, sonra sonraki';
+
+  @override
+  String repeatRange(int from, int to) {
+    return 'Ayet aralığı ($from–$to. ayetler)';
+  }
+
+  @override
+  String get repeatAll => 'Tamamı, bitince baştan';
+
+  @override
+  String quranRepeatTimes(String times) {
+    return 'Kaç kez: $times';
+  }
+
+  @override
+  String get repeatEndless => 'Sürekli';
+
+  @override
+  String repeatTimesValue(int count) {
+    return '$count kez';
+  }
+
+  @override
+  String quranRepeatGap(String gap) {
+    return 'Tekrar öncesi sessizlik: $gap';
+  }
+
+  @override
+  String get repeatGapNone => 'Yok';
+
+  @override
+  String repeatGapValue(int seconds) {
+    return '$seconds sn';
+  }
+
+  @override
+  String quranRangeEnd(int ayah) {
+    return 'Aralık sonu: $ayah. ayet';
+  }
+
+  @override
+  String get quranRangeHere => 'Aralığı okunan ayetten başlat';
 }

@@ -52,10 +52,9 @@ class MenuPanel extends StatelessWidget {
     BoardMenuEnum.reading ||
     BoardMenuEnum.ayah ||
     BoardMenuEnum.background => AppSizes.readingMenuWidth,
-    BoardMenuEnum.quran ||
     BoardMenuEnum.readers ||
     BoardMenuEnum.voices => AppSizes.quranMenuWidth,
-    BoardMenuEnum.settings => AppSizes.menuWidth,
+    BoardMenuEnum.settings || BoardMenuEnum.quran => AppSizes.menuWidth,
   };
 
   @override

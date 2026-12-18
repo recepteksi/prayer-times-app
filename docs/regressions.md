@@ -7,6 +7,7 @@ teaching anything.
 
 | Class | What happened | Guard |
 |---|---|---|
+| A text measured differently from how it is drawn | The daily hadith of 2026-12-18 was measured without the Turkish locale and the inherited line-height rule, came out 6 px short and lost its last line on phones and the TV; other days' passages were short too. | `PassageView._height` measures with the same locale, width basis and height behaviour as `Text`; `passage_view_test.dart` fits every verse, hadith and prayer of `daily.json` in three boxes. |
 | A notice that hides what it stands on | "… vakti girdi" replaced the countdown for 10 minutes; users want it for one or two (2026-12-16). | `ScheduleRules.enteredMinutes` = 2; `schedule_rules_test.dart`. |
 | A layout made for one screen shape | Upright phones got a fixed 9:16 board: empty bands, small times, the morning pill cut off at the edge and lying over times (2026-12-16). | `FittedCanvas` takes the phone's shape, `FajrBadgeDelegate` keeps the pill inside; `home_page_test.dart` pumps 360×640 and 412×915; `check_structure` requires the 360×640 phone. |
 | A clock that only ticks | HH:MM froze on a mosque TV after standby (2026-12-12). | The device time is read again on every lifecycle change; `home_page_test.dart`. |

@@ -26,6 +26,7 @@ import 'package:prayer_times_tv/application/place/use_cases/locate_place_use_cas
 import 'package:prayer_times_tv/application/quran/use_cases/choose_reading_use_case.dart';
 import 'package:prayer_times_tv/application/quran/use_cases/choose_reciter_use_case.dart';
 import 'package:prayer_times_tv/application/quran/use_cases/control_quran_use_case.dart';
+import 'package:prayer_times_tv/application/quran/use_cases/cycle_quran_option_use_case.dart';
 import 'package:prayer_times_tv/application/quran/use_cases/manage_voice_use_case.dart';
 import 'package:prayer_times_tv/application/quran/use_cases/sync_quran_use_case.dart';
 import 'package:prayer_times_tv/application/settings/use_cases/read_settings_use_case.dart';
@@ -53,6 +54,7 @@ import 'package:prayer_times_tv/domain/device/read_models/device_status_read_mod
 import 'package:prayer_times_tv/domain/place/entities/place_entity.dart';
 import 'package:prayer_times_tv/domain/place/entities/province_entity.dart';
 import 'package:prayer_times_tv/domain/quran/enums/quran_control_enum.dart';
+import 'package:prayer_times_tv/domain/quran/enums/quran_option_enum.dart';
 import 'package:prayer_times_tv/domain/quran/enums/voice_action_enum.dart';
 import 'package:prayer_times_tv/domain/quran/interfaces/quran_session_interface.dart';
 import 'package:prayer_times_tv/domain/settings/enums/board_colors_enum.dart';
@@ -60,7 +62,6 @@ import 'package:prayer_times_tv/domain/settings/enums/board_font_enum.dart';
 import 'package:prayer_times_tv/domain/settings/enums/board_language_enum.dart';
 import 'package:prayer_times_tv/domain/settings/enums/fajr_mode_enum.dart';
 import 'package:prayer_times_tv/domain/settings/enums/screen_margin_enum.dart';
-import 'package:prayer_times_tv/domain/settings/enums/text_scale_enum.dart';
 import 'package:prayer_times_tv/domain/settings/read_models/board_settings_read_model.dart';
 import 'package:prayer_times_tv/domain/settings/rules/settings_rules.dart';
 import 'package:prayer_times_tv/domain/telemetry/rules/telemetry_rules.dart';
@@ -114,8 +115,7 @@ part 'home_state.dart';
 /// name shows for a moment (`announce`).
 /// [switchMode]: Times mode ⇄ Quran mode, back to the design last used there.
 /// [cycleFajrMode]: automatic → winter → summer → automatic.
-/// [cycleQuranMealScale], [cycleQuranArabicScale]: the Kur'an menu's text
-/// sizes (Arabic and meal; Arabic only), 80 % → 150 % → 80 %.
+/// [cycleQuranOption]: a Kur'an menu row one step on (listening, text sizes).
 /// [cycleLanguage]: The next language; the page sends the Android side its
 /// texts in it ([sendDeviceTexts]).
 /// [syncNow]: The menu's "update now": the times download, unless one is
@@ -169,6 +169,7 @@ class HomeCubit extends Cubit<HomeState> {
     this._ping,
     this._syncQuran,
     this._controlQuran,
+    this._cycleQuranOption,
     this._chooseReciter,
     this._chooseReading,
     this._manageVoice,
@@ -223,6 +224,7 @@ class HomeCubit extends Cubit<HomeState> {
   final SendPingUseCase _ping;
   final SyncQuranUseCase _syncQuran;
   final ControlQuranUseCase _controlQuran;
+  final CycleQuranOptionUseCase _cycleQuranOption;
   final ChooseReciterUseCase _chooseReciter;
   final ChooseReadingUseCase _chooseReading;
   final ManageVoiceUseCase _manageVoice;
@@ -669,25 +671,8 @@ class HomeCubit extends Cubit<HomeState> {
     ),
   );
 
-  void cycleQuranMealScale() => _saveAndShow(
-    _settings.copyWith(
-      quranMealScale: SettingsRules.cycle(
-        TextScaleEnum.values,
-        _settings.quranMealScale,
-        1,
-      ),
-    ),
-  );
-
-  void cycleQuranArabicScale() => _saveAndShow(
-    _settings.copyWith(
-      quranArabicScale: SettingsRules.cycle(
-        TextScaleEnum.values,
-        _settings.quranArabicScale,
-        1,
-      ),
-    ),
-  );
+  void cycleQuranOption(QuranOptionEnum option) =>
+      _emitBoard(settings: _cycleQuranOption(option));
 
   void cycleFajrMode() => _saveAndShow(
     _settings.copyWith(

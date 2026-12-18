@@ -14,7 +14,8 @@ import 'package:quran_sync/quran_sync.dart';
 /// reached; `paused` shows it and waits. [restart] reads the passage, or the
 /// surah, from its start; [previousAyah] goes one ayah back. [titleOf] names what queue entry `index` belongs to;
 /// [readingTitle] names the current choice. [pickerIndex] is the choice as a
-/// picker row: passages first, then the 114 surahs.
+/// picker row: passages first, then the 114 surahs. [applyListening] gives
+/// the player the saved volume, speed and repeater ([start] does it too).
 abstract interface class QuranSessionInterface {
   bool get available;
 
@@ -45,6 +46,8 @@ abstract interface class QuranSessionInterface {
   Future<void> restart();
 
   Future<void> previousAyah();
+
+  void applyListening();
 
   QuranTitleReadModel titleOf(int index);
 

@@ -29,6 +29,7 @@ import 'package:prayer_times_tv/presentation/board/pages/home/widgets/menu/menu_
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/phone/phone_menu_sheet.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/phone/phone_tab_bar.dart';
 import 'package:prayer_times_tv/presentation/prayer_times_app.dart';
+import 'package:quran_sync/quran_sync.dart';
 
 /// The board page on the TV's 1280×720 canvas: every design in every colour
 /// theme, language and font lays out without overflow; the menus fit; the
@@ -301,6 +302,26 @@ void main() {
     expect(find.text('Sesler (indir / sil)'), findsOneWidget);
     expect(find.textContaining('Renk teması'), findsNothing);
     expect(tester.getRect(find.text('Kapat')).bottom, lessThan(712));
+    // Listening as in the Quran app: each row one step on OK (2026-12-18).
+    expect(find.text('Ses düzeyi: %100'), findsOneWidget);
+    await click(tester, find.text('Okuma hızı: 1×'));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Okuma hızı: 1,25×'), findsOneWidget);
+    expect(quran.player.speed.value, 1.25);
+    expect(find.text('Kaç kez: Sürekli'), findsOneWidget);
+    for (final String mode in <String>['Tamamı', 'Yok', 'Her ayet']) {
+      await click(tester, find.textContaining('Tekrar: $mode'));
+      await tester.pump(const Duration(seconds: 1));
+    }
+    expect(find.textContaining('Tekrar: Ayet aralığı'), findsOneWidget);
+    expect(find.textContaining('Aralık sonu'), findsOneWidget);
+    expect(find.text('Aralığı okunan ayetten başlat'), findsOneWidget);
+    expect(find.textContaining('Tekrar öncesi sessizlik'), findsOneWidget);
+    expect(tester.takeException(), isNull, reason: 'the longest Kur\'an menu');
+    expect(tester.getRect(find.text('Kapat')).bottom, lessThan(712));
+    await click(tester, find.textContaining('Tekrar: Ayet aralığı'));
+    await tester.pump(const Duration(seconds: 1));
+    expect(quran.player.repeat.value?.mode, QuranRepeatMode.all);
     await click(tester, find.text('Ayarlar…'));
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('Ayarlar'), findsOneWidget);
