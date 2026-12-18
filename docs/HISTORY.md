@@ -1,6 +1,6 @@
 # History
 
-## 2026-12-18 — Quran listening as in the Quran app; daily text no longer cut (not released yet)
+## 2026-12-18 — Quran listening as in the Quran app; daily text no longer cut (1.18.0)
 - Kur'an menu rows like the Quran app's "Dinleme" sheet: volume (100 → 25 %), reading speed
   (0.5–2×), repeat (all = before, off, each ayah, a range of ayahs from the one being read), how many
   times, and a silence before an ayah or range repeat. Each row moves one step on OK (a remote has
