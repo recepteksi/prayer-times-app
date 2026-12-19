@@ -75,6 +75,7 @@ class DeviceService extends BaseService implements DeviceInterface {
         milliseconds: (m['tvSleepMs'] as num?)?.toInt() ?? ValueConstants.zero,
       ),
       selfUpdate: m['selfUpdate'] != false,
+      lowRam: m['lowRam'] == true,
       tv: m['tv'] != false,
       canLocate: m['canLocate'] == true,
       store: AppStoreEnum.values.asNameMap()[m['store']] ?? AppStoreEnum.none,

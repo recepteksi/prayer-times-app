@@ -53,6 +53,7 @@ class MainActivity : FlutterActivity() {
                             "store" to Updater.store(this),
                             "appId" to packageName,
                             "canInstall" to canInstall(),
+                            "lowRam" to lowRam(),
                         )
                     )
                     "setKeepScreenOn" -> {
@@ -138,6 +139,13 @@ class MainActivity : FlutterActivity() {
         Build.VERSION.SDK_INT < Build.VERSION_CODES.O || packageManager.canRequestPackageInstalls()
     } catch (_: Exception) {
         false
+    }
+
+    /** A low-memory device (Android's own flag) or under 2 GB: the board keeps a small image cache. */
+    private fun lowRam(): Boolean {
+        val am = getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager
+        val info = android.app.ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
+        return am.isLowRamDevice || info.totalMem < 2L * 1024 * 1024 * 1024
     }
 
     private fun tvSleepMs(): Long = try {
