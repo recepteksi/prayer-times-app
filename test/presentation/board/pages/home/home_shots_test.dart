@@ -9,10 +9,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:prayer_times_tv/application/board/cubit/home/home_cubit.dart';
 import 'package:prayer_times_tv/application/di/injection.dart';
 import 'package:prayer_times_tv/application/times/use_cases/load_times_use_case.dart';
+import 'package:prayer_times_tv/core/constants/char_constants.dart';
 import 'package:prayer_times_tv/domain/quran/interfaces/quran_session_interface.dart';
 import 'package:prayer_times_tv/domain/settings/enums/screen_design_enum.dart';
 import 'package:prayer_times_tv/domain/settings/interfaces/settings_repository_interface.dart';
 import 'package:prayer_times_tv/domain/settings/read_models/board_settings_read_model.dart';
+import 'package:prayer_times_tv/presentation/base/ui/values/l10n/strings.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/body/home_body.dart';
 import 'package:prayer_times_tv/presentation/prayer_times_app.dart';
 import 'package:quran_sync/quran_sync.dart';
@@ -21,7 +23,8 @@ import 'package:quran_sync/quran_sync.dart';
 /// (`SHOTS_PHONE=1`: a 430×932 phone, or `SHOTS_SIZE=360x640`, reported as a touch phone — not a TV —
 /// so the phone layout shows, plus the settings sheet opened by its icon,
 /// the place picker in it, and the board after a tap outside) for a
-/// visual review. `SHOTS_PHOTO=<folder with test-l.jpg and test-p.jpg>`
+/// visual review (the announcement screen with a sample notice, and on the
+/// TV the settings menu and the announcement editor). `SHOTS_PHOTO=<folder with test-l.jpg and test-p.jpg>`
 /// shows that photo as the background (it is copied into a temporary app
 /// folder, as if it had been downloaded).
 /// `SHOTS_DIR=/some/dir flutter test test/presentation/board/pages/home/home_shots_test.dart`
@@ -120,6 +123,9 @@ void main() {
 
     for (final ScreenDesignEnum design in ScreenDesignEnum.values) {
       final BoardSettingsReadModel s = BoardSettingsReadModel.defaults
+          .withAnnouncement(
+            design == ScreenDesignEnum.announcement ? _sample : '',
+          )
           .withDesign(design)
           .copyWith(background: photo == null ? null : 'test');
       await tester.pumpWidget(const SizedBox());
@@ -148,7 +154,7 @@ void main() {
       await shot('${design.index + 1}_${design.name}');
     }
     if (phone) {
-      await tester.tap(find.byTooltip('Ayarlar'));
+      await tester.tap(find.byTooltip(strings.settings));
     } else {
       await tester.sendKeyEvent(LogicalKeyboardKey.select);
     }
@@ -156,13 +162,17 @@ void main() {
     await shot('10_menu');
     if (!phone) {
       for (int i = 0; i < 3; i++) {
-        await tester.tap(find.textContaining('Tekrar: '));
+        await tester.tap(
+          find.textContaining(strings.quranRepeat(CharConstants.empty).trim()),
+        );
         await tester.pump(const Duration(milliseconds: 300));
       }
       await shot('10b_quran_menu_range');
     }
     if (phone) {
-      await tester.tap(find.textContaining('Konum: '));
+      await tester.tap(
+        find.textContaining(strings.location(CharConstants.empty).trim()),
+      );
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 50)),
       );
@@ -172,6 +182,28 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await shot('12_closed_by_outside_tap');
     }
+    if (!phone) {
+      final BoardSettingsReadModel s = BoardSettingsReadModel.defaults
+          .withAnnouncement(_sample);
+      await tester.pumpWidget(const SizedBox());
+      getIt<SettingsRepositoryInterface>().write(s);
+      await tester.pumpWidget(
+        PrayerTimesApp(key: ValueKey<Object>(s), language: s.language),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      await tester.sendKeyEvent(LogicalKeyboardKey.select);
+      await tester.pump(const Duration(seconds: 1));
+      await shot('13_settings_menu_tv');
+      await tester.tap(find.textContaining(strings.announcementMenu));
+      await tester.pump(const Duration(seconds: 1));
+      await shot('14_announcement_editor');
+    }
     await tester.pumpWidget(const SizedBox());
   });
 }
+
+/// The announcement on the shots: a typical mosque notice of a few lines.
+const String _sample =
+    'Cuma namazından sonra cami avlusunda kermes düzenlenecektir.\n'
+    'Gelirler Kur\'an kursu öğrencilerine bağışlanacaktır.\n'
+    'Tüm cemaatimiz davetlidir.';

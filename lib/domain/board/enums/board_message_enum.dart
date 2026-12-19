@@ -1,3 +1,5 @@
+import 'package:prayer_times_tv/core/constants/failure_message_key.dart';
+
 /// The line the menu shows after an action: a times download (running,
 /// saved, already up to date, failed), an update check (running, not set up,
 /// up to date, installing, waiting for the install permission, blocked,
@@ -6,7 +8,8 @@
 /// change (downloading, changed, needs internet), or "use
 /// my location" (locating, already there, permission denied, location off,
 /// no position, no district near), or a background photo (downloading,
-/// failed, all deleted, the list being read again).
+/// failed, all deleted, the list being read again). [ofLocation] names the
+/// line for a failed "use my location".
 enum BoardMessageEnum {
   downloading,
   daysSaved,
@@ -34,5 +37,12 @@ enum BoardMessageEnum {
   backgroundDownloading,
   backgroundFailed,
   backgroundsCleared,
-  backgroundsUpdating,
+  backgroundsUpdating;
+
+  static BoardMessageEnum ofLocation(String key) => switch (key) {
+    FailureMessageKey.locationDenied => locationDenied,
+    FailureMessageKey.locationOff => locationOff,
+    FailureMessageKey.locationOutside => locationOutside,
+    _ => locationFailed,
+  };
 }

@@ -1,4 +1,5 @@
 import 'package:injectable/injectable.dart';
+import 'package:prayer_times_tv/core/constants/value_constants.dart';
 import 'package:prayer_times_tv/domain/quran/enums/voice_action_enum.dart';
 import 'package:prayer_times_tv/domain/quran/interfaces/quran_session_interface.dart';
 import 'package:prayer_times_tv/domain/quran/interfaces/voice_downloads_interface.dart';
@@ -18,7 +19,7 @@ final class ManageVoiceUseCase {
       case VoiceActionEnum.download:
         voices.download(
           reciterId,
-          first: _quran.player.position.value?.surah ?? 1,
+          first: _quran.player.position.value?.surah ?? ValueConstants.one,
         );
       case VoiceActionEnum.stop:
         voices.stop();

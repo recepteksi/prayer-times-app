@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:prayer_times_tv/core/constants/value_constants.dart';
 import 'package:prayer_times_tv/infrastructure/platform/voice_files_interface.dart';
 
 /// The voice folders under `<filesDir>/quran_voices`; [open] answers null
@@ -44,9 +45,9 @@ final class PlatformVoiceFiles implements VoiceFilesInterface {
   @override
   int bytes(String reciter) {
     final d = _dir(reciter);
-    if (!d.existsSync()) return 0;
+    if (!d.existsSync()) return ValueConstants.zero;
     return d.listSync().whereType<File>().fold(
-      0,
+      ValueConstants.zero,
       (sum, f) => sum + f.lengthSync(),
     );
   }
@@ -69,9 +70,11 @@ final class PlatformVoiceFiles implements VoiceFilesInterface {
       if (res.statusCode != HttpStatus.ok) {
         throw HttpException('HTTP ${res.statusCode}');
       }
-      final total = res.contentLength > 0 ? res.contentLength : expectedBytes;
+      final total = res.contentLength > ValueConstants.zero
+          ? res.contentLength
+          : expectedBytes;
       final sink = part.openWrite();
-      var got = 0;
+      var got = ValueConstants.zero;
       try {
         await for (final chunk in res.timeout(_silence)) {
           sink.add(chunk);
@@ -81,7 +84,7 @@ final class PlatformVoiceFiles implements VoiceFilesInterface {
       } finally {
         await sink.close();
       }
-      if (got == 0 || (total != null && got != total)) {
+      if (got == ValueConstants.zero || (total != null && got != total)) {
         throw HttpException('incomplete download ($got of $total bytes)');
       }
       if (expectedBytes != null && got != expectedBytes) {

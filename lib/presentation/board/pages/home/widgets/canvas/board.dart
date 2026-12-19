@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:prayer_times_tv/core/constants/char_constants.dart';
 import 'package:prayer_times_tv/domain/board/read_models/schedule_read_model.dart';
 import 'package:prayer_times_tv/domain/daily/read_models/daily_entry_read_model.dart';
 import 'package:prayer_times_tv/domain/times/read_models/day_times_read_model.dart';
@@ -17,6 +18,7 @@ import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/rea
 /// [timeAt]: "HH:MM" of row `i`.
 /// [next]: The next time, and its name.
 /// [justEntered]: The prayer time that began under ten minutes ago, by name.
+/// [announcement]: The TV's announcement text (the announcement design).
 class Board {
   const Board({
     required this.now,
@@ -27,6 +29,7 @@ class Board {
     this.daily,
     this.fajrPrayer,
     this.quran,
+    this.announcement = CharConstants.empty,
   });
 
   final DateTime now;
@@ -40,6 +43,8 @@ class Board {
   final int? fajrPrayer;
 
   final QuranBoard? quran;
+
+  final String announcement;
 
   int get count => schedule.minutes.length;
 

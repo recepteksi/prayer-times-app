@@ -6,10 +6,13 @@ String screenDesignCopy(ScreenDesignEnum design) => switch (design) {
   ScreenDesignEnum.classic => strings.designClassic,
   ScreenDesignEnum.balanced => strings.designBalanced,
   ScreenDesignEnum.verse => strings.designVerse,
+  ScreenDesignEnum.ayah => strings.designAyah,
+  ScreenDesignEnum.hadith => strings.designHadith,
   ScreenDesignEnum.clock => strings.designClock,
   ScreenDesignEnum.mihrab => strings.designMihrab,
   ScreenDesignEnum.timeline => strings.designTimeline,
   ScreenDesignEnum.simple => strings.designSimple,
+  ScreenDesignEnum.announcement => strings.designAnnouncement,
   ScreenDesignEnum.quranSide => strings.designQuranSide,
   ScreenDesignEnum.quranBand => strings.designQuranBand,
 };

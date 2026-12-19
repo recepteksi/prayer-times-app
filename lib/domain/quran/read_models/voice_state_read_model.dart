@@ -1,4 +1,5 @@
 import 'package:prayer_times_tv/core/base/base_read_model.dart';
+import 'package:prayer_times_tv/core/constants/value_constants.dart';
 
 /// One reciter's recitations on this device.
 ///
@@ -12,14 +13,14 @@ final class VoiceStateReadModel extends BaseReadModel {
     required this.onDevice,
     required this.bytes,
     this.downloading = false,
-    this.received = 0,
+    this.received = ValueConstants.zero,
     this.error,
   });
 
   static const VoiceStateReadModel none = VoiceStateReadModel(
-    total: 0,
-    onDevice: 0,
-    bytes: 0,
+    total: ValueConstants.zero,
+    onDevice: ValueConstants.zero,
+    bytes: ValueConstants.zero,
   );
 
   final int total;
@@ -29,7 +30,7 @@ final class VoiceStateReadModel extends BaseReadModel {
   final int received;
   final String? error;
 
-  bool get bundled => total == 0;
+  bool get bundled => total == ValueConstants.zero;
 
   bool get complete => onDevice >= total;
 

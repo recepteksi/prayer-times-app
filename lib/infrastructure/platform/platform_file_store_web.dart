@@ -1,3 +1,4 @@
+import 'package:prayer_times_tv/core/constants/value_constants.dart';
 import 'package:prayer_times_tv/infrastructure/platform/file_store_interface.dart';
 import 'package:web/web.dart' as web;
 
@@ -16,7 +17,7 @@ final class PlatformFileStore implements FileStoreInterface {
 
   @override
   Iterable<String> names() => <String>[
-    for (int i = 0; i < _s.length; i++)
+    for (int i = ValueConstants.zero; i < _s.length; i++)
       if (_s.key(i) case final String k when k.startsWith(_text))
         k.substring(_text.length),
   ];
@@ -38,6 +39,6 @@ final class PlatformFileStore implements FileStoreInterface {
 
   @override
   DateTime modified(String name) => DateTime.fromMillisecondsSinceEpoch(
-    int.tryParse(_s.getItem('$_time$name') ?? '0') ?? 0,
+    int.tryParse(_s.getItem('$_time$name') ?? '0') ?? ValueConstants.zero,
   );
 }

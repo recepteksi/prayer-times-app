@@ -33,7 +33,7 @@ class ControlBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final QuranPlayer? p = cubit.quran?.player;
-    void control(QuranControlEnum c) => cubit.controlQuran(c);
+    void control(QuranControlEnum c) => cubit.play.control(c);
     return Positioned(
       left: ValueConstants.zeroDouble,
       right: ValueConstants.zeroDouble,
@@ -60,7 +60,7 @@ class ControlBar extends StatelessWidget {
                 BarButton(
                   Icons.chevron_left,
                   strings.barPreviousDesign,
-                  () => cubit.switchDesign(ValueConstants.minusOne),
+                  () => cubit.look.switchDesign(ValueConstants.minusOne),
                 ),
                 if (quranScreen && p != null) ...<Widget>[
                   BarButton(
@@ -79,7 +79,7 @@ class ControlBar extends StatelessWidget {
                       return BarButton(
                         paused ? Icons.play_arrow : Icons.pause,
                         paused ? strings.quranResume : strings.quranPause,
-                        cubit.barTogglePause,
+                        cubit.play.barTogglePause,
                         big: true,
                       );
                     },
@@ -109,7 +109,7 @@ class ControlBar extends StatelessWidget {
                 BarButton(
                   Icons.chevron_right,
                   strings.barNextDesign,
-                  () => cubit.switchDesign(ValueConstants.one),
+                  () => cubit.look.switchDesign(ValueConstants.one),
                 ),
               ],
             ),

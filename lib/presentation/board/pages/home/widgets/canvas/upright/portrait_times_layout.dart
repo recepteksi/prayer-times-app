@@ -23,6 +23,8 @@ class PortraitTimesLayout extends StatelessWidget {
   Widget build(BuildContext context) => switch (design) {
     ScreenDesignEnum.balanced => UprightBalanced(b),
     ScreenDesignEnum.verse => UprightVerse(b),
+    ScreenDesignEnum.ayah => UprightVerse(b, hadith: false),
+    ScreenDesignEnum.hadith => UprightVerse(b, verse: false),
     ScreenDesignEnum.clock => UprightClock(b),
     ScreenDesignEnum.mihrab => UprightMihrab(b),
     ScreenDesignEnum.timeline => UprightTimeline(b),

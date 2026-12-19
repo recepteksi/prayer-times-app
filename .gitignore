@@ -72,3 +72,4 @@ __pycache__/
 
 # A local quran_sync while it is being changed (never committed)
 pubspec_overrides.yaml
+site/backgrounds/

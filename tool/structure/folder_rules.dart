@@ -159,10 +159,21 @@ List<String> _cubits() {
               .where((String n) => !n.startsWith('.'))
               .toList()
             ..sort();
-      if (files.join(',') != '${page}_cubit.dart,${page}_state.dart') {
+      final List<String> own = files.where((String n) => n != 'parts').toList();
+      if (own.join(',') != '${page}_cubit.dart,${page}_state.dart') {
         problems.add(
-          '${cubit.path}  holds exactly ${page}_cubit.dart and ${page}_state.dart (rule 5)',
+          '${cubit.path}  holds exactly ${page}_cubit.dart and ${page}_state.dart, and parts/ (rule 5)',
         );
+      }
+      final Directory parts = Directory('${cubit.path}/parts');
+      if (parts.existsSync()) {
+        for (final FileSystemEntity e in parts.listSync()) {
+          final String n = _name(e.path);
+          if (n.startsWith('.')) continue;
+          if (e is! File || !n.endsWith('_part.dart')) {
+            problems.add('${e.path}  parts/ holds only *_part.dart (rule 5)');
+          }
+        }
       }
       if (!Conventions.appWideCubits.contains(page) &&
           !Directory('lib/presentation/$feature/pages/$page').existsSync()) {

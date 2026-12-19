@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:injectable/injectable.dart';
 import 'package:prayer_times_tv/core/base/base_repository.dart';
 import 'package:prayer_times_tv/core/constants/failure_message_key.dart';
+import 'package:prayer_times_tv/core/constants/value_constants.dart';
 import 'package:prayer_times_tv/core/failure/failure.dart';
 import 'package:prayer_times_tv/domain/place/entities/place_entity.dart';
 import 'package:prayer_times_tv/domain/place/rules/place_rules.dart';
@@ -91,14 +92,15 @@ class TimesRepository extends BaseRepository
           _toMinutes(t! as String),
       ];
       _hijri[key] = day['h']! as String;
-      _years.add(int.parse(key.substring(0, _yearLength)));
+      _years.add(int.parse(key.substring(ValueConstants.zero, _yearLength)));
     }
     _cache.clear();
   }
 
   static int _toMinutes(String hhmm) {
     final List<String> p = hhmm.split(':');
-    return int.parse(p[0]) * _minutesPerHour + int.parse(p[1]);
+    return int.parse(p[ValueConstants.zero]) * _minutesPerHour +
+        int.parse(p[ValueConstants.one]);
   }
 
   @override
@@ -111,7 +113,7 @@ class TimesRepository extends BaseRepository
   @override
   int officialDaysLeft(DateTime today, {required int max}) {
     final DateTime d = DateTime.utc(today.year, today.month, today.day);
-    int n = 0;
+    int n = ValueConstants.zero;
     while (n < max &&
         _minutes.containsKey(TimesRules.dayKey(d.add(Duration(days: n))))) {
       n++;
@@ -163,7 +165,7 @@ class TimesRepository extends BaseRepository
     if (fetched.isLeft) {
       if (!_hasLocalTable(next)) return Left<Failure, int>(fetched.left);
       await load(next);
-      return const Right<Failure, int>(0);
+      return const Right<Failure, int>(ValueConstants.zero);
     }
     final List<Map<String, Object>> days = fetched.right;
     final String json = _store(next, days);
@@ -175,8 +177,8 @@ class TimesRepository extends BaseRepository
   @override
   int cleanUp(DateTime today) {
     final FileStoreInterface? files = _files;
-    if (files == null) return 0;
-    int deleted = 0;
+    if (files == null) return ValueConstants.zero;
+    int deleted = ValueConstants.zero;
     void delete(String name) {
       final bool done = guardSyncOr(() {
         files.delete(name);
@@ -204,8 +206,8 @@ class TimesRepository extends BaseRepository
       }
       final RegExpMatch? m = table.firstMatch(name);
       if (m == null) continue;
-      final int id = int.parse(m.group(1)!);
-      final int year = int.parse(m.group(2)!);
+      final int id = int.parse(m.group(ValueConstants.one)!);
+      final int year = int.parse(m.group(ValueConstants.two)!);
       (id == _place.diyanetId
               ? mine
               : others.putIfAbsent(id, () => <(int, String)>[]))
@@ -216,7 +218,9 @@ class TimesRepository extends BaseRepository
           .map(((int, String) e) => e.$1)
           .reduce((int a, int b) => a > b ? a : b);
       for (final (int year, String name) in mine) {
-        if (year < today.year - 1 && year != newest) delete(name);
+        if (year < today.year - ValueConstants.one && year != newest) {
+          delete(name);
+        }
       }
     }
     for (final List<(int, String)> place in others.values) {
@@ -248,7 +252,7 @@ class TimesRepository extends BaseRepository
           .map(
             ((int, String) e) => guardSyncOr(
               () => store.modified(e.$2),
-              DateTime.fromMillisecondsSinceEpoch(0),
+              DateTime.fromMillisecondsSinceEpoch(ValueConstants.zero),
             ),
           )
           .reduce((DateTime a, DateTime b) => a.isAfter(b) ? a : b);
@@ -268,7 +272,10 @@ class TimesRepository extends BaseRepository
 
   String _store(PlaceEntity p, List<Map<String, Object>> days) {
     final String json = DiyanetClient.tableJson(p, days);
-    final String year = days.first['d']!.toString().substring(0, _yearLength);
+    final String year = days.first['d']!.toString().substring(
+      ValueConstants.zero,
+      _yearLength,
+    );
     _files?.write('diyanet_${p.diyanetId}_$year.json', json);
     return json;
   }

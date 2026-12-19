@@ -5,6 +5,11 @@
 flutter analyze && dart run tool/check_structure.dart && dart run tool/generate_project_map.dart \
   && flutter test && (cd ../quran_sync && flutter test)
 ```
+Site API tests: `node --test tool/site_tests/remote_test.js` (pass the file, not the folder).
+Tests find words through `strings.<key>`, never typed text; `check_structure` refuses a
+`find.text('…')` whose text is an app text (`tool/structure/test_rules.dart`). Data such as a place
+or surah name may be typed.
+
 Tests mirror `lib/` (see docs/ARCHITECTURE.md):
 - `test/infrastructure/times/…` parser = bundled JSON, official day, 2027/2036 estimates, offline,
   place switching, clean-up; `…/place/` lists; `…/daily/` 366 days complete; `…/settings/`

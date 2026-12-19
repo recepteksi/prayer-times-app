@@ -14,7 +14,9 @@ import 'package:prayer_times_tv/domain/update/enums/app_store_enum.dart';
 /// [canLocate] (the device has a location service: the board asks for its
 /// position once at start and offers "use my location"), the [store] the
 /// copy came from (Google Play / App Store: the menu offers the store's
-/// update) and the installed [version]. [unknown]
+/// update), the installed [version] and [lowRam] (Android says it is a
+/// low-memory device or it has under 2 GB: the board keeps a small image
+/// cache, as on a 1 GB TV). [unknown]
 /// holds until the TV answers.
 final class DeviceStatusReadModel extends BaseReadModel {
   const DeviceStatusReadModel({
@@ -29,6 +31,7 @@ final class DeviceStatusReadModel extends BaseReadModel {
     this.tv = true,
     this.canLocate = false,
     this.store = AppStoreEnum.none,
+    this.lowRam = false,
   });
 
   static const DeviceStatusReadModel unknown = DeviceStatusReadModel(
@@ -50,6 +53,7 @@ final class DeviceStatusReadModel extends BaseReadModel {
   final bool tv;
   final bool canLocate;
   final AppStoreEnum store;
+  final bool lowRam;
 
   @override
   List<Object?> get props => <Object?>[
@@ -64,5 +68,6 @@ final class DeviceStatusReadModel extends BaseReadModel {
     tv,
     canLocate,
     store,
+    lowRam,
   ];
 }

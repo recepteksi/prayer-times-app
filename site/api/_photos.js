@@ -3,7 +3,7 @@
 //   bg:draft           the panel's list; absent = same as live
 //   bg:used            ids ever added in the panel; never reused, files are cached for a year
 //   bg:file:<id>-<s>   one JPEG, base64; s = l (wide), p (upright), s (preview)
-// The first photos are static files in site/backgrounds, listed in _backgrounds.json.
+// _backgrounds.json: the first list, used only until the panel publishes one (no files kept here).
 const { redis, enabled } = require('./_log');
 const first = require('./_backgrounds.json');
 

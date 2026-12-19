@@ -1,0 +1,127 @@
+import 'package:prayer_times_tv/core/constants/char_constants.dart';
+import 'package:prayer_times_tv/domain/remote/read_models/remote_link_read_model.dart';
+
+/// How a phone and a TV find and trust each other through the site.
+///
+/// The TV's QR is [link]: the site's `/pair` page with, after `#`, [version],
+/// the TV's id, its public key and the pairing key, joined by dots. The part
+/// after `#` never reaches a server; the page hands it to the app as
+/// `prayertimes://pair/…`. [parse] reads any of these forms back (or the bare
+/// part) and is null for anything else. A pairing stays open [pairFor]; a TV
+/// with phones asks the site every [checkEvery], every [pairingCheck] while
+/// its phone screen is open. At most [maxWaiting] phones wait to be accepted
+/// and [maxPhones] are paired. [codeOf] makes the [codeLength]-character
+/// code both screens show for one phone from its key's digest, so the owner
+/// accepts the right phone. The message bodies: [join] (the phone's public
+/// key), [set] (a change and its number), [leave] (the phone removed the TV,
+/// numbered like a change), [state] (what the TV shows now,
+/// with the last change number it applied, and its place as a label) and
+/// [gone] (this phone was declined or removed); the `read…` methods are null
+/// for a body in another shape.
+abstract final class RemoteRules {
+  static const String version = 'v1';
+  static const String pairPath = '/pair';
+  static const String appScheme = 'prayertimes';
+  static const String appHost = 'pair';
+  static const Duration pairFor = Duration(minutes: 10);
+  static const Duration checkEvery = Duration(minutes: 1);
+  static const Duration pairingCheck = Duration(seconds: 5);
+  static const int maxWaiting = 5;
+  static const int maxPhones = 10;
+  static const int codeLength = 6;
+  static const String codeAlphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  static const int idLength = 22;
+  static const int keyLength = 43;
+  static const int maxText = 4000;
+
+  static final RegExp _base64Url = RegExp(r'^[A-Za-z0-9_-]+$');
+
+  static String link(String site, RemoteLinkReadModel l) =>
+      '$site$pairPath#${fragment(l)}';
+
+  static String fragment(RemoteLinkReadModel l) =>
+      <String>[version, l.tvId, l.tvKey, l.pairKey].join(CharConstants.dot);
+
+  static RemoteLinkReadModel? parse(String text) {
+    final String t = text.trim();
+    final int hash = t.lastIndexOf('#');
+    const String appStart = '$appScheme://$appHost/';
+    final String part = hash >= 0
+        ? t.substring(hash + 1)
+        : t.startsWith(appStart)
+        ? t.substring(appStart.length)
+        : t;
+    final List<String> bits = part.split(CharConstants.dot);
+    if (bits.length != 4 || bits[0] != version) return null;
+    final bool fits =
+        _is(bits[1], idLength) &&
+        _is(bits[2], keyLength) &&
+        _is(bits[3], keyLength);
+    return fits
+        ? RemoteLinkReadModel(tvId: bits[1], tvKey: bits[2], pairKey: bits[3])
+        : null;
+  }
+
+  static bool _is(String s, int length) =>
+      s.length == length && _base64Url.hasMatch(s);
+
+  static String codeOf(List<int> digest) => String.fromCharCodes(
+    digest
+        .take(codeLength)
+        .map((int b) => codeAlphabet.codeUnitAt(b % codeAlphabet.length)),
+  );
+
+  static Map<String, Object?> join(String key) => <String, Object?>{'key': key};
+
+  static String? readJoin(Map<String, Object?> body) => switch (body['key']) {
+    final String key when _is(key, keyLength) => key,
+    _ => null,
+  };
+
+  static Map<String, Object?> set(int seq, Map<String, Object?> patch) =>
+      <String, Object?>{'seq': seq, 'set': patch};
+
+  static ({int seq, Map<String, Object?> patch})? readSet(
+    Map<String, Object?> body,
+  ) => switch (body) {
+    {'seq': final int seq, 'set': final Map<String, Object?> patch}
+        when seq > 0 =>
+      (seq: seq, patch: patch),
+    _ => null,
+  };
+
+  static Map<String, Object?> leave(int seq) => <String, Object?>{
+    'seq': seq,
+    'leave': true,
+  };
+
+  static int? readLeave(Map<String, Object?> body) => switch (body) {
+    {'seq': final int seq, 'leave': true} when seq > 0 => seq,
+    _ => null,
+  };
+
+  static Map<String, Object?> state({
+    required int applied,
+    required Map<String, Object?> settings,
+    required String label,
+  }) => <String, Object?>{
+    'applied': applied,
+    'settings': settings,
+    'label': label,
+  };
+
+  static const Map<String, Object?> gone = <String, Object?>{'gone': true};
+
+  static bool readGone(Map<String, Object?> body) => body['gone'] == true;
+
+  static ({int applied, Map<String, Object?> settings, String label})?
+  readState(Map<String, Object?> body) => switch (body) {
+    {
+      'applied': final int applied,
+      'settings': final Map<String, Object?> settings,
+      'label': final String label,
+    } =>
+      (applied: applied, settings: settings, label: label),
+    _ => null,
+  };
+}

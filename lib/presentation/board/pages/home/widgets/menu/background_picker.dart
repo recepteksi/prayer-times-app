@@ -38,10 +38,10 @@ class BackgroundPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       ValueListenableBuilder<List<BackgroundOptionReadModel>>(
-        valueListenable: cubit.photoChoices,
+        valueListenable: cubit.photos.choices,
         builder: (_, List<BackgroundOptionReadModel> choices, _) =>
             ValueListenableBuilder<Map<String, Uint8List>>(
-              valueListenable: cubit.photoPreviews,
+              valueListenable: cubit.photos.previews,
               builder: (_, Map<String, Uint8List> previews, _) =>
                   _grid(choices, previews),
             ),
@@ -96,13 +96,13 @@ class BackgroundPicker extends StatelessWidget {
       onPicked: (int i) {
         final int at = i - ValueConstants.one;
         if (i == ValueConstants.zero) {
-          cubit.pickBackground(null);
+          cubit.photos.pick(null);
         } else if (at < ordered.length) {
-          cubit.pickBackground(ordered[at]);
+          cubit.photos.pick(ordered[at]);
         } else if (at == ordered.length) {
-          cubit.updateBackgrounds();
+          cubit.photos.update();
         } else {
-          cubit.clearBackgrounds();
+          cubit.photos.clear();
         }
       },
       onClose: () => cubit.showMenu(BoardMenuEnum.settings),
