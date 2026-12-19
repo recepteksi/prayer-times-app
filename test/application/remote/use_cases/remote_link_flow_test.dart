@@ -6,6 +6,7 @@ import 'package:prayer_times_tv/application/remote/use_cases/forget_tv_use_case.
 import 'package:prayer_times_tv/application/remote/use_cases/link_tv_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/open_pairing_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/publish_remote_use_case.dart';
+import 'package:prayer_times_tv/application/remote/use_cases/read_remote_message_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/refresh_tv_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/remove_phone_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/take_remote_use_case.dart';
@@ -31,7 +32,11 @@ final class _Tv {
   final FakeStore store = FakeStore();
   late final OpenPairingUseCase open = OpenPairingUseCase(store, cipher, site);
   late final ClosePairingUseCase close = ClosePairingUseCase(store);
-  late final TakeRemoteUseCase take = TakeRemoteUseCase(store, cipher, site);
+  late final TakeRemoteUseCase take = TakeRemoteUseCase(
+    store,
+    site,
+    ReadRemoteMessageUseCase(cipher),
+  );
   late final PublishRemoteUseCase publish = PublishRemoteUseCase(
     store,
     cipher,

@@ -3,6 +3,7 @@ import 'dart:js_interop';
 
 import 'package:flutter/services.dart';
 import 'package:prayer_times_tv/core/constants/char_constants.dart';
+import 'package:prayer_times_tv/core/constants/value_constants.dart';
 import 'package:web/web.dart' as web;
 
 /// What the web version does instead of the Android side.
@@ -45,7 +46,8 @@ abstract final class BrowserBridge {
     final Map<String, Object?> m = (jsonDecode(
       (await res.text().toDart).toDart,
     ) as Map<Object?, Object?>).cast<String, Object?>();
-    final bool newer = (m['versionCode'] as int? ?? 0) > versionCode;
+    final bool newer =
+        (m['versionCode'] as int? ?? ValueConstants.zero) > versionCode;
     if (newer) {
       Future<void>.delayed(_reloadDelay, () => web.window.location.reload());
     }
@@ -92,11 +94,12 @@ abstract final class BrowserBridge {
     if (hit != null) return _blobUrls[url] = hit;
     final String? id = RegExp(
       r'drive\.usercontent\.google\.com/.*[?&]id=([\w-]+)',
-    ).firstMatch(url)?.group(1);
+    ).firstMatch(url)?.group(ValueConstants.one);
     final List<String> urls = id == null || bytes == null
         ? <String>[url]
         : <String>[
-            for (int i = 0; i * _part < bytes; i++) '/api/voice?id=$id&part=$i',
+            for (int i = ValueConstants.zero; i * _part < bytes; i++)
+              '/api/voice?id=$id&part=$i',
           ];
     Future<web.Blob> get(String u) async {
       final web.Response res = await web.window
@@ -108,7 +111,7 @@ abstract final class BrowserBridge {
     }
 
     final List<web.Blob> parts = <web.Blob>[];
-    for (int i = 0; i < urls.length; i += _parallel) {
+    for (int i = ValueConstants.zero; i < urls.length; i += _parallel) {
       parts.addAll(await Future.wait(urls.skip(i).take(_parallel).map(get)));
     }
     final bool mp3 = Uri.tryParse(url)?.path.endsWith('.mp3') ?? false;

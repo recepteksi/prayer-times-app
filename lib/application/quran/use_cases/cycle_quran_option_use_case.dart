@@ -1,4 +1,5 @@
 import 'package:injectable/injectable.dart';
+import 'package:prayer_times_tv/core/constants/value_constants.dart';
 import 'package:prayer_times_tv/domain/quran/enums/quran_option_enum.dart';
 import 'package:prayer_times_tv/domain/quran/enums/reading_speed_enum.dart';
 import 'package:prayer_times_tv/domain/quran/enums/repeat_mode_enum.dart';
@@ -35,25 +36,29 @@ final class CycleQuranOptionUseCase {
         quranSpeed: SettingsRules.cycle(
           ReadingSpeedEnum.values,
           s.quranSpeed,
-          1,
+          ValueConstants.one,
         ),
       ),
       QuranOptionEnum.repeat => _withMode(
         s,
-        SettingsRules.cycle(RepeatModeEnum.values, s.quranRepeat, 1),
+        SettingsRules.cycle(
+          RepeatModeEnum.values,
+          s.quranRepeat,
+          ValueConstants.one,
+        ),
       ),
       QuranOptionEnum.repeatTimes => s.copyWith(
         quranRepeatTimes: SettingsRules.cycle(
           ListeningRules.repeatTimes,
           s.quranRepeatTimes,
-          1,
+          ValueConstants.one,
         ),
       ),
       QuranOptionEnum.repeatGap => s.copyWith(
         quranRepeatGap: SettingsRules.cycle(
           ListeningRules.repeatGaps,
           s.quranRepeatGap,
-          1,
+          ValueConstants.one,
         ),
       ),
       QuranOptionEnum.rangeEnd => s.copyWith(
@@ -68,14 +73,14 @@ final class CycleQuranOptionUseCase {
         quranMealScale: SettingsRules.cycle(
           TextScaleEnum.values,
           s.quranMealScale,
-          1,
+          ValueConstants.one,
         ),
       ),
       QuranOptionEnum.arabicSize => s.copyWith(
         quranArabicScale: SettingsRules.cycle(
           TextScaleEnum.values,
           s.quranArabicScale,
-          1,
+          ValueConstants.one,
         ),
       ),
     };
@@ -94,7 +99,7 @@ final class CycleQuranOptionUseCase {
     final ReadingPosition? at = _quran.player.position.value;
     final int surah = at?.surah ?? s.quranSurah;
     final int last = _lastAyah(surah);
-    final int from = (at?.ayah ?? s.quranAyah).clamp(1, last);
+    final int from = (at?.ayah ?? s.quranAyah).clamp(ValueConstants.one, last);
     return s.copyWith(
       quranRepeat: mode,
       quranRepeatSurah: surah,
@@ -106,6 +111,6 @@ final class CycleQuranOptionUseCase {
   int _lastAyah(int surah) {
     final AyahRange? now = _quran.available ? _quran.player.currentRange : null;
     if (now != null && now.surah == surah) return now.to;
-    return _quran.available ? _quran.text.ayahCount(surah) : 1;
+    return _quran.available ? _quran.text.ayahCount(surah) : ValueConstants.one;
   }
 }

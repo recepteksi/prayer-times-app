@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:injectable/injectable.dart';
+import 'package:prayer_times_tv/core/constants/value_constants.dart';
 import 'package:prayer_times_tv/domain/remote/interfaces/remote_cipher_interface.dart';
 import 'package:prayer_times_tv/domain/remote/interfaces/remote_mailbox_interface.dart';
 import 'package:prayer_times_tv/domain/remote/interfaces/remote_store_interface.dart';
@@ -23,7 +24,7 @@ final class PublishRemoteUseCase {
   final RemoteCipherInterface _cipher;
   final RemoteMailboxInterface _mailbox;
   String? _last;
-  DateTime _lastAt = DateTime.fromMillisecondsSinceEpoch(0);
+  DateTime _lastAt = DateTime.fromMillisecondsSinceEpoch(ValueConstants.zero);
 
   Future<void> call({
     required Map<String, Object?> settings,

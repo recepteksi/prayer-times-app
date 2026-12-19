@@ -1,5 +1,6 @@
 import 'package:prayer_times_tv/core/base/base_read_model.dart';
 import 'package:prayer_times_tv/core/constants/char_constants.dart';
+import 'package:prayer_times_tv/core/constants/value_constants.dart';
 import 'package:prayer_times_tv/domain/place/entities/place_entity.dart';
 import 'package:prayer_times_tv/domain/place/rules/place_rules.dart';
 import 'package:prayer_times_tv/domain/quran/enums/reading_speed_enum.dart';
@@ -67,9 +68,9 @@ final class BoardSettingsReadModel extends BaseReadModel {
     this.quranRepeat = RepeatModeEnum.all,
     this.quranRepeatTimes = ListeningRules.endless,
     this.quranRepeatGap = ListeningRules.noGap,
-    this.quranRepeatSurah = 1,
-    this.quranRepeatFrom = 1,
-    this.quranRepeatTo = 1,
+    this.quranRepeatSurah = ValueConstants.one,
+    this.quranRepeatFrom = ValueConstants.one,
+    this.quranRepeatTo = ValueConstants.one,
     this.announcement = CharConstants.empty,
   });
 
@@ -84,9 +85,9 @@ final class BoardSettingsReadModel extends BaseReadModel {
     fajrRemote: FajrRuleEnum.afterImsak,
     place: PlaceRules.home,
     language: BoardLanguageEnum.tr,
-    quranPassage: 0,
-    quranSurah: 1,
-    quranAyah: 1,
+    quranPassage: ValueConstants.zero,
+    quranSurah: ValueConstants.one,
+    quranAyah: ValueConstants.one,
     installId: CharConstants.empty,
   );
 
@@ -123,7 +124,7 @@ final class BoardSettingsReadModel extends BaseReadModel {
 
   FajrRuleEnum get fajrRule => fajrMode.fixed ?? fajrRemote;
 
-  bool get wholeQuran => quranPassage < 0;
+  bool get wholeQuran => quranPassage < ValueConstants.zero;
 
   ScreenDesignEnum lastDesign({required bool quran}) =>
       quran ? quranDesign : timesDesign;

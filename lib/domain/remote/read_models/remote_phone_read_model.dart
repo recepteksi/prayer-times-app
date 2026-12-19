@@ -1,4 +1,5 @@
 import 'package:prayer_times_tv/core/base/base_read_model.dart';
+import 'package:prayer_times_tv/core/constants/value_constants.dart';
 
 /// A phone as its TV knows it: the [id] it writes under at the site, its
 /// public [key], the short [code] both screens show, the last change number
@@ -10,7 +11,7 @@ final class RemotePhoneReadModel extends BaseReadModel {
     required this.key,
     required this.code,
     required this.since,
-    this.seq = 0,
+    this.seq = ValueConstants.zero,
   });
 
   final String id;

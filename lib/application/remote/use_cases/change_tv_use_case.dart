@@ -1,4 +1,5 @@
 import 'package:injectable/injectable.dart';
+import 'package:prayer_times_tv/core/constants/value_constants.dart';
 import 'package:prayer_times_tv/domain/remote/enums/linked_tv_status_enum.dart';
 import 'package:prayer_times_tv/domain/remote/enums/remote_message_enum.dart';
 import 'package:prayer_times_tv/domain/remote/interfaces/remote_cipher_interface.dart';
@@ -26,7 +27,7 @@ final class ChangeTvUseCase {
         .where((LinkedTvReadModel t) => t.tvId == tvId)
         .firstOrNull;
     if (tv == null || tv.status != LinkedTvStatusEnum.linked) return false;
-    final int seq = tv.seq + 1;
+    final int seq = tv.seq + ValueConstants.one;
     final bool sent = await _mailbox.send(
       tvId,
       RemoteEnvelopeReadModel(

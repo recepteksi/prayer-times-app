@@ -1,4 +1,5 @@
 import 'package:injectable/injectable.dart';
+import 'package:prayer_times_tv/core/constants/value_constants.dart';
 import 'package:prayer_times_tv/domain/remote/enums/linked_tv_status_enum.dart';
 import 'package:prayer_times_tv/domain/remote/enums/remote_message_enum.dart';
 import 'package:prayer_times_tv/domain/remote/interfaces/remote_cipher_interface.dart';
@@ -32,7 +33,7 @@ final class ForgetTvUseCase {
           phone: tv.phoneId,
           kind: RemoteMessageEnum.leave,
           body: _cipher.sealFor(
-            RemoteRules.leave(tv.seq + 1),
+            RemoteRules.leave(tv.seq + ValueConstants.one),
             mySecret: tv.keys.secret,
             theirKey: tv.tvKey,
           ),

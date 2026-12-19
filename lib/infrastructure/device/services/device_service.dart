@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:injectable/injectable.dart';
 import 'package:prayer_times_tv/core/base/base_service.dart';
+import 'package:prayer_times_tv/core/constants/value_constants.dart';
 import 'package:prayer_times_tv/domain/device/enums/device_action_enum.dart';
 import 'package:prayer_times_tv/domain/device/enums/location_result_enum.dart';
 import 'package:prayer_times_tv/domain/device/interfaces/device_interface.dart';
@@ -70,7 +71,9 @@ class DeviceService extends BaseService implements DeviceInterface {
       canInstall: m['canInstall'] != false,
       version: m['version'] as String? ?? DeviceStatusReadModel.unknown.version,
       keepScreenOn: m['keepScreenOn'] != false,
-      tvSleep: Duration(milliseconds: (m['tvSleepMs'] as num?)?.toInt() ?? 0),
+      tvSleep: Duration(
+        milliseconds: (m['tvSleepMs'] as num?)?.toInt() ?? ValueConstants.zero,
+      ),
       selfUpdate: m['selfUpdate'] != false,
       tv: m['tv'] != false,
       canLocate: m['canLocate'] == true,

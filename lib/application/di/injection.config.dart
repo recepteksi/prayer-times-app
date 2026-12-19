@@ -33,6 +33,22 @@ import 'package:prayer_times_tv/application/board/cubit/announcement/announcemen
     as _i0;
 import 'package:prayer_times_tv/application/board/cubit/home/home_cubit.dart'
     as _i645;
+import 'package:prayer_times_tv/application/board/cubit/home/parts/clock_part.dart'
+    as _i874;
+import 'package:prayer_times_tv/application/board/cubit/home/parts/device_part.dart'
+    as _i716;
+import 'package:prayer_times_tv/application/board/cubit/home/parts/look_part.dart'
+    as _i593;
+import 'package:prayer_times_tv/application/board/cubit/home/parts/menu_part.dart'
+    as _i725;
+import 'package:prayer_times_tv/application/board/cubit/home/parts/photos_part.dart'
+    as _i989;
+import 'package:prayer_times_tv/application/board/cubit/home/parts/quran_play_part.dart'
+    as _i928;
+import 'package:prayer_times_tv/application/board/cubit/home/parts/times_part.dart'
+    as _i969;
+import 'package:prayer_times_tv/application/board/cubit/home/parts/update_part.dart'
+    as _i665;
 import 'package:prayer_times_tv/application/board/use_cases/read_board_use_case.dart'
     as _i141;
 import 'package:prayer_times_tv/application/board/use_cases/read_network_time_use_case.dart'
@@ -91,6 +107,8 @@ import 'package:prayer_times_tv/application/remote/use_cases/open_pairing_use_ca
     as _i602;
 import 'package:prayer_times_tv/application/remote/use_cases/publish_remote_use_case.dart'
     as _i366;
+import 'package:prayer_times_tv/application/remote/use_cases/read_remote_message_use_case.dart'
+    as _i690;
 import 'package:prayer_times_tv/application/remote/use_cases/read_remote_tv_use_case.dart'
     as _i584;
 import 'package:prayer_times_tv/application/remote/use_cases/refresh_tv_use_case.dart'
@@ -183,6 +201,8 @@ extension GetItInjectableX on _i174.GetIt {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
     final platformModule = _$PlatformModule();
     final quranModule = _$QuranModule();
+    gh.factory<_i593.LookPart>(() => _i593.LookPart());
+    gh.factory<_i725.MenuPart>(() => _i725.MenuPart());
     gh.factory<_i281.MethodChannel>(() => platformModule.channel);
     gh.lazySingleton<_i858.DiyanetClient>(() => _i858.DiyanetClient());
     gh.lazySingleton<_i620.AppStoreLookupService>(
@@ -228,6 +248,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i763.SendDeviceTextsUseCase>(
       () => _i763.SendDeviceTextsUseCase(gh<_i378.DeviceInterface>()),
+    );
+    gh.factory<_i690.ReadRemoteMessageUseCase>(
+      () => _i690.ReadRemoteMessageUseCase(gh<_i389.RemoteCipherInterface>()),
     );
     gh.factory<_i362.LocatePlaceUseCase>(
       () => _i362.LocatePlaceUseCase(
@@ -277,6 +300,13 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i360.SettingsRepositoryInterface>(),
       ),
     );
+    gh.lazySingleton<_i137.TakeRemoteUseCase>(
+      () => _i137.TakeRemoteUseCase(
+        gh<_i152.RemoteStoreInterface>(),
+        gh<_i493.RemoteMailboxInterface>(),
+        gh<_i690.ReadRemoteMessageUseCase>(),
+      ),
+    );
     gh.factory<_i689.ChooseBackgroundUseCase>(
       () => _i689.ChooseBackgroundUseCase(
         gh<_i460.BackgroundRepositoryInterface>(),
@@ -309,6 +339,16 @@ extension GetItInjectableX on _i174.GetIt {
       ),
       preResolve: true,
     );
+    gh.factory<_i969.TimesPart>(
+      () => _i969.TimesPart(
+        gh<_i697.SyncTimesUseCase>(),
+        gh<_i478.ChangePlaceUseCase>(),
+        gh<_i362.LocatePlaceUseCase>(),
+        gh<_i271.ListProvincesUseCase>(),
+        gh<_i497.ListDistrictsUseCase>(),
+        gh<_i352.CheckOnlineUseCase>(),
+      ),
+    );
     gh.factory<_i410.DownloadBackgroundsUseCase>(
       () => _i410.DownloadBackgroundsUseCase(
         gh<_i460.BackgroundRepositoryInterface>(),
@@ -329,13 +369,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i366.PublishRemoteUseCase>(
       () => _i366.PublishRemoteUseCase(
-        gh<_i152.RemoteStoreInterface>(),
-        gh<_i389.RemoteCipherInterface>(),
-        gh<_i493.RemoteMailboxInterface>(),
-      ),
-    );
-    gh.lazySingleton<_i137.TakeRemoteUseCase>(
-      () => _i137.TakeRemoteUseCase(
         gh<_i152.RemoteStoreInterface>(),
         gh<_i389.RemoteCipherInterface>(),
         gh<_i493.RemoteMailboxInterface>(),
@@ -397,6 +430,24 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i938.OpenStoreUpdateUseCase>(
       () => _i938.OpenStoreUpdateUseCase(gh<_i805.UpdateInterface>()),
     );
+    gh.factory<_i665.UpdatePart>(
+      () => _i665.UpdatePart(
+        gh<_i982.CheckAppUpdateUseCase>(),
+        gh<_i938.OpenStoreUpdateUseCase>(),
+        gh<_i352.CheckOnlineUseCase>(),
+      ),
+    );
+    gh.factory<_i989.PhotosPart>(
+      () => _i989.PhotosPart(
+        gh<_i423.ListBackgroundsUseCase>(),
+        gh<_i192.LoadBackgroundPreviewUseCase>(),
+        gh<_i689.ChooseBackgroundUseCase>(),
+        gh<_i911.ReadBackgroundUseCase>(),
+        gh<_i648.ClearBackgroundsUseCase>(),
+        gh<_i410.DownloadBackgroundsUseCase>(),
+        gh<_i343.UpdateBackgroundsUseCase>(),
+      ),
+    );
     gh.factory<_i1001.LoadTimesUseCase>(
       () => _i1001.LoadTimesUseCase(
         gh<_i494.TimesRepositoryInterface>(),
@@ -428,6 +479,12 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i248.RemovePhoneUseCase>(
       () => _i248.RemovePhoneUseCase(gh<_i152.RemoteStoreInterface>()),
+    );
+    gh.factory<_i874.ClockPart>(
+      () => _i874.ClockPart(
+        gh<_i303.ReadNetworkTimeUseCase>(),
+        gh<_i378.DeviceInterface>(),
+      ),
     );
     gh.factory<_i677.ChooseReadingUseCase>(
       () => _i677.ChooseReadingUseCase(gh<_i380.QuranSessionInterface>()),
@@ -478,41 +535,24 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i62.SaveAnnouncementUseCase>(),
       ),
     );
-    gh.factory<_i645.HomeCubit>(
-      () => _i645.HomeCubit(
-        gh<_i141.ReadBoardUseCase>(),
-        gh<_i804.ReadSettingsUseCase>(),
-        gh<_i994.SaveSettingsUseCase>(),
-        gh<_i652.GetDailyEntryUseCase>(),
-        gh<_i697.SyncTimesUseCase>(),
-        gh<_i478.ChangePlaceUseCase>(),
-        gh<_i362.LocatePlaceUseCase>(),
-        gh<_i271.ListProvincesUseCase>(),
-        gh<_i497.ListDistrictsUseCase>(),
-        gh<_i54.ReadDeviceStatusUseCase>(),
-        gh<_i868.RunDeviceActionUseCase>(),
-        gh<_i352.CheckOnlineUseCase>(),
-        gh<_i763.SendDeviceTextsUseCase>(),
-        gh<_i982.CheckAppUpdateUseCase>(),
-        gh<_i938.OpenStoreUpdateUseCase>(),
-        gh<_i454.SendPingUseCase>(),
+    gh.factory<_i928.QuranPlayPart>(
+      () => _i928.QuranPlayPart(
         gh<_i992.SyncQuranUseCase>(),
         gh<_i520.ControlQuranUseCase>(),
         gh<_i491.CycleQuranOptionUseCase>(),
         gh<_i1061.ChooseReciterUseCase>(),
         gh<_i677.ChooseReadingUseCase>(),
         gh<_i853.ManageVoiceUseCase>(),
-        gh<_i303.ReadNetworkTimeUseCase>(),
-        gh<_i378.DeviceInterface>(),
-        gh<_i423.ListBackgroundsUseCase>(),
-        gh<_i192.LoadBackgroundPreviewUseCase>(),
-        gh<_i689.ChooseBackgroundUseCase>(),
-        gh<_i911.ReadBackgroundUseCase>(),
-        gh<_i648.ClearBackgroundsUseCase>(),
-        gh<_i410.DownloadBackgroundsUseCase>(),
-        gh<_i343.UpdateBackgroundsUseCase>(),
-        gh<_i820.ExchangeRemoteUseCase>(),
         gh<_i380.QuranSessionInterface>(),
+      ),
+    );
+    gh.factory<_i716.DevicePart>(
+      () => _i716.DevicePart(
+        gh<_i54.ReadDeviceStatusUseCase>(),
+        gh<_i868.RunDeviceActionUseCase>(),
+        gh<_i763.SendDeviceTextsUseCase>(),
+        gh<_i994.SaveSettingsUseCase>(),
+        gh<_i378.DeviceInterface>(),
       ),
     );
     gh.factory<_i488.PhonesCubit>(
@@ -525,6 +565,24 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i248.RemovePhoneUseCase>(),
         gh<_i584.ReadRemoteTvUseCase>(),
         gh<_i804.ReadSettingsUseCase>(),
+      ),
+    );
+    gh.factory<_i645.HomeCubit>(
+      () => _i645.HomeCubit(
+        gh<_i141.ReadBoardUseCase>(),
+        gh<_i804.ReadSettingsUseCase>(),
+        gh<_i994.SaveSettingsUseCase>(),
+        gh<_i652.GetDailyEntryUseCase>(),
+        gh<_i454.SendPingUseCase>(),
+        gh<_i820.ExchangeRemoteUseCase>(),
+        gh<_i874.ClockPart>(),
+        gh<_i969.TimesPart>(),
+        gh<_i665.UpdatePart>(),
+        gh<_i989.PhotosPart>(),
+        gh<_i928.QuranPlayPart>(),
+        gh<_i593.LookPart>(),
+        gh<_i725.MenuPart>(),
+        gh<_i716.DevicePart>(),
       ),
     );
     return this;

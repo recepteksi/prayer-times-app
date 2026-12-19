@@ -1,9 +1,11 @@
 import 'dart:io';
 
-/// How large a screen file and a folder may grow: files under
-/// `lib/presentation/` and Cubits at most [maxLines] lines, every folder in `lib/` at most
-/// [maxFiles] files. Past that a file does more than one thing and a folder
-/// hides what is in it: split by part or by purpose.
+/// How large a file and a folder may grow (the limits of the sister project
+/// Recipely, owner 2026-12-19): every file in `lib/` at most [maxLines]
+/// lines, a use case at most [maxUseCaseLines], an entity or value object at
+/// most [maxEntityLines]; every folder in `lib/` at most [maxFiles] files.
+/// Past that a file does more than one thing and a folder hides what is in it:
+/// split by part or by purpose (a Cubit into `parts/`, see rule 5).
 ///
 /// [knownDebt] lists what was larger when the rule came (2026-12-16) with its
 /// size then. It only shrinks: an entry may not grow, and one that fits again is
@@ -17,13 +19,13 @@ List<String> sizeRules() => <String>[
 ];
 
 const int maxLines = 300;
+const int maxUseCaseLines = 120;
+const int maxEntityLines = 80;
 const int maxFiles = 15;
 
 const Map<String, int> knownDebt = <String, int>{
-  'lib/application/board/cubit/home/home_cubit.dart': 1006,
   'lib/infrastructure/platform': 19,
   'lib/presentation/base/ui/values/l10n': 17,
-  'lib/presentation/board/pages/home/body/home_body.dart': 511,
 };
 
 List<String> _files() => <String>[
@@ -31,13 +33,24 @@ List<String> _files() => <String>[
     'lib',
   ).listSync(recursive: true).whereType<File>())
     if (_counted(file.path))
-      ?_check(file.path, file.readAsLinesSync().length, maxLines, 'lines'),
+      ?_check(
+        file.path,
+        file.readAsLinesSync().length,
+        _limit(file.path),
+        'lines',
+      ),
 ];
 
 bool _counted(String path) =>
     path.endsWith('.dart') &&
     !path.contains('/generated/') &&
-    (path.startsWith('lib/presentation/') || path.endsWith('_cubit.dart'));
+    !path.endsWith('.config.dart');
+
+int _limit(String path) => path.endsWith('_use_case.dart')
+    ? maxUseCaseLines
+    : path.endsWith('_entity.dart') || path.endsWith('_value_object.dart')
+    ? maxEntityLines
+    : maxLines;
 
 List<String> _folders() => <String>[
   for (final Directory folder in Directory(

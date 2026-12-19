@@ -5,6 +5,7 @@ import 'package:prayer_times_tv/application/remote/use_cases/exchange_remote_use
 import 'package:prayer_times_tv/application/remote/use_cases/link_tv_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/open_pairing_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/publish_remote_use_case.dart';
+import 'package:prayer_times_tv/application/remote/use_cases/read_remote_message_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/refresh_tv_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/take_remote_use_case.dart';
 import 'package:prayer_times_tv/domain/remote/read_models/linked_tv_read_model.dart';
@@ -46,7 +47,7 @@ void main() {
     board = BoardSettingsReadModel.defaults;
     applied = <Map<String, Object?>>[];
     exchange = ExchangeRemoteUseCase(
-      TakeRemoteUseCase(tvStore, cipher, site),
+      TakeRemoteUseCase(tvStore, site, ReadRemoteMessageUseCase(cipher)),
       PublishRemoteUseCase(tvStore, cipher, site),
     );
     final String link = (await OpenPairingUseCase(tvStore, cipher, site)(

@@ -1,5 +1,6 @@
 import 'package:prayer_times_tv/core/base/base_read_model.dart';
 import 'package:prayer_times_tv/core/constants/char_constants.dart';
+import 'package:prayer_times_tv/core/constants/value_constants.dart';
 import 'package:prayer_times_tv/domain/remote/enums/linked_tv_status_enum.dart';
 import 'package:prayer_times_tv/domain/remote/read_models/remote_keys_read_model.dart';
 
@@ -19,8 +20,8 @@ final class LinkedTvReadModel extends BaseReadModel {
     required this.keys,
     required this.code,
     this.status = LinkedTvStatusEnum.waiting,
-    this.seq = 0,
-    this.applied = 0,
+    this.seq = ValueConstants.zero,
+    this.applied = ValueConstants.zero,
     this.settings = const <String, Object?>{},
     this.pending = const <String, Object?>{},
     this.label = CharConstants.empty,

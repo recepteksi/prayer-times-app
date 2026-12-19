@@ -41,11 +41,11 @@ final class QuranMenuRows {
   }
 
   (String, VoidCallback) _option(String label, QuranOptionEnum option) =>
-      (label, () => cubit.cycleQuranOption(option));
+      (label, () => cubit.play.cycleOption(option));
 
   List<(String, VoidCallback)> _rows() {
     final List<(String, VoidCallback)> items = <(String, VoidCallback)>[
-      (strings.modeToTimes, () => _leaveThen(cubit.switchMode)),
+      (strings.modeToTimes, () => _leaveThen(cubit.look.switchMode)),
       if (q.player.isActive) ...<(String, VoidCallback)>[
         (
           q.player.userPaused.value
@@ -56,12 +56,12 @@ final class QuranMenuRows {
                     ? strings.quranPauseTouch
                     : strings.quranPause),
           () => _leaveThen(
-            () => cubit.controlQuran(QuranControlEnum.togglePause),
+            () => cubit.play.control(QuranControlEnum.togglePause),
           ),
         ),
         (
           strings.quranRestart,
-          () => _leaveThen(() => cubit.controlQuran(QuranControlEnum.restart)),
+          () => _leaveThen(() => cubit.play.control(QuranControlEnum.restart)),
         ),
       ],
       if (q.catalog.reciters.isNotEmpty)

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:injectable/injectable.dart';
 import 'package:prayer_times_tv/core/base/base_repository.dart';
 import 'package:prayer_times_tv/core/constants/char_constants.dart';
+import 'package:prayer_times_tv/core/constants/value_constants.dart';
 import 'package:prayer_times_tv/domain/remote/enums/linked_tv_status_enum.dart';
 import 'package:prayer_times_tv/domain/remote/interfaces/remote_store_interface.dart';
 import 'package:prayer_times_tv/domain/remote/read_models/linked_tv_read_model.dart';
@@ -161,8 +162,8 @@ class RemoteStoreRepository extends BaseRepository
                 .where((LinkedTvStatusEnum s) => s.name == json['status'])
                 .firstOrNull ??
             LinkedTvStatusEnum.waiting,
-        seq: json['seq'] as int? ?? 0,
-        applied: json['applied'] as int? ?? 0,
+        seq: json['seq'] as int? ?? ValueConstants.zero,
+        applied: json['applied'] as int? ?? ValueConstants.zero,
         settings: switch (json['settings']) {
           final Map<String, Object?> m => m,
           _ => const <String, Object?>{},

@@ -5,6 +5,7 @@ import 'package:prayer_times_tv/application/di/injection.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/answer_phone_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/open_pairing_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/publish_remote_use_case.dart';
+import 'package:prayer_times_tv/application/remote/use_cases/read_remote_message_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/take_remote_use_case.dart';
 import 'package:prayer_times_tv/domain/remote/interfaces/remote_mailbox_interface.dart';
 import 'package:prayer_times_tv/domain/remote/interfaces/remote_store_interface.dart';
@@ -75,7 +76,7 @@ void main() {
       );
       expect(tester.takeException(), isNull);
 
-      await TakeRemoteUseCase(tvStore, cipher, site)(
+      await TakeRemoteUseCase(tvStore, site, ReadRemoteMessageUseCase(cipher))(
         now: DateTime.now(),
         force: true,
         apply: false,
@@ -110,7 +111,7 @@ void main() {
       await tester.pump();
       await tester.pump();
       expect(find.text(strings.tvsNone), findsOneWidget);
-      await TakeRemoteUseCase(tvStore, cipher, site)(
+      await TakeRemoteUseCase(tvStore, site, ReadRemoteMessageUseCase(cipher))(
         now: DateTime.now(),
         force: true,
         apply: false,

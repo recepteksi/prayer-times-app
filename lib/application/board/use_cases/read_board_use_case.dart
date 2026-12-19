@@ -1,4 +1,5 @@
 import 'package:injectable/injectable.dart';
+import 'package:prayer_times_tv/core/constants/value_constants.dart';
 import 'package:prayer_times_tv/domain/board/read_models/board_read_model.dart';
 import 'package:prayer_times_tv/domain/board/rules/schedule_rules.dart';
 import 'package:prayer_times_tv/domain/daily/read_models/daily_entry_read_model.dart';
@@ -28,8 +29,8 @@ final class ReadBoardUseCase {
     final BoardSettingsReadModel settings = _settings.read();
     final DayTimesReadModel today = _times.forDate(now);
     final DateTime tomorrowImsak = _times
-        .forDate(today.date.add(const Duration(days: 1)))
-        .at(0);
+        .forDate(today.date.add(const Duration(days: ValueConstants.one)))
+        .at(ValueConstants.zero);
     return BoardReadModel(
       settings: settings,
       place: _times.place,
@@ -38,7 +39,7 @@ final class ReadBoardUseCase {
       fajrPrayer: settings.fajrRule.minutes(today.minutes),
       officialDaysLeft: _times.officialDaysLeft(
         now,
-        max: TimesRules.noticeDays + 1,
+        max: TimesRules.noticeDays + ValueConstants.one,
       ),
       lastOfficialDate: _times.lastOfficialDate,
       needsDownload: _times.needsDownload(now),

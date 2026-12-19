@@ -6,6 +6,7 @@ import 'package:prayer_times_tv/application/remote/use_cases/answer_phone_use_ca
 import 'package:prayer_times_tv/application/remote/use_cases/link_tv_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/open_pairing_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/publish_remote_use_case.dart';
+import 'package:prayer_times_tv/application/remote/use_cases/read_remote_message_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/take_remote_use_case.dart';
 import 'package:prayer_times_tv/domain/remote/interfaces/remote_mailbox_interface.dart';
 import 'package:prayer_times_tv/domain/remote/interfaces/remote_store_interface.dart';
@@ -49,8 +50,8 @@ void main() {
   Future<RemoteInboxReadModel> tvMinute() async {
     final RemoteInboxReadModel inbox = await TakeRemoteUseCase(
       tvStore,
-      cipher,
       site,
+      ReadRemoteMessageUseCase(cipher),
     )(now: DateTime.now(), force: true);
     tvSettings = SettingsMapRules.toMap(
       SettingsMapRules.merge(
@@ -75,7 +76,7 @@ void main() {
       now: DateTime.now(),
     ))!;
     await LinkTvUseCase(phoneStore, cipher, site)(link);
-    await TakeRemoteUseCase(tvStore, cipher, site)(
+    await TakeRemoteUseCase(tvStore, site, ReadRemoteMessageUseCase(cipher))(
       now: DateTime.now(),
       force: true,
       apply: false,

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:injectable/injectable.dart';
 import 'package:prayer_times_tv/core/constants/char_constants.dart';
+import 'package:prayer_times_tv/core/constants/value_constants.dart';
 import 'package:prayer_times_tv/domain/place/entities/place_entity.dart';
 import 'package:prayer_times_tv/domain/place/entities/province_entity.dart';
 import 'package:prayer_times_tv/domain/times/rules/times_rules.dart';
@@ -91,7 +92,7 @@ class DiyanetClient {
 
   static List<Map<String, Object>> parseYearlyTable(String html) {
     final int start = html.indexOf('table-caption-yearly');
-    if (start < 0) return const <Map<String, Object>>[];
+    if (start < ValueConstants.zero) return const <Map<String, Object>>[];
     final Iterable<RegExpMatch> rows = RegExp(
       r'<tr[^>]*>(.*?)</tr>',
       dotAll: true,
@@ -102,17 +103,17 @@ class DiyanetClient {
     DateTime? next;
     for (final RegExpMatch r in rows) {
       final List<String> c = cell
-          .allMatches(r.group(1)!)
-          .map((RegExpMatch m) => _clean(m.group(1)!))
+          .allMatches(r.group(ValueConstants.one)!)
+          .map((RegExpMatch m) => _clean(m.group(ValueConstants.one)!))
           .toList();
       if (c.length != _cells) continue;
       final List<String> times = c.sublist(_firstTime, _cells);
       if (!times.every(time.hasMatch)) continue;
       final int? day = int.tryParse(
-        RegExp(r'^\d{1,2}').stringMatch(c[0]) ?? '-',
+        RegExp(r'^\d{1,2}').stringMatch(c[ValueConstants.zero]) ?? '-',
       );
       final int? year = int.tryParse(
-        RegExp(r'\b\d{4}\b').stringMatch(c[0]) ?? '-',
+        RegExp(r'\b\d{4}\b').stringMatch(c[ValueConstants.zero]) ?? '-',
       );
       if (day == null || year == null) return const <Map<String, Object>>[];
       next ??= DateTime.utc(year);
@@ -121,10 +122,10 @@ class DiyanetClient {
       }
       out.add(<String, Object>{
         'd': TimesRules.dayKey(next),
-        'h': c[1],
+        'h': c[ValueConstants.one],
         't': times,
       });
-      next = next.add(const Duration(days: 1));
+      next = next.add(const Duration(days: ValueConstants.one));
     }
     return out;
   }
@@ -141,7 +142,8 @@ class DiyanetClient {
       .replaceAll(RegExp('<[^>]+>'), CharConstants.empty)
       .replaceAllMapped(
         RegExp(r'&#(\d+);'),
-        (Match m) => String.fromCharCode(int.parse(m.group(1)!)),
+        (Match m) =>
+            String.fromCharCode(int.parse(m.group(ValueConstants.one)!)),
       )
       .replaceAll('&amp;', '&')
       .replaceAll('&nbsp;', ' ')

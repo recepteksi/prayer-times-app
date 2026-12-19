@@ -60,7 +60,7 @@ class PhoneLayout extends StatelessWidget {
   void _swipe(DragEndDetails d) {
     final double v = d.primaryVelocity ?? ValueConstants.zeroDouble;
     if (v.abs() < _swipeSpeed) return;
-    cubit.switchDesign(
+    cubit.look.switchDesign(
       v < ValueConstants.zeroDouble
           ? ValueConstants.one
           : ValueConstants.minusOne,
@@ -69,7 +69,7 @@ class PhoneLayout extends StatelessWidget {
 
   void _switchMode() {
     if (menuOpen) cubit.closeMenu();
-    cubit.switchMode();
+    cubit.look.switchMode();
   }
 
   @override
@@ -77,8 +77,8 @@ class PhoneLayout extends StatelessWidget {
     final bool quranMode = design.isQuran;
     final bool modes = cubit.quran != null;
     final Widget top = PhoneTopBar(
-      onSettings: cubit.openMenu,
-      onQuranMenu: quranMode ? () => cubit.openMenu(quranMenu: true) : null,
+      onSettings: cubit.menu.open,
+      onQuranMenu: quranMode ? () => cubit.menu.open(quranMenu: true) : null,
       onSwitchMode: portrait || !modes ? null : _switchMode,
       quranMode: quranMode,
     );
@@ -91,7 +91,10 @@ class PhoneLayout extends StatelessWidget {
       onHorizontalDragEnd: menuOpen ? null : _swipe,
       child: Center(child: board),
     );
-    final Widget dots = DesignDots(design: design, onStep: cubit.switchDesign);
+    final Widget dots = DesignDots(
+      design: design,
+      onStep: cubit.look.switchDesign,
+    );
     if (portrait) {
       return Column(
         children: <Widget>[

@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:injectable/injectable.dart';
 import 'package:prayer_times_tv/core/base/base_repository.dart';
 import 'package:prayer_times_tv/core/constants/char_constants.dart';
+import 'package:prayer_times_tv/core/constants/value_constants.dart';
 import 'package:prayer_times_tv/domain/settings/interfaces/settings_repository_interface.dart';
 import 'package:prayer_times_tv/domain/settings/read_models/board_settings_read_model.dart';
 import 'package:prayer_times_tv/domain/settings/rules/settings_map_rules.dart';
@@ -63,7 +64,10 @@ class SettingsRepository extends BaseRepository
     final Random r = Random.secure();
     return List<String>.generate(
       _idBytes,
-      (_) => r.nextInt(_byteValues).toRadixString(_hex).padLeft(2, '0'),
+      (_) => r
+          .nextInt(_byteValues)
+          .toRadixString(_hex)
+          .padLeft(ValueConstants.two, '0'),
     ).join(CharConstants.empty);
   }
 }
