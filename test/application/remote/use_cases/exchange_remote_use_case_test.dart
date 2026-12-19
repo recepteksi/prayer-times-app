@@ -3,6 +3,7 @@ import 'package:prayer_times_tv/application/remote/use_cases/answer_phone_use_ca
 import 'package:prayer_times_tv/application/remote/use_cases/change_tv_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/exchange_remote_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/link_tv_use_case.dart';
+import 'package:prayer_times_tv/application/remote/use_cases/listen_lan_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/open_pairing_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/publish_remote_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/read_remote_message_use_case.dart';
@@ -46,9 +47,11 @@ void main() {
     phoneStore = FakeStore();
     board = BoardSettingsReadModel.defaults;
     applied = <Map<String, Object?>>[];
+    final ListenLanUseCase lan = ListenLanUseCase(site.lan);
     exchange = ExchangeRemoteUseCase(
-      TakeRemoteUseCase(tvStore, site, ReadRemoteMessageUseCase(cipher)),
+      TakeRemoteUseCase(tvStore, site, ReadRemoteMessageUseCase(cipher), lan),
       PublishRemoteUseCase(tvStore, cipher, site),
+      lan,
     );
     final String link = (await OpenPairingUseCase(tvStore, cipher, site)(
       now: t0,
@@ -66,7 +69,7 @@ void main() {
 
   test('a change is applied once and reported back', () async {
     expect(
-      await ChangeTvUseCase(phoneStore, cipher, site)(
+      await ChangeTvUseCase(phoneStore, cipher, site, site.lan)(
         phoneTv().tvId,
         <String, Object?>{'colors': BoardColorsEnum.values.last.name},
       ),

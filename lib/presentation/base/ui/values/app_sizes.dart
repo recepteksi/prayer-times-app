@@ -10,6 +10,7 @@
 /// controls are the [text…] steps.
 abstract final class AppSizes {
   static const double canvasWidth = 1280;
+  static const double focusRing = 2;
   static const double canvasHeight = 720;
   static const double portraitWidth = 720;
   static const double portraitHeight = 1280;

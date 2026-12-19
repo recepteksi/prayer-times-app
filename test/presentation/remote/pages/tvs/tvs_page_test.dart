@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:prayer_times_tv/application/di/injection.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/answer_phone_use_case.dart';
+import 'package:prayer_times_tv/application/remote/use_cases/listen_lan_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/open_pairing_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/publish_remote_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/read_remote_message_use_case.dart';
@@ -76,11 +77,12 @@ void main() {
       );
       expect(tester.takeException(), isNull);
 
-      await TakeRemoteUseCase(tvStore, site, ReadRemoteMessageUseCase(cipher))(
-        now: DateTime.now(),
-        force: true,
-        apply: false,
-      );
+      await TakeRemoteUseCase(
+        tvStore,
+        site,
+        ReadRemoteMessageUseCase(cipher),
+        ListenLanUseCase(site.lan),
+      )(now: DateTime.now(), force: true, apply: false);
       expect(tvStore.kept!.waiting.single.code, code, reason: 'same code');
       AnswerPhoneUseCase(tvStore)(
         tvStore.kept!.waiting.single.id,
@@ -111,11 +113,12 @@ void main() {
       await tester.pump();
       await tester.pump();
       expect(find.text(strings.tvsNone), findsOneWidget);
-      await TakeRemoteUseCase(tvStore, site, ReadRemoteMessageUseCase(cipher))(
-        now: DateTime.now(),
-        force: true,
-        apply: false,
-      );
+      await TakeRemoteUseCase(
+        tvStore,
+        site,
+        ReadRemoteMessageUseCase(cipher),
+        ListenLanUseCase(site.lan),
+      )(now: DateTime.now(), force: true, apply: false);
       expect(tvStore.kept!.phones, isEmpty, reason: 'the TV was told');
     });
 

@@ -4,6 +4,7 @@ import 'package:prayer_times_tv/application/remote/use_cases/change_tv_use_case.
 import 'package:prayer_times_tv/application/remote/use_cases/close_pairing_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/forget_tv_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/link_tv_use_case.dart';
+import 'package:prayer_times_tv/application/remote/use_cases/listen_lan_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/open_pairing_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/publish_remote_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/read_remote_message_use_case.dart';
@@ -32,10 +33,12 @@ final class _Tv {
   final FakeStore store = FakeStore();
   late final OpenPairingUseCase open = OpenPairingUseCase(store, cipher, site);
   late final ClosePairingUseCase close = ClosePairingUseCase(store);
+  late final ListenLanUseCase lan = ListenLanUseCase(site.lan);
   late final TakeRemoteUseCase take = TakeRemoteUseCase(
     store,
     site,
     ReadRemoteMessageUseCase(cipher),
+    lan,
   );
   late final PublishRemoteUseCase publish = PublishRemoteUseCase(
     store,
@@ -52,7 +55,12 @@ final class _Tv {
   Future<RemoteInboxReadModel> minute(DateTime now) async {
     final RemoteInboxReadModel inbox = await take(now: now, force: true);
     settings = <String, Object?>{...settings, ...inbox.patch};
-    await publish(settings: settings, label: 'PENDİK', now: now);
+    await publish(
+      settings: settings,
+      label: 'PENDİK',
+      lan: lan.address,
+      now: now,
+    );
     return inbox;
   }
 }
@@ -69,7 +77,12 @@ final class _Phone {
     _Tv.cipher,
     site,
   );
-  late final ChangeTvUseCase change = ChangeTvUseCase(store, _Tv.cipher, site);
+  late final ChangeTvUseCase change = ChangeTvUseCase(
+    store,
+    _Tv.cipher,
+    site,
+    site.lan,
+  );
   late final ForgetTvUseCase forget = ForgetTvUseCase(store, _Tv.cipher, site);
 
   LinkedTvReadModel get tv => store.linked.single;
@@ -476,6 +489,22 @@ void main() {
       expect(site.takes, before + 3);
     });
 
+    test('every few seconds for a while after a phone spoke', () async {
+      await paired();
+      await phone.change(phone.tv.tvId, <String, Object?>{'font': 'x'});
+      await tv.take(now: _at(10));
+      const Duration hot = RemoteRules.hotCheck;
+      expect(tv.take.due(_at(10).add(hot)), isTrue, reason: 'someone is here');
+      final DateTime cold = _at(10).add(RemoteRules.hotFor);
+      await tv.take(now: cold);
+      expect(
+        tv.take.due(cold.add(hot)),
+        isFalse,
+        reason: 'quiet again: back to once a minute',
+      );
+      expect(tv.take.due(cold.add(RemoteRules.checkEvery)), isTrue);
+    });
+
     test('changes the phone screen saw wait for the board to apply', () async {
       await paired();
       await phone.change(phone.tv.tvId, <String, Object?>{'font': 'x'});
@@ -517,6 +546,58 @@ void main() {
       expect((await tv.minute(_at(2))).patch, isEmpty);
       site.online = true;
       expect((await tv.minute(_at(3))).patch, <String, Object?>{'font': 'x'});
+    });
+  });
+
+  group('on the same network', () {
+    test('a change goes straight to the TV, without the site', () async {
+      site.lan.up = true;
+      await paired();
+      await tv.minute(_at(2));
+      await phone.refresh(phone.tv.tvId, now: _at(2));
+      expect(phone.tv.lan, FakeLan.at, reason: 'the TV told where it listens');
+      site.online = false;
+      final DateTime now = _at(3);
+      expect(
+        await phone.change(phone.tv.tvId, <String, Object?>{'colors': 'x'}),
+        isTrue,
+      );
+      expect(site.lan.sent, 1);
+      expect(tv.take.due(now), isTrue, reason: 'read at the next second');
+      expect((await tv.take(now: now)).patch, <String, Object?>{'colors': 'x'});
+    });
+
+    test('off that network the site carries it', () async {
+      site.lan.up = true;
+      await paired();
+      await tv.minute(_at(2));
+      await phone.refresh(phone.tv.tvId, now: _at(2));
+      site.lan.up = false;
+      expect(
+        await phone.change(phone.tv.tvId, <String, Object?>{'colors': 'x'}),
+        isTrue,
+      );
+      expect(site.lan.sent, 0);
+      expect((await tv.take(now: _at(4), force: true)).patch, <String, Object?>{
+        'colors': 'x',
+      });
+    });
+
+    test('a stranger on the network cannot change anything', () async {
+      site.lan.up = true;
+      await paired();
+      await tv.minute(_at(2));
+      final RemoteEnvelopeReadModel forged = RemoteEnvelopeReadModel(
+        phone: phone.tv.phoneId,
+        kind: RemoteMessageEnum.set,
+        body: _Tv.cipher.sealFor(
+          RemoteRules.set(99, <String, Object?>{'colors': 'x'}),
+          mySecret: _Tv.cipher.newKeys().secret,
+          theirKey: tv.kept.keys.key,
+        ),
+      );
+      expect(await site.lan.send(FakeLan.at, forged), isTrue);
+      expect((await tv.take(now: _at(3))).patch, isEmpty);
     });
   });
 }

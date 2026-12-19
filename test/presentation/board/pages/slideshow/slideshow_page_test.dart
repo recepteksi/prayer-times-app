@@ -114,10 +114,11 @@ void main() {
         await tester.pumpAndSettle();
       }
       expect(
-        find.text(strings.slideshowMenu(strings.on)),
+        find.text(strings.slideshowMenu(strings.off)),
         findsOneWidget,
-        reason: 'adding a slide turns the show on',
+        reason: 'adding a slide leaves the show off (owner 2026-12-19)',
       );
+      await tapText(tester, strings.slideshowMenu(strings.off));
       await tapText(tester, strings.slideshowSeconds(30));
       await tapText(tester, strings.slideshowUp);
       expect(tester.takeException(), isNull);

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -12,6 +13,7 @@ import 'package:prayer_times_tv/application/times/use_cases/load_times_use_case.
 import 'package:prayer_times_tv/core/constants/char_constants.dart';
 import 'package:prayer_times_tv/domain/announcement/rules/announcement_rules.dart';
 import 'package:prayer_times_tv/domain/board/rules/board_clock_rules.dart';
+import 'package:prayer_times_tv/domain/board/rules/night_rest_rules.dart';
 import 'package:prayer_times_tv/domain/quran/interfaces/quran_session_interface.dart';
 import 'package:prayer_times_tv/domain/settings/enums/board_colors_enum.dart';
 import 'package:prayer_times_tv/domain/settings/enums/board_font_enum.dart';
@@ -22,6 +24,7 @@ import 'package:prayer_times_tv/domain/settings/interfaces/settings_repository_i
 import 'package:prayer_times_tv/domain/settings/read_models/board_settings_read_model.dart';
 import 'package:prayer_times_tv/domain/settings/read_models/slide_read_model.dart';
 import 'package:prayer_times_tv/domain/settings/read_models/slideshow_read_model.dart';
+import 'package:prayer_times_tv/domain/settings/rules/slideshow_rules.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/quran/quran_title_copy.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/strings.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/use_board_language.dart';
@@ -707,7 +710,7 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('a TV rests at night and any key brings the board back', (
+  testWidgets('a TV rests at night; a key brings it back and puts it off', (
     WidgetTester tester,
   ) async {
     quietAudio();
@@ -733,6 +736,15 @@ void main() {
       const Duration(minutes: 90).inMilliseconds,
       reason: 'wakes 30 minutes before imsak',
     );
+    final HomeState dark = cubit.state;
+    cubit.onSecond(night, night.add(const Duration(minutes: 1)));
+    await tester.pump();
+    expect(
+      identical(cubit.state, dark),
+      isTrue,
+      reason: 'while resting the minute rebuilds nothing',
+    );
+    cubit.clock.value = night;
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.pump();
     expect(find.byType(NightRestView), findsNothing, reason: 'a key wakes it');
@@ -742,18 +754,69 @@ void main() {
       isNot(isA<HomeMenuState>()),
       reason: 'the key only woke it',
     );
-    cubit.night.check(night.add(const Duration(minutes: 5)));
+    cubit.night.check(night.add(const Duration(minutes: 9)));
     await tester.pump();
     expect(
       find.byType(NightRestView),
       findsNothing,
-      reason: 'woken by hand, it stays awake that night',
+      reason: 'a key puts the rest off while the remote is in use',
+    );
+    cubit.night.check(night.add(NightRestRules.idle));
+    await tester.pump();
+    expect(
+      find.byType(NightRestView),
+      findsOneWidget,
+      reason: 'left alone for the idle time, it rests again',
     );
     cubit.night.check(day.add(Duration(minutes: times.first)));
+    await tester.pump();
+    expect(find.byType(NightRestView), findsNothing, reason: 'morning');
     settings().write(defaults);
     cubit.night.check(night.add(const Duration(days: 1)));
     await tester.pump();
     expect(find.byType(NightRestView), findsNothing, reason: 'setting off');
+    await tester.runAsync(getIt<QuranSessionInterface>().stop);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a phone\'s new announcement comes to the front at once, '
+      'also from a night rest', (WidgetTester tester) async {
+    quietAudio();
+    tester.view.physicalSize = const Size(1280, 720);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpBoard(tester, defaults.copyWith(nightRest: true));
+    final HomeCubit cubit = tester
+        .element(find.byType(HomeBody))
+        .read<HomeCubit>();
+    final DateTime now = cubit.now;
+    final DateTime night = DateTime(
+      now.year,
+      now.month,
+      now.day,
+    ).add(Duration(minutes: cubit.state.board.schedule.minutes.first - 120));
+    cubit.night.check(night);
+    cubit.clock.value = night;
+    expect(cubit.night.isResting, isTrue, reason: 'resting before');
+    const Key page = Key('a page over the board');
+    unawaited(
+      Navigator.of(tester.element(find.byType(HomeBody))).push<void>(
+        MaterialPageRoute<void>(builder: (_) => const SizedBox(key: page)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(page), findsOneWidget);
+    cubit.look.switchMode();
+    expect(cubit.state.board.settings.design.isQuran, isTrue);
+    // The phone's copy is old: it sends the new text alone.
+    final Map<String, Object?> patch = <String, Object?>{
+      'announcement': 'Kermes',
+    };
+    await tester.runAsync(() => cubit.look.applyRemote(patch));
+    await tester.pumpAndSettle();
+    expect(find.byKey(page), findsNothing, reason: 'the page gave way');
+    expect(cubit.night.isResting, isFalse);
+    expect(cubit.state.board.settings.design, ScreenDesignEnum.announcement);
     await tester.runAsync(getIt<QuranSessionInterface>().stop);
     await tester.pumpWidget(const SizedBox());
   });
@@ -802,8 +865,17 @@ void main() {
       reason: '▸ goes to the next slide',
     );
     expect(settings().read().design, defaults.design);
-    settings().write(defaults);
+    settings().write(settings().read().withAnnouncement('Kermes'));
     cubit.onSecond(at(16), at(17));
+    expect(
+      shown(),
+      ScreenDesignEnum.announcement,
+      reason: 'a new announcement shows at once, the show keeps going',
+    );
+    cubit.onSecond(at(17), at(17 + SlideshowRules.defaultSeconds));
+    expect(shown(), ScreenDesignEnum.ayah, reason: 'then the next round');
+    settings().write(defaults);
+    cubit.onSecond(at(17 + SlideshowRules.defaultSeconds), at(28));
     expect(shown(), defaults.design, reason: 'off: the chosen screen is back');
     await tester.runAsync(getIt<QuranSessionInterface>().stop);
     await tester.pumpWidget(const SizedBox());

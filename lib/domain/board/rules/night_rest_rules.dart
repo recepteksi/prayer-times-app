@@ -3,7 +3,9 @@ import 'package:prayer_times_tv/domain/board/read_models/schedule_read_model.dar
 
 /// When a TV rests at night (owner 2026-12-19: less heat, yet it must come
 /// back by itself): from [afterIsha] past the night prayer until [beforeImsak]
-/// before the dawn prayer. A night shorter than [shortest] is no rest.
+/// before the dawn prayer. A night shorter than [shortest] is no rest. A key
+/// or a touch puts the rest off until the remote has been left alone for
+/// [idle] (owner: a button press delays the sleep).
 ///
 /// [wakeAt] is the time the board comes back when `now` is inside the rest,
 /// null when the board should be awake. After midnight the rest began after
@@ -16,6 +18,7 @@ abstract final class NightRestRules {
   static const Duration afterIsha = Duration(hours: 1);
   static const Duration beforeImsak = Duration(minutes: 30);
   static const Duration shortest = Duration(hours: 1);
+  static const Duration idle = Duration(minutes: 10);
   static const Duration _day = Duration(days: 1);
 
   static DateTime? wakeAt(DateTime now, ScheduleReadModel s) {

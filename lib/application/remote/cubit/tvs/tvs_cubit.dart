@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
@@ -16,7 +18,10 @@ part 'tvs_state.dart';
 /// The phone's list of TVs. [refresh] asks every TV for its last report
 /// (on opening, and from the screen's button); [link] adds a TV from its
 /// pairing link (scanned, opened from the site, or pasted); [forget] takes one
-/// off the phone.
+/// off the phone. While a TV still has to accept this phone, its answer is
+/// asked for every `RemoteRules.followEvery` (at most `RemoteRules.pairFor`,
+/// this screen's only timer), and the "request sent" note goes once the TV
+/// answered.
 @injectable
 class TvsCubit extends Cubit<TvsState> {
   TvsCubit(this._list, this._link, this._refresh, this._forget)
@@ -26,6 +31,8 @@ class TvsCubit extends Cubit<TvsState> {
   final LinkTvUseCase _link;
   final RefreshTvUseCase _refresh;
   final ForgetTvUseCase _forget;
+  Timer? _follow;
+  DateTime? _followUntil;
 
   TvsShownState get _shown => switch (state) {
     final TvsShownState s => s,
@@ -41,6 +48,38 @@ class TvsCubit extends Cubit<TvsState> {
       if (isClosed) return;
     }
     _show(busy: false);
+    _watch();
+  }
+
+  void _watch() {
+    if (!_list().any(_waiting)) return;
+    _followUntil = DateTime.now().add(RemoteRules.pairFor);
+    _follow ??= Timer.periodic(RemoteRules.followEvery, (_) => _check());
+  }
+
+  static bool _waiting(LinkedTvReadModel t) =>
+      t.status == LinkedTvStatusEnum.waiting;
+
+  Future<void> _check() async {
+    final DateTime now = DateTime.now();
+    final DateTime? until = _followUntil;
+    final List<LinkedTvReadModel> waiting = _list().where(_waiting).toList();
+    if (waiting.isEmpty || until == null || now.isAfter(until)) {
+      _follow?.cancel();
+      _follow = null;
+      return;
+    }
+    for (final LinkedTvReadModel tv in waiting) {
+      await _refresh(tv.tvId, now: now);
+      if (isClosed) return;
+    }
+    _show();
+  }
+
+  @override
+  Future<void> close() {
+    _follow?.cancel();
+    return super.close();
   }
 
   Future<void> link(String text) async {
@@ -60,6 +99,7 @@ class TvsCubit extends Cubit<TvsState> {
             : CharConstants.empty,
       ),
     );
+    _watch();
   }
 
   Future<void> forget(String tvId) async {
@@ -70,11 +110,15 @@ class TvsCubit extends Cubit<TvsState> {
   void _show({bool? busy}) {
     if (isClosed) return;
     final TvsShownState s = _shown;
+    final List<LinkedTvReadModel> tvs = _list();
+    final bool answered =
+        s.code.isNotEmpty &&
+        !tvs.any((LinkedTvReadModel t) => t.code == s.code && _waiting(t));
     emit(
       TvsShownState(
-        tvs: _list(),
-        result: s.result,
-        code: s.code,
+        tvs: tvs,
+        result: answered ? null : s.result,
+        code: answered ? CharConstants.empty : s.code,
         busy: busy ?? s.busy,
       ),
     );

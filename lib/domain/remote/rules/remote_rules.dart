@@ -1,5 +1,6 @@
 import 'package:prayer_times_tv/core/constants/char_constants.dart';
 import 'package:prayer_times_tv/domain/remote/read_models/remote_link_read_model.dart';
+import 'package:prayer_times_tv/domain/remote/rules/remote_lan_rules.dart';
 
 /// How a phone and a TV find and trust each other through the site.
 ///
@@ -9,13 +10,17 @@ import 'package:prayer_times_tv/domain/remote/read_models/remote_link_read_model
 /// `prayertimes://pair/…`. [parse] reads any of these forms back (or the bare
 /// part) and is null for anything else. A pairing stays open [pairFor]; a TV
 /// with phones asks the site every [checkEvery], every [pairingCheck] while
-/// its phone screen is open. At most [maxWaiting] phones wait to be accepted
+/// its phone screen is open, and every [hotCheck] for [hotFor] after a phone
+/// sent something (someone is using it: the next change comes quickly). A
+/// phone that sent a change asks for the TV's report every [followEvery] for
+/// at most [followFor], until the TV says it is done. At most [maxWaiting] phones wait to be accepted
 /// and [maxPhones] are paired. [codeOf] makes the [codeLength]-character
 /// code both screens show for one phone from its key's digest, so the owner
 /// accepts the right phone. The message bodies: [join] (the phone's public
 /// key), [set] (a change and its number), [leave] (the phone removed the TV,
 /// numbered like a change), [state] (what the TV shows now,
-/// with the last change number it applied, and its place as a label) and
+/// with the last change number it applied, its place as a label and, on a
+/// network, its local address: [readLan], `RemoteLanRules`) and
 /// [gone] (this phone was declined or removed); the `read…` methods are null
 /// for a body in another shape.
 abstract final class RemoteRules {
@@ -26,6 +31,10 @@ abstract final class RemoteRules {
   static const Duration pairFor = Duration(minutes: 10);
   static const Duration checkEvery = Duration(minutes: 1);
   static const Duration pairingCheck = Duration(seconds: 5);
+  static const Duration hotCheck = Duration(seconds: 5);
+  static const Duration hotFor = Duration(minutes: 3);
+  static const Duration followEvery = Duration(seconds: 3);
+  static const Duration followFor = Duration(minutes: 2);
   static const int maxWaiting = 5;
   static const int maxPhones = 10;
   static const int codeLength = 6;
@@ -104,10 +113,17 @@ abstract final class RemoteRules {
     required int applied,
     required Map<String, Object?> settings,
     required String label,
+    String lan = CharConstants.empty,
   }) => <String, Object?>{
     'applied': applied,
     'settings': settings,
     'label': label,
+    if (lan.isNotEmpty) 'lan': lan,
+  };
+
+  static String readLan(Map<String, Object?> body) => switch (body['lan']) {
+    final String lan when RemoteLanRules.isAddress(lan) => lan,
+    _ => CharConstants.empty,
   };
 
   static const Map<String, Object?> gone = <String, Object?>{'gone': true};

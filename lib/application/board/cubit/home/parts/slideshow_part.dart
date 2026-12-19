@@ -1,5 +1,6 @@
 import 'package:injectable/injectable.dart';
 import 'package:prayer_times_tv/application/board/cubit/home/home_cubit.dart';
+import 'package:prayer_times_tv/core/constants/value_constants.dart';
 import 'package:prayer_times_tv/domain/settings/enums/screen_design_enum.dart';
 import 'package:prayer_times_tv/domain/settings/read_models/board_settings_read_model.dart';
 import 'package:prayer_times_tv/domain/settings/read_models/slide_read_model.dart';
@@ -13,7 +14,9 @@ import 'package:prayer_times_tv/domain/settings/rules/slideshow_rules.dart';
 /// and the chosen design comes back when the show is turned off. It runs on
 /// a TV in the times mode; a Quran screen, a phone or an empty show stops it.
 /// An open menu holds the slide (its time does not run). [step]: ◂ ▸ go to the
-/// previous or next slide, which then gets its full time.
+/// previous or next slide, which then gets its full time. A new announcement
+/// text jumps to the announcement slide at once (owner: "show on screen"
+/// means now).
 @injectable
 class SlideshowPart {
   SlideshowPart();
@@ -22,6 +25,7 @@ class SlideshowPart {
   DateTime? _since;
   SlideshowReadModel? _for;
   ScreenDesignEnum? _shown;
+  String? _announced;
 
   void attach(HomeCubit home) => _home = home;
 
@@ -49,6 +53,15 @@ class SlideshowPart {
       _since = since.add(at.difference(prev));
       return false;
     }
+    final String text = s.announcement;
+    final bool fresh = _announced != null && text != _announced;
+    _announced = text;
+    final int news = slides.indexWhere(
+      (SlideReadModel x) => x.design == ScreenDesignEnum.announcement,
+    );
+    if (fresh && text.isNotEmpty && news >= ValueConstants.zero) {
+      _since = at.subtract(SlideshowRules.startOf(slides, news));
+    }
     final ScreenDesignEnum next =
         slides[SlideshowRules.at(slides, at.difference(_since!))].design;
     if (next == _shown) return false;
@@ -70,6 +83,7 @@ class SlideshowPart {
 
   bool _stop() {
     final bool was = _shown != null;
+    _announced = null;
     _shown = null;
     _since = null;
     _for = null;

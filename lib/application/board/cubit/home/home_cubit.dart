@@ -145,7 +145,7 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   void foreground() {
-    night.wake();
+    night.used();
     unawaited(play.send(QuranControlEnum.resume));
     syncClock();
     unawaited(device.refresh());
@@ -169,9 +169,19 @@ class HomeCubit extends Cubit<HomeState> {
       );
     }
     if (!night.isResting && slideshow.tick(prev, at)) emitBoard();
+    if (_exchangeRemote.due(at)) {
+      unawaited(
+        _exchangeRemote(apply: look.applyRemote, shows: () => settings),
+      );
+    }
     if (at.minute == prev.minute &&
         at.hour == prev.hour &&
         at.day == prev.day) {
+      return;
+    }
+    night.check(at);
+    if (night.isResting) {
+      unawaited(updates.maybeCheck());
       return;
     }
     unawaited(refreshBoard());
@@ -179,8 +189,6 @@ class HomeCubit extends Cubit<HomeState> {
     unawaited(updates.maybeCheck());
     unawaited(ticker.checkNetworkTime());
     unawaited(_ping(version: state.board.device.version));
-    unawaited(_exchangeRemote(apply: look.applyRemote, shows: () => settings));
-    night.check(at);
   }
 
   void emitStatus(HomeStatus status) {
@@ -276,6 +284,7 @@ class HomeCubit extends Cubit<HomeState> {
     photos.dispose();
     device.link.dispose();
     night.dispose();
+    look.toFront.dispose();
     return super.close();
   }
 }

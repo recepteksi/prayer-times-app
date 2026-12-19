@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -64,6 +65,7 @@ void main() {
         },
         pending: const <String, Object?>{'font': 'serif'},
         label: 'PENDİK',
+        lan: '192.168.1.20:47800',
         checkedAt: _at,
       ),
       const LinkedTvReadModel(
@@ -76,6 +78,31 @@ void main() {
     ];
     _store(dir).saveTvs(tvs);
     expect(_store(dir).tvs(), tvs);
+  });
+
+  test('a TV list saved before 1.19 (no local address) still reads', () {
+    _store(dir).saveTvs(const <LinkedTvReadModel>[
+      LinkedTvReadModel(
+        tvId: 'one',
+        tvKey: 'tvk',
+        phoneId: 'me',
+        keys: RemoteKeysReadModel(secret: 's', key: 'k'),
+        code: 'XYZ789',
+        lan: '192.168.1.20:47800',
+      ),
+    ]);
+    for (final File f in dir.listSync(recursive: true).whereType<File>()) {
+      final String text = f.readAsStringSync();
+      if (!text.contains('"lan"')) continue;
+      final List<Object?> list = jsonDecode(text) as List<Object?>;
+      for (final Object? t in list) {
+        (t! as Map<String, Object?>).remove('lan');
+      }
+      f.writeAsStringSync(jsonEncode(list));
+    }
+    final LinkedTvReadModel old = _store(dir).tvs().single;
+    expect(old.lan, isEmpty, reason: 'the site carries it until the TV tells');
+    expect(old.tvId, 'one');
   });
 
   test('the keys stay out of settings.json', () {

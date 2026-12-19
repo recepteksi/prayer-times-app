@@ -26,7 +26,12 @@
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
+    <!-- usesCleartextTraffic: a paired phone posts to its TV on the same network
+         (http://192.168.x.x:47800/remote, RemoteLanRules). Every body is sealed
+         end to end (NaCl box) and numbered; Android cannot allow plain HTTP for
+         private addresses only, and the app's other addresses are all https. -->
     <application
+        android:usesCleartextTraffic="true"
         android:label="@string/app_name"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"

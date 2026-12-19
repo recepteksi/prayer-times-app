@@ -59,6 +59,17 @@ Size: release APK 58.5 MB (1.18.0: 56.6 MB). The +1.9 MB is the new features' co
 - **Server.** A TV's token is stored only as its SHA-256; ids, tokens and bodies are checked
   against strict patterns and sizes; sends are limited to 30 a minute per address (no raw IP
   kept); a TV's inbox holds at most 200 messages.
+- **Same-network shortcut (added after the owner's test, 2026-12-19).** While a TV has paired
+  phones it listens on a local port (47800–47804, private IPv4 addresses only) and reports that
+  address inside its sealed state, so only its own phones learn it. A phone on the same network
+  posts the *same sealed envelope* there and falls back to the site when that fails. The port
+  accepts only `POST /remote` with a small JSON body (≤ 8 KB, at most 50 waiting messages) and
+  answers nothing but 202/400; the message is opened and checked exactly as one from the site,
+  so a stranger on the network can neither read nor forge a change (test "a stranger's forged
+  message is ignored"). Costs: Android allows clear-text HTTP for this (`usesCleartextTraffic`;
+  the content is sealed anyway), iOS asks once for local-network access
+  (`NSLocalNetworkUsageDescription`). After a message the TV checks the site every 5 s for
+  3 minutes, then once a minute again: Redis use stays within the free plan.
 - **Fixed in this review:** the TV now applies the announcement limits itself (8 lines,
   400 characters) and accepts a background photo id only as a plain id. Before, only the
   phone's editor cut the text, and an id with `../` would have been used in a file name

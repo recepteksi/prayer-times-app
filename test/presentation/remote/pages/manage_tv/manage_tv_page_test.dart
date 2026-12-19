@@ -4,10 +4,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:prayer_times_tv/application/di/injection.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/answer_phone_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/link_tv_use_case.dart';
+import 'package:prayer_times_tv/application/remote/use_cases/listen_lan_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/open_pairing_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/publish_remote_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/read_remote_message_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/take_remote_use_case.dart';
+import 'package:prayer_times_tv/domain/remote/interfaces/remote_lan_interface.dart';
 import 'package:prayer_times_tv/domain/remote/interfaces/remote_mailbox_interface.dart';
 import 'package:prayer_times_tv/domain/remote/interfaces/remote_store_interface.dart';
 import 'package:prayer_times_tv/domain/remote/read_models/remote_inbox_read_model.dart';
@@ -44,6 +46,7 @@ void main() {
     getIt.allowReassignment = true;
     getIt.registerSingleton<RemoteMailboxInterface>(site);
     getIt.registerSingleton<RemoteStoreInterface>(phoneStore);
+    getIt.registerSingleton<RemoteLanInterface>(site.lan);
   });
 
   /// The TV's minute: take the phone's change, keep it, report back.
@@ -52,6 +55,7 @@ void main() {
       tvStore,
       site,
       ReadRemoteMessageUseCase(cipher),
+      ListenLanUseCase(site.lan),
     )(now: DateTime.now(), force: true);
     tvSettings = SettingsMapRules.toMap(
       SettingsMapRules.merge(
@@ -76,11 +80,12 @@ void main() {
       now: DateTime.now(),
     ))!;
     await LinkTvUseCase(phoneStore, cipher, site)(link);
-    await TakeRemoteUseCase(tvStore, site, ReadRemoteMessageUseCase(cipher))(
-      now: DateTime.now(),
-      force: true,
-      apply: false,
-    );
+    await TakeRemoteUseCase(
+      tvStore,
+      site,
+      ReadRemoteMessageUseCase(cipher),
+      ListenLanUseCase(site.lan),
+    )(now: DateTime.now(), force: true, apply: false);
     AnswerPhoneUseCase(tvStore)(tvStore.kept!.waiting.single.id, accept: true);
     await tvMinute();
   });
@@ -188,11 +193,18 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(ayah);
       await tester.pumpAndSettle();
-      final Finder save = find.text(strings.slideshowSave);
-      if (save.evaluate().isEmpty) {
+      if (find.byType(ListView).evaluate().isNotEmpty) {
         await tester.drag(find.byType(ListView), const Offset(0, 3000));
         await tester.pumpAndSettle();
       }
+      final Finder on = find.text(strings.slideshowMenu(strings.off));
+      await tester.ensureVisible(on);
+      await tester.pumpAndSettle();
+      await tester.tap(on);
+      await tester.pumpAndSettle();
+      final Finder save = find.text(strings.slideshowSave);
+      await tester.ensureVisible(save);
+      await tester.pumpAndSettle();
       await tester.tap(save);
       await tester.pumpAndSettle();
       await tester.pump();

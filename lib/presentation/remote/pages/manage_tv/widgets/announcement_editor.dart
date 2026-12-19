@@ -54,26 +54,23 @@ class _AnnouncementEditorState extends State<AnnouncementEditor> {
           border: const OutlineInputBorder(),
         ),
       ),
-      Wrap(
-        spacing: AppSpacing.l,
-        runSpacing: AppSpacing.s,
-        children: <Widget>[
-          AppButton(
-            label: strings.announcementSave,
-            size: AppButtonSizeEnum.touch,
-            onPressed: () => widget.onSave(_text.text),
-          ),
-          if (widget.text.isNotEmpty)
-            AppButton(
-              label: strings.announcementRemove,
-              size: AppButtonSizeEnum.touch,
-              onPressed: () {
-                _text.clear();
-                widget.onSave(_text.text);
-              },
-            ),
-        ],
+      AppButton(
+        label: strings.announcementSave,
+        size: AppButtonSizeEnum.touch,
+        primary: true,
+        onPressed: () => widget.onSave(_text.text),
       ),
+      if (widget.text.isNotEmpty) ...<Widget>[
+        const SizedBox(height: AppSpacing.s),
+        AppButton(
+          label: strings.announcementRemove,
+          size: AppButtonSizeEnum.touch,
+          onPressed: () {
+            _text.clear();
+            widget.onSave(_text.text);
+          },
+        ),
+      ],
     ],
   );
 }

@@ -1005,7 +1005,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get tvUnnamed => 'TV';
 
   @override
-  String get tvBusy => 'Gönderildi · TV en geç bir dakikada uygular.';
+  String get tvBusy => 'Gönderildi · TV\'nin göstermesi bekleniyor…';
 
   @override
   String tvLastHeard(String time) {
@@ -1143,4 +1143,14 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get screenNightRest => 'Açık, gece dinlenir';
+
+  @override
+  String get tvHeard => 'TV\'nin son durumu alındı.';
+
+  @override
+  String get tvNotHeard =>
+      'TV\'ye ulaşılamadı; internet bağlantısını kontrol edin.';
+
+  @override
+  String get tvAsking => 'TV\'ye soruluyor…';
 }

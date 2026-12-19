@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:injectable/injectable.dart';
+import 'package:prayer_times_tv/core/constants/char_constants.dart';
 import 'package:prayer_times_tv/core/constants/value_constants.dart';
 import 'package:prayer_times_tv/domain/remote/interfaces/remote_cipher_interface.dart';
 import 'package:prayer_times_tv/domain/remote/interfaces/remote_mailbox_interface.dart';
@@ -11,7 +12,7 @@ import 'package:prayer_times_tv/domain/remote/rules/remote_rules.dart';
 
 /// Tells every paired phone what the TV shows now (its settings, its place as
 /// a label, and the last change it applied from that phone), each sealed for
-/// that phone alone, and tells declined or removed phones they are gone (then
+/// that phone alone, with where it listens on the local network (`lan`), and tells declined or removed phones they are gone (then
 /// forgets them). Sends only when something changed, or once a day so the
 /// site keeps it (`force`: now, after the owner answered a phone).
 @lazySingleton
@@ -30,6 +31,7 @@ final class PublishRemoteUseCase {
     required Map<String, Object?> settings,
     required String label,
     required DateTime now,
+    String lan = CharConstants.empty,
     bool force = false,
   }) async {
     final RemoteTvReadModel? tv = _store.tv();
@@ -37,6 +39,7 @@ final class PublishRemoteUseCase {
     final String sameAs = jsonEncode(<Object?>[
       settings,
       label,
+      lan,
       for (final RemotePhoneReadModel p in tv.phones) <Object?>[p.id, p.seq],
       for (final RemotePhoneReadModel p in tv.gone) p.id,
     ]);
@@ -46,7 +49,12 @@ final class PublishRemoteUseCase {
     final Map<String, String> states = <String, String>{
       for (final RemotePhoneReadModel p in tv.phones)
         p.id: _cipher.sealFor(
-          RemoteRules.state(applied: p.seq, settings: settings, label: label),
+          RemoteRules.state(
+            applied: p.seq,
+            settings: settings,
+            label: label,
+            lan: lan,
+          ),
           mySecret: tv.keys.secret,
           theirKey: p.key,
         ),
