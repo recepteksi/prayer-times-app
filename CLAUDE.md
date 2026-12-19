@@ -94,7 +94,7 @@ older status notes: `docs/HISTORY.md`. Quran voices, default reader and OTA: "Op
 | `tool/calibrate.dart` | Fits calc offsets vs official table |
 | `tool/daily_content/` | OCR (macOS Vision) + parser that produced `daily.json` |
 | `site/` | Static download site (Turkish), for Vercel: `index.html`, `img/`, `download/` (newest APK only), `update.json`, `vercel.json` (`/apk` → newest APK) |
-| `tool/brand/` | Logo masters (owner's final, 2026-11-29; crescent on top, cloud in the 5th arch) + `make_icons.py` → launcher icons, adaptive foreground, TV banner, site + web icons (`--web-only` skips Android). `v1.6.0/` = masters in APK 1.6.0 (star on top, crescent in arch 5) |
+| `tool/brand/` | Logo masters (owner's final, 2026-11-29; crescent on top, cloud in the 5th arch) + `make_icons.py` → launcher icons, adaptive foreground, TV banner, site + web icons (`--web-only` skips Android). Old logos only in git history. |
 | `tool/publish_site.sh` | Copies the release APK into `site/`, writes `site/update.json` (app update format + size/date); site now serves `/app` + download page only |
 | `.github/workflows/release.yml` | **Merge into `main` = release** (tag, APK/AAB, Drive, Play, App Store Connect, web, GitHub release; targets = `distribution/release-targets` (all four since 2026-12-15) AND a repo variable) — `docs/RELEASING.md` |
 | `tool/release.sh` | Local fallback: **one-command OTA release**: version guard → `flutter test` → build → `push_drive.sh` (no Desktop copy) |
