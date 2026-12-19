@@ -1,30 +1,17 @@
 part of 'announcement_cubit.dart';
 
 /// What the announcement editor shows. It has one thing to show,
-/// [AnnouncementEditState]: the saved `text`, the phone `code` (empty =
-/// phones off) with its page `link`, and `pending`: the TV's text has not
-/// reached the site yet.
+/// [AnnouncementEditState]: the saved `text`.
 sealed class AnnouncementState extends Equatable {
   const AnnouncementState();
 }
 
-/// The editor with the TV's announcement and phone link (see
-/// [AnnouncementState]); [phones]: phones may edit it.
+/// The editor with the TV's saved announcement [text] (empty: none).
 final class AnnouncementEditState extends AnnouncementState {
-  const AnnouncementEditState({
-    required this.text,
-    required this.code,
-    required this.link,
-    required this.pending,
-  });
+  const AnnouncementEditState({required this.text});
 
   final String text;
-  final String code;
-  final String link;
-  final bool pending;
-
-  bool get phones => code.isNotEmpty;
 
   @override
-  List<Object?> get props => <Object?>[text, code, link, pending];
+  List<Object?> get props => <Object?>[text];
 }

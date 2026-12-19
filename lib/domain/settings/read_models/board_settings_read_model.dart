@@ -33,10 +33,8 @@ import 'package:prayer_times_tv/domain/times/enums/fajr_rule_enum.dart';
 /// [quranRepeatSurah]:[quranRepeatFrom]-[quranRepeatTo]. Their defaults read
 /// on without end at full volume, as the board did before. [background] is the id of the
 /// background photo in use; empty is the default sky.
-/// [announcement] is the TV's announcement text (empty = none). With
-/// [announceCode] set, phones edit it too, through the site: [announceRev] is
-/// the site's revision this TV last has, [announcePending] a text written on
-/// the TV that the site has not taken yet. [modeDesigns] are the designs ◂ ▸
+/// [announcement] is the TV's announcement text (empty = none), written on
+/// the TV or sent from a paired phone. [modeDesigns] are the designs ◂ ▸
 /// go through now; [withAnnouncement] puts a new text (trimmed) on screen, and
 /// an empty one takes the announcement screen away, back to the default
 /// times design.
@@ -73,9 +71,6 @@ final class BoardSettingsReadModel extends BaseReadModel {
     this.quranRepeatFrom = 1,
     this.quranRepeatTo = 1,
     this.announcement = CharConstants.empty,
-    this.announceCode = CharConstants.empty,
-    this.announceRev = 0,
-    this.announcePending = false,
   });
 
   static const BoardSettingsReadModel defaults = BoardSettingsReadModel(
@@ -123,9 +118,6 @@ final class BoardSettingsReadModel extends BaseReadModel {
   final int quranRepeatFrom;
   final int quranRepeatTo;
   final String announcement;
-  final String announceCode;
-  final int announceRev;
-  final bool announcePending;
 
   bool get hasPhoto => background.isNotEmpty;
 
@@ -192,9 +184,6 @@ final class BoardSettingsReadModel extends BaseReadModel {
     int? quranRepeatFrom,
     int? quranRepeatTo,
     String? announcement,
-    String? announceCode,
-    int? announceRev,
-    bool? announcePending,
   }) => BoardSettingsReadModel(
     design: design ?? this.design,
     timesDesign: timesDesign ?? this.timesDesign,
@@ -224,9 +213,6 @@ final class BoardSettingsReadModel extends BaseReadModel {
     quranRepeatFrom: quranRepeatFrom ?? this.quranRepeatFrom,
     quranRepeatTo: quranRepeatTo ?? this.quranRepeatTo,
     announcement: announcement ?? this.announcement,
-    announceCode: announceCode ?? this.announceCode,
-    announceRev: announceRev ?? this.announceRev,
-    announcePending: announcePending ?? this.announcePending,
   );
 
   @override
@@ -259,8 +245,5 @@ final class BoardSettingsReadModel extends BaseReadModel {
     quranRepeatFrom,
     quranRepeatTo,
     announcement,
-    announceCode,
-    announceRev,
-    announcePending,
   ];
 }

@@ -871,7 +871,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get designAnnouncement => 'Announcement';
 
   @override
-  String get announcementMenu => 'Write an announcement / manage from a phone…';
+  String get announcementMenu => 'Write an announcement…';
 
   @override
   String get announcementHint =>
@@ -884,34 +884,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get announcementRemove => 'Remove the announcement';
 
   @override
-  String announcementPhones(String state) {
-    return 'Manage from a phone: $state';
-  }
-
-  @override
-  String get announcementNewCode =>
-      'New code (old phones can no longer change it)';
-
-  @override
-  String get announcementScan => 'Scan with the phone\'s camera or open:';
-
-  @override
-  String announcementCode(String code) {
-    return 'Code: $code';
-  }
-
-  @override
-  String announcementPhoneNote(int minutes) {
-    return 'A change made on a phone shows within $minutes minutes when the TV is online.';
-  }
-
-  @override
-  String get announcementPhonesOff =>
-      'Turn it on to write the announcement from a phone too, over the internet; a QR code is shown.';
-
-  @override
-  String get announcementWaiting =>
-      'Waiting to be sent to phones (needs the internet).';
+  String get announcementPhoneNote =>
+      'Paired phones can write it too: Menu › Settings › Phones.';
 
   @override
   String get announcementNone => 'No announcement yet · Menu › Announcement';
@@ -919,5 +893,148 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String announcementLimit(int lines, int chars) {
     return 'At most $lines lines, $chars characters.';
+  }
+
+  @override
+  String get phonesMenu => 'Phones…';
+
+  @override
+  String get phonesTitle => 'Manage from a phone';
+
+  @override
+  String get phonesStep1 => '1. Install the Prayer Times app on the phone.';
+
+  @override
+  String get phonesStep2 =>
+      '2. Scan this code with the phone\'s camera; the app opens.';
+
+  @override
+  String get phonesStep3 =>
+      '3. Choose Accept only if the phone shows the same code as here; otherwise Decline.';
+
+  @override
+  String get phonesSecure =>
+      'The link is end-to-end encrypted: only phones you accept can change settings, and not even the server in between can read them.';
+
+  @override
+  String phonesExpires(int minutes) {
+    return 'This code works for $minutes minutes.';
+  }
+
+  @override
+  String get phonesExpired => 'The code has expired.';
+
+  @override
+  String get phonesOffline => 'The TV must be online to pair a phone.';
+
+  @override
+  String get phonesNewCode => 'Show a new code';
+
+  @override
+  String get phonesWaiting => 'Phones waiting';
+
+  @override
+  String get phonesPaired => 'Paired phones';
+
+  @override
+  String get phonesNone => 'No phone is paired yet.';
+
+  @override
+  String phoneCode(String code) {
+    return 'Phone · code $code';
+  }
+
+  @override
+  String get phoneAccept => 'Accept';
+
+  @override
+  String get phoneDecline => 'Decline';
+
+  @override
+  String get phoneRemove => 'Remove';
+
+  @override
+  String get tvsMenu => 'Manage a TV…';
+
+  @override
+  String get tvsTitle => 'Your TVs';
+
+  @override
+  String get tvsNone => 'No TV added yet.';
+
+  @override
+  String get tvsHowTo =>
+      'On the TV open Menu › Settings › Phones and scan the code shown with the phone\'s camera. Only scan a code you see on your own TV.';
+
+  @override
+  String get tvsPaste => 'Or paste the TV\'s link here';
+
+  @override
+  String get tvsAdd => 'Add';
+
+  @override
+  String get tvsBadLink => 'This is not a TV link.';
+
+  @override
+  String get tvsOffline => 'Couldn\'t connect; try again.';
+
+  @override
+  String tvsSent(String code) {
+    return 'Request sent. Choose Accept on the TV when it shows code $code.';
+  }
+
+  @override
+  String tvWaiting(String code) {
+    return 'Waiting for the TV · code $code';
+  }
+
+  @override
+  String get tvLinked => 'Linked';
+
+  @override
+  String get tvRemoved => 'This TV removed the phone.';
+
+  @override
+  String get tvForget => 'Remove from the list';
+
+  @override
+  String get tvRefresh => 'Refresh';
+
+  @override
+  String get tvUnnamed => 'TV';
+
+  @override
+  String get tvBusy => 'Sent · the TV applies it within a minute.';
+
+  @override
+  String tvLastHeard(String time) {
+    return 'Last heard from the TV: $time';
+  }
+
+  @override
+  String get tvSendFailed => 'Couldn\'t send; check the internet connection.';
+
+  @override
+  String get tvNeverHeard =>
+      'The TV hasn\'t reported yet; choose Refresh in a moment.';
+
+  @override
+  String get tvForgetSure => 'Tap again to remove';
+
+  @override
+  String get manageLook => 'Look';
+
+  @override
+  String get managePrayer => 'Times and place';
+
+  @override
+  String get manageQuran => 'Quran and sound';
+
+  @override
+  String get manageDone => 'Done on the TV.';
+
+  @override
+  String quranScreen(String name) {
+    return 'Quran screen: $name';
   }
 }

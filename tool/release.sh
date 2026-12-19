@@ -17,5 +17,6 @@ if (( local_code <= live_code )); then
 fi
 
 flutter test
-flutter build apk --release
+# Obfuscated: names in the compiled Dart code are scrambled; the symbols stay on this machine.
+flutter build apk --release --obfuscate --split-debug-info=build/symbols/apk
 tool/push_drive.sh build/app/outputs/flutter-apk/app-release.apk

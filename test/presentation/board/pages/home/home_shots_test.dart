@@ -178,8 +178,7 @@ void main() {
     }
     if (!phone) {
       final BoardSettingsReadModel s = BoardSettingsReadModel.defaults
-          .withAnnouncement(_sample)
-          .copyWith(announceCode: 'KD7MQ2XH9P');
+          .withAnnouncement(_sample);
       await tester.pumpWidget(const SizedBox());
       getIt<SettingsRepositoryInterface>().write(s);
       await tester.pumpWidget(

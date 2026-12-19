@@ -18,6 +18,7 @@ abstract final class Conventions {
     'daily',
     'place',
     'quran',
+    'remote',
     'settings',
     'telemetry',
     'background',

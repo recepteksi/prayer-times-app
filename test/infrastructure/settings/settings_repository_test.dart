@@ -152,30 +152,15 @@ void main() {
     );
   });
 
-  test('the announcement and phone link survive a restart', () {
+  test('the announcement survives a restart', () {
     final Directory dir = Directory.systemTemp.createTempSync('settings_ann');
     addTearDown(() => dir.deleteSync(recursive: true));
     expect(_read(dir).hasAnnouncement, isFalse);
-    _write(
-      dir,
-      _read(dir)
-          .withAnnouncement('Kermes')
-          .copyWith(
-            announceCode: 'ABCDE23456',
-            announceRev: 3,
-            announcePending: true,
-          ),
-    );
+    _write(dir, _read(dir).withAnnouncement('Kermes'));
     final BoardSettingsReadModel back = _read(dir);
     expect(
-      (
-        back.announcement,
-        back.design,
-        back.announceCode,
-        back.announceRev,
-        back.announcePending,
-      ),
-      ('Kermes', ScreenDesignEnum.announcement, 'ABCDE23456', 3, true),
+      (back.announcement, back.design),
+      ('Kermes', ScreenDesignEnum.announcement),
     );
     File('${dir.path}/settings.json').writeAsStringSync(
       '{"design":"announcement","designTimes":"announcement"}',

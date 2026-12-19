@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:prayer_times_tv/application/board/cubit/home/home_cubit.dart';
 import 'package:prayer_times_tv/core/constants/value_constants.dart';
 import 'package:prayer_times_tv/domain/board/enums/board_menu_enum.dart';
+import 'package:prayer_times_tv/domain/board/enums/board_page_enum.dart';
 import 'package:prayer_times_tv/domain/device/enums/device_action_enum.dart';
 import 'package:prayer_times_tv/domain/device/read_models/device_status_read_model.dart';
 import 'package:prayer_times_tv/domain/quran/enums/voice_action_enum.dart';
@@ -28,8 +29,9 @@ import 'package:quran_sync/quran_sync.dart';
 /// downloaded (delete, asked twice)).
 ///
 /// On a touch device ([TouchWording.on]) the "Kapat" / "Geri" rows are left
-/// out: the phone sheet's ✕ and ← do that. A TV also has the announcement
-/// editor's row ([openAnnouncement]).
+/// out: the phone sheet's ✕ and ← do that. [openPage] opens a page over the
+/// board: a TV has the announcement editor's row and its phones' row, any
+/// other device the row of the TVs it manages.
 ///
 /// A press that cannot act now (a download already running) is ignored
 /// rather than the row disabled: a disabled row cannot hold the focus.
@@ -37,7 +39,7 @@ import 'package:quran_sync/quran_sync.dart';
 /// back to when the location, reading or background picker closes; [chosenReciterRow] is where the reciter
 /// list and the voices open.
 final class HomeMenuItems {
-  HomeMenuItems(this.state, this.cubit, this.openAnnouncement) {
+  HomeMenuItems(this.state, this.cubit, this.openPage) {
     final QuranSessionInterface? q = cubit.quran;
     rows = switch (state.menu) {
       BoardMenuEnum.quran when q != null => _quranItems(q),
@@ -56,7 +58,7 @@ final class HomeMenuItems {
 
   final HomeMenuState state;
   final HomeCubit cubit;
-  final VoidCallback openAnnouncement;
+  final ValueChanged<BoardPageEnum> openPage;
   late final List<(String, VoidCallback)> rows;
   int locationRow = ValueConstants.zero;
   int readingRow = ValueConstants.zero;
@@ -97,7 +99,10 @@ final class HomeMenuItems {
       ),
       if (d.tv)
         (strings.screenMargin(screenMarginCopy(_s.margin)), cubit.cycleMargin),
-      if (d.tv) (strings.announcementMenu, openAnnouncement),
+      if (d.tv)
+        (strings.announcementMenu, () => openPage(BoardPageEnum.announcement)),
+      if (d.tv) (strings.phonesMenu, () => openPage(BoardPageEnum.phones)),
+      if (!d.tv) (strings.tvsMenu, () => openPage(BoardPageEnum.tvs)),
     ];
     backgroundRow = items.indexWhere(
       ((String, VoidCallback) row) => row.$2 == cubit.openBackgrounds,

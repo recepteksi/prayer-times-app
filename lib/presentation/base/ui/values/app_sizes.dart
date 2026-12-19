@@ -19,6 +19,9 @@ abstract final class AppSizes {
   static const double placeMenuWidth = 600;
   static const double readingMenuWidth = 1180;
   static const double pickerHeight = 500;
+  static const double sheetHeight = .8;
+  static const double pageWidth = 640;
+  static const int editorLines = 3;
   static const double textSmall = 15;
   static const double textBody = 17;
   static const double textButton = 18;

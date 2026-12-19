@@ -5,7 +5,6 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
-import 'package:prayer_times_tv/application/announcement/use_cases/sync_announcement_use_case.dart';
 import 'package:prayer_times_tv/application/background/use_cases/choose_background_use_case.dart';
 import 'package:prayer_times_tv/application/background/use_cases/clear_backgrounds_use_case.dart';
 import 'package:prayer_times_tv/application/background/use_cases/download_backgrounds_use_case.dart';
@@ -30,6 +29,7 @@ import 'package:prayer_times_tv/application/quran/use_cases/control_quran_use_ca
 import 'package:prayer_times_tv/application/quran/use_cases/cycle_quran_option_use_case.dart';
 import 'package:prayer_times_tv/application/quran/use_cases/manage_voice_use_case.dart';
 import 'package:prayer_times_tv/application/quran/use_cases/sync_quran_use_case.dart';
+import 'package:prayer_times_tv/application/remote/use_cases/exchange_remote_use_case.dart';
 import 'package:prayer_times_tv/application/settings/use_cases/read_settings_use_case.dart';
 import 'package:prayer_times_tv/application/settings/use_cases/save_settings_use_case.dart';
 import 'package:prayer_times_tv/application/telemetry/use_cases/send_ping_use_case.dart';
@@ -37,7 +37,6 @@ import 'package:prayer_times_tv/application/times/use_cases/sync_times_use_case.
 import 'package:prayer_times_tv/application/update/use_cases/check_app_update_use_case.dart';
 import 'package:prayer_times_tv/application/update/use_cases/open_store_update_use_case.dart';
 import 'package:prayer_times_tv/core/constants/char_constants.dart';
-import 'package:prayer_times_tv/core/constants/failure_message_key.dart';
 import 'package:prayer_times_tv/core/failure/failure.dart';
 import 'package:prayer_times_tv/domain/background/read_models/background_download_read_model.dart';
 import 'package:prayer_times_tv/domain/background/read_models/background_images_read_model.dart';
@@ -64,6 +63,7 @@ import 'package:prayer_times_tv/domain/settings/enums/board_language_enum.dart';
 import 'package:prayer_times_tv/domain/settings/enums/fajr_mode_enum.dart';
 import 'package:prayer_times_tv/domain/settings/enums/screen_margin_enum.dart';
 import 'package:prayer_times_tv/domain/settings/read_models/board_settings_read_model.dart';
+import 'package:prayer_times_tv/domain/settings/rules/settings_map_rules.dart';
 import 'package:prayer_times_tv/domain/settings/rules/settings_rules.dart';
 import 'package:prayer_times_tv/domain/update/enums/update_result_enum.dart';
 import 'package:prayer_times_tv/domain/update/read_models/update_check_read_model.dart';
@@ -94,8 +94,8 @@ part 'home_state.dart';
 /// out, online, not tried recently: every [_syncRetryGrew] after a new year
 /// arrived, [_syncRetrySame] when it was the same year again,
 /// [_syncRetryFailed] after a failure), look for an app update
-/// ([UpdateRules]), send the anonymous ping and, on a phone-linked TV,
-/// take a phone's announcement (each use case keeps its own schedule).
+/// ([UpdateRules]), send the anonymous ping and take paired phones' changes
+/// (each use case keeps its own schedule; a change takes the menu's steps).
 ///
 /// [quran] is null when the Quran text could not be loaded; the board then
 /// has no Quran mode. The browser starts sound only after a key press or tap
@@ -183,7 +183,7 @@ class HomeCubit extends Cubit<HomeState> {
     this._clearBackgrounds,
     this._downloadBackgrounds,
     this._updateBackgrounds,
-    this._syncAnnouncement,
+    this._exchangeRemote,
     QuranSessionInterface quran,
   ) : quran = quran.available ? quran : null,
       clock = ValueNotifier<DateTime>(BoardClockRules.turkey(DateTime.now())),
@@ -239,7 +239,7 @@ class HomeCubit extends Cubit<HomeState> {
   final ClearBackgroundsUseCase _clearBackgrounds;
   final DownloadBackgroundsUseCase _downloadBackgrounds;
   final UpdateBackgroundsUseCase _updateBackgrounds;
-  final SyncAnnouncementUseCase _syncAnnouncement;
+  final ExchangeRemoteUseCase _exchangeRemote;
 
   final QuranSessionInterface? quran;
   final ValueNotifier<DateTime> clock;
@@ -391,7 +391,7 @@ class HomeCubit extends Cubit<HomeState> {
       unawaited(_maybeCheckUpdate());
       unawaited(_checkNetworkTime());
       unawaited(_ping(version: state.board.device.version));
-      unawaited(_pullAnnouncement());
+      unawaited(_exchangeRemote(apply: applyRemote, shows: () => _settings));
     }
   }
 
@@ -509,8 +509,19 @@ class HomeCubit extends Cubit<HomeState> {
     _emitBoard();
   }
 
-  Future<void> _pullAnnouncement() async {
-    if (await _syncAnnouncement() && !isClosed) switchDesign(0);
+  Future<void> applyRemote(Map<String, Object?> patch) async {
+    final BoardSettingsReadModel was = _settings;
+    final BoardSettingsReadModel to = SettingsMapRules.merge(was, patch);
+    _saveAndShow(SettingsMapRules.merge(was, SettingsMapRules.plain(patch)));
+    quran?.applyListening();
+    if (to.language != was.language) unawaited(_refreshBoard());
+    unawaited(_quranOnScreen(restart: false));
+    if (to.place != was.place) await changePlace(to.place, menu: false);
+    if (to.quranReciter case final String r when r != was.quranReciter) {
+      if (!isClosed) await chooseReciter(r, backToMenu: false);
+    }
+    if (to.background == was.background || isClosed) return;
+    await pickBackground(await _listBackgrounds.find(to.background));
   }
 
   Future<void> _maybeCheckUpdate() async {
@@ -713,8 +724,8 @@ class HomeCubit extends Cubit<HomeState> {
     ProvinceEntity province,
   ) => _listDistricts(province);
 
-  Future<void> changePlace(PlaceEntity next) async {
-    showMenu(BoardMenuEnum.settings);
+  Future<void> changePlace(PlaceEntity next, {bool menu = true}) async {
+    if (menu) showMenu(BoardMenuEnum.settings);
     if (next == state.board.place || state.status.syncing) return;
     _emitStatus(state.status.copyWith(syncing: true));
     _say(
@@ -747,7 +758,7 @@ class HomeCubit extends Cubit<HomeState> {
     if (isClosed) return;
     switch (found) {
       case Left<Failure, PlaceEntity>(value: final Failure f):
-        _say(BoardMessageReadModel(_locationMessage(f.messageKey)));
+        _say(BoardMessageReadModel(BoardMessageEnum.ofLocation(f.messageKey)));
       case Right<Failure, PlaceEntity>(value: final PlaceEntity place)
           when place == state.board.place:
         _say(
@@ -760,13 +771,6 @@ class HomeCubit extends Cubit<HomeState> {
         await changePlace(place);
     }
   }
-
-  static BoardMessageEnum _locationMessage(String key) => switch (key) {
-    FailureMessageKey.locationDenied => BoardMessageEnum.locationDenied,
-    FailureMessageKey.locationOff => BoardMessageEnum.locationOff,
-    FailureMessageKey.locationOutside => BoardMessageEnum.locationOutside,
-    _ => BoardMessageEnum.locationFailed,
-  };
 
   void openMenu({bool quranMenu = false}) {
     _designNameUntil = null;

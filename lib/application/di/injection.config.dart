@@ -13,12 +13,8 @@
 import 'package:flutter/services.dart' as _i281;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
-import 'package:prayer_times_tv/application/announcement/use_cases/link_phones_use_case.dart'
-    as _i687;
 import 'package:prayer_times_tv/application/announcement/use_cases/save_announcement_use_case.dart'
     as _i62;
-import 'package:prayer_times_tv/application/announcement/use_cases/sync_announcement_use_case.dart'
-    as _i742;
 import 'package:prayer_times_tv/application/background/use_cases/choose_background_use_case.dart'
     as _i689;
 import 'package:prayer_times_tv/application/background/use_cases/clear_backgrounds_use_case.dart'
@@ -71,6 +67,38 @@ import 'package:prayer_times_tv/application/quran/use_cases/manage_voice_use_cas
     as _i853;
 import 'package:prayer_times_tv/application/quran/use_cases/sync_quran_use_case.dart'
     as _i992;
+import 'package:prayer_times_tv/application/remote/cubit/manage_tv/manage_tv_cubit.dart'
+    as _i138;
+import 'package:prayer_times_tv/application/remote/cubit/phones/phones_cubit.dart'
+    as _i488;
+import 'package:prayer_times_tv/application/remote/cubit/tvs/tvs_cubit.dart'
+    as _i1062;
+import 'package:prayer_times_tv/application/remote/use_cases/answer_phone_use_case.dart'
+    as _i912;
+import 'package:prayer_times_tv/application/remote/use_cases/change_tv_use_case.dart'
+    as _i312;
+import 'package:prayer_times_tv/application/remote/use_cases/close_pairing_use_case.dart'
+    as _i431;
+import 'package:prayer_times_tv/application/remote/use_cases/exchange_remote_use_case.dart'
+    as _i820;
+import 'package:prayer_times_tv/application/remote/use_cases/forget_tv_use_case.dart'
+    as _i341;
+import 'package:prayer_times_tv/application/remote/use_cases/link_tv_use_case.dart'
+    as _i223;
+import 'package:prayer_times_tv/application/remote/use_cases/list_tvs_use_case.dart'
+    as _i954;
+import 'package:prayer_times_tv/application/remote/use_cases/open_pairing_use_case.dart'
+    as _i602;
+import 'package:prayer_times_tv/application/remote/use_cases/publish_remote_use_case.dart'
+    as _i366;
+import 'package:prayer_times_tv/application/remote/use_cases/read_remote_tv_use_case.dart'
+    as _i584;
+import 'package:prayer_times_tv/application/remote/use_cases/refresh_tv_use_case.dart'
+    as _i731;
+import 'package:prayer_times_tv/application/remote/use_cases/remove_phone_use_case.dart'
+    as _i248;
+import 'package:prayer_times_tv/application/remote/use_cases/take_remote_use_case.dart'
+    as _i137;
 import 'package:prayer_times_tv/application/settings/use_cases/read_settings_use_case.dart'
     as _i804;
 import 'package:prayer_times_tv/application/settings/use_cases/save_settings_use_case.dart'
@@ -85,8 +113,6 @@ import 'package:prayer_times_tv/application/update/use_cases/check_app_update_us
     as _i982;
 import 'package:prayer_times_tv/application/update/use_cases/open_store_update_use_case.dart'
     as _i938;
-import 'package:prayer_times_tv/domain/announcement/interfaces/announcement_remote_interface.dart'
-    as _i801;
 import 'package:prayer_times_tv/domain/background/interfaces/background_repository_interface.dart'
     as _i460;
 import 'package:prayer_times_tv/domain/board/interfaces/network_time_interface.dart'
@@ -99,6 +125,12 @@ import 'package:prayer_times_tv/domain/place/interfaces/places_repository_interf
     as _i395;
 import 'package:prayer_times_tv/domain/quran/interfaces/quran_session_interface.dart'
     as _i380;
+import 'package:prayer_times_tv/domain/remote/interfaces/remote_cipher_interface.dart'
+    as _i389;
+import 'package:prayer_times_tv/domain/remote/interfaces/remote_mailbox_interface.dart'
+    as _i493;
+import 'package:prayer_times_tv/domain/remote/interfaces/remote_store_interface.dart'
+    as _i152;
 import 'package:prayer_times_tv/domain/settings/interfaces/settings_repository_interface.dart'
     as _i360;
 import 'package:prayer_times_tv/domain/telemetry/interfaces/telemetry_interface.dart'
@@ -107,8 +139,6 @@ import 'package:prayer_times_tv/domain/times/interfaces/times_repository_interfa
     as _i494;
 import 'package:prayer_times_tv/domain/update/interfaces/update_interface.dart'
     as _i805;
-import 'package:prayer_times_tv/infrastructure/announcement/services/announcement_remote_service.dart'
-    as _i933;
 import 'package:prayer_times_tv/infrastructure/background/repositories/background_repository.dart'
     as _i873;
 import 'package:prayer_times_tv/infrastructure/board/services/network_time_service.dart'
@@ -127,6 +157,12 @@ import 'package:prayer_times_tv/infrastructure/network/diyanet_client.dart'
     as _i858;
 import 'package:prayer_times_tv/infrastructure/place/repositories/places_repository.dart'
     as _i936;
+import 'package:prayer_times_tv/infrastructure/remote/repositories/remote_store_repository.dart'
+    as _i838;
+import 'package:prayer_times_tv/infrastructure/remote/services/remote_cipher_service.dart'
+    as _i69;
+import 'package:prayer_times_tv/infrastructure/remote/services/remote_mailbox_service.dart'
+    as _i561;
 import 'package:prayer_times_tv/infrastructure/settings/repositories/settings_repository.dart'
     as _i448;
 import 'package:prayer_times_tv/infrastructure/telemetry/services/telemetry_service.dart'
@@ -152,6 +188,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i620.AppStoreLookupService>(
       () => const _i620.AppStoreLookupService(),
     );
+    gh.lazySingleton<_i493.RemoteMailboxInterface>(
+      () => _i561.RemoteMailboxService(),
+    );
     gh.lazySingleton<_i395.PlacesRepositoryInterface>(
       () => _i936.PlacesRepository(gh<_i858.DiyanetClient>()),
     );
@@ -162,8 +201,8 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i253.DailyRepositoryInterface>(
       () => _i527.DailyRepository(),
     );
-    gh.lazySingleton<_i801.AnnouncementRemoteInterface>(
-      () => _i933.AnnouncementRemoteService(),
+    gh.lazySingleton<_i389.RemoteCipherInterface>(
+      () => _i69.RemoteCipherService(),
     );
     gh.lazySingleton<_i378.DeviceInterface>(
       () => _i71.DeviceService(gh<_i281.MethodChannel>()),
@@ -229,6 +268,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i360.SettingsRepositoryInterface>(),
       ),
     );
+    gh.lazySingleton<_i152.RemoteStoreInterface>(
+      () => _i838.RemoteStoreRepository(gh<_i907.AppStorage>()),
+    );
     gh.factory<_i982.CheckAppUpdateUseCase>(
       () => _i982.CheckAppUpdateUseCase(
         gh<_i805.UpdateInterface>(),
@@ -285,22 +327,65 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i303.ReadNetworkTimeUseCase>(
       () => _i303.ReadNetworkTimeUseCase(gh<_i952.NetworkTimeInterface>()),
     );
+    gh.lazySingleton<_i366.PublishRemoteUseCase>(
+      () => _i366.PublishRemoteUseCase(
+        gh<_i152.RemoteStoreInterface>(),
+        gh<_i389.RemoteCipherInterface>(),
+        gh<_i493.RemoteMailboxInterface>(),
+      ),
+    );
+    gh.lazySingleton<_i137.TakeRemoteUseCase>(
+      () => _i137.TakeRemoteUseCase(
+        gh<_i152.RemoteStoreInterface>(),
+        gh<_i389.RemoteCipherInterface>(),
+        gh<_i493.RemoteMailboxInterface>(),
+      ),
+    );
+    gh.factory<_i312.ChangeTvUseCase>(
+      () => _i312.ChangeTvUseCase(
+        gh<_i152.RemoteStoreInterface>(),
+        gh<_i389.RemoteCipherInterface>(),
+        gh<_i493.RemoteMailboxInterface>(),
+      ),
+    );
+    gh.factory<_i341.ForgetTvUseCase>(
+      () => _i341.ForgetTvUseCase(
+        gh<_i152.RemoteStoreInterface>(),
+        gh<_i389.RemoteCipherInterface>(),
+        gh<_i493.RemoteMailboxInterface>(),
+      ),
+    );
+    gh.factory<_i223.LinkTvUseCase>(
+      () => _i223.LinkTvUseCase(
+        gh<_i152.RemoteStoreInterface>(),
+        gh<_i389.RemoteCipherInterface>(),
+        gh<_i493.RemoteMailboxInterface>(),
+      ),
+    );
+    gh.factory<_i602.OpenPairingUseCase>(
+      () => _i602.OpenPairingUseCase(
+        gh<_i152.RemoteStoreInterface>(),
+        gh<_i389.RemoteCipherInterface>(),
+        gh<_i493.RemoteMailboxInterface>(),
+      ),
+    );
+    gh.factory<_i731.RefreshTvUseCase>(
+      () => _i731.RefreshTvUseCase(
+        gh<_i152.RemoteStoreInterface>(),
+        gh<_i389.RemoteCipherInterface>(),
+        gh<_i493.RemoteMailboxInterface>(),
+      ),
+    );
+    gh.factory<_i820.ExchangeRemoteUseCase>(
+      () => _i820.ExchangeRemoteUseCase(
+        gh<_i137.TakeRemoteUseCase>(),
+        gh<_i366.PublishRemoteUseCase>(),
+      ),
+    );
     gh.factory<_i652.GetDailyEntryUseCase>(
       () => _i652.GetDailyEntryUseCase(
         gh<_i253.DailyRepositoryInterface>(),
         gh<_i380.QuranSessionInterface>(),
-      ),
-    );
-    gh.lazySingleton<_i742.SyncAnnouncementUseCase>(
-      () => _i742.SyncAnnouncementUseCase(
-        gh<_i360.SettingsRepositoryInterface>(),
-        gh<_i801.AnnouncementRemoteInterface>(),
-      ),
-    );
-    gh.factory<_i687.LinkPhonesUseCase>(
-      () => _i687.LinkPhonesUseCase(
-        gh<_i360.SettingsRepositoryInterface>(),
-        gh<_i801.AnnouncementRemoteInterface>(),
       ),
     );
     gh.lazySingleton<_i454.SendPingUseCase>(
@@ -329,6 +414,21 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i994.SaveSettingsUseCase>(
       () => _i994.SaveSettingsUseCase(gh<_i360.SettingsRepositoryInterface>()),
     );
+    gh.factory<_i912.AnswerPhoneUseCase>(
+      () => _i912.AnswerPhoneUseCase(gh<_i152.RemoteStoreInterface>()),
+    );
+    gh.factory<_i431.ClosePairingUseCase>(
+      () => _i431.ClosePairingUseCase(gh<_i152.RemoteStoreInterface>()),
+    );
+    gh.factory<_i954.ListTvsUseCase>(
+      () => _i954.ListTvsUseCase(gh<_i152.RemoteStoreInterface>()),
+    );
+    gh.factory<_i584.ReadRemoteTvUseCase>(
+      () => _i584.ReadRemoteTvUseCase(gh<_i152.RemoteStoreInterface>()),
+    );
+    gh.factory<_i248.RemovePhoneUseCase>(
+      () => _i248.RemovePhoneUseCase(gh<_i152.RemoteStoreInterface>()),
+    );
     gh.factory<_i677.ChooseReadingUseCase>(
       () => _i677.ChooseReadingUseCase(gh<_i380.QuranSessionInterface>()),
     );
@@ -353,12 +453,29 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i360.SettingsRepositoryInterface>(),
       ),
     );
+    gh.factory<_i1062.TvsCubit>(
+      () => _i1062.TvsCubit(
+        gh<_i954.ListTvsUseCase>(),
+        gh<_i223.LinkTvUseCase>(),
+        gh<_i731.RefreshTvUseCase>(),
+        gh<_i341.ForgetTvUseCase>(),
+      ),
+    );
+    gh.factory<_i138.ManageTvCubit>(
+      () => _i138.ManageTvCubit(
+        gh<_i954.ListTvsUseCase>(),
+        gh<_i731.RefreshTvUseCase>(),
+        gh<_i312.ChangeTvUseCase>(),
+        gh<_i271.ListProvincesUseCase>(),
+        gh<_i497.ListDistrictsUseCase>(),
+        gh<_i423.ListBackgroundsUseCase>(),
+        gh<_i380.QuranSessionInterface>(),
+      ),
+    );
     gh.factory<_i0.AnnouncementCubit>(
       () => _i0.AnnouncementCubit(
         gh<_i804.ReadSettingsUseCase>(),
         gh<_i62.SaveAnnouncementUseCase>(),
-        gh<_i687.LinkPhonesUseCase>(),
-        gh<_i742.SyncAnnouncementUseCase>(),
       ),
     );
     gh.factory<_i645.HomeCubit>(
@@ -394,8 +511,20 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i648.ClearBackgroundsUseCase>(),
         gh<_i410.DownloadBackgroundsUseCase>(),
         gh<_i343.UpdateBackgroundsUseCase>(),
-        gh<_i742.SyncAnnouncementUseCase>(),
+        gh<_i820.ExchangeRemoteUseCase>(),
         gh<_i380.QuranSessionInterface>(),
+      ),
+    );
+    gh.factory<_i488.PhonesCubit>(
+      () => _i488.PhonesCubit(
+        gh<_i602.OpenPairingUseCase>(),
+        gh<_i431.ClosePairingUseCase>(),
+        gh<_i137.TakeRemoteUseCase>(),
+        gh<_i366.PublishRemoteUseCase>(),
+        gh<_i912.AnswerPhoneUseCase>(),
+        gh<_i248.RemovePhoneUseCase>(),
+        gh<_i584.ReadRemoteTvUseCase>(),
+        gh<_i804.ReadSettingsUseCase>(),
       ),
     );
     return this;

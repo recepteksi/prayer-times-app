@@ -7,16 +7,14 @@ import 'package:prayer_times_tv/domain/settings/enums/board_font_enum.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/app_palette.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/app_sizes.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/app_spacing.dart';
-import 'package:prayer_times_tv/presentation/base/ui/values/l10n/string_lists.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/strings.dart';
 import 'package:prayer_times_tv/presentation/base/ui/widgets/buttons/app_button.dart';
 import 'package:prayer_times_tv/presentation/base/ui/widgets/text/app_text.dart';
 import 'package:prayer_times_tv/presentation/board/pages/announcement/widgets/announcement_field.dart';
-import 'package:prayer_times_tv/presentation/board/pages/announcement/widgets/phone_link_panel.dart';
 
 /// The editor on the board's 1280×720 canvas, scaled to the screen like the
-/// board: the text box and its buttons on the left, the phone link on the
-/// right. The remote moves with ▲ ▼ (the box hands ▼ to the first button);
+/// board: the text box and its buttons on the left, a note on the right that
+/// paired phones can write it too. The remote moves with ▲ ▼ (the box hands ▼ to the first button);
 /// a new announcement starts in the box (the keyboard opens), an existing
 /// one on "save". Save and remove go back to the board; Back leaves without
 /// saving.
@@ -59,10 +57,9 @@ class _AnnouncementBodyState extends State<AnnouncementBody> {
     super.dispose();
   }
 
-  Future<void> _thenLeave(Future<void> Function() act) async {
-    final NavigatorState nav = Navigator.of(context);
-    await act();
-    if (mounted) nav.pop();
+  void _thenLeave(VoidCallback act) {
+    act();
+    Navigator.of(context).pop();
   }
 
   @override
@@ -75,12 +72,6 @@ class _AnnouncementBodyState extends State<AnnouncementBody> {
       ),
       if (s.text.isNotEmpty)
         (strings.announcementRemove, () => _thenLeave(_cubit.remove)),
-      (
-        strings.announcementPhones(strings.onOff(value: s.phones)),
-        () => _cubit.linkPhones(on: !s.phones),
-      ),
-      if (s.phones)
-        (strings.announcementNewCode, () => _cubit.linkPhones(on: true)),
       (strings.back, () => Navigator.of(context).pop()),
     ];
     return Material(
@@ -143,7 +134,18 @@ class _AnnouncementBodyState extends State<AnnouncementBody> {
                     ),
                   ),
                   const SizedBox(width: _gap),
-                  Expanded(child: PhoneLinkPanel(state: s)),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: AppSpacing.xl),
+                      child: AppText(
+                        strings.announcementPhoneNote,
+                        style: const TextStyle(
+                          color: AppPalette.muted,
+                          fontSize: AppSizes.textBody,
+                        ),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),

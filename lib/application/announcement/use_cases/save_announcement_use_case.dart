@@ -4,9 +4,8 @@ import 'package:prayer_times_tv/domain/settings/interfaces/settings_repository_i
 import 'package:prayer_times_tv/domain/settings/read_models/board_settings_read_model.dart';
 
 /// The announcement written on the TV, kept within `AnnouncementRules`: a
-/// text goes on screen, an empty one takes the announcement away. On a TV
-/// linked to phones it waits for the site (`announcePending`) until
-/// `SyncAnnouncementUseCase` sends it.
+/// text goes on screen, an empty one takes the announcement away. Paired
+/// phones see it at the TV's next report (`PublishRemoteUseCase`).
 @injectable
 final class SaveAnnouncementUseCase {
   const SaveAnnouncementUseCase(this._settings);
@@ -14,10 +13,9 @@ final class SaveAnnouncementUseCase {
   final SettingsRepositoryInterface _settings;
 
   BoardSettingsReadModel call(String text) {
-    final BoardSettingsReadModel s = _settings.read();
-    final BoardSettingsReadModel next = s
-        .withAnnouncement(AnnouncementRules.clean(text))
-        .copyWith(announcePending: s.announceCode.isNotEmpty);
+    final BoardSettingsReadModel next = _settings.read().withAnnouncement(
+      AnnouncementRules.clean(text),
+    );
     _settings.write(next);
     return next;
   }

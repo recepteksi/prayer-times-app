@@ -1,0 +1,182 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:prayer_times_tv/application/di/injection.dart';
+import 'package:prayer_times_tv/application/remote/use_cases/answer_phone_use_case.dart';
+import 'package:prayer_times_tv/application/remote/use_cases/link_tv_use_case.dart';
+import 'package:prayer_times_tv/application/remote/use_cases/open_pairing_use_case.dart';
+import 'package:prayer_times_tv/application/remote/use_cases/publish_remote_use_case.dart';
+import 'package:prayer_times_tv/application/remote/use_cases/take_remote_use_case.dart';
+import 'package:prayer_times_tv/domain/remote/interfaces/remote_mailbox_interface.dart';
+import 'package:prayer_times_tv/domain/remote/interfaces/remote_store_interface.dart';
+import 'package:prayer_times_tv/domain/remote/read_models/remote_inbox_read_model.dart';
+import 'package:prayer_times_tv/domain/settings/enums/board_colors_enum.dart';
+import 'package:prayer_times_tv/domain/settings/read_models/board_settings_read_model.dart';
+import 'package:prayer_times_tv/domain/settings/rules/settings_map_rules.dart';
+import 'package:prayer_times_tv/infrastructure/remote/services/remote_cipher_service.dart';
+import 'package:prayer_times_tv/presentation/base/ui/values/l10n/board_colors_copy.dart';
+import 'package:prayer_times_tv/presentation/base/ui/values/l10n/strings.dart';
+import 'package:prayer_times_tv/presentation/remote/pages/manage_tv/manage_tv_page.dart';
+
+import '../../../../application/remote/use_cases/remote_fakes.dart';
+
+/// The phone's manage screen for a paired TV, on a 360×640 phone and a
+/// 1280×720 window, against the site in memory and a TV made of its own use
+/// cases: it shows what the TV reported; a colour picked from the list is
+/// "sent" until the TV's minute applies it, then "done on the TV"; an
+/// announcement written here reaches the TV; nothing overflows.
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  final FakeSite site = FakeSite();
+  final FakeStore phoneStore = FakeStore();
+  final RemoteCipherService cipher = RemoteCipherService();
+  late FakeStore tvStore;
+  late Map<String, Object?> tvSettings;
+
+  setUpAll(() async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('prayer_tv/platform'),
+          (MethodCall call) async => null,
+        );
+    await configureDependencies();
+    getIt.allowReassignment = true;
+    getIt.registerSingleton<RemoteMailboxInterface>(site);
+    getIt.registerSingleton<RemoteStoreInterface>(phoneStore);
+  });
+
+  /// The TV's minute: take the phone's change, keep it, report back.
+  Future<RemoteInboxReadModel> tvMinute() async {
+    final RemoteInboxReadModel inbox = await TakeRemoteUseCase(
+      tvStore,
+      cipher,
+      site,
+    )(now: DateTime.now(), force: true);
+    tvSettings = SettingsMapRules.toMap(
+      SettingsMapRules.merge(
+        SettingsMapRules.fromMap(tvSettings, newId: () => 'tv'),
+        inbox.patch,
+      ),
+    );
+    await PublishRemoteUseCase(tvStore, cipher, site)(
+      settings: tvSettings,
+      label: 'PENDİK',
+      now: DateTime.now(),
+      force: true,
+    );
+    return inbox;
+  }
+
+  setUp(() async {
+    phoneStore.linked = const [];
+    tvStore = FakeStore();
+    tvSettings = SettingsMapRules.toMap(BoardSettingsReadModel.defaults);
+    final String link = (await OpenPairingUseCase(tvStore, cipher, site)(
+      now: DateTime.now(),
+    ))!;
+    await LinkTvUseCase(phoneStore, cipher, site)(link);
+    await TakeRemoteUseCase(tvStore, cipher, site)(
+      now: DateTime.now(),
+      force: true,
+      apply: false,
+    );
+    AnswerPhoneUseCase(tvStore)(tvStore.kept!.waiting.single.id, accept: true);
+    await tvMinute();
+  });
+
+  Future<void> pumpPage(WidgetTester tester, Size size) async {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(home: ManageTvPage(tvId: phoneStore.linked.single.tvId)),
+    );
+    await tester.pump();
+    await tester.pump();
+  }
+
+  Future<void> refresh(WidgetTester tester) async {
+    await tester.tap(find.byTooltip(strings.tvRefresh));
+    await tester.pump();
+    await tester.pump();
+  }
+
+  for (final Size size in <Size>[const Size(360, 640), const Size(1280, 720)]) {
+    final String on = '${size.width.toInt()}×${size.height.toInt()}';
+
+    testWidgets('a colour is sent, then done on the TV on $on', (
+      WidgetTester tester,
+    ) async {
+      await pumpPage(tester, size);
+      expect(find.text('PENDİK'), findsOneWidget, reason: 'the TV by name');
+      expect(find.text(strings.manageDone), findsOneWidget);
+      expect(
+        find.textContaining(strings.tvLastHeard('').trim()),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull, reason: 'the screen fits');
+
+      final String was = boardColorsCopy(BoardColorsEnum.navyGold);
+      final BoardColorsEnum next = BoardColorsEnum.values.last;
+      await tester.ensureVisible(find.text(strings.colorTheme(was)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(strings.colorTheme(was)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(boardColorsCopy(next)).last);
+      await tester.pumpAndSettle();
+      debugPrint(phoneStore.linked.single.toString());
+      debugPrint(
+        tester
+            .widgetList<Text>(find.byType(Text))
+            .map((Text t) => t.data)
+            .join(' | '),
+      );
+      expect(find.text(strings.tvBusy), findsOneWidget);
+      expect(
+        find.text(strings.colorTheme(boardColorsCopy(next))),
+        findsOneWidget,
+        reason: 'the phone shows its change at once',
+      );
+
+      final RemoteInboxReadModel inbox = await tvMinute();
+      expect(inbox.patch, <String, Object?>{'colors': next.name});
+      await refresh(tester);
+      expect(find.text(strings.manageDone), findsOneWidget);
+      expect(
+        find.text(strings.colorTheme(boardColorsCopy(next))),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('an announcement written here reaches the TV on $on', (
+      WidgetTester tester,
+    ) async {
+      await pumpPage(tester, size);
+      await tester.enterText(find.byType(TextField), '  Cuma sohbeti 20:00  ');
+      await tester.ensureVisible(find.text(strings.announcementSave));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(strings.announcementSave));
+      await tester.pump();
+      await tester.pump();
+      final RemoteInboxReadModel inbox = await tvMinute();
+      expect(inbox.patch, <String, Object?>{
+        'design': 'announcement',
+        'announcement': 'Cuma sohbeti 20:00',
+      }, reason: 'saved and shown, as on the TV');
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('a TV that removed the phone shows no settings', (
+    WidgetTester tester,
+  ) async {
+    tvStore.kept = tvStore.kept!.copyWith(
+      phones: const [],
+      gone: tvStore.kept!.phones,
+    );
+    await tvMinute();
+    await pumpPage(tester, const Size(360, 640));
+    expect(find.text(strings.manageLook), findsNothing);
+    expect(find.text(strings.tvRemoved), findsOneWidget);
+  });
+}

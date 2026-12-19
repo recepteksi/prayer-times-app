@@ -106,7 +106,7 @@ older status notes: `docs/HISTORY.md`. Quran voices, default reader and OTA: "Op
 export JAVA_HOME=/opt/homebrew/opt/openjdk@17
 flutter gen-l10n   # after editing the ARB files (also runs on build)
 flutter analyze && dart run tool/check_structure.dart && dart run tool/generate_project_map.dart && flutter test   # gate
-flutter test && flutter build apk --release && cp build/app/outputs/flutter-apk/app-release.apk ~/Desktop/PrayerTimes.apk
+flutter test && flutter build apk --release --obfuscate --split-debug-info=build/symbols/apk && cp build/app/outputs/flutter-apk/app-release.apk ~/Desktop/PrayerTimes.apk
 tool/build_web.sh && (cd site && vercel deploy --prod)   # web version → /app
 flutter build appbundle --release --dart-define=STORE=play   # Google Play AAB: no Drive self-update (docs/DECISIONS.md "Google Play build")
 ```

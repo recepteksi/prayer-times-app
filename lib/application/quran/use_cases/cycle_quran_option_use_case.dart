@@ -104,9 +104,7 @@ final class CycleQuranOptionUseCase {
   }
 
   int _lastAyah(int surah) {
-    final AyahRange? now = _quran.available
-        ? _quran.player.currentRange
-        : null;
+    final AyahRange? now = _quran.available ? _quran.player.currentRange : null;
     if (now != null && now.surah == surah) return now.to;
     return _quran.available ? _quran.text.ayahCount(surah) : 1;
   }

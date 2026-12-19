@@ -81,20 +81,11 @@ void main() {
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
       expect(find.text('Duyuruyu kaldır'), findsOneWidget);
-      await tester.tap(find.text('Telefondan yönetim: Kapalı'));
-      await tester.pump();
-      final String code = settings().read().announceCode;
-      expect(code, hasLength(10));
-      expect(find.text('Telefondan yönetim: Açık'), findsOneWidget);
       expect(
-        find.text('Kod: ${code.substring(0, 5)} ${code.substring(5)}'),
+        find.textContaining('Telefonlar'),
         findsOneWidget,
+        reason: 'the note points to the phone pairing',
       );
-      expect(find.textContaining('/duyuru?c=$code'), findsOneWidget);
-      expect(tester.takeException(), isNull, reason: 'the QR side fits');
-      await tester.tap(find.text('Telefondan yönetim: Açık'));
-      await tester.pump();
-      expect(settings().read().announceCode, isEmpty);
       await tester.tap(find.text('Duyuruyu kaldır'));
       await tester.pumpAndSettle();
       expect(settings().read().hasAnnouncement, isFalse);

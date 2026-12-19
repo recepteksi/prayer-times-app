@@ -5,12 +5,12 @@ import 'package:prayer_times_tv/core/constants/value_constants.dart';
 import 'package:prayer_times_tv/domain/board/enums/board_menu_enum.dart';
 import 'package:prayer_times_tv/domain/quran/enums/quran_control_enum.dart';
 import 'package:prayer_times_tv/domain/quran/enums/quran_option_enum.dart';
-import 'package:prayer_times_tv/domain/quran/enums/reading_speed_enum.dart';
 import 'package:prayer_times_tv/domain/quran/enums/repeat_mode_enum.dart';
 import 'package:prayer_times_tv/domain/quran/interfaces/quran_session_interface.dart';
 import 'package:prayer_times_tv/domain/quran/rules/listening_rules.dart';
 import 'package:prayer_times_tv/domain/settings/read_models/board_settings_read_model.dart';
-import 'package:prayer_times_tv/presentation/base/ui/values/l10n/quran_title_copy.dart';
+import 'package:prayer_times_tv/presentation/base/ui/values/l10n/quran/quran_title_copy.dart';
+import 'package:prayer_times_tv/presentation/base/ui/values/l10n/quran/reading_speed_copy.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/strings.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/touch_wording.dart';
 
@@ -84,7 +84,10 @@ final class QuranMenuRows {
         strings.quranVolume(ListeningRules.volumePercent(_s.quranVolume)),
         QuranOptionEnum.volume,
       ),
-      _option(strings.quranSpeed(_speed(_s.quranSpeed)), QuranOptionEnum.speed),
+      _option(
+        strings.quranSpeed(readingSpeedCopy(_s.quranSpeed)),
+        QuranOptionEnum.speed,
+      ),
       _option(strings.quranRepeat(_repeat(mode)), QuranOptionEnum.repeat),
       if (mode != RepeatModeEnum.off)
         _option(
@@ -133,14 +136,5 @@ final class QuranMenuRows {
       _s.quranRepeatTo,
     ),
     RepeatModeEnum.all => strings.repeatAll,
-  };
-
-  static String _speed(ReadingSpeedEnum speed) => switch (speed) {
-    ReadingSpeedEnum.half => strings.speedHalf,
-    ReadingSpeedEnum.slow => strings.speedSlow,
-    ReadingSpeedEnum.normal => strings.speedNormal,
-    ReadingSpeedEnum.brisk => strings.speedBrisk,
-    ReadingSpeedEnum.fast => strings.speedFast,
-    ReadingSpeedEnum.twice => strings.speedTwice,
   };
 }

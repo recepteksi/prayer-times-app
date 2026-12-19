@@ -19,7 +19,8 @@ import 'package:prayer_times_tv/domain/settings/enums/screen_design_enum.dart';
 import 'package:prayer_times_tv/domain/settings/enums/screen_margin_enum.dart';
 import 'package:prayer_times_tv/domain/settings/interfaces/settings_repository_interface.dart';
 import 'package:prayer_times_tv/domain/settings/read_models/board_settings_read_model.dart';
-import 'package:prayer_times_tv/presentation/base/ui/values/l10n/quran_title_copy.dart';
+import 'package:prayer_times_tv/presentation/base/ui/values/l10n/quran/quran_title_copy.dart';
+import 'package:prayer_times_tv/presentation/base/ui/values/l10n/strings.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/use_board_language.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/body/home_body.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/times/day_column.dart';
@@ -325,7 +326,7 @@ void main() {
     expect(quran.player.repeat.value?.mode, QuranRepeatMode.all);
     await click(tester, find.text('Ayarlar…'));
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('Ayarlar'), findsOneWidget);
+    expect(find.text(strings.settings), findsOneWidget);
     expect(find.textContaining('Renk teması'), findsOneWidget);
     expect(find.textContaining('Okunacak'), findsNothing);
 
@@ -457,12 +458,16 @@ void main() {
       tester.view.devicePixelRatio = 2;
       addTearDown(tester.view.reset);
       await pumpBoard(tester, defaults);
-      expect(find.byTooltip('Ayarlar'), findsNothing, reason: 'TV board first');
+      expect(
+        find.byTooltip(strings.settings),
+        findsNothing,
+        reason: 'TV board first',
+      );
       await tester.tapAt(const Offset(215, 466));
       await tester.pump(const Duration(seconds: 1));
       expect(tester.takeException(), isNull);
       expect(
-        find.byTooltip('Ayarlar'),
+        find.byTooltip(strings.settings),
         findsOneWidget,
         reason: 'phone top bar',
       );
@@ -515,12 +520,18 @@ void main() {
       expect(
         tester.getRect(find.text('Kapat')).bottom,
         lessThan(712),
-        reason: 'the menu with the announcement row still fits',
+        reason: 'the menu with the announcement and phone rows still fits',
       );
-      await click(tester, find.text('Duyuru yaz / telefondan yönet…'));
+      expect(
+        find.text(strings.phonesMenu),
+        findsOneWidget,
+        reason: 'TV pairs phones',
+      );
+      expect(find.text(strings.tvsMenu), findsNothing, reason: 'a phone row');
+      await click(tester, find.text('Duyuru yaz…'));
       await tester.pump(const Duration(seconds: 1));
       await tester.enterText(find.byType(TextField), 'Hatim duası cuma');
-      await tester.tap(find.text('Kaydet ve ekranda göster'));
+      await tester.tap(find.text(strings.announcementSave));
       for (int i = 0; i < 3; i++) {
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 30)),
@@ -666,7 +677,7 @@ void main() {
     expect(find.byType(DayColumn), findsOneWidget, reason: 'upright day');
 
     await pumpBoard(tester, defaults);
-    await tester.tap(find.byTooltip('Ayarlar'));
+    await tester.tap(find.byTooltip(strings.settings));
     await tester.pump(const Duration(seconds: 1));
     expect(tester.takeException(), isNull);
     expect(find.byType(PhoneMenuSheet), findsOneWidget);
@@ -773,11 +784,11 @@ void main() {
       reason: 'the mode button floats with the settings',
     );
     expect(
-      tester.getRect(find.byTooltip('Ayarlar')).right,
+      tester.getRect(find.byTooltip(strings.settings)).right,
       greaterThan(tester.view.physicalSize.width / 2 - 40),
       reason: 'the buttons float at the top right',
     );
-    await tester.tap(find.byTooltip('Ayarlar'));
+    await tester.tap(find.byTooltip(strings.settings));
     await tester.pump(const Duration(seconds: 1));
     expect(tester.takeException(), isNull, reason: 'sheet fits sideways');
     expect(find.byType(PhoneMenuSheet), findsOneWidget);

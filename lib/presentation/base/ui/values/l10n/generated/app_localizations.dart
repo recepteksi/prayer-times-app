@@ -1493,7 +1493,7 @@ abstract class AppLocalizations {
   /// No description provided for @announcementMenu.
   ///
   /// In tr, this message translates to:
-  /// **'Duyuru yaz / telefondan yönet…'**
+  /// **'Duyuru yaz…'**
   String get announcementMenu;
 
   /// No description provided for @announcementHint.
@@ -1514,47 +1514,11 @@ abstract class AppLocalizations {
   /// **'Duyuruyu kaldır'**
   String get announcementRemove;
 
-  /// No description provided for @announcementPhones.
-  ///
-  /// In tr, this message translates to:
-  /// **'Telefondan yönetim: {state}'**
-  String announcementPhones(String state);
-
-  /// No description provided for @announcementNewCode.
-  ///
-  /// In tr, this message translates to:
-  /// **'Yeni kod al (eski telefonlar artık değiştiremez)'**
-  String get announcementNewCode;
-
-  /// No description provided for @announcementScan.
-  ///
-  /// In tr, this message translates to:
-  /// **'Telefonun kamerasıyla tarayın ya da açın:'**
-  String get announcementScan;
-
-  /// No description provided for @announcementCode.
-  ///
-  /// In tr, this message translates to:
-  /// **'Kod: {code}'**
-  String announcementCode(String code);
-
   /// No description provided for @announcementPhoneNote.
   ///
   /// In tr, this message translates to:
-  /// **'Telefondan yapılan değişiklik, TV internete bağlıysa en geç {minutes} dakikada ekrana gelir.'**
-  String announcementPhoneNote(int minutes);
-
-  /// No description provided for @announcementPhonesOff.
-  ///
-  /// In tr, this message translates to:
-  /// **'Açarsanız duyuru telefondan, internet üzerinden de yazılabilir; bir QR kod gösterilir.'**
-  String get announcementPhonesOff;
-
-  /// No description provided for @announcementWaiting.
-  ///
-  /// In tr, this message translates to:
-  /// **'Telefonlara gönderilmeyi bekliyor (internet gerekli).'**
-  String get announcementWaiting;
+  /// **'Eşleştirdiğiniz telefonlardan da yazılabilir: Menü › Ayarlar › Telefonlar.'**
+  String get announcementPhoneNote;
 
   /// No description provided for @announcementNone.
   ///
@@ -1567,6 +1531,258 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'En çok {lines} satır, {chars} karakter.'**
   String announcementLimit(int lines, int chars);
+
+  /// No description provided for @phonesMenu.
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonlar…'**
+  String get phonesMenu;
+
+  /// No description provided for @phonesTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefondan yönetim'**
+  String get phonesTitle;
+
+  /// No description provided for @phonesStep1.
+  ///
+  /// In tr, this message translates to:
+  /// **'1. Telefona Namaz Vakti uygulamasını kurun.'**
+  String get phonesStep1;
+
+  /// No description provided for @phonesStep2.
+  ///
+  /// In tr, this message translates to:
+  /// **'2. Telefonun kamerasıyla bu kodu okutun; uygulama açılır.'**
+  String get phonesStep2;
+
+  /// No description provided for @phonesStep3.
+  ///
+  /// In tr, this message translates to:
+  /// **'3. Telefondaki kod buradakiyle aynıysa Kabul et\'i seçin; değilse Reddet.'**
+  String get phonesStep3;
+
+  /// No description provided for @phonesSecure.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantı uçtan uca şifrelidir: ayarları yalnızca kabul ettiğiniz telefonlar değiştirebilir, aradaki sunucu bile okuyamaz.'**
+  String get phonesSecure;
+
+  /// No description provided for @phonesExpires.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kod {minutes} dakika geçerli.'**
+  String phonesExpires(int minutes);
+
+  /// No description provided for @phonesExpired.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kodun süresi doldu.'**
+  String get phonesExpired;
+
+  /// No description provided for @phonesOffline.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşleştirmek için TV\'nin internete bağlı olması gerekir.'**
+  String get phonesOffline;
+
+  /// No description provided for @phonesNewCode.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni kod göster'**
+  String get phonesNewCode;
+
+  /// No description provided for @phonesWaiting.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kabul bekleyen telefonlar'**
+  String get phonesWaiting;
+
+  /// No description provided for @phonesPaired.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşleşmiş telefonlar'**
+  String get phonesPaired;
+
+  /// No description provided for @phonesNone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz eşleşmiş telefon yok.'**
+  String get phonesNone;
+
+  /// No description provided for @phoneCode.
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefon · kod {code}'**
+  String phoneCode(String code);
+
+  /// No description provided for @phoneAccept.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kabul et'**
+  String get phoneAccept;
+
+  /// No description provided for @phoneDecline.
+  ///
+  /// In tr, this message translates to:
+  /// **'Reddet'**
+  String get phoneDecline;
+
+  /// No description provided for @phoneRemove.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaldır'**
+  String get phoneRemove;
+
+  /// No description provided for @tvsMenu.
+  ///
+  /// In tr, this message translates to:
+  /// **'TV\'yi yönet…'**
+  String get tvsMenu;
+
+  /// No description provided for @tvsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönettiğiniz TV\'ler'**
+  String get tvsTitle;
+
+  /// No description provided for @tvsNone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz TV eklenmedi.'**
+  String get tvsNone;
+
+  /// No description provided for @tvsHowTo.
+  ///
+  /// In tr, this message translates to:
+  /// **'TV\'de Menü › Ayarlar › Telefonlar\'ı açın ve gösterilen kodu telefonun kamerasıyla okutun. Yalnızca kendi TV\'nizde gördüğünüz kodu okutun.'**
+  String get tvsHowTo;
+
+  /// No description provided for @tvsPaste.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ya da TV\'nin bağlantısını buraya yapıştırın'**
+  String get tvsPaste;
+
+  /// No description provided for @tvsAdd.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekle'**
+  String get tvsAdd;
+
+  /// No description provided for @tvsBadLink.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu bir TV bağlantısı değil.'**
+  String get tvsBadLink;
+
+  /// No description provided for @tvsOffline.
+  ///
+  /// In tr, this message translates to:
+  /// **'İnternete bağlanılamadı; tekrar deneyin.'**
+  String get tvsOffline;
+
+  /// No description provided for @tvsSent.
+  ///
+  /// In tr, this message translates to:
+  /// **'İstek gönderildi. TV\'de kod {code} görününce Kabul et\'i seçin.'**
+  String tvsSent(String code);
+
+  /// No description provided for @tvWaiting.
+  ///
+  /// In tr, this message translates to:
+  /// **'TV\'de kabul bekliyor · kod {code}'**
+  String tvWaiting(String code);
+
+  /// No description provided for @tvLinked.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlı'**
+  String get tvLinked;
+
+  /// No description provided for @tvRemoved.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu TV telefonu kaldırdı.'**
+  String get tvRemoved;
+
+  /// No description provided for @tvForget.
+  ///
+  /// In tr, this message translates to:
+  /// **'Listeden sil'**
+  String get tvForget;
+
+  /// No description provided for @tvRefresh.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yenile'**
+  String get tvRefresh;
+
+  /// No description provided for @tvUnnamed.
+  ///
+  /// In tr, this message translates to:
+  /// **'TV'**
+  String get tvUnnamed;
+
+  /// No description provided for @tvBusy.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönderildi · TV en geç bir dakikada uygular.'**
+  String get tvBusy;
+
+  /// No description provided for @tvLastHeard.
+  ///
+  /// In tr, this message translates to:
+  /// **'TV\'den son bilgi: {time}'**
+  String tvLastHeard(String time);
+
+  /// No description provided for @tvSendFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönderilemedi; internet bağlantısını kontrol edin.'**
+  String get tvSendFailed;
+
+  /// No description provided for @tvNeverHeard.
+  ///
+  /// In tr, this message translates to:
+  /// **'TV henüz bilgi göndermedi; biraz sonra Yenile\'yi seçin.'**
+  String get tvNeverHeard;
+
+  /// No description provided for @tvForgetSure.
+  ///
+  /// In tr, this message translates to:
+  /// **'Silmek için tekrar dokunun'**
+  String get tvForgetSure;
+
+  /// No description provided for @manageLook.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görünüm'**
+  String get manageLook;
+
+  /// No description provided for @managePrayer.
+  ///
+  /// In tr, this message translates to:
+  /// **'Vakitler ve konum'**
+  String get managePrayer;
+
+  /// No description provided for @manageQuran.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kur\'an ve ses'**
+  String get manageQuran;
+
+  /// No description provided for @manageDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'TV\'de uygulandı.'**
+  String get manageDone;
+
+  /// No description provided for @quranScreen.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kur\'an ekranı: {name}'**
+  String quranScreen(String name);
 }
 
 class _AppLocalizationsDelegate

@@ -871,7 +871,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get designAnnouncement => 'Duyuru';
 
   @override
-  String get announcementMenu => 'Duyuru yaz / telefondan yönet…';
+  String get announcementMenu => 'Duyuru yaz…';
 
   @override
   String get announcementHint =>
@@ -884,34 +884,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get announcementRemove => 'Duyuruyu kaldır';
 
   @override
-  String announcementPhones(String state) {
-    return 'Telefondan yönetim: $state';
-  }
-
-  @override
-  String get announcementNewCode =>
-      'Yeni kod al (eski telefonlar artık değiştiremez)';
-
-  @override
-  String get announcementScan => 'Telefonun kamerasıyla tarayın ya da açın:';
-
-  @override
-  String announcementCode(String code) {
-    return 'Kod: $code';
-  }
-
-  @override
-  String announcementPhoneNote(int minutes) {
-    return 'Telefondan yapılan değişiklik, TV internete bağlıysa en geç $minutes dakikada ekrana gelir.';
-  }
-
-  @override
-  String get announcementPhonesOff =>
-      'Açarsanız duyuru telefondan, internet üzerinden de yazılabilir; bir QR kod gösterilir.';
-
-  @override
-  String get announcementWaiting =>
-      'Telefonlara gönderilmeyi bekliyor (internet gerekli).';
+  String get announcementPhoneNote =>
+      'Eşleştirdiğiniz telefonlardan da yazılabilir: Menü › Ayarlar › Telefonlar.';
 
   @override
   String get announcementNone => 'Henüz duyuru yok · Menü › Duyuru';
@@ -919,5 +893,150 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String announcementLimit(int lines, int chars) {
     return 'En çok $lines satır, $chars karakter.';
+  }
+
+  @override
+  String get phonesMenu => 'Telefonlar…';
+
+  @override
+  String get phonesTitle => 'Telefondan yönetim';
+
+  @override
+  String get phonesStep1 => '1. Telefona Namaz Vakti uygulamasını kurun.';
+
+  @override
+  String get phonesStep2 =>
+      '2. Telefonun kamerasıyla bu kodu okutun; uygulama açılır.';
+
+  @override
+  String get phonesStep3 =>
+      '3. Telefondaki kod buradakiyle aynıysa Kabul et\'i seçin; değilse Reddet.';
+
+  @override
+  String get phonesSecure =>
+      'Bağlantı uçtan uca şifrelidir: ayarları yalnızca kabul ettiğiniz telefonlar değiştirebilir, aradaki sunucu bile okuyamaz.';
+
+  @override
+  String phonesExpires(int minutes) {
+    return 'Bu kod $minutes dakika geçerli.';
+  }
+
+  @override
+  String get phonesExpired => 'Kodun süresi doldu.';
+
+  @override
+  String get phonesOffline =>
+      'Eşleştirmek için TV\'nin internete bağlı olması gerekir.';
+
+  @override
+  String get phonesNewCode => 'Yeni kod göster';
+
+  @override
+  String get phonesWaiting => 'Kabul bekleyen telefonlar';
+
+  @override
+  String get phonesPaired => 'Eşleşmiş telefonlar';
+
+  @override
+  String get phonesNone => 'Henüz eşleşmiş telefon yok.';
+
+  @override
+  String phoneCode(String code) {
+    return 'Telefon · kod $code';
+  }
+
+  @override
+  String get phoneAccept => 'Kabul et';
+
+  @override
+  String get phoneDecline => 'Reddet';
+
+  @override
+  String get phoneRemove => 'Kaldır';
+
+  @override
+  String get tvsMenu => 'TV\'yi yönet…';
+
+  @override
+  String get tvsTitle => 'Yönettiğiniz TV\'ler';
+
+  @override
+  String get tvsNone => 'Henüz TV eklenmedi.';
+
+  @override
+  String get tvsHowTo =>
+      'TV\'de Menü › Ayarlar › Telefonlar\'ı açın ve gösterilen kodu telefonun kamerasıyla okutun. Yalnızca kendi TV\'nizde gördüğünüz kodu okutun.';
+
+  @override
+  String get tvsPaste => 'Ya da TV\'nin bağlantısını buraya yapıştırın';
+
+  @override
+  String get tvsAdd => 'Ekle';
+
+  @override
+  String get tvsBadLink => 'Bu bir TV bağlantısı değil.';
+
+  @override
+  String get tvsOffline => 'İnternete bağlanılamadı; tekrar deneyin.';
+
+  @override
+  String tvsSent(String code) {
+    return 'İstek gönderildi. TV\'de kod $code görününce Kabul et\'i seçin.';
+  }
+
+  @override
+  String tvWaiting(String code) {
+    return 'TV\'de kabul bekliyor · kod $code';
+  }
+
+  @override
+  String get tvLinked => 'Bağlı';
+
+  @override
+  String get tvRemoved => 'Bu TV telefonu kaldırdı.';
+
+  @override
+  String get tvForget => 'Listeden sil';
+
+  @override
+  String get tvRefresh => 'Yenile';
+
+  @override
+  String get tvUnnamed => 'TV';
+
+  @override
+  String get tvBusy => 'Gönderildi · TV en geç bir dakikada uygular.';
+
+  @override
+  String tvLastHeard(String time) {
+    return 'TV\'den son bilgi: $time';
+  }
+
+  @override
+  String get tvSendFailed =>
+      'Gönderilemedi; internet bağlantısını kontrol edin.';
+
+  @override
+  String get tvNeverHeard =>
+      'TV henüz bilgi göndermedi; biraz sonra Yenile\'yi seçin.';
+
+  @override
+  String get tvForgetSure => 'Silmek için tekrar dokunun';
+
+  @override
+  String get manageLook => 'Görünüm';
+
+  @override
+  String get managePrayer => 'Vakitler ve konum';
+
+  @override
+  String get manageQuran => 'Kur\'an ve ses';
+
+  @override
+  String get manageDone => 'TV\'de uygulandı.';
+
+  @override
+  String quranScreen(String name) {
+    return 'Kur\'an ekranı: $name';
   }
 }

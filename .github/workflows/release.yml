@@ -215,13 +215,13 @@ jobs:
         # Up to three tries, minutes apart: a 429 from Maven Central passes.
         run: |
           for try in 1 2 3; do
-            flutter build apk --release --build-name "$NAME" --build-number "$BUILD" && break
+            flutter build apk --release --obfuscate --split-debug-info=build/symbols/apk --build-name "$NAME" --build-number "$BUILD" && break
             [ "$try" = 3 ] && exit 1
             echo "::warning::APK build failed (try $try), waiting before the next"
             sleep $((try * 120))
           done
       - name: Build the AAB (Google Play)
-        run: flutter build appbundle --release --dart-define=STORE=play --build-name "$NAME" --build-number "$BUILD"
+        run: flutter build appbundle --release --obfuscate --split-debug-info=build/symbols/aab --dart-define=STORE=play --build-name "$NAME" --build-number "$BUILD"
       - name: Check the APK is signed with the release key
         run: |
           set -euo pipefail
@@ -345,7 +345,7 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
           set -euo pipefail
-          flutter build ios --config-only --release --build-name "$NAME" --build-number "$BUILD"
+          flutter build ios --config-only --release --obfuscate --split-debug-info=build/symbols/ios --build-name "$NAME" --build-number "$BUILD"
           auth=(-allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/asc.p8"
                 -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
           xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release \
@@ -368,7 +368,7 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
           set -euo pipefail
-          flutter build macos --config-only --release --build-name "$NAME" --build-number "$BUILD"
+          flutter build macos --config-only --release --obfuscate --split-debug-info=build/symbols/macos --build-name "$NAME" --build-number "$BUILD"
           auth=(-allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/asc.p8"
                 -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
           xcodebuild -workspace macos/Runner.xcworkspace -scheme Runner -configuration Release \

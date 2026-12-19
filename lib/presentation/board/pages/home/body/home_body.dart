@@ -7,6 +7,7 @@ import 'package:prayer_times_tv/core/constants/char_constants.dart';
 import 'package:prayer_times_tv/core/constants/value_constants.dart';
 import 'package:prayer_times_tv/domain/background/read_models/background_images_read_model.dart';
 import 'package:prayer_times_tv/domain/board/enums/board_menu_enum.dart';
+import 'package:prayer_times_tv/domain/board/enums/board_page_enum.dart';
 import 'package:prayer_times_tv/domain/board/rules/board_clock_rules.dart';
 import 'package:prayer_times_tv/domain/quran/enums/quran_control_enum.dart';
 import 'package:prayer_times_tv/domain/quran/interfaces/quran_session_interface.dart';
@@ -15,12 +16,11 @@ import 'package:prayer_times_tv/domain/settings/read_models/board_settings_read_
 import 'package:prayer_times_tv/presentation/base/ui/values/app_palette.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/app_sizes.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/android_texts.dart';
-import 'package:prayer_times_tv/presentation/base/ui/values/l10n/quran_title_copy.dart';
+import 'package:prayer_times_tv/presentation/base/ui/values/l10n/quran/quran_title_copy.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/strings.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/touch_wording.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/use_board_language.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/sky_palette.dart';
-import 'package:prayer_times_tv/presentation/board/pages/announcement/announcement_page.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/backdrop/backdrop_of.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/backdrop/photo_backdrop.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/backdrop/sky_layer.dart';
@@ -28,6 +28,7 @@ import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/boa
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/design_layout.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/fitted_canvas.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/reading/quran_board.dart';
+import 'package:prayer_times_tv/presentation/board/pages/home/widgets/menu/board_page_routes.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/menu/home_menu_items.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/menu/menu_panel.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/overlay/clock_warning.dart';
@@ -160,9 +161,9 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
     });
   }
 
-  Future<void> _openAnnouncement() async {
+  Future<void> _openPage(BoardPageEnum page) async {
     _cubit.closeMenu();
-    await AnnouncementPage.open(context);
+    await BoardPageRoutes.open(context, page, _cubit.clock);
     if (mounted) _cubit.switchDesign(ValueConstants.zero);
   }
 
@@ -367,9 +368,7 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
     final bool quranScreen = quranMode && (q?.player.isActive ?? false);
     TouchWording.on = touch;
     _syncSystemBars(hide: !touch || !portrait);
-    _items = menu == null
-        ? null
-        : HomeMenuItems(menu, cubit, _openAnnouncement);
+    _items = menu == null ? null : HomeMenuItems(menu, cubit, _openPage);
     final Size canvas = portrait
         ? const Size(AppSizes.portraitWidth, AppSizes.portraitHeight)
         : const Size(AppSizes.canvasWidth, AppSizes.canvasHeight);
