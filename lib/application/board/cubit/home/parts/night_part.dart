@@ -14,7 +14,9 @@ import 'package:prayer_times_tv/domain/device/interfaces/device_interface.dart';
 /// front ends the rest at once, and the board stays awake for the rest of
 /// that night. [holdTonight]: the setting was just turned on, so tonight the
 /// board stays awake (it would go dark under the menu); the rest begins the
-/// next night. No timer of its own.
+/// next night. No timer of its own; while resting the board's minute does
+/// only this check, the update check and the phone remote's mailbox (a
+/// paired phone can still end the rest), and Quran audio is stopped.
 @injectable
 class NightPart {
   NightPart(this._device);
@@ -38,6 +40,7 @@ class NightPart {
     final bool due = NightRestRules.due(now, wake);
     if (due && !isResting) {
       resting.value = wake;
+      unawaited(_home.quran?.stop());
       unawaited(_device.rest(wake!.difference(now)));
     } else if (!due && isResting) {
       _end();
@@ -57,6 +60,7 @@ class NightPart {
   void _end() {
     resting.value = null;
     unawaited(_device.awake());
+    unawaited(_home.play.onScreen(restart: false));
   }
 
   void dispose() => resting.dispose();

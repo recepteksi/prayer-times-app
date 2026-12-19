@@ -733,6 +733,14 @@ void main() {
       const Duration(minutes: 90).inMilliseconds,
       reason: 'wakes 30 minutes before imsak',
     );
+    final HomeState dark = cubit.state;
+    cubit.onSecond(night, night.add(const Duration(minutes: 1)));
+    await tester.pump();
+    expect(
+      identical(cubit.state, dark),
+      isTrue,
+      reason: 'while resting the minute rebuilds nothing',
+    );
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.pump();
     expect(find.byType(NightRestView), findsNothing, reason: 'a key wakes it');

@@ -174,13 +174,20 @@ class HomeCubit extends Cubit<HomeState> {
         at.day == prev.day) {
       return;
     }
+    night.check(at);
+    if (night.isResting) {
+      unawaited(updates.maybeCheck());
+      unawaited(
+        _exchangeRemote(apply: look.applyRemote, shows: () => settings),
+      );
+      return;
+    }
     unawaited(refreshBoard());
     unawaited(times.maybeSync());
     unawaited(updates.maybeCheck());
     unawaited(ticker.checkNetworkTime());
     unawaited(_ping(version: state.board.device.version));
     unawaited(_exchangeRemote(apply: look.applyRemote, shows: () => settings));
-    night.check(at);
   }
 
   void emitStatus(HomeStatus status) {
