@@ -189,7 +189,11 @@
   /* Changelog & FAQ */
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; }
   .log { list-style: none; padding: 0; margin: 0; }
-  .log li { display: grid; grid-template-columns: 70px 1fr; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line-soft); }
+  .photo-ask { color: var(--muted); margin-top: 18px; }
+  .cadence { color: var(--muted); font-size: 15px; margin: 0 0 6px; }
+  .cadence b { color: var(--gold); font-weight: 500; }
+  .log li b time { display: block; font-family: var(--sans, inherit); color: var(--muted); font-size: 12px; font-weight: 400; margin-top: 2px; }
+  .log li { display: grid; grid-template-columns: 104px 1fr; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line-soft); }
   .log li b { font-family: var(--serif); color: var(--gold); font-weight: 500; }
   .log li span { color: var(--muted); font-size: 15px; }
   .log li ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 15px; }
@@ -255,6 +259,7 @@
       <a href="#kurulum">Kurulum</a>
       <a href="#uyumluluk">Hangi TV?</a>
       <a href="#surumler">Sürümler</a>
+      <a href="/send-photo">Fotoğraf gönder</a>
     </nav>
   </div>
 </header>
@@ -289,9 +294,9 @@
   <section id="tasarimlar">
     <div class="wrap">
       <div class="section-head">
-        <div class="eyebrow">7 ekran tasarımı · 6 renk teması</div>
+        <div class="eyebrow">9 ekran tasarımı · 6 renk teması</div>
         <h2>Caminize uyan görünümü seçin</h2>
-        <p class="lead">Kumandada ◂ ▸ ile tasarımlar arasında geçilir; seçim, TV kapanıp açılsa da kalır. Ayrıca iki tasarımlı bir <a href="#kullanim">Kur'an modu</a> vardır.</p>
+        <p class="lead">Kumandada ◂ ▸ ile tasarımlar arasında geçilir; seçim, TV kapanıp açılsa da kalır. İsterseniz <a href="#slayt">slayt gösterisi</a> seçtiğiniz ekranları sırayla döndürür. Ayrıca iki tasarımlı bir <a href="#kullanim">Kur'an modu</a> vardır.</p>
       </div>
       <div class="designs">
         <div class="tv">
@@ -307,6 +312,8 @@
             <button role="tab" aria-selected="false" data-img="mihrab"><span class="n">5</span><b>Mihrap</b><span>Ortada saat, iki yanda vakitler.</span></button>
             <button role="tab" aria-selected="false" data-img="timeline"><span class="n">6</span><b>Gün çizelgesi</b><span>Günün akışı gerçek ölçekte bir çizgide.</span></button>
             <button role="tab" aria-selected="false" data-img="simple"><span class="n">7</span><b>Sade ve dua</b><span>Az öğe, günün duası.</span></button>
+            <button role="tab" aria-selected="false" data-img="ayah"><span class="n">8</span><b>Günün ayeti</b><span>Yalnız ayet, büyük yazıyla.</span></button>
+            <button role="tab" aria-selected="false" data-img="hadith"><span class="n">9</span><b>Günün hadisi</b><span>Yalnız hadis, büyük yazıyla.</span></button>
           </div>
           <div class="themes">Renkler:
             <i style="background:#e0b25b" title="Lacivert ve altın"></i><i style="background:linear-gradient(135deg,#07291f 50%,#e3c27a 50%)" title="Zümrüt"></i><i style="background:#72c6c9" title="İznik turkuazı"></i><i style="background:#cdd3dd" title="Gümüş"></i><i style="background:#dda3a0" title="Gül kurusu"></i><i style="background:#d9a06c" title="Toprak"></i>
@@ -342,13 +349,13 @@
       <div class="section-head">
         <div class="eyebrow">Kullanım kılavuzu</div>
         <h2>Kumandayla ya da fareyle her şey</h2>
-        <p class="lead">Uygulamanın iki modu vardır: <b>Vakitler modu</b> (7 namaz vakti tasarımı) ve <b>Kur'an modu</b> (Kur'an okunurken vakitler yanda veya altta). Her şey kumandayla yapılır; fare veya dokunmatik ekranda aynı işler ekrandaki düğmelerle yapılır. <b>Mod yalnızca menüden değişir</b>: Vakitler modunda OK → <b>Kur'an moduna geç</b>, Kur'an modunda OK → <b>Vakitler moduna dön</b>. Böylece yanlışlıkla bir tuşa basınca ekran değişmez.</p>
+        <p class="lead">Uygulamanın iki modu vardır: <b>Vakitler modu</b> (9 namaz vakti tasarımı) ve <b>Kur'an modu</b> (Kur'an okunurken vakitler yanda veya altta). Her şey kumandayla yapılır; fare veya dokunmatik ekranda aynı işler ekrandaki düğmelerle yapılır. <b>Mod yalnızca menüden değişir</b>: Vakitler modunda OK → <b>Kur'an moduna geç</b>, Kur'an modunda OK → <b>Vakitler moduna dön</b>. Böylece yanlışlıkla bir tuşa basınca ekran değişmez.</p>
       </div>
       <div class="guide">
         <div class="card">
           <h3>Kumanda · Vakitler modunda</h3>
           <table class="keys">
-            <tr><td><kbd>◂</kbd> <kbd>▸</kbd></td><td>Önceki / sonraki ekran tasarımı (7 tasarım)</td></tr>
+            <tr><td><kbd>◂</kbd> <kbd>▸</kbd></td><td>Önceki / sonraki ekran tasarımı (9 tasarım); slayt gösterisi açıkken önceki / sonraki slayt</td></tr>
             <tr><td><kbd>OK</kbd></td><td>Ayarlar menüsü (ilk satır: Kur'an moduna geç)</td></tr>
             <tr><td><kbd>Geri</kbd></td><td>Açık menüyü kapatır</td></tr>
             <tr><td><kbd>Home</kbd></td><td>TV'nin ana ekranı; diğer uygulamalar kullanılabilir</td></tr>
@@ -368,9 +375,28 @@
         <div class="card">
           <h3>Duyuru (yalnız TV)</h3>
           <ul>
-            <li>Ayarlar menüsünde <b>Duyuru yaz / telefondan yönet…</b>: duyuruyu TV'nin klavyesiyle yazın (en çok 8 satır, 400 karakter), <b>Kaydet ve ekranda göster</b>. Duyuru kendi ekranında, büyük yazıyla, saat ve sıradaki vakitle birlikte gösterilir; <kbd>◂</kbd> <kbd>▸</kbd> ile diğer tasarımlara geçilir.</li>
-            <li><b>Telefondan yönetim: Açık</b>: TV bir QR kod ve kod gösterir. Telefonun kamerasıyla okutun; açılan sayfada duyuruyu yazın veya kaldırın. TV internete bağlıysa değişiklik en geç 5 dakikada ekrana gelir.</li>
-            <li><b>Yeni kod al</b>: eski kodu bilen telefonlar artık değiştiremez. <b>Duyuruyu kaldır</b>: duyuru ekranı kalkar.</li>
+            <li>Ayarlar menüsünde <b>Duyuru yaz…</b>: duyuruyu TV'nin klavyesiyle yazın (en çok 8 satır, 400 karakter), sonra <b>Kaydet ve ekranda göster</b>.</li>
+            <li>Duyuru kendi ekranında, büyük yazıyla, saat ve sıradaki vakitle birlikte görünür; <kbd>◂</kbd> <kbd>▸</kbd> ile diğer tasarımlara geçilir.</li>
+            <li><b>Duyuruyu kaldır</b>: duyuru ekranı kalkar. Duyuruyu eşleştirdiğiniz telefondan da yazabilirsiniz (aşağıda).</li>
+          </ul>
+        </div>
+        <div class="card" id="slayt">
+          <h3>Slayt gösterisi (yalnız TV)</h3>
+          <ul>
+            <li>Ayarlar menüsünde <b>Slayt gösterisi</b>: TV seçtiğiniz ekranları sırayla gösterir. Örneğin vakitler, günün ayeti, günün hadisi ve duyuru.</li>
+            <li><b>Eklenecek ekranlar</b> listesinden ekranları seçin; <b>Sıra</b> sütununda görünürler. Bir slayt seçip <b>Süre</b> (5 sn – 1 dk), <b>Yukarı taşı</b>, <b>Aşağı taşı</b> ya da <b>Çıkar</b>.</li>
+            <li>Üstteki düğmeyle açıp kapatın, sonra <b>Kaydet ve uygula</b>. Kapalıyken TV seçtiğiniz tek ekranı gösterir.</li>
+            <li>Menü açıkken gösteri bekler; <kbd>◂</kbd> <kbd>▸</kbd> önceki / sonraki slayda geçer. Kur'an ekranları gösteriye girmez (ses çalarlar).</li>
+          </ul>
+        </div>
+        <div class="card" id="telefon">
+          <h3>TV'yi telefondan yönetin</h3>
+          <ul>
+            <li>Telefona Namaz Vakti uygulamasını kurun (aynı APK; Android telefon).</li>
+            <li>TV'de Ayarlar menüsünde <b>Telefonlar…</b>: TV bir QR kod gösterir. Telefonun kamerasıyla okutun; uygulama açılır ve TV'ye istek gönderir.</li>
+            <li>TV'de telefonun kodu görünür. Telefondaki kod aynıysa <b>Kabul et</b>, değilse <b>Reddet</b>.</li>
+            <li>Telefonda <b>TV'yi yönet…</b> › TV'niz: duyuru, slayt gösterisi, görünüm, vakitler ve konum, Kur'an ve ses ayarları. TV internete bağlıysa değişiklik bir dakika içinde ekrana gelir; TV başka şehirde bile olsa çalışır.</li>
+            <li>Bağlantı uçtan uca şifrelidir: ayarları yalnızca TV'de kabul ettiğiniz telefonlar değiştirebilir, aradaki sunucu bile okuyamaz. Bir telefonu TV'deki <b>Telefonlar…</b> ekranından kaldırabilirsiniz.</li>
           </ul>
         </div>
         <div class="card">
@@ -412,8 +438,9 @@
           <ul>
             <li><b>Kur'an moduna geç</b></li>
             <li><b>Ekran tasarımı</b>, <b>Renk teması</b> (6 renk), <b>Yazı tipi</b> (Standart, Serif, Yuvarlak)</li>
-            <li><b>Arka plan</b>: varsayılan gökyüzü ya da gerçek bir fotoğraf (Mekke ve Medine, camiler, doğa). Fotoğraflar seçilince internetten iner, uygulamada yer kaplamaz; <b>İndirilen arka planları sil</b> seçili olan dışındakileri siler.</li>
+            <li><b>Arka plan</b>: varsayılan gökyüzü ya da gerçek bir fotoğraf (Mekke ve Medine, camiler, doğa). Fotoğraflar seçilince internetten iner, uygulamada yer kaplamaz; <b>İndirilen arka planları sil</b> seçili olan dışındakileri siler. Kendi çektiğiniz bir fotoğrafı <a href="/send-photo">buradan önerebilirsiniz</a>.</li>
             <li><b>Kenar boşluğu</b>: TV ekranın kenarlarını kesiyorsa Az / Orta / Çok seçin.</li>
+            <li><b>Duyuru yaz…</b>, <b>Slayt gösterisi</b>, <b>Telefonlar…</b> (yukarıda)</li>
             <li><b>Konum</b>: il → ilçe (Diyanet listesi). Yeni yerin tablosu internet varken bir kez iner.</li>
             <li><b>Dil</b>: Türkçe / English (meal dili de değişir; Arapça hep görünür).</li>
             <li><b>Farza duruş</b>: Otomatik, Kış (imsak + 30 dk) veya Yaz (güneş − 30 dk).</li>
@@ -476,28 +503,30 @@
           <div class="eyebrow">Sürüm notları</div>
           <h2>Neler yeni?</h2>
         </div>
+        <p class="cadence">Son sürüm <b>1.18.0</b> · 18 Aralık 2026. Son 30 günde 24 yeni sürüm çıktı; TV'deki uygulama güncellemeyi kendiliğinden alır. TV'nizdeki sürüm Menü › Ayarlar'ın üstünde yazar.</p>
         <ul class="log">
-          <li><b>1.17.0</b><ul><li>"Vakti girdi" yazısı 2 dakika görünür, sonra geri sayım döner.</li><li>Telefonda ekranın tamamı kullanılır; vakitler çok daha büyük.</li><li>"Farza duruş" artık ekrandan taşmaz, vakitlerin üstünü kapatmaz.</li><li>Kur'an: uzun mealler kesilmeden sayfa sayfa gösterilir.</li><li>Arapça ve meal yazı boyutu ayrı ayrı ayarlanır (%80–%200).</li></ul></li>
-          <li><b>1.16.0</b><ul><li>Arka plan fotoğrafları artık internetsiz de açılır: sayfa ilk açıldığında hepsi tam boyutta indirilir.</li><li>"Fotoğrafları güncelle" yeni fotoğrafları getirir; indirilenleri silebilirsiniz.</li></ul></li>
-          <li><b>1.15.0</b><ul><li>Kur'an kaldığı yerden devam ediyor: uygulama kapansa ya da elektrik kesilse de son okunan ayette açılır, oynat'a basınca ses oradan başlar.</li><li>"Önceki ayet" ve "baştan" ile daha önceki ayetlere dönebilirsiniz.</li><li>Okuyucu değişince tüm Kur'an okuması aynı ayetten sürer.</li></ul></li>
-          <li><b>1.14.0</b><ul><li>Ekran tasarımı yine kumandanın sağ/sol tuşlarıyla (fareyle ◂ ▸, telefonda kaydırarak) değişiyor.</li><li>Vakitler ⇄ Kur'an modu artık yalnızca menüden değişiyor (OK → "Kur'an moduna geç" / "Vakitler moduna dön"); yanlışlıkla bir tuşa basınca ekran Kur'an'a geçmiyor.</li></ul></li>
+          <li><b>1.18.0<time datetime="2026-12-18">18 Aralık 2026</time></b><ul><li>Kur'an menüsünde yeni: ses düzeyi ve okuma hızı (0,5×–2×).</li><li>Tekrar: her ayet, ayet aralığı ya da tamamı; kaç kez okunacağı ve tekrar öncesi sessizlik seçilir.</li><li>Bu ayarlar uygulama kapanıp açılınca da korunur.</li><li>Günün ayeti, hadisi ve duası artık son satırı kesilmeden gösterilir.</li></ul></li>
+          <li><b>1.17.0<time datetime="2026-12-16">16 Aralık 2026</time></b><ul><li>"Vakti girdi" yazısı 2 dakika görünür, sonra geri sayım döner.</li><li>Telefonda ekranın tamamı kullanılır; vakitler çok daha büyük.</li><li>"Farza duruş" artık ekrandan taşmaz, vakitlerin üstünü kapatmaz.</li><li>Kur'an: uzun mealler kesilmeden sayfa sayfa gösterilir.</li><li>Arapça ve meal yazı boyutu ayrı ayrı ayarlanır (%80–%200).</li></ul></li>
+          <li><b>1.16.0<time datetime="2026-12-15">15 Aralık 2026</time></b><ul><li>Arka plan fotoğrafları artık internetsiz de açılır: sayfa ilk açıldığında hepsi tam boyutta indirilir.</li><li>"Fotoğrafları güncelle" yeni fotoğrafları getirir; indirilenleri silebilirsiniz.</li></ul></li>
+          <li><b>1.15.0<time datetime="2026-12-15">15 Aralık 2026</time></b><ul><li>Kur'an kaldığı yerden devam ediyor: uygulama kapansa ya da elektrik kesilse de son okunan ayette açılır, oynat'a basınca ses oradan başlar.</li><li>"Önceki ayet" ve "baştan" ile daha önceki ayetlere dönebilirsiniz.</li><li>Okuyucu değişince tüm Kur'an okuması aynı ayetten sürer.</li></ul></li>
         </ul>
         <details class="older"><summary>Önceki sürümler</summary>
         <ul class="log">
-          <li><b>1.13.0</b><ul><li>Kur'an ekranı: saat, tarih ve geri sayım artık vakitler ekranındaki gibi en üstte.</li></ul></li>
-          <li><b>1.12.0</b><ul><li>Yeni: Ayarlar → Arka plan. Gökyüzü yerine gerçek bir fotoğraf (Mekke ve Medine, camiler, doğa); seçilince indirilir, yazılar koyu kutularda okunur kalır.</li><li>Ekran tasarımı artık yalnızca Ayarlar menüsünden değişiyor; sağ/sol tuşlar, kaydırma ya da noktalar onu yanlışlıkla değiştirmiyor.</li></ul></li>
-          <li><b>1.11.0</b><ul><li>Kur'an ekranında namaz vakitleri artık büyük; ekran değişince boyutları aynı kalıyor.</li><li>Kur'an menüsünde yazı boyutu: Arapça ve meal birlikte, ya da yalnızca Arapça (%80–%150).</li><li>Telefon, tablet ve bilgisayarda Kur'an ekranı daha sade.</li><li>Güncelleme denetimi: internet varken artık "internet bağlantısını kontrol edin" demiyor; sorun sunucudaysa onu söylüyor.</li></ul></li>
-          <li><b>1.10</b><span>Telefon ve tablet için dokunmatik düzen (yatay ve dikey), 365 günün ayet, hadis ve duaları yeniden gözden geçirildi, mağaza sürümleri için hazırlık.</span></li>
-          <li><b>1.9</b><span>İsmail Biçer'in Kur'an'ın tamamı ve 32 aşır, “Ekran açık kalsın” ayarı, “Konumumu kullan” ile en yakın ilçe.</span></li>
-          <li><b>1.8</b><span>Kur'an modu: okunan kelime işaretlenir, Diyanet meali; Tayyar Altıkulaç varsayılan hafız, sesler indirilince internetsiz.</span></li>
-          <li><b>1.7</b><span>Yazı tipi (Standart, Serif, Yuvarlak) ve kenar boşluğu ayarı.</span></li>
-          <li><b>1.6.0</b><span>Yeni logo ve TV bandı; uygulama adı TV'nin diline göre (Türkçe: “Namaz Vakitleri”).</span></li>
-          <li><b>1.5.8</b><span>Menüden güncelleme kontrolü, TV izni yanlış gösterse de kurulumu dener.</span></li>
-          <li><b>1.5.7</b><span>Menüde sürüm numarası.</span></li>
-          <li><b>1.5.6</b><span>Ayet ve hadis metinleri kutularını kaydırmadan tam doldurur.</span></li>
-          <li><b>1.5.3</b><span>Farza duruş göstergesi, daha büyük yazılar, uzaktan güncelleme.</span></li>
-          <li><b>1.4.0</b><span>Üç yeni tasarım (Mihrap, Gün çizelgesi, Sade ve dua) ve 6 renk teması.</span></li>
-          <li><b>1.3.0</b><span>Konum menüsü: il ve ilçe seçimi.</span></li>
+          <li><b>1.14.0<time datetime="2026-12-14">14 Aralık 2026</time></b><ul><li>Ekran tasarımı yine kumandanın sağ/sol tuşlarıyla (fareyle ◂ ▸, telefonda kaydırarak) değişiyor.</li><li>Vakitler ⇄ Kur'an modu artık yalnızca menüden değişiyor (OK → "Kur'an moduna geç" / "Vakitler moduna dön"); yanlışlıkla bir tuşa basınca ekran Kur'an'a geçmiyor.</li></ul></li>
+          <li><b>1.13.0<time datetime="2026-12-14">14 Aralık 2026</time></b><ul><li>Kur'an ekranı: saat, tarih ve geri sayım artık vakitler ekranındaki gibi en üstte.</li></ul></li>
+          <li><b>1.12.0<time datetime="2026-12-14">14 Aralık 2026</time></b><ul><li>Yeni: Ayarlar → Arka plan. Gökyüzü yerine gerçek bir fotoğraf (Mekke ve Medine, camiler, doğa); seçilince indirilir, yazılar koyu kutularda okunur kalır.</li><li>Ekran tasarımı artık yalnızca Ayarlar menüsünden değişiyor; sağ/sol tuşlar, kaydırma ya da noktalar onu yanlışlıkla değiştirmiyor.</li></ul></li>
+          <li><b>1.11.0<time datetime="2026-12-14">14 Aralık 2026</time></b><ul><li>Kur'an ekranında namaz vakitleri artık büyük; ekran değişince boyutları aynı kalıyor.</li><li>Kur'an menüsünde yazı boyutu: Arapça ve meal birlikte, ya da yalnızca Arapça (%80–%150).</li><li>Telefon, tablet ve bilgisayarda Kur'an ekranı daha sade.</li><li>Güncelleme denetimi: internet varken artık "internet bağlantısını kontrol edin" demiyor; sorun sunucudaysa onu söylüyor.</li></ul></li>
+          <li><b>1.10<time datetime="2026-12-10">10 Aralık 2026</time></b><span>Telefon ve tablet için dokunmatik düzen (yatay ve dikey), 365 günün ayet, hadis ve duaları yeniden gözden geçirildi, mağaza sürümleri için hazırlık.</span></li>
+          <li><b>1.9<time datetime="2026-12-08">8 Aralık 2026</time></b><span>İsmail Biçer'in Kur'an'ın tamamı ve 32 aşır, “Ekran açık kalsın” ayarı, “Konumumu kullan” ile en yakın ilçe.</span></li>
+          <li><b>1.8<time datetime="2026-12-05">5 Aralık 2026</time></b><span>Kur'an modu: okunan kelime işaretlenir, Diyanet meali; Tayyar Altıkulaç varsayılan hafız, sesler indirilince internetsiz.</span></li>
+          <li><b>1.7<time datetime="2026-12-01">1 Aralık 2026</time></b><span>Yazı tipi (Standart, Serif, Yuvarlak) ve kenar boşluğu ayarı.</span></li>
+          <li><b>1.6.0<time datetime="2026-11">Kasım 2026</time></b><span>Yeni logo ve TV bandı; uygulama adı TV'nin diline göre (Türkçe: “Namaz Vakitleri”).</span></li>
+          <li><b>1.5.8<time datetime="2026-11-27">27 Kasım 2026</time></b><span>Menüden güncelleme kontrolü, TV izni yanlış gösterse de kurulumu dener.</span></li>
+          <li><b>1.5.7<time datetime="2026-11-27">27 Kasım 2026</time></b><span>Menüde sürüm numarası.</span></li>
+          <li><b>1.5.6<time datetime="2026-11-27">27 Kasım 2026</time></b><span>Ayet ve hadis metinleri kutularını kaydırmadan tam doldurur.</span></li>
+          <li><b>1.5.3<time datetime="2026-11-27">27 Kasım 2026</time></b><span>Farza duruş göstergesi, daha büyük yazılar, uzaktan güncelleme.</span></li>
+          <li><b>1.4.0<time datetime="2026-11-23">23 Kasım 2026</time></b><span>Üç yeni tasarım (Mihrap, Gün çizelgesi, Sade ve dua) ve 6 renk teması.</span></li>
+          <li><b>1.3.0<time datetime="2026-11-23">23 Kasım 2026</time></b><span>Konum menüsü: il ve ilçe seçimi.</span></li>
         </ul></details>
       </div>
       <div>
@@ -510,6 +539,8 @@
         <details><summary>Telefonda veya tablette kullanılır mı?</summary><p>Evet. Aynı APK telefon ve tablette dokunmatik düzenle açılır; iPhone, iPad ve Mac için şimdilik <a href="/app">web sürümünü</a> kullanın.</p></details>
         <details><summary>TV'yi başka işler için kullanabilir miyiz?</summary><p>Evet. Uygulama TV'yi kilitlemez; Home tuşu TV'nin kendi ekranına döner. Bir sonraki açılışta pano yine gelir.</p></details>
         <details><summary>Yeni sürümü tekrar kurmam gerekir mi?</summary><p>Hayır. TV Wi-Fi'ye bağlıysa yeni sürümler kendiliğinden gelir. Menüden “Uygulama güncellemesini kontrol et” ile hemen de bakılabilir.</p></details>
+        <details><summary>Telefondan yönetebilir miyim?</summary><p>Evet. Telefonu TV'de <b>Telefonlar…</b> ekranındaki QR kodla bir kez eşleştirin; sonra duyuruyu, slayt gösterisini ve ayarları telefondaki uygulamadan, internet üzerinden değiştirirsiniz. <a href="#telefon">Nasıl yapılır?</a></p></details>
+        <details><summary>Arka plan için fotoğraf gönderebilir miyim?</summary><p>Evet, <a href="/send-photo">fotoğraf gönderme sayfasından</a>. Gönderilen fotoğraflar incelenir; uygun olanlar herkesin arka plan listesine eklenir.</p></details>
         <details><summary>Hangi şehirlerde çalışır?</summary><p>Türkiye'nin 81 ilinde: menüden il ve ilçe seçilir (İstanbul, Ankara, İzmir, Bursa, Konya…). Diyanet'in yayımladığı her ilçe listede.</p></details>
         <details><summary>Vakitler nereden geliyor?</summary><p>Diyanet İşleri Başkanlığı'nın resmî yıllık tablosundan. Tablo yoksa astronomik hesapla birkaç dakika içinde tahmin edilir.</p></details>
       </div>
@@ -530,6 +561,7 @@
           <span>Tarayıcıda aç <small>LG, Samsung ve diğer TV'ler</small></span>
         </a>
       </div>
+      <p class="photo-ask">Caminizin ya da şehrinizin güzel bir fotoğrafı mı var? <a class="btn-ghost" href="/send-photo">Arka plan fotoğrafı gönderin →</a></p>
       <p class="hash" data-hash></p>
     </div>
   </section>
