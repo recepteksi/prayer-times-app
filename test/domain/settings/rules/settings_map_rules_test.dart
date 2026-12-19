@@ -56,7 +56,7 @@ void main() {
         'nightRest': true,
       }).nightRest,
       isTrue,
-      reason: 'a phone may switch it',
+      reason: 'a paired phone manages the TV\'s night rest from its remote screen; the phone\'s own menu never shows it',
     );
   });
 

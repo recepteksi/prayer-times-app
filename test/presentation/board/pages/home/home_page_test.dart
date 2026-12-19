@@ -287,11 +287,20 @@ void main() {
     await pumpBoard(tester, defaults);
     await tester.sendKeyEvent(LogicalKeyboardKey.select);
     await tester.pump(const Duration(seconds: 1));
+    // Owner 2026-12-19: TV features never show on a phone (a paired phone
+    // reaches them only in its remote screen), phone features never on a TV.
     for (final String row in <String>[
-      'TV ayarları',
-      'TV açılınca otomatik aç',
-      'Ana ekran modu',
-      'Kenar boşluğu',
+      strings.tvSettings,
+      strings.autoStart(CharConstants.empty).trim(),
+      strings.homeMode(CharConstants.empty).trim(),
+      strings.screenMargin(CharConstants.empty).trim(),
+      strings.otherApps,
+      strings.dateSettings,
+      strings.announcementMenu,
+      strings.phonesMenu,
+      strings.slideshowMenu(CharConstants.empty).trim(),
+      strings.screenNightRest,
+      strings.nightRest(CharConstants.empty).trim(),
     ]) {
       expect(
         find.textContaining(row),
