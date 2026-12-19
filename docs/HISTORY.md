@@ -1,5 +1,28 @@
 # History
 
+## 2026-12-19 — Announcement, slideshow, phone remote (1.19.0)
+- **Announcement** (TV only): Ayarlar › "Duyuru yaz…" writes a notice (8 lines, 400 characters) shown
+  on its own screen in large type with the clock and the next prayer.
+- **Slideshow** (TV only): Ayarlar › "Slayt gösterisi" turns the app's own screens (times designs, the
+  announcement, the new verse-only and hadith-only screens) for 5 s – 1 min each, in an order set on
+  the TV or a phone. It rides the one-second tick (no new timer), waits while a menu is open, never
+  writes the shown screen to `settings.json`; ◂ ▸ step through the slides; Quran screens stay out.
+  New key `slideshow` (`{on, slides:[{d,s}]}`); older files read as off. 0.34 CPU-s a minute on the
+  1 GB emulator.
+- **Phone remote**: Ayarlar › "Telefonlar…" shows a QR (10 minutes); the phone app opens through
+  `/pair` (`prayertimes://pair/…`), the TV accepts it after comparing codes. Changes are sealed on the
+  devices (NaCl box); `site/api/remote.js` only stores ciphertext; the TV reads its mailbox once a
+  minute. The phone edits the announcement, slideshow and the TV's look, prayer and Quran settings.
+- **Photo requests** on the site: `/send-photo` (TR/EN, drag and drop), approved in the `/photos` panel.
+- Performance: image cache capped on TVs under 2 GB RAM; the reciter index parsed off the UI thread.
+  Review with measurements: `docs/PERFORMANCE_SECURITY.md` (two fixes: the TV holds the announcement
+  limits and accepts only a plain photo id; the log CSV keeps formula-like cells as text).
+- Code: HomeCubit split into parts (`cubit/home/parts/`), home_body into `widgets/frame/`; no bare
+  numbers in any layer; tests find words through `strings` (checked); CI skips drafts and
+  docs/site-only pull requests and cancels superseded runs; docs/site-only merges make no release.
+- Site: the guide covers the new features, the version list shows release dates and how many
+  versions came in the last 30 days, a "Fotoğraf gönder" link.
+
 ## 2026-12-18 — Quran listening as in the Quran app; daily text no longer cut (1.18.0)
 - Kur'an menu rows like the Quran app's "Dinleme" sheet: volume (100 → 25 %), reading speed
   (0.5–2×), repeat (all = before, off, each ayah, a range of ayahs from the one being read), how many
