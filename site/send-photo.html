@@ -41,6 +41,7 @@
     border: 1.5px dashed var(--line); background: var(--card); color: var(--muted); cursor: pointer;
     text-align: center; padding: 16px; overflow: hidden;
   }
+  .pick.over { border-color: var(--gold); background: rgba(217, 178, 95, .12); }
   .pick img { max-width: 100%; max-height: 320px; border-radius: 8px; display: block; }
   .consent { display: flex; gap: 12px; align-items: flex-start; color: var(--text); font-size: 15px; margin-top: 20px; }
   .consent input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--gold); flex: none; }
@@ -104,7 +105,7 @@ const TEXT = {
     title: '<span>Arka plan</span> fotoğrafı gönderin',
     intro: 'Cami, Kâbe, Medine ya da doğa fotoğrafınız uygulamada arka plan olarak kullanılabilir. Gönderdiğiniz fotoğraf incelendikten sonra eklenir; o zamana kadar kimse görmez.',
     photoLabel: 'Fotoğraf (yatay ya da dikey, en az 1000 piksel)',
-    pick: 'Fotoğraf seçmek için dokunun', pickAgain: 'Başka bir fotoğraf seçmek için dokunun',
+    pick: 'Fotoğraf seçmek için dokunun ya da buraya sürükleyin', pickAgain: 'Başka bir fotoğraf için dokunun ya da sürükleyin',
     nameLabel: 'Fotoğrafın adı', namePh: 'Örnek: Selimiye Camii, akşam',
     uploaderLabel: 'Gönderen (fotoğrafı çeken; uygulamada böyle yazılır)', uploaderPh: 'Adınız soyadınız',
     categoryLabel: 'Kategori', mosque: 'Camiler', interior: 'Cami içleri', haram: 'Mekke ve Medine',
@@ -127,7 +128,7 @@ const TEXT = {
     title: 'Send a <span>background</span> photo',
     intro: 'Your photo of a mosque, the Kaaba, Medina or nature can become a background in the app. It is added after a review; until then nobody sees it.',
     photoLabel: 'Photo (landscape or portrait, at least 1000 pixels)',
-    pick: 'Tap to choose a photo', pickAgain: 'Tap to choose another photo',
+    pick: 'Tap to choose a photo, or drag it here', pickAgain: 'Tap or drag here for another photo',
     nameLabel: 'Name of the photo', namePh: 'For example: Selimiye Mosque at dusk',
     uploaderLabel: 'Sender (who took it; shown like this in the app)', uploaderPh: 'Your full name',
     categoryLabel: 'Category', mosque: 'Mosques', interior: 'Mosque interiors', haram: 'Mecca and Medina',
@@ -197,8 +198,8 @@ function jpeg(img, { long, width, max }) {
   throw new Error(t('shrink'));
 }
 
-$('file').onchange = async () => {
-  const file = $('file').files[0];
+/// A photo chosen by tapping the box or dropped on it.
+async function take(file) {
   if (!file) return;
   say('');
   const img = await load(file);
@@ -210,7 +211,22 @@ $('file').onchange = async () => {
   }
   image = img;
   applyText();
-};
+}
+
+$('file').onchange = () => take($('file').files[0]);
+const pick = $('pick');
+for (const type of ['dragenter', 'dragover']) {
+  pick.addEventListener(type, (e) => { e.preventDefault(); pick.classList.add('over'); });
+}
+pick.addEventListener('dragleave', () => pick.classList.remove('over'));
+pick.addEventListener('drop', (e) => {
+  e.preventDefault();
+  pick.classList.remove('over');
+  take([...e.dataTransfer.files].find((f) => f.type.startsWith('image/') || /\.hei[cf]$/i.test(f.name)));
+});
+// A photo dropped beside the box is not opened by the browser in place of the page.
+window.addEventListener('dragover', (e) => e.preventDefault());
+window.addEventListener('drop', (e) => e.preventDefault());
 
 $('form').onsubmit = async (e) => {
   e.preventDefault();
