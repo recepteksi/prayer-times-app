@@ -12,6 +12,7 @@ import 'package:prayer_times_tv/application/times/use_cases/load_times_use_case.
 import 'package:prayer_times_tv/core/constants/char_constants.dart';
 import 'package:prayer_times_tv/domain/announcement/rules/announcement_rules.dart';
 import 'package:prayer_times_tv/domain/board/rules/board_clock_rules.dart';
+import 'package:prayer_times_tv/domain/board/rules/night_rest_rules.dart';
 import 'package:prayer_times_tv/domain/quran/interfaces/quran_session_interface.dart';
 import 'package:prayer_times_tv/domain/settings/enums/board_colors_enum.dart';
 import 'package:prayer_times_tv/domain/settings/enums/board_font_enum.dart';
@@ -707,7 +708,7 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('a TV rests at night and any key brings the board back', (
+  testWidgets('a TV rests at night; a key brings it back and puts it off', (
     WidgetTester tester,
   ) async {
     quietAudio();
@@ -733,6 +734,15 @@ void main() {
       const Duration(minutes: 90).inMilliseconds,
       reason: 'wakes 30 minutes before imsak',
     );
+    final HomeState dark = cubit.state;
+    cubit.onSecond(night, night.add(const Duration(minutes: 1)));
+    await tester.pump();
+    expect(
+      identical(cubit.state, dark),
+      isTrue,
+      reason: 'while resting the minute rebuilds nothing',
+    );
+    cubit.clock.value = night;
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.pump();
     expect(find.byType(NightRestView), findsNothing, reason: 'a key wakes it');
@@ -742,14 +752,23 @@ void main() {
       isNot(isA<HomeMenuState>()),
       reason: 'the key only woke it',
     );
-    cubit.night.check(night.add(const Duration(minutes: 5)));
+    cubit.night.check(night.add(const Duration(minutes: 9)));
     await tester.pump();
     expect(
       find.byType(NightRestView),
       findsNothing,
-      reason: 'woken by hand, it stays awake that night',
+      reason: 'a key puts the rest off while the remote is in use',
+    );
+    cubit.night.check(night.add(NightRestRules.idle));
+    await tester.pump();
+    expect(
+      find.byType(NightRestView),
+      findsOneWidget,
+      reason: 'left alone for the idle time, it rests again',
     );
     cubit.night.check(day.add(Duration(minutes: times.first)));
+    await tester.pump();
+    expect(find.byType(NightRestView), findsNothing, reason: 'morning');
     settings().write(defaults);
     cubit.night.check(night.add(const Duration(days: 1)));
     await tester.pump();

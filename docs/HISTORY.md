@@ -18,8 +18,8 @@
   Off. From isha + 1 h to imsak − 30 min the board goes dark, stops holding the screen on (the
   TV's own sleep timer can switch it off) and sets an inexact Android alarm (≤ 10 min late, no
   exact-alarm permission) that wakes the screen and opens the board (`NightRest.kt`,
-  `NightWakeReceiver`, `NightPart`, `NightRestRules`). A key, a touch or the TV switched on ends it
-  for that night. Emulator: dark screen, flag cleared and alarm registered seen; the screen waking
+  `NightWakeReceiver`, `NightPart`, `NightRestRules`). A key, a touch or the TV switched on ends it, and
+  the rest starts again only after 10 minutes without a key. Emulator: dark screen, flag cleared and alarm registered seen; the screen waking
   from sleep still needs the real TV.
 - TV APK for ARM only: 58.5 → 40 MB (x86_64 ran only on emulators). Background photos are no
   longer in the repository (owner).
