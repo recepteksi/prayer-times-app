@@ -866,4 +866,58 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get quranRangeHere => 'Aralığı okunan ayetten başlat';
+
+  @override
+  String get designAnnouncement => 'Duyuru';
+
+  @override
+  String get announcementMenu => 'Duyuru yaz / telefondan yönet…';
+
+  @override
+  String get announcementHint =>
+      'Cemaate göstermek istediğiniz duyuruyu yazın…';
+
+  @override
+  String get announcementSave => 'Kaydet ve ekranda göster';
+
+  @override
+  String get announcementRemove => 'Duyuruyu kaldır';
+
+  @override
+  String announcementPhones(String state) {
+    return 'Telefondan yönetim: $state';
+  }
+
+  @override
+  String get announcementNewCode =>
+      'Yeni kod al (eski telefonlar artık değiştiremez)';
+
+  @override
+  String get announcementScan => 'Telefonun kamerasıyla tarayın ya da açın:';
+
+  @override
+  String announcementCode(String code) {
+    return 'Kod: $code';
+  }
+
+  @override
+  String announcementPhoneNote(int minutes) {
+    return 'Telefondan yapılan değişiklik, TV internete bağlıysa en geç $minutes dakikada ekrana gelir.';
+  }
+
+  @override
+  String get announcementPhonesOff =>
+      'Açarsanız duyuru telefondan, internet üzerinden de yazılabilir; bir QR kod gösterilir.';
+
+  @override
+  String get announcementWaiting =>
+      'Telefonlara gönderilmeyi bekliyor (internet gerekli).';
+
+  @override
+  String get announcementNone => 'Henüz duyuru yok · Menü › Duyuru';
+
+  @override
+  String announcementLimit(int lines, int chars) {
+    return 'En çok $lines satır, $chars karakter.';
+  }
 }

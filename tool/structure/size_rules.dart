@@ -20,10 +20,10 @@ const int maxLines = 300;
 const int maxFiles = 15;
 
 const Map<String, int> knownDebt = <String, int>{
-  'lib/application/board/cubit/home/home_cubit.dart': 1007,
+  'lib/application/board/cubit/home/home_cubit.dart': 1006,
   'lib/infrastructure/platform': 19,
   'lib/presentation/base/ui/values/l10n': 17,
-  'lib/presentation/board/pages/home/body/home_body.dart': 524,
+  'lib/presentation/board/pages/home/body/home_body.dart': 512,
 };
 
 List<String> _files() => <String>[

@@ -1,6 +1,6 @@
 # Project map
 
-**GENERATED — do not edit.** `dart run tool/generate_project_map.dart` rewrites it; `dart run tool/check_structure.dart` fails while it is stale. Rules: [CLAUDE.md](CLAUDE.md). 252 source files.
+**GENERATED — do not edit.** `dart run tool/generate_project_map.dart` rewrites it; `dart run tool/check_structure.dart` fails while it is stale. Rules: [CLAUDE.md](CLAUDE.md). 267 source files.
 
 `core` → nothing · `domain` → core · `application` → domain · `infrastructure` → domain · `presentation` → application, domain. `main.dart` and `application/di/` are the composition root.
 
@@ -8,7 +8,8 @@
 
 | feature | domain | application | infrastructure | presentation pages |
 |---|---|---|---|---|
-| `board` | enums 4 · interfaces 1 · read_models 3 · rules 4 | cubit 2 · use_cases 2 | services 1 | home |
+| `announcement` | interfaces 1 · read_models 1 · rules 1 | use_cases 3 | services 1 |  |
+| `board` | enums 4 · interfaces 1 · read_models 3 · rules 4 | cubit 4 · use_cases 2 | services 1 | announcement, home |
 | `device` | enums 2 · interfaces 1 · read_models 2 | use_cases 4 | services 1 |  |
 | `daily` | interfaces 1 · read_models 2 · rules 1 | use_cases 1 | repositories 1 |  |
 | `place` | entities 2 · interfaces 1 · rules 1 | use_cases 4 | repositories 1 |  |

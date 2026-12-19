@@ -151,4 +151,39 @@ void main() {
       (1.0, ReadingSpeedEnum.normal, RepeatModeEnum.all, 0, 0),
     );
   });
+
+  test('the announcement and phone link survive a restart', () {
+    final Directory dir = Directory.systemTemp.createTempSync('settings_ann');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    expect(_read(dir).hasAnnouncement, isFalse);
+    _write(
+      dir,
+      _read(dir)
+          .withAnnouncement('Kermes')
+          .copyWith(
+            announceCode: 'ABCDE23456',
+            announceRev: 3,
+            announcePending: true,
+          ),
+    );
+    final BoardSettingsReadModel back = _read(dir);
+    expect(
+      (
+        back.announcement,
+        back.design,
+        back.announceCode,
+        back.announceRev,
+        back.announcePending,
+      ),
+      ('Kermes', ScreenDesignEnum.announcement, 'ABCDE23456', 3, true),
+    );
+    File('${dir.path}/settings.json').writeAsStringSync(
+      '{"design":"announcement","designTimes":"announcement"}',
+    );
+    expect(
+      (_read(dir).design, _read(dir).timesDesign),
+      (ScreenDesignEnum.balanced, ScreenDesignEnum.balanced),
+      reason: 'the announcement screen without a text falls back',
+    );
+  });
 }

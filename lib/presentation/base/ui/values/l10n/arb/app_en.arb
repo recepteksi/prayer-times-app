@@ -230,5 +230,19 @@
   "repeatGapNone": "None",
   "repeatGapValue": "{seconds} s",
   "quranRangeEnd": "Range ends at ayah {ayah}",
-  "quranRangeHere": "Start the range at the ayah being read"
+  "quranRangeHere": "Start the range at the ayah being read",
+  "designAnnouncement": "Announcement",
+  "announcementMenu": "Write an announcement / manage from a phone…",
+  "announcementHint": "Write the announcement to show to the congregation…",
+  "announcementSave": "Save and show on screen",
+  "announcementRemove": "Remove the announcement",
+  "announcementPhones": "Manage from a phone: {state}",
+  "announcementNewCode": "New code (old phones can no longer change it)",
+  "announcementScan": "Scan with the phone's camera or open:",
+  "announcementCode": "Code: {code}",
+  "announcementPhoneNote": "A change made on a phone shows within {minutes} minutes when the TV is online.",
+  "announcementPhonesOff": "Turn it on to write the announcement from a phone too, over the internet; a QR code is shown.",
+  "announcementWaiting": "Waiting to be sent to phones (needs the internet).",
+  "announcementNone": "No announcement yet · Menu › Announcement",
+  "announcementLimit": "At most {lines} lines, {chars} characters."
 }

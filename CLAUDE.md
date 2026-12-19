@@ -75,6 +75,7 @@ older status notes: `docs/HISTORY.md`. Quran voices, default reader and OTA: "Op
 | `web/`, `tool/build_web.sh` | Web shell (index.html, wake lock, Roboto weights) and build → `site/app` |
 | `site/api/diyanet.js`, `site/api/voice.js` | Vercel functions: Diyanet proxy, Drive voice proxy (web only) |
 | `site/api/{_log,t,apk,logs}.js` | Usage log in Upstash Redis: page views/clicks (`/api/t` beacon), every `/apk` download (logs then 302), app pings; private page `/logs?key=<LOG_KEY>` (+`&csv=1`). No cookies, no raw IPs (HMAC visitor id). LOG_KEY in `~/.config/prayer-times-tv/log-key` |
+| `site/duyuru.html`, `site/api/announce.js` | Phone page of a TV's announcement (`/duyuru?c=<code>`, QR on the TV) and its store in the same Redis (`ann:<code>`); the TV side is `lib/*/announcement/` + `pages/announcement/` |
 | `site/photos.html`, `site/api/{photos,backgrounds,_photos}.js` | Background photo panel `/photos?key=<LOG_KEY>` (add, edit, publish without a deploy; stored in the same Redis) and the list + photos the apps read |
 | `tool/deploy_site_only.sh` | Site-only deploy that keeps the live release files; never `vercel deploy` straight from `site/` |
 | `tool/check_structure.dart` | Architecture checker (layers, names, no bare numbers/strings, docs, tests mirror lib) — must be clean |

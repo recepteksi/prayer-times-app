@@ -13,6 +13,12 @@
 import 'package:flutter/services.dart' as _i281;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
+import 'package:prayer_times_tv/application/announcement/use_cases/link_phones_use_case.dart'
+    as _i687;
+import 'package:prayer_times_tv/application/announcement/use_cases/save_announcement_use_case.dart'
+    as _i62;
+import 'package:prayer_times_tv/application/announcement/use_cases/sync_announcement_use_case.dart'
+    as _i742;
 import 'package:prayer_times_tv/application/background/use_cases/choose_background_use_case.dart'
     as _i689;
 import 'package:prayer_times_tv/application/background/use_cases/clear_backgrounds_use_case.dart'
@@ -27,6 +33,8 @@ import 'package:prayer_times_tv/application/background/use_cases/read_background
     as _i911;
 import 'package:prayer_times_tv/application/background/use_cases/update_backgrounds_use_case.dart'
     as _i343;
+import 'package:prayer_times_tv/application/board/cubit/announcement/announcement_cubit.dart'
+    as _i0;
 import 'package:prayer_times_tv/application/board/cubit/home/home_cubit.dart'
     as _i645;
 import 'package:prayer_times_tv/application/board/use_cases/read_board_use_case.dart'
@@ -77,6 +85,8 @@ import 'package:prayer_times_tv/application/update/use_cases/check_app_update_us
     as _i982;
 import 'package:prayer_times_tv/application/update/use_cases/open_store_update_use_case.dart'
     as _i938;
+import 'package:prayer_times_tv/domain/announcement/interfaces/announcement_remote_interface.dart'
+    as _i801;
 import 'package:prayer_times_tv/domain/background/interfaces/background_repository_interface.dart'
     as _i460;
 import 'package:prayer_times_tv/domain/board/interfaces/network_time_interface.dart'
@@ -97,6 +107,8 @@ import 'package:prayer_times_tv/domain/times/interfaces/times_repository_interfa
     as _i494;
 import 'package:prayer_times_tv/domain/update/interfaces/update_interface.dart'
     as _i805;
+import 'package:prayer_times_tv/infrastructure/announcement/services/announcement_remote_service.dart'
+    as _i933;
 import 'package:prayer_times_tv/infrastructure/background/repositories/background_repository.dart'
     as _i873;
 import 'package:prayer_times_tv/infrastructure/board/services/network_time_service.dart'
@@ -149,6 +161,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i253.DailyRepositoryInterface>(
       () => _i527.DailyRepository(),
+    );
+    gh.lazySingleton<_i801.AnnouncementRemoteInterface>(
+      () => _i933.AnnouncementRemoteService(),
     );
     gh.lazySingleton<_i378.DeviceInterface>(
       () => _i71.DeviceService(gh<_i281.MethodChannel>()),
@@ -276,7 +291,19 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i380.QuranSessionInterface>(),
       ),
     );
-    gh.factory<_i454.SendPingUseCase>(
+    gh.lazySingleton<_i742.SyncAnnouncementUseCase>(
+      () => _i742.SyncAnnouncementUseCase(
+        gh<_i360.SettingsRepositoryInterface>(),
+        gh<_i801.AnnouncementRemoteInterface>(),
+      ),
+    );
+    gh.factory<_i687.LinkPhonesUseCase>(
+      () => _i687.LinkPhonesUseCase(
+        gh<_i360.SettingsRepositoryInterface>(),
+        gh<_i801.AnnouncementRemoteInterface>(),
+      ),
+    );
+    gh.lazySingleton<_i454.SendPingUseCase>(
       () => _i454.SendPingUseCase(
         gh<_i123.TelemetryInterface>(),
         gh<_i360.SettingsRepositoryInterface>(),
@@ -291,6 +318,10 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i253.DailyRepositoryInterface>(),
         gh<_i360.SettingsRepositoryInterface>(),
       ),
+    );
+    gh.factory<_i62.SaveAnnouncementUseCase>(
+      () =>
+          _i62.SaveAnnouncementUseCase(gh<_i360.SettingsRepositoryInterface>()),
     );
     gh.factory<_i804.ReadSettingsUseCase>(
       () => _i804.ReadSettingsUseCase(gh<_i360.SettingsRepositoryInterface>()),
@@ -320,6 +351,14 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i491.CycleQuranOptionUseCase(
         gh<_i380.QuranSessionInterface>(),
         gh<_i360.SettingsRepositoryInterface>(),
+      ),
+    );
+    gh.factory<_i0.AnnouncementCubit>(
+      () => _i0.AnnouncementCubit(
+        gh<_i804.ReadSettingsUseCase>(),
+        gh<_i62.SaveAnnouncementUseCase>(),
+        gh<_i687.LinkPhonesUseCase>(),
+        gh<_i742.SyncAnnouncementUseCase>(),
       ),
     );
     gh.factory<_i645.HomeCubit>(
@@ -355,6 +394,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i648.ClearBackgroundsUseCase>(),
         gh<_i410.DownloadBackgroundsUseCase>(),
         gh<_i343.UpdateBackgroundsUseCase>(),
+        gh<_i742.SyncAnnouncementUseCase>(),
         gh<_i380.QuranSessionInterface>(),
       ),
     );

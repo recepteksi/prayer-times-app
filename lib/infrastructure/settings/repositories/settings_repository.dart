@@ -32,7 +32,9 @@ import 'package:prayer_times_tv/infrastructure/platform/file_store_interface.dar
 /// `quranVolume`, `quranSpeed`, `quranRepeat`, `quranRepeatTimes`,
 /// `quranRepeatGap`, `quranRepeatSurah`, `quranRepeatFrom`, `quranRepeatTo`
 /// (a count or silence not offered, or a volume outside 0–1, falls back or is
-/// held to the bounds). A value that is missing or no
+/// held to the bounds), and since 1.19 the announcement: `announcement`,
+/// `announceCode`, `announceRev`, `announcePending` (the announcement design
+/// with no text left falls back to the default design). A value that is missing or no
 /// longer known falls back to [BoardSettingsReadModel.defaults]; the install
 /// id is made once ([_idBytes] random bytes, hex) and kept. Up to 1.16.0
 /// `quranTextScale` sized the Arabic and the meal together and the Arabic's own
@@ -58,11 +60,18 @@ class SettingsRepository extends BaseRepository
     const BoardSettingsReadModel d = BoardSettingsReadModel.defaults;
     T pick<T extends Enum>(List<T> all, String key, T fallback) =>
         all.where((T e) => e.name == v[key]).firstOrNull ?? fallback;
-    final ScreenDesignEnum design = pick(
-      ScreenDesignEnum.values,
-      'design',
-      d.design,
-    );
+    final String announcement = v['announcement'] as String? ?? d.announcement;
+    ScreenDesignEnum design(String key, ScreenDesignEnum fallback) {
+      final ScreenDesignEnum saved = pick(
+        ScreenDesignEnum.values,
+        key,
+        fallback,
+      );
+      return saved == ScreenDesignEnum.announcement && announcement.isEmpty
+          ? fallback
+          : saved;
+    }
+
     final String? id = v['installId'] as String?;
     final TextScaleEnum oldText = pick(
       TextScaleEnum.values,
@@ -75,8 +84,8 @@ class SettingsRepository extends BaseRepository
       d.quranArabicScale,
     );
     final BoardSettingsReadModel settings = BoardSettingsReadModel(
-      design: design,
-      timesDesign: pick(ScreenDesignEnum.values, 'designTimes', d.timesDesign),
+      design: design('design', d.design),
+      timesDesign: design('designTimes', d.timesDesign),
       quranDesign: pick(ScreenDesignEnum.values, 'designQuran', d.quranDesign),
       colors: pick(BoardColorsEnum.values, 'colors', d.colors),
       font: pick(BoardFontEnum.values, 'font', d.font),
@@ -114,6 +123,10 @@ class SettingsRepository extends BaseRepository
       quranRepeatSurah: v['quranRepeatSurah'] as int? ?? d.quranRepeatSurah,
       quranRepeatFrom: v['quranRepeatFrom'] as int? ?? d.quranRepeatFrom,
       quranRepeatTo: v['quranRepeatTo'] as int? ?? d.quranRepeatTo,
+      announcement: announcement,
+      announceCode: v['announceCode'] as String? ?? d.announceCode,
+      announceRev: v['announceRev'] as int? ?? d.announceRev,
+      announcePending: v['announcePending'] == true,
     );
     _current = settings;
     if (settings.installId != id) _save(settings);
@@ -168,6 +181,10 @@ class SettingsRepository extends BaseRepository
         'quranRepeatSurah': s.quranRepeatSurah,
         'quranRepeatFrom': s.quranRepeatFrom,
         'quranRepeatTo': s.quranRepeatTo,
+        'announcement': s.announcement,
+        'announceCode': s.announceCode,
+        'announceRev': s.announceRev,
+        'announcePending': s.announcePending,
       }),
     ),
     null,

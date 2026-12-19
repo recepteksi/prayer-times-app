@@ -682,5 +682,24 @@
   "@quranRangeEnd": {
     "placeholders": {"ayah": {"type": "int"}}
   },
-  "quranRangeHere": "Aralığı okunan ayetten başlat"
+  "quranRangeHere": "Aralığı okunan ayetten başlat",
+  "designAnnouncement": "Duyuru",
+  "@designAnnouncement": {"description": "The TV's announcement screen (a design of its own) and the editor's title."},
+  "announcementMenu": "Duyuru yaz / telefondan yönet…",
+  "announcementHint": "Cemaate göstermek istediğiniz duyuruyu yazın…",
+  "announcementSave": "Kaydet ve ekranda göster",
+  "announcementRemove": "Duyuruyu kaldır",
+  "announcementPhones": "Telefondan yönetim: {state}",
+  "@announcementPhones": {"placeholders": {"state": {"type": "String"}}},
+  "announcementNewCode": "Yeni kod al (eski telefonlar artık değiştiremez)",
+  "announcementScan": "Telefonun kamerasıyla tarayın ya da açın:",
+  "announcementCode": "Kod: {code}",
+  "@announcementCode": {"placeholders": {"code": {"type": "String"}}},
+  "announcementPhoneNote": "Telefondan yapılan değişiklik, TV internete bağlıysa en geç {minutes} dakikada ekrana gelir.",
+  "@announcementPhoneNote": {"placeholders": {"minutes": {"type": "int"}}},
+  "announcementPhonesOff": "Açarsanız duyuru telefondan, internet üzerinden de yazılabilir; bir QR kod gösterilir.",
+  "announcementWaiting": "Telefonlara gönderilmeyi bekliyor (internet gerekli).",
+  "announcementNone": "Henüz duyuru yok · Menü › Duyuru",
+  "announcementLimit": "En çok {lines} satır, {chars} karakter.",
+  "@announcementLimit": {"placeholders": {"lines": {"type": "int"}, "chars": {"type": "int"}}}
 }

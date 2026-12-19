@@ -1483,6 +1483,90 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Aralığı okunan ayetten başlat'**
   String get quranRangeHere;
+
+  /// The TV's announcement screen (a design of its own) and the editor's title.
+  ///
+  /// In tr, this message translates to:
+  /// **'Duyuru'**
+  String get designAnnouncement;
+
+  /// No description provided for @announcementMenu.
+  ///
+  /// In tr, this message translates to:
+  /// **'Duyuru yaz / telefondan yönet…'**
+  String get announcementMenu;
+
+  /// No description provided for @announcementHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cemaate göstermek istediğiniz duyuruyu yazın…'**
+  String get announcementHint;
+
+  /// No description provided for @announcementSave.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydet ve ekranda göster'**
+  String get announcementSave;
+
+  /// No description provided for @announcementRemove.
+  ///
+  /// In tr, this message translates to:
+  /// **'Duyuruyu kaldır'**
+  String get announcementRemove;
+
+  /// No description provided for @announcementPhones.
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefondan yönetim: {state}'**
+  String announcementPhones(String state);
+
+  /// No description provided for @announcementNewCode.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni kod al (eski telefonlar artık değiştiremez)'**
+  String get announcementNewCode;
+
+  /// No description provided for @announcementScan.
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonun kamerasıyla tarayın ya da açın:'**
+  String get announcementScan;
+
+  /// No description provided for @announcementCode.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kod: {code}'**
+  String announcementCode(String code);
+
+  /// No description provided for @announcementPhoneNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefondan yapılan değişiklik, TV internete bağlıysa en geç {minutes} dakikada ekrana gelir.'**
+  String announcementPhoneNote(int minutes);
+
+  /// No description provided for @announcementPhonesOff.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açarsanız duyuru telefondan, internet üzerinden de yazılabilir; bir QR kod gösterilir.'**
+  String get announcementPhonesOff;
+
+  /// No description provided for @announcementWaiting.
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonlara gönderilmeyi bekliyor (internet gerekli).'**
+  String get announcementWaiting;
+
+  /// No description provided for @announcementNone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz duyuru yok · Menü › Duyuru'**
+  String get announcementNone;
+
+  /// No description provided for @announcementLimit.
+  ///
+  /// In tr, this message translates to:
+  /// **'En çok {lines} satır, {chars} karakter.'**
+  String announcementLimit(int lines, int chars);
 }
 
 class _AppLocalizationsDelegate

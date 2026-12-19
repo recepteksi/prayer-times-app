@@ -20,6 +20,7 @@ import 'package:prayer_times_tv/presentation/base/ui/values/l10n/strings.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/touch_wording.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/use_board_language.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/sky_palette.dart';
+import 'package:prayer_times_tv/presentation/board/pages/announcement/announcement_page.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/backdrop/backdrop_of.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/backdrop/photo_backdrop.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/backdrop/sky_layer.dart';
@@ -50,7 +51,7 @@ import 'package:quran_sync/quran_sync.dart';
 /// (a tap; no key), and texts in touch wording ([TouchWording]). Its
 /// menus and pickers are a bottom sheet at the screen's own size
 /// ([PhoneMenuSheet]): a tap outside or a swipe down closes it, ← and the
-/// phone's Back go one level up (`_parentOf`; at the top they close).
+/// phone's Back go one level up (`BoardMenuEnum.parent`; at the top they close).
 /// Sideways, the system bars hide (`_syncSystemBars`; a swipe from the edge
 /// brings them back) so the board gets the whole screen; a TV is always full
 /// screen. The bars' state starts unset, so the first build applies it even
@@ -141,7 +142,7 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
       _root.requestFocus();
       return;
     }
-    if (_isPicker(now) || TouchWording.on) return;
+    if (now.picker || TouchWording.on) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final HomeMenuItems? items = _items;
       final int row = switch ((was, now)) {
@@ -157,6 +158,12 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
       };
       if (row < _rows.length) _rows[row].requestFocus();
     });
+  }
+
+  Future<void> _openAnnouncement() async {
+    _cubit.closeMenu();
+    await AnnouncementPage.open(context);
+    if (mounted) _cubit.switchDesign(ValueConstants.zero);
   }
 
   bool _isSelect(LogicalKeyboardKey k) =>
@@ -212,28 +219,8 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
     return KeyEventResult.ignored;
   }
 
-  bool _isPicker(BoardMenuEnum menu) => switch (menu) {
-    BoardMenuEnum.place ||
-    BoardMenuEnum.reading ||
-    BoardMenuEnum.ayah ||
-    BoardMenuEnum.background => true,
-    BoardMenuEnum.settings ||
-    BoardMenuEnum.quran ||
-    BoardMenuEnum.readers ||
-    BoardMenuEnum.voices => false,
-  };
-
-  BoardMenuEnum? _parentOf(BoardMenuEnum menu) => switch (menu) {
-    BoardMenuEnum.place || BoardMenuEnum.background => BoardMenuEnum.settings,
-    BoardMenuEnum.ayah => BoardMenuEnum.reading,
-    BoardMenuEnum.reading ||
-    BoardMenuEnum.readers ||
-    BoardMenuEnum.voices => BoardMenuEnum.quran,
-    BoardMenuEnum.settings || BoardMenuEnum.quran => null,
-  };
-
   void _back(BoardMenuEnum menu) {
-    final BoardMenuEnum? parent = _parentOf(menu);
+    final BoardMenuEnum? parent = menu.parent;
     if (parent == null) {
       _cubit.closeMenu();
     } else {
@@ -242,7 +229,7 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
   }
 
   KeyEventResult _menuKey(HomeMenuState state, LogicalKeyboardKey k) {
-    if (_isPicker(state.menu)) {
+    if (state.menu.picker) {
       if (_isBack(k)) {
         _back(state.menu);
       }
@@ -282,9 +269,8 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
     return size.height > size.width;
   }
 
-  int _columns(HomeMenuState s) => s.menu.wide && !_portrait
-      ? _wideColumns
-      : ValueConstants.one;
+  int _columns(HomeMenuState s) =>
+      s.menu.wide && !_portrait ? _wideColumns : ValueConstants.one;
 
   void _moveInMenu(int step) {
     if (_rowCount == ValueConstants.zero) return;
@@ -358,6 +344,7 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
       place: state.board.place.label,
       daily: state.board.daily,
       fajrPrayer: state.board.fajrPrayer,
+      announcement: s.announcement,
       quran: q == null
           ? null
           : QuranBoard(
@@ -380,7 +367,9 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
     final bool quranScreen = quranMode && (q?.player.isActive ?? false);
     TouchWording.on = touch;
     _syncSystemBars(hide: !touch || !portrait);
-    _items = menu == null ? null : HomeMenuItems(menu, cubit);
+    _items = menu == null
+        ? null
+        : HomeMenuItems(menu, cubit, _openAnnouncement);
     final Size canvas = portrait
         ? const Size(AppSizes.portraitWidth, AppSizes.portraitHeight)
         : const Size(AppSizes.canvasWidth, AppSizes.canvasHeight);
@@ -489,7 +478,7 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
                             state: menu,
                             cubit: cubit,
                             items: _items!,
-                            onBack: _parentOf(menu.menu) == null
+                            onBack: menu.menu.parent == null
                                 ? null
                                 : () => _back(menu.menu),
                           ),

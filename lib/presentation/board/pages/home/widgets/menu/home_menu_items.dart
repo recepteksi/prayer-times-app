@@ -28,7 +28,8 @@ import 'package:quran_sync/quran_sync.dart';
 /// downloaded (delete, asked twice)).
 ///
 /// On a touch device ([TouchWording.on]) the "Kapat" / "Geri" rows are left
-/// out: the phone sheet's ✕ and ← do that.
+/// out: the phone sheet's ✕ and ← do that. A TV also has the announcement
+/// editor's row ([openAnnouncement]).
 ///
 /// A press that cannot act now (a download already running) is ignored
 /// rather than the row disabled: a disabled row cannot hold the focus.
@@ -36,7 +37,7 @@ import 'package:quran_sync/quran_sync.dart';
 /// back to when the location, reading or background picker closes; [chosenReciterRow] is where the reciter
 /// list and the voices open.
 final class HomeMenuItems {
-  HomeMenuItems(this.state, this.cubit) {
+  HomeMenuItems(this.state, this.cubit, this.openAnnouncement) {
     final QuranSessionInterface? q = cubit.quran;
     rows = switch (state.menu) {
       BoardMenuEnum.quran when q != null => _quranItems(q),
@@ -55,6 +56,7 @@ final class HomeMenuItems {
 
   final HomeMenuState state;
   final HomeCubit cubit;
+  final VoidCallback openAnnouncement;
   late final List<(String, VoidCallback)> rows;
   int locationRow = ValueConstants.zero;
   int readingRow = ValueConstants.zero;
@@ -95,6 +97,7 @@ final class HomeMenuItems {
       ),
       if (d.tv)
         (strings.screenMargin(screenMarginCopy(_s.margin)), cubit.cycleMargin),
+      if (d.tv) (strings.announcementMenu, openAnnouncement),
     ];
     backgroundRow = items.indexWhere(
       ((String, VoidCallback) row) => row.$2 == cubit.openBackgrounds,

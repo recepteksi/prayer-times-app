@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:prayer_times_tv/application/board/cubit/home/home_cubit.dart';
 import 'package:prayer_times_tv/application/di/injection.dart';
 import 'package:prayer_times_tv/application/times/use_cases/load_times_use_case.dart';
+import 'package:prayer_times_tv/domain/announcement/rules/announcement_rules.dart';
 import 'package:prayer_times_tv/domain/board/rules/board_clock_rules.dart';
 import 'package:prayer_times_tv/domain/quran/interfaces/quran_session_interface.dart';
 import 'package:prayer_times_tv/domain/settings/enums/board_colors_enum.dart';
@@ -466,6 +467,87 @@ void main() {
         reason: 'phone top bar',
       );
       await tester.runAsync(getIt<QuranSessionInterface>().stop);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets(
+    'a TV announcement: fits the board, ◂ ▸ reach it, menu opens it',
+    (WidgetTester tester) async {
+      quietAudio();
+      tester.view.physicalSize = const Size(1280, 720);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final String longest = AnnouncementRules.clean(
+        List<String>.generate(
+          AnnouncementRules.maxLines,
+          (int i) =>
+              'Cuma namazından sonra kermes var, herkes davetlidir $i '
+              've yardımlar toplanacaktır.',
+        ).join('\n'),
+      );
+      for (final String text in <String>['Kermes', longest, 'A' * 400]) {
+        await pumpBoard(tester, defaults.withAnnouncement(text));
+        await tester.pump(const Duration(seconds: 2));
+        expect(tester.takeException(), isNull, reason: text);
+        expect(find.text(AnnouncementRules.clean(text)), findsOneWidget);
+      }
+
+      await pumpBoard(tester, defaults.withDesign(ScreenDesignEnum.simple));
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pump(const Duration(seconds: 1));
+      expect(
+        settings().read().design,
+        ScreenDesignEnum.classic,
+        reason: 'no announcement: ◂ ▸ skip its screen',
+      );
+      await pumpBoard(
+        tester,
+        defaults.withAnnouncement('Kermes').withDesign(ScreenDesignEnum.simple),
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pump(const Duration(seconds: 1));
+      expect(settings().read().design, ScreenDesignEnum.announcement);
+
+      await pumpBoard(tester, defaults);
+      await tester.sendKeyEvent(LogicalKeyboardKey.select);
+      await tester.pump(const Duration(seconds: 1));
+      expect(
+        tester.getRect(find.text('Kapat')).bottom,
+        lessThan(712),
+        reason: 'the menu with the announcement row still fits',
+      );
+      await click(tester, find.text('Duyuru yaz / telefondan yönet…'));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.enterText(find.byType(TextField), 'Hatim duası cuma');
+      await tester.tap(find.text('Kaydet ve ekranda göster'));
+      for (int i = 0; i < 3; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 30)),
+        );
+        await tester.pump(const Duration(milliseconds: 400));
+      }
+      expect(tester.takeException(), isNull);
+      expect(find.text('Hatim duası cuma'), findsOneWidget);
+      expect(settings().read().design, ScreenDesignEnum.announcement);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pump(const Duration(seconds: 1));
+      expect(
+        settings().read().design,
+        ScreenDesignEnum.classic,
+        reason: 'the remote works on the board again after the editor',
+      );
+
+      tv = false;
+      await pumpBoard(tester, defaults);
+      await tester.sendKeyEvent(LogicalKeyboardKey.select);
+      await tester.pump(const Duration(seconds: 1));
+      expect(
+        find.textContaining('Duyuru yaz'),
+        findsNothing,
+        reason: 'the announcement is for TVs only',
+      );
+      tv = true;
       await tester.pumpWidget(const SizedBox());
     },
   );

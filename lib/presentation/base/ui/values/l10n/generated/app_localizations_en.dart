@@ -866,4 +866,58 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quranRangeHere => 'Start the range at the ayah being read';
+
+  @override
+  String get designAnnouncement => 'Announcement';
+
+  @override
+  String get announcementMenu => 'Write an announcement / manage from a phone…';
+
+  @override
+  String get announcementHint =>
+      'Write the announcement to show to the congregation…';
+
+  @override
+  String get announcementSave => 'Save and show on screen';
+
+  @override
+  String get announcementRemove => 'Remove the announcement';
+
+  @override
+  String announcementPhones(String state) {
+    return 'Manage from a phone: $state';
+  }
+
+  @override
+  String get announcementNewCode =>
+      'New code (old phones can no longer change it)';
+
+  @override
+  String get announcementScan => 'Scan with the phone\'s camera or open:';
+
+  @override
+  String announcementCode(String code) {
+    return 'Code: $code';
+  }
+
+  @override
+  String announcementPhoneNote(int minutes) {
+    return 'A change made on a phone shows within $minutes minutes when the TV is online.';
+  }
+
+  @override
+  String get announcementPhonesOff =>
+      'Turn it on to write the announcement from a phone too, over the internet; a QR code is shown.';
+
+  @override
+  String get announcementWaiting =>
+      'Waiting to be sent to phones (needs the internet).';
+
+  @override
+  String get announcementNone => 'No announcement yet · Menu › Announcement';
+
+  @override
+  String announcementLimit(int lines, int chars) {
+    return 'At most $lines lines, $chars characters.';
+  }
 }

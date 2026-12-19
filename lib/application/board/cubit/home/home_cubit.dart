@@ -5,6 +5,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
+import 'package:prayer_times_tv/application/announcement/use_cases/sync_announcement_use_case.dart';
 import 'package:prayer_times_tv/application/background/use_cases/choose_background_use_case.dart';
 import 'package:prayer_times_tv/application/background/use_cases/clear_backgrounds_use_case.dart';
 import 'package:prayer_times_tv/application/background/use_cases/download_backgrounds_use_case.dart';
@@ -64,7 +65,6 @@ import 'package:prayer_times_tv/domain/settings/enums/fajr_mode_enum.dart';
 import 'package:prayer_times_tv/domain/settings/enums/screen_margin_enum.dart';
 import 'package:prayer_times_tv/domain/settings/read_models/board_settings_read_model.dart';
 import 'package:prayer_times_tv/domain/settings/rules/settings_rules.dart';
-import 'package:prayer_times_tv/domain/telemetry/rules/telemetry_rules.dart';
 import 'package:prayer_times_tv/domain/update/enums/update_result_enum.dart';
 import 'package:prayer_times_tv/domain/update/read_models/update_check_read_model.dart';
 import 'package:prayer_times_tv/domain/update/rules/update_rules.dart';
@@ -94,7 +94,8 @@ part 'home_state.dart';
 /// out, online, not tried recently: every [_syncRetryGrew] after a new year
 /// arrived, [_syncRetrySame] when it was the same year again,
 /// [_syncRetryFailed] after a failure), look for an app update
-/// ([UpdateRules]) and send the anonymous ping ([TelemetryRules]).
+/// ([UpdateRules]), send the anonymous ping and, on a phone-linked TV,
+/// take a phone's announcement (each use case keeps its own schedule).
 ///
 /// [quran] is null when the Quran text could not be loaded; the board then
 /// has no Quran mode. The browser starts sound only after a key press or tap
@@ -182,6 +183,7 @@ class HomeCubit extends Cubit<HomeState> {
     this._clearBackgrounds,
     this._downloadBackgrounds,
     this._updateBackgrounds,
+    this._syncAnnouncement,
     QuranSessionInterface quran,
   ) : quran = quran.available ? quran : null,
       clock = ValueNotifier<DateTime>(BoardClockRules.turkey(DateTime.now())),
@@ -237,6 +239,7 @@ class HomeCubit extends Cubit<HomeState> {
   final ClearBackgroundsUseCase _clearBackgrounds;
   final DownloadBackgroundsUseCase _downloadBackgrounds;
   final UpdateBackgroundsUseCase _updateBackgrounds;
+  final SyncAnnouncementUseCase _syncAnnouncement;
 
   final QuranSessionInterface? quran;
   final ValueNotifier<DateTime> clock;
@@ -263,8 +266,6 @@ class HomeCubit extends Cubit<HomeState> {
   DateTime? _soundStartedAt;
   DateTime _nextSyncAt = DateTime.fromMillisecondsSinceEpoch(0);
   DateTime _nextUpdateAt = DateTime.now().add(UpdateRules.firstCheckAfter);
-  DateTime _nextPingAt = DateTime.now().add(TelemetryRules.firstPingAfter);
-  bool _pinged = false;
   Duration _offset = Duration.zero;
   DateTime _nextTimeAt = DateTime.fromMillisecondsSinceEpoch(0);
   bool _locating = false;
@@ -389,7 +390,8 @@ class HomeCubit extends Cubit<HomeState> {
       unawaited(_maybeSync());
       unawaited(_maybeCheckUpdate());
       unawaited(_checkNetworkTime());
-      _maybePing();
+      unawaited(_ping(version: state.board.device.version));
+      unawaited(_pullAnnouncement());
     }
   }
 
@@ -507,11 +509,8 @@ class HomeCubit extends Cubit<HomeState> {
     _emitBoard();
   }
 
-  void _maybePing() {
-    if (DateTime.now().isBefore(_nextPingAt)) return;
-    _nextPingAt = DateTime.now().add(TelemetryRules.pingEvery);
-    unawaited(_ping(firstOpen: !_pinged, version: state.board.device.version));
-    _pinged = true;
+  Future<void> _pullAnnouncement() async {
+    if (await _syncAnnouncement() && !isClosed) switchDesign(0);
   }
 
   Future<void> _maybeCheckUpdate() async {
@@ -628,11 +627,7 @@ class HomeCubit extends Cubit<HomeState> {
     _designNameUntil = announce ? _now.add(_designNameFor) : null;
     _saveAndShow(
       _settings.withDesign(
-        SettingsRules.cycle(
-          SettingsRules.modeDesigns(_settings.design),
-          _settings.design,
-          step,
-        ),
+        SettingsRules.cycle(_settings.modeDesigns, _settings.design, step),
       ),
     );
     _emitStatus(
