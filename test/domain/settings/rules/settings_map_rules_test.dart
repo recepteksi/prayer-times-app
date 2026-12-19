@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:prayer_times_tv/domain/announcement/rules/announcement_rules.dart';
 import 'package:prayer_times_tv/domain/place/entities/place_entity.dart';
 import 'package:prayer_times_tv/domain/quran/enums/reading_speed_enum.dart';
 import 'package:prayer_times_tv/domain/settings/enums/board_colors_enum.dart';
@@ -128,6 +129,33 @@ void main() {
       expect(gone.hasAnnouncement, isFalse);
       expect(gone.design, isNot(ScreenDesignEnum.announcement));
     });
+
+    test(
+      'a phone cannot pass the announcement limits or a path as a photo',
+      () {
+        final String long = List<String>.filled(20, 'satır').join('\n');
+        final BoardSettingsReadModel got = SettingsMapRules.merge(
+          _s,
+          <String, Object?>{
+            'announcement': long + 'x' * 2000,
+            'background': '../../shared_prefs/settings',
+          },
+        );
+        expect(
+          got.announcement,
+          AnnouncementRules.clean(long),
+          reason: 'the TV cuts it as its own editor would',
+        );
+        expect(got.background, isEmpty, reason: 'only a plain photo id');
+        expect(
+          SettingsMapRules.merge(_s, <String, Object?>{
+            'background': 'autumn-path',
+          }).background,
+          'autumn-path',
+          reason: 'a saved id from the list still reads (rule 9)',
+        );
+      },
+    );
   });
 
   test('plain keeps what the board can show at once, not what it fetches', () {

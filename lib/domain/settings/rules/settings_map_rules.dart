@@ -1,3 +1,5 @@
+import 'package:prayer_times_tv/domain/announcement/rules/announcement_rules.dart';
+import 'package:prayer_times_tv/domain/background/rules/background_rules.dart';
 import 'package:prayer_times_tv/domain/place/entities/place_entity.dart';
 import 'package:prayer_times_tv/domain/quran/enums/reading_speed_enum.dart';
 import 'package:prayer_times_tv/domain/quran/enums/repeat_mode_enum.dart';
@@ -33,7 +35,8 @@ import 'package:prayer_times_tv/domain/times/enums/fajr_rule_enum.dart';
 /// `quranTextScale` sized the Arabic and the meal together and the Arabic's
 /// own size came on top of it: both sizes start from what that showed.
 /// [merge] lays a phone's [phoneKeys] over a snapshot through the same
-/// checks, so a phone can send nothing a settings file could not hold;
+/// checks, so a phone can send nothing a settings file could not hold (an
+/// announcement is cut to its limits, a photo id must be a plain id);
 /// [plain] leaves out the [fetchedKeys], which the board must fetch before
 /// they take effect (a place's times, a reciter's voice, a photo).
 abstract final class SettingsMapRules {
@@ -105,7 +108,9 @@ abstract final class SettingsMapRules {
     const BoardSettingsReadModel d = BoardSettingsReadModel.defaults;
     T pick<T extends Enum>(List<T> all, String key, T fallback) =>
         all.where((T e) => e.name == v[key]).firstOrNull ?? fallback;
-    final String announcement = _text(v['announcement'], d.announcement);
+    final String announcement = AnnouncementRules.clean(
+      _text(v['announcement'], d.announcement),
+    );
     ScreenDesignEnum design(String key, ScreenDesignEnum fallback) {
       final ScreenDesignEnum saved = pick(
         ScreenDesignEnum.values,
@@ -150,7 +155,7 @@ abstract final class SettingsMapRules {
       quranArabicScale: v.containsKey('quranMealScale')
           ? arabic
           : TextScaleEnum.nearest(oldText.factor * arabic.factor),
-      background: _text(v['background'], d.background),
+      background: BackgroundRules.clean(_text(v['background'], d.background)),
       quranVolume: switch (v['quranVolume']) {
         final num n => n.toDouble(),
         _ => d.quranVolume,
