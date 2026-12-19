@@ -97,6 +97,7 @@ module.exports = async function handler(req, res) {
       const [data] = await redis([['GET', `bgreq:file:${id}-${req.query.size}`]], 20000);
       if (!data) return res.status(404).json({ error: 'gone' });
       res.setHeader('Content-Type', 'image/jpeg');
+      res.setHeader('X-Content-Type-Options', 'nosniff');
       return res.status(200).send(Buffer.from(data, 'base64'));
     }
     if (req.method === 'POST' && a.action === 'delete') await remove(a.id);

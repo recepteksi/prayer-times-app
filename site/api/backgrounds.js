@@ -21,6 +21,7 @@ module.exports = async function handler(req, res) {
       return res.status(404).send('Not found');
     }
     res.setHeader('Content-Type', 'image/jpeg');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
     res.setHeader('Vercel-CDN-Cache-Control', 'max-age=31536000');
     return res.status(200).send(Buffer.from(data, 'base64'));
