@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:prayer_times_tv/application/board/cubit/home/home_cubit.dart';
 import 'package:prayer_times_tv/application/di/injection.dart';
 import 'package:prayer_times_tv/application/times/use_cases/load_times_use_case.dart';
+import 'package:prayer_times_tv/core/constants/char_constants.dart';
 import 'package:prayer_times_tv/domain/announcement/rules/announcement_rules.dart';
 import 'package:prayer_times_tv/domain/board/rules/board_clock_rules.dart';
 import 'package:prayer_times_tv/domain/quran/interfaces/quran_session_interface.dart';
@@ -46,6 +47,11 @@ import 'package:quran_sync/quran_sync.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const BoardSettingsReadModel defaults = BoardSettingsReadModel.defaults;
+  // The parts of longer rows that a test looks for.
+  String sleepTimer() =>
+      strings.tvSleepTimer(10).split(CharConstants.middotSpaced).first;
+  String rangeRepeat() =>
+      strings.quranRepeat(strings.repeatRange(1, 1)).split(' (').first;
 
   Future<void> loadFont(String family, List<String> files) async {
     final FontLoader loader = FontLoader(family);
@@ -212,39 +218,39 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.select);
     await tester.pump(const Duration(seconds: 1));
     expect(tester.takeException(), isNull);
-    expect(find.text('Kapat'), findsOneWidget);
+    expect(find.text(strings.close), findsOneWidget);
     expect(
-      tester.getRect(find.text('Kapat')).bottom,
+      tester.getRect(find.text(strings.close)).bottom,
       lessThan(712),
       reason: 'menu must fit on the 720-px canvas',
     );
-    expect(find.text('Uygulama güncellemesini denetle'), findsOneWidget);
-    expect(find.text('TV ayarları'), findsOneWidget);
-    expect(find.text('Konumumu kullan'), findsNothing);
+    expect(find.text(strings.checkAppUpdate), findsOneWidget);
+    expect(find.text(strings.tvSettings), findsOneWidget);
+    expect(find.text(strings.useMyLocation), findsNothing);
     expect(
       locationCalls,
       0,
       reason: 'a TV without a location service never asks for its location',
     );
-    expect(find.text('Ekran açık kalsın: Açık'), findsOneWidget);
+    expect(find.text(strings.keepScreenOn(strings.on)), findsOneWidget);
     expect(
-      find.textContaining('10 dk sonra kapatıyor'),
+      find.textContaining(sleepTimer()),
       findsOneWidget,
       reason: "the TV's own timer is shown while the screen is kept on",
     );
-    await click(tester, find.text('Ekran açık kalsın: Açık'));
+    await click(tester, find.text(strings.keepScreenOn(strings.on)));
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 30)),
     );
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Ekran açık kalsın: Kapalı'), findsOneWidget);
-    expect(find.textContaining('10 dk sonra kapatıyor'), findsNothing);
-    await click(tester, find.text('Ekran açık kalsın: Kapalı'));
+    expect(find.text(strings.keepScreenOn(strings.off)), findsOneWidget);
+    expect(find.textContaining(sleepTimer()), findsNothing);
+    await click(tester, find.text(strings.keepScreenOn(strings.off)));
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 30)),
     );
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Ekran açık kalsın: Açık'), findsOneWidget);
+    expect(find.text(strings.keepScreenOn(strings.on)), findsOneWidget);
     final BuildContext? focused = FocusManager.instance.primaryFocus?.context;
     expect(
       find.descendant(
@@ -274,19 +280,22 @@ void main() {
         reason: 'a phone is an ordinary mobile app: no "$row"',
       );
     }
-    expect(find.textContaining('Ekran açık kalsın'), findsOneWidget);
+    expect(
+      find.textContaining(strings.keepScreenOn(CharConstants.empty).trim()),
+      findsOneWidget,
+    );
     expect(
       locationCalls,
       1,
       reason: 'a device with location asks once by itself at start',
     );
-    await click(tester, find.text('Konumumu kullan'));
+    await click(tester, find.text(strings.useMyLocation));
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 30)),
     );
     await tester.pump(const Duration(milliseconds: 400));
     expect(locationCalls, 2);
-    expect(find.textContaining('Konum izni verilmedi'), findsOneWidget);
+    expect(find.textContaining(strings.locationDenied), findsOneWidget);
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pump(const Duration(seconds: 1));
     tv = true;
@@ -297,7 +306,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.select);
     await tester.pump(const Duration(seconds: 1));
     expect(
-      find.text('Uygulama güncellemesini denetle'),
+      find.text(strings.checkAppUpdate),
       findsNothing,
       reason: 'a Google Play copy is updated by Play only',
     );
@@ -310,35 +319,62 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(tester.takeException(), isNull);
     expect(find.text("Kur'an"), findsOneWidget);
-    expect(find.textContaining('Okunacak'), findsOneWidget);
-    expect(find.text('Sesler (indir / sil)'), findsOneWidget);
-    expect(find.textContaining('Renk teması'), findsNothing);
-    expect(tester.getRect(find.text('Kapat')).bottom, lessThan(712));
+    expect(
+      find.textContaining(strings.quranReading(CharConstants.empty).trim()),
+      findsOneWidget,
+    );
+    expect(find.text(strings.quranVoices), findsOneWidget);
+    expect(
+      find.textContaining(strings.colorTheme(CharConstants.empty).trim()),
+      findsNothing,
+    );
+    expect(tester.getRect(find.text(strings.close)).bottom, lessThan(712));
     // Listening as in the Quran app: each row one step on OK (2026-12-18).
-    expect(find.text('Ses düzeyi: %100'), findsOneWidget);
-    await click(tester, find.text('Okuma hızı: 1×'));
+    expect(find.text(strings.quranVolume(100)), findsOneWidget);
+    await click(tester, find.text(strings.quranSpeed(strings.speedNormal)));
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('Okuma hızı: 1,25×'), findsOneWidget);
+    expect(find.text(strings.quranSpeed(strings.speedBrisk)), findsOneWidget);
     expect(quran.player.speed.value, 1.25);
-    expect(find.text('Kaç kez: Sürekli'), findsOneWidget);
-    for (final String mode in <String>['Tamamı', 'Yok', 'Her ayet']) {
-      await click(tester, find.textContaining('Tekrar: $mode'));
+    expect(
+      find.text(strings.quranRepeatTimes(strings.repeatEndless)),
+      findsOneWidget,
+    );
+    for (final String mode in <String>[
+      strings.repeatAll,
+      strings.repeatOff,
+      strings.repeatAyah,
+    ]) {
+      await click(tester, find.text(strings.quranRepeat(mode)));
       await tester.pump(const Duration(seconds: 1));
     }
-    expect(find.textContaining('Tekrar: Ayet aralığı'), findsOneWidget);
-    expect(find.textContaining('Aralık sonu'), findsOneWidget);
-    expect(find.text('Aralığı okunan ayetten başlat'), findsOneWidget);
-    expect(find.textContaining('Tekrar öncesi sessizlik'), findsOneWidget);
+    expect(find.textContaining(rangeRepeat()), findsOneWidget);
+    expect(
+      find.textContaining(
+        strings.quranRangeEnd(1).split(CharConstants.colon).first,
+      ),
+      findsOneWidget,
+    );
+    expect(find.text(strings.quranRangeHere), findsOneWidget);
+    expect(
+      find.textContaining(strings.quranRepeatGap(CharConstants.empty).trim()),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull, reason: 'the longest Kur\'an menu');
-    expect(tester.getRect(find.text('Kapat')).bottom, lessThan(712));
-    await click(tester, find.textContaining('Tekrar: Ayet aralığı'));
+    expect(tester.getRect(find.text(strings.close)).bottom, lessThan(712));
+    await click(tester, find.textContaining(rangeRepeat()));
     await tester.pump(const Duration(seconds: 1));
     expect(quran.player.repeat.value?.mode, QuranRepeatMode.all);
-    await click(tester, find.text('Ayarlar…'));
+    await click(tester, find.text(strings.openSettings));
     await tester.pump(const Duration(seconds: 1));
     expect(find.text(strings.settings), findsOneWidget);
-    expect(find.textContaining('Renk teması'), findsOneWidget);
-    expect(find.textContaining('Okunacak'), findsNothing);
+    expect(
+      find.textContaining(strings.colorTheme(CharConstants.empty).trim()),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining(strings.quranReading(CharConstants.empty).trim()),
+      findsNothing,
+    );
 
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pump(const Duration(seconds: 1));
@@ -419,13 +455,19 @@ void main() {
     await pumpBoard(tester, defaults.withDesign(ScreenDesignEnum.quranSide));
     await tester.sendKeyEvent(LogicalKeyboardKey.select);
     await tester.pump(const Duration(seconds: 1));
-    await click(tester, find.textContaining('Okunacak'));
+    await click(
+      tester,
+      find.textContaining(strings.quranReading(CharConstants.empty).trim()),
+    );
     await tester.pump(const Duration(seconds: 1));
     await tester.ensureVisible(find.text('2. Bakara'));
     await tester.pump();
     await click(tester, find.text('2. Bakara'));
     await tester.pump(const Duration(seconds: 1));
-    expect(find.textContaining('hangi ayetten'), findsOneWidget);
+    expect(
+      find.textContaining(strings.quranChooseAyah(CharConstants.empty).trim()),
+      findsOneWidget,
+    );
     final Finder five = find.descendant(
       of: find.byType(ChoicePicker),
       matching: find.text('5'),
@@ -528,7 +570,7 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.select);
       await tester.pump(const Duration(seconds: 1));
       expect(
-        tester.getRect(find.text('Kapat')).bottom,
+        tester.getRect(find.text(strings.close)).bottom,
         lessThan(712),
         reason: 'the menu with the announcement and phone rows still fits',
       );
@@ -538,7 +580,7 @@ void main() {
         reason: 'TV pairs phones',
       );
       expect(find.text(strings.tvsMenu), findsNothing, reason: 'a phone row');
-      await click(tester, find.text('Duyuru yaz…'));
+      await click(tester, find.text(strings.announcementMenu));
       await tester.pump(const Duration(seconds: 1));
       await tester.enterText(find.byType(TextField), 'Hatim duası cuma');
       await tester.tap(find.text(strings.announcementSave));
@@ -564,7 +606,7 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.select);
       await tester.pump(const Duration(seconds: 1));
       expect(
-        find.textContaining('Duyuru yaz'),
+        find.textContaining(strings.announcementMenu),
         findsNothing,
         reason: 'the announcement is for TVs only',
       );
@@ -712,8 +754,8 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.select);
     await tester.pump(const Duration(seconds: 1));
     expect(tester.takeException(), isNull);
-    expect(tester.getRect(find.text('Kapat')).bottom, lessThan(1272));
-    expect(tester.getRect(find.text('Kapat')).right, lessThan(712));
+    expect(tester.getRect(find.text(strings.close)).bottom, lessThan(1272));
+    expect(tester.getRect(find.text(strings.close)).right, lessThan(712));
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pump(const Duration(seconds: 1));
 
@@ -729,7 +771,9 @@ void main() {
     await finger.removePointer();
     await tester.sendKeyEvent(LogicalKeyboardKey.select);
     await tester.pump(const Duration(seconds: 1));
-    await tester.tap(find.textContaining('Okunacak'));
+    await tester.tap(
+      find.textContaining(strings.quranReading(CharConstants.empty).trim()),
+    );
     await tester.pump(const Duration(seconds: 1));
     expect(tester.takeException(), isNull, reason: 'reading picker fits');
     await tester.runAsync(quran.stop);
@@ -763,8 +807,10 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.byType(PhoneMenuSheet), findsOneWidget);
     expect(find.byType(MenuPanel), findsNothing, reason: 'TV panel only');
-    expect(find.text('Kapat'), findsNothing, reason: 'the ✕ closes');
-    final Finder row = find.textContaining('Renk teması');
+    expect(find.text(strings.close), findsNothing, reason: 'the ✕ closes');
+    final Finder row = find.textContaining(
+      strings.colorTheme(CharConstants.empty).trim(),
+    );
     expect(
       tester
           .getSize(find.ancestor(of: row, matching: find.byType(TextButton)))
@@ -772,17 +818,21 @@ void main() {
       greaterThanOrEqualTo(48),
       reason: 'rows are finger-sized at the screen scale',
     );
-    await tester.tap(find.textContaining('Konum: Pendik'));
+    await tester.tap(find.textContaining(strings.location('Pendik')));
     await tester.pump(const Duration(seconds: 1));
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 50)),
     );
     await tester.pump(const Duration(seconds: 1));
     expect(tester.takeException(), isNull, reason: 'place picker fits');
-    expect(find.text('Konum: il seçin'), findsOneWidget);
-    await tester.tap(find.byTooltip('Geri'));
+    expect(find.text(strings.chooseProvince), findsOneWidget);
+    await tester.tap(find.byTooltip(strings.back));
     await tester.pump(const Duration(seconds: 1));
-    expect(find.textContaining('Renk teması'), findsOneWidget, reason: '← up');
+    expect(
+      find.textContaining(strings.colorTheme(CharConstants.empty).trim()),
+      findsOneWidget,
+      reason: '← up',
+    );
 
     await tester.tapAt(const Offset(215, 20));
     await tester.pump(const Duration(seconds: 1));

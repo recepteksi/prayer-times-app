@@ -9,10 +9,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:prayer_times_tv/application/board/cubit/home/home_cubit.dart';
 import 'package:prayer_times_tv/application/di/injection.dart';
 import 'package:prayer_times_tv/application/times/use_cases/load_times_use_case.dart';
+import 'package:prayer_times_tv/core/constants/char_constants.dart';
 import 'package:prayer_times_tv/domain/quran/interfaces/quran_session_interface.dart';
 import 'package:prayer_times_tv/domain/settings/enums/screen_design_enum.dart';
 import 'package:prayer_times_tv/domain/settings/interfaces/settings_repository_interface.dart';
 import 'package:prayer_times_tv/domain/settings/read_models/board_settings_read_model.dart';
+import 'package:prayer_times_tv/presentation/base/ui/values/l10n/strings.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/body/home_body.dart';
 import 'package:prayer_times_tv/presentation/prayer_times_app.dart';
 import 'package:quran_sync/quran_sync.dart';
@@ -152,7 +154,7 @@ void main() {
       await shot('${design.index + 1}_${design.name}');
     }
     if (phone) {
-      await tester.tap(find.byTooltip('Ayarlar'));
+      await tester.tap(find.byTooltip(strings.settings));
     } else {
       await tester.sendKeyEvent(LogicalKeyboardKey.select);
     }
@@ -160,13 +162,17 @@ void main() {
     await shot('10_menu');
     if (!phone) {
       for (int i = 0; i < 3; i++) {
-        await tester.tap(find.textContaining('Tekrar: '));
+        await tester.tap(
+          find.textContaining(strings.quranRepeat(CharConstants.empty).trim()),
+        );
         await tester.pump(const Duration(milliseconds: 300));
       }
       await shot('10b_quran_menu_range');
     }
     if (phone) {
-      await tester.tap(find.textContaining('Konum: '));
+      await tester.tap(
+        find.textContaining(strings.location(CharConstants.empty).trim()),
+      );
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 50)),
       );
@@ -188,7 +194,7 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.select);
       await tester.pump(const Duration(seconds: 1));
       await shot('13_settings_menu_tv');
-      await tester.tap(find.textContaining('Duyuru yaz'));
+      await tester.tap(find.textContaining(strings.announcementMenu));
       await tester.pump(const Duration(seconds: 1));
       await shot('14_announcement_editor');
     }

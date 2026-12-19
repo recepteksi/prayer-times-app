@@ -4,8 +4,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:prayer_times_tv/application/di/injection.dart';
+import 'package:prayer_times_tv/core/constants/char_constants.dart';
 import 'package:prayer_times_tv/domain/settings/interfaces/settings_repository_interface.dart';
 import 'package:prayer_times_tv/domain/settings/read_models/board_settings_read_model.dart';
+import 'package:prayer_times_tv/presentation/base/ui/values/l10n/strings.dart';
 import 'package:prayer_times_tv/presentation/board/pages/announcement/announcement_page.dart';
 
 /// The TV's announcement editor on the 1280×720 TV canvas and, scaled, on a
@@ -63,7 +65,7 @@ void main() {
       settings().write(BoardSettingsReadModel.defaults);
       await pumpEditor(tester, size);
       expect(tester.takeException(), isNull);
-      expect(find.text('Duyuruyu kaldır'), findsNothing);
+      expect(find.text(strings.announcementRemove), findsNothing);
       expect(find.byType(TextField), findsOneWidget);
       expect(
         tester.widget<TextField>(find.byType(TextField)).focusNode!.hasFocus,
@@ -80,13 +82,15 @@ void main() {
 
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
-      expect(find.text('Duyuruyu kaldır'), findsOneWidget);
+      expect(find.text(strings.announcementRemove), findsOneWidget);
       expect(
-        find.textContaining('Telefonlar'),
+        find.textContaining(
+          strings.phonesMenu.replaceAll('…', CharConstants.empty),
+        ),
         findsOneWidget,
         reason: 'the note points to the phone pairing',
       );
-      await tester.tap(find.text('Duyuruyu kaldır'));
+      await tester.tap(find.text(strings.announcementRemove));
       await tester.pumpAndSettle();
       expect(settings().read().hasAnnouncement, isFalse);
       await tester.pumpWidget(const SizedBox());
