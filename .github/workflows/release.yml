@@ -31,8 +31,13 @@ on:
     branches: [main]
     # Background photos are site data, read by the apps at run time: a merge that changes only
     # them is no release (owner, 2026-12-14). New ones are added at /photos (docs/RELEASING.md).
+    # The same holds for docs and the site's own pages (deployed by tool/deploy_site_only.sh):
+    # a merge that changes nothing the apps are built from makes no release (owner 2026-12-19:
+    # fewer CI/CD runs).
     paths-ignore:
-      - 'site/backgrounds/**'
+      - 'site/**'
+      - 'docs/**'
+      - '**.md'
   workflow_dispatch:
     inputs:
       targets:
