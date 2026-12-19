@@ -87,7 +87,7 @@ object AutoStart {
         }
     }
 
-    fun openBoard(c: Context) {
+    fun openBoard(c: Context, wake: Boolean = false) {
         if (!enabled(c)) return
         val app = c.applicationContext
         val launch = {
@@ -95,6 +95,7 @@ object AutoStart {
                 app.startActivity(
                     Intent(app, MainActivity::class.java)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+                        .putExtra(NightRest.EXTRA_WAKE, wake)
                 )
             } catch (_: Exception) {
                 // Blocked by background-start limits (permission missing).

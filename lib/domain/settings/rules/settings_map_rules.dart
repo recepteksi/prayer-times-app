@@ -62,6 +62,7 @@ abstract final class SettingsMapRules {
     'quranSpeed',
     'announcement',
     'slideshow',
+    'nightRest',
   ];
 
   static Map<String, Object?> toMap(BoardSettingsReadModel s) =>
@@ -99,6 +100,7 @@ abstract final class SettingsMapRules {
         'quranRepeatTo': s.quranRepeatTo,
         'announcement': s.announcement,
         'slideshow': SlideshowRules.toMap(s.slideshow),
+        'nightRest': s.nightRest,
       };
 
   static BoardSettingsReadModel fromMap(
@@ -177,6 +179,7 @@ abstract final class SettingsMapRules {
       quranRepeatTo: _int(v['quranRepeatTo'], d.quranRepeatTo),
       announcement: announcement,
       slideshow: SlideshowRules.fromMap(v['slideshow']),
+      nightRest: v['nightRest'] == true,
     );
   }
 

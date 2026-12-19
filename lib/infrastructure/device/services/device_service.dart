@@ -151,6 +151,21 @@ class DeviceService extends BaseService implements DeviceInterface {
   }
 
   @override
+  Future<void> rest(Duration wakeIn) async {
+    if (kIsWeb) return;
+    await guardOr<void>(
+      () => _channel.invokeMethod<void>('rest', wakeIn.inMilliseconds),
+      null,
+    );
+  }
+
+  @override
+  Future<void> awake() async {
+    if (kIsWeb) return;
+    await guardOr<void>(() => _channel.invokeMethod<void>('awake'), null);
+  }
+
+  @override
   void sendTexts(Map<String, String> texts) {
     if (kIsWeb) return;
     guardOr<void>(() => _channel.invokeMethod<void>('setTexts', texts), null);

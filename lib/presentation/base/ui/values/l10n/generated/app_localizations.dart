@@ -1927,6 +1927,24 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{minutes} dk'**
   String slideshowMinutesOnly(int minutes);
+
+  /// TV row: the TV rests from an hour after isha until 30 minutes before imsak.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gece dinlenmesi: {state}'**
+  String nightRest(String state);
+
+  /// No description provided for @nightRestScreen.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gece dinlenmesi · ekran {time}\'de kendiliğinden açılır.\nŞimdi açmak için kumandada bir tuşa basın.'**
+  String nightRestScreen(String time);
+
+  /// No description provided for @screenNightRest.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açık, gece dinlenir'**
+  String get screenNightRest;
 }
 
 class _AppLocalizationsDelegate

@@ -30,7 +30,8 @@ void main() {
             province: 'VAN',
           ),
         )
-        .withAnnouncement('Kermes');
+        .withAnnouncement('Kermes')
+        .copyWith(nightRest: true);
     expect(SettingsMapRules.fromMap(SettingsMapRules.toMap(s), newId: _id), s);
   });
 
@@ -44,6 +45,19 @@ void main() {
       'announcement': 7,
     }, newId: _id);
     expect(d, BoardSettingsReadModel.defaults.copyWith(installId: 'new-id'));
+  });
+
+  test('a settings file from before the night rest reads it as off', () {
+    final Map<String, Object?> old = SettingsMapRules.toMap(_s)
+      ..remove('nightRest');
+    expect(SettingsMapRules.fromMap(old, newId: _id).nightRest, isFalse);
+    expect(
+      SettingsMapRules.merge(_s, <String, Object?>{
+        'nightRest': true,
+      }).nightRest,
+      isTrue,
+      reason: 'a phone may switch it',
+    );
   });
 
   group('a phone change', () {

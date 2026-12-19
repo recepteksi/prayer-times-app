@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:injectable/injectable.dart';
 import 'package:prayer_times_tv/application/board/cubit/home/home_cubit.dart';
 import 'package:prayer_times_tv/core/constants/value_constants.dart';
+import 'package:prayer_times_tv/domain/device/enums/device_action_enum.dart';
 import 'package:prayer_times_tv/domain/settings/enums/board_colors_enum.dart';
 import 'package:prayer_times_tv/domain/settings/enums/board_font_enum.dart';
 import 'package:prayer_times_tv/domain/settings/enums/board_language_enum.dart';
@@ -18,7 +19,9 @@ import 'package:prayer_times_tv/domain/settings/rules/settings_rules.dart';
 /// instead (nothing is saved). [switchMode]: Times mode ⇄ Quran mode, back to the
 /// design last used there. [cycleFajrMode]: automatic → winter → summer.
 /// [cycleLanguage]: the next language (the page sends the Android side its
-/// texts in it). [applyRemote]: a phone's change takes the menu's steps: a new
+/// texts in it). [cycleScreenOn]: "keep the screen on" goes on → on with a
+/// night rest → off → on (the rest needs the screen held on to mean
+/// anything; one row keeps the TV's menu within the screen). [applyRemote]: a phone's change takes the menu's steps: a new
 /// place downloads its times, a reciter or photo is fetched, the listening
 /// reaches the player.
 @injectable
@@ -101,6 +104,23 @@ class LookPart {
       ),
     );
     unawaited(_home.refreshBoard());
+  }
+
+  void cycleScreenOn() {
+    final bool held = _home.state.board.device.keepScreenOn;
+    final bool rest = held && !_s.nightRest;
+    _home.saveAndShow(_s.copyWith(nightRest: rest));
+    if (rest) _home.night.holdTonight(_home.now);
+    if (!rest) {
+      unawaited(
+        _home.device.action(
+          held
+              ? DeviceActionEnum.keepScreenOnOff
+              : DeviceActionEnum.keepScreenOnOn,
+        ),
+      );
+    }
+    _home.night.check(_home.now);
   }
 
   Future<void> applyRemote(Map<String, Object?> patch) async {

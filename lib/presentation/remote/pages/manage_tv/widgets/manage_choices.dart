@@ -20,6 +20,7 @@ import 'package:prayer_times_tv/presentation/base/ui/values/l10n/fajr_mode_copy.
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/quran/reading_speed_copy.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/screen_design_copy.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/screen_margin_copy.dart';
+import 'package:prayer_times_tv/presentation/base/ui/values/l10n/string_lists.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/strings.dart';
 import 'package:prayer_times_tv/presentation/remote/pages/manage_tv/widgets/choice_sheet.dart';
 import 'package:quran_sync/quran_sync.dart';
@@ -115,6 +116,10 @@ class ManageChoices {
       ],
       _s.language,
       (BoardLanguageEnum l) => _s.copyWith(language: l),
+    ),
+    (
+      strings.nightRest(strings.onOff(value: _s.nightRest)),
+      () => send(_s.copyWith(nightRest: !_s.nightRest)),
     ),
   ];
 

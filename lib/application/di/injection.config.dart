@@ -41,6 +41,8 @@ import 'package:prayer_times_tv/application/board/cubit/home/parts/look_part.dar
     as _i593;
 import 'package:prayer_times_tv/application/board/cubit/home/parts/menu_part.dart'
     as _i725;
+import 'package:prayer_times_tv/application/board/cubit/home/parts/night_part.dart'
+    as _i48;
 import 'package:prayer_times_tv/application/board/cubit/home/parts/photos_part.dart'
     as _i989;
 import 'package:prayer_times_tv/application/board/cubit/home/parts/quran_play_part.dart'
@@ -241,6 +243,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i271.ListProvincesUseCase>(
       () => _i271.ListProvincesUseCase(gh<_i395.PlacesRepositoryInterface>()),
+    );
+    gh.factory<_i48.NightPart>(
+      () => _i48.NightPart(gh<_i378.DeviceInterface>()),
     );
     gh.factory<_i352.CheckOnlineUseCase>(
       () => _i352.CheckOnlineUseCase(gh<_i378.DeviceInterface>()),
@@ -560,24 +565,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i378.DeviceInterface>(),
       ),
     );
-    gh.factory<_i955.SlideshowCubit>(
-      () => _i955.SlideshowCubit(
-        gh<_i804.ReadSettingsUseCase>(),
-        gh<_i994.SaveSettingsUseCase>(),
-      ),
-    );
-    gh.factory<_i488.PhonesCubit>(
-      () => _i488.PhonesCubit(
-        gh<_i602.OpenPairingUseCase>(),
-        gh<_i431.ClosePairingUseCase>(),
-        gh<_i137.TakeRemoteUseCase>(),
-        gh<_i366.PublishRemoteUseCase>(),
-        gh<_i912.AnswerPhoneUseCase>(),
-        gh<_i248.RemovePhoneUseCase>(),
-        gh<_i584.ReadRemoteTvUseCase>(),
-        gh<_i804.ReadSettingsUseCase>(),
-      ),
-    );
     gh.factory<_i645.HomeCubit>(
       () => _i645.HomeCubit(
         gh<_i141.ReadBoardUseCase>(),
@@ -595,6 +582,25 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i725.MenuPart>(),
         gh<_i716.DevicePart>(),
         gh<_i195.SlideshowPart>(),
+        gh<_i48.NightPart>(),
+      ),
+    );
+    gh.factory<_i955.SlideshowCubit>(
+      () => _i955.SlideshowCubit(
+        gh<_i804.ReadSettingsUseCase>(),
+        gh<_i994.SaveSettingsUseCase>(),
+      ),
+    );
+    gh.factory<_i488.PhonesCubit>(
+      () => _i488.PhonesCubit(
+        gh<_i602.OpenPairingUseCase>(),
+        gh<_i431.ClosePairingUseCase>(),
+        gh<_i137.TakeRemoteUseCase>(),
+        gh<_i366.PublishRemoteUseCase>(),
+        gh<_i912.AnswerPhoneUseCase>(),
+        gh<_i248.RemovePhoneUseCase>(),
+        gh<_i584.ReadRemoteTvUseCase>(),
+        gh<_i804.ReadSettingsUseCase>(),
       ),
     );
     return this;

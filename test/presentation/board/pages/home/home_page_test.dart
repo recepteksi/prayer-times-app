@@ -29,6 +29,8 @@ import 'package:prayer_times_tv/presentation/board/pages/home/body/home_body.dar
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/times/day_column.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/times/fajr_badge.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/times/prayer_grid.dart';
+import 'package:prayer_times_tv/presentation/board/pages/home/widgets/frame/board_frame.dart';
+import 'package:prayer_times_tv/presentation/board/pages/home/widgets/frame/night_rest_view.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/menu/choice_picker.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/menu/menu_panel.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/phone/phone_menu_sheet.dart';
@@ -71,6 +73,8 @@ void main() {
   bool canLocate = false;
   // A TV's pairing link waiting on the platform side (its QR opened the app).
   String? link;
+  // The night-rest calls the board made ('rest' with ms to the wake, 'awake').
+  final List<MethodCall> nightCalls = <MethodCall>[];
 
   setUpAll(() async {
     final TestDefaultBinaryMessenger messenger =
@@ -93,6 +97,9 @@ void main() {
           final String? taken = link;
           link = null;
           return taken;
+        }
+        if (call.method == 'rest' || call.method == 'awake') {
+          nightCalls.add(call);
         }
         if (call.method == 'setKeepScreenOn') {
           keepScreenOn = call.arguments == true;
@@ -239,11 +246,23 @@ void main() {
       reason: "the TV's own timer is shown while the screen is kept on",
     );
     await click(tester, find.text(strings.keepScreenOn(strings.on)));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(
+      find.text(strings.keepScreenOn(strings.screenNightRest)),
+      findsOneWidget,
+      reason: 'on → on with a night rest',
+    );
+    expect(settings().read().nightRest, isTrue);
+    await click(
+      tester,
+      find.text(strings.keepScreenOn(strings.screenNightRest)),
+    );
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 30)),
     );
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text(strings.keepScreenOn(strings.off)), findsOneWidget);
+    expect(settings().read().nightRest, isFalse, reason: 'off ends the rest');
     expect(find.textContaining(sleepTimer()), findsNothing);
     await click(tester, find.text(strings.keepScreenOn(strings.off)));
     await tester.runAsync(
@@ -675,6 +694,57 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(TvsPage), findsOneWidget);
     expect(link, isNull, reason: 'the link is taken once');
+    await tester.runAsync(getIt<QuranSessionInterface>().stop);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a TV rests at night and any key brings the board back', (
+    WidgetTester tester,
+  ) async {
+    quietAudio();
+    tester.view.physicalSize = const Size(1280, 720);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    nightCalls.clear();
+    await pumpBoard(tester, defaults.copyWith(nightRest: true));
+    final HomeCubit cubit = tester
+        .element(find.byType(HomeBody))
+        .read<HomeCubit>();
+    final DateTime now = cubit.now;
+    final DateTime day = DateTime(now.year, now.month, now.day);
+    final List<int> times = cubit.state.board.schedule.minutes;
+    final DateTime night = day.add(Duration(minutes: times.first - 120));
+    cubit.night.check(night);
+    await tester.pump();
+    expect(find.byType(NightRestView), findsOneWidget, reason: 'dark at night');
+    expect(find.byType(BoardFrame), findsNothing, reason: 'nothing drawn');
+    expect(nightCalls.single.method, 'rest');
+    expect(
+      nightCalls.single.arguments,
+      const Duration(minutes: 90).inMilliseconds,
+      reason: 'wakes 30 minutes before imsak',
+    );
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pump();
+    expect(find.byType(NightRestView), findsNothing, reason: 'a key wakes it');
+    expect(nightCalls.last.method, 'awake');
+    expect(
+      cubit.state,
+      isNot(isA<HomeMenuState>()),
+      reason: 'the key only woke it',
+    );
+    cubit.night.check(night.add(const Duration(minutes: 5)));
+    await tester.pump();
+    expect(
+      find.byType(NightRestView),
+      findsNothing,
+      reason: 'woken by hand, it stays awake that night',
+    );
+    cubit.night.check(day.add(Duration(minutes: times.first)));
+    settings().write(defaults);
+    cubit.night.check(night.add(const Duration(days: 1)));
+    await tester.pump();
+    expect(find.byType(NightRestView), findsNothing, reason: 'setting off');
     await tester.runAsync(getIt<QuranSessionInterface>().stop);
     await tester.pumpWidget(const SizedBox());
   });

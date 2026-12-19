@@ -8,6 +8,7 @@ import 'package:prayer_times_tv/application/board/cubit/home/parts/clock_part.da
 import 'package:prayer_times_tv/application/board/cubit/home/parts/device_part.dart';
 import 'package:prayer_times_tv/application/board/cubit/home/parts/look_part.dart';
 import 'package:prayer_times_tv/application/board/cubit/home/parts/menu_part.dart';
+import 'package:prayer_times_tv/application/board/cubit/home/parts/night_part.dart';
 import 'package:prayer_times_tv/application/board/cubit/home/parts/photos_part.dart';
 import 'package:prayer_times_tv/application/board/cubit/home/parts/quran_play_part.dart';
 import 'package:prayer_times_tv/application/board/cubit/home/parts/slideshow_part.dart';
@@ -50,7 +51,8 @@ part 'home_state.dart';
 ///
 /// [start]: the timer, the TV's status, the day's content, a download if one
 /// is due, and the Quran when its design is on screen. [background]: another
-/// app came to the front: no timer, no sound. [foreground]: in front again (a
+/// app came to the front: no timer, no sound. [foreground]: in front again (it
+/// ends a night rest ([night]); a
 /// permission may have been granted meanwhile). [showControls]: mouse or touch: the control bar shows for a while; it
 /// stays while the pointer is [overBar].
 @injectable
@@ -71,6 +73,7 @@ class HomeCubit extends Cubit<HomeState> {
     this.menu,
     this.device,
     this.slideshow,
+    this.night,
   ) : super(
         HomeBoardState(
           board: _readBoard(
@@ -89,6 +92,7 @@ class HomeCubit extends Cubit<HomeState> {
     menu.attach(this);
     device.attach(this);
     slideshow.attach(this);
+    night.attach(this);
   }
 
   static const Duration _designNameFor = Duration(seconds: 4);
@@ -109,6 +113,7 @@ class HomeCubit extends Cubit<HomeState> {
   final MenuPart menu;
   final DevicePart device;
   final SlideshowPart slideshow;
+  final NightPart night;
   DateTime? _designNameUntil;
   DateTime? _controlsUntil;
   bool _overBar = false;
@@ -140,6 +145,7 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   void foreground() {
+    night.wake();
     unawaited(play.send(QuranControlEnum.resume));
     syncClock();
     unawaited(device.refresh());
@@ -162,7 +168,7 @@ class HomeCubit extends Cubit<HomeState> {
         ),
       );
     }
-    if (slideshow.tick(prev, at)) emitBoard();
+    if (!night.isResting && slideshow.tick(prev, at)) emitBoard();
     if (at.minute == prev.minute &&
         at.hour == prev.hour &&
         at.day == prev.day) {
@@ -174,6 +180,7 @@ class HomeCubit extends Cubit<HomeState> {
     unawaited(ticker.checkNetworkTime());
     unawaited(_ping(version: state.board.device.version));
     unawaited(_exchangeRemote(apply: look.applyRemote, shows: () => settings));
+    night.check(at);
   }
 
   void emitStatus(HomeStatus status) {
@@ -268,6 +275,7 @@ class HomeCubit extends Cubit<HomeState> {
     await play.dispose();
     photos.dispose();
     device.link.dispose();
+    night.dispose();
     return super.close();
   }
 }

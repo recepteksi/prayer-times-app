@@ -304,5 +304,8 @@
   "slideshowRow": "{number}. {screen} · {time}",
   "slideshowMarked": "✓ {label}",
   "slideshowMinutes": "{minutes} min {seconds} s",
-  "slideshowMinutesOnly": "{minutes} min"
+  "slideshowMinutesOnly": "{minutes} min",
+  "nightRest": "Night rest: {state}",
+  "nightRestScreen": "Night rest · the screen comes back by itself at {time}.\nPress any key on the remote to bring it back now.",
+  "screenNightRest": "On, rests at night"
 }

@@ -14,6 +14,15 @@
   devices (NaCl box); `site/api/remote.js` only stores ciphertext; the TV reads its mailbox once a
   minute. The phone edits the announcement, slideshow and the TV's look, prayer and Quran settings.
 - **Photo requests** on the site: `/send-photo` (TR/EN, drag and drop), approved in the `/photos` panel.
+- **Night rest** (TV, off by default): "Keep screen on" cycles On → On, rests at night →
+  Off. From isha + 1 h to imsak − 30 min the board goes dark, stops holding the screen on (the
+  TV's own sleep timer can switch it off) and sets an inexact Android alarm (≤ 10 min late, no
+  exact-alarm permission) that wakes the screen and opens the board (`NightRest.kt`,
+  `NightWakeReceiver`, `NightPart`, `NightRestRules`). A key, a touch or the TV switched on ends it
+  for that night. Emulator: dark screen, flag cleared and alarm registered seen; the screen waking
+  from sleep still needs the real TV.
+- TV APK for ARM only: 58.5 → 40 MB (x86_64 ran only on emulators). Background photos are no
+  longer in the repository (owner).
 - Performance: image cache capped on TVs under 2 GB RAM; the reciter index parsed off the UI thread.
   Review with measurements: `docs/PERFORMANCE_SECURITY.md` (two fixes: the TV holds the announcement
   limits and accepts only a plain photo id; the log CSV keeps formula-like cells as text).

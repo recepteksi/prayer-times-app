@@ -65,6 +65,15 @@ final class HomeMenuItems {
   int backgroundRow = ValueConstants.zero;
   late final int chosenReciterRow;
 
+  VoidCallback _act(DeviceActionEnum a) =>
+      () => cubit.device.action(a);
+
+  String get _screenOn => !state.board.device.keepScreenOn
+      ? strings.off
+      : _s.nightRest
+      ? strings.screenNightRest
+      : strings.on;
+
   String get _slideshow =>
       strings.slideshowMenu(_s.slideshow.on ? strings.on : strings.off);
   BoardSettingsReadModel get _s => state.board.settings;
@@ -102,17 +111,16 @@ final class HomeMenuItems {
         ),
         cubit.photos.open,
       ),
-      if (d.tv)
+      if (d.tv) ...<(String, VoidCallback)>[
         (
           strings.screenMargin(screenMarginCopy(_s.margin)),
           cubit.look.cycleMargin,
         ),
-      if (d.tv) ...<(String, VoidCallback)>[
         (strings.announcementMenu, () => openPage(BoardPageEnum.announcement)),
         (_slideshow, () => openPage(BoardPageEnum.slideshow)),
-      ],
-      if (d.tv) (strings.phonesMenu, () => openPage(BoardPageEnum.phones)),
-      if (!d.tv) (strings.tvsMenu, () => openPage(BoardPageEnum.tvs)),
+        (strings.phonesMenu, () => openPage(BoardPageEnum.phones)),
+      ] else
+        (strings.tvsMenu, () => openPage(BoardPageEnum.tvs)),
     ];
     backgroundRow = items.indexWhere(
       ((String, VoidCallback) row) => row.$2 == cubit.photos.open,
@@ -153,36 +161,27 @@ final class HomeMenuItems {
             ),
           ),
         if (d.tv && d.autoStart && !d.canOpen)
+          (strings.grantAutoStart, _act(DeviceActionEnum.openOverlaySettings)),
+        if (d.tv)
+          (strings.keepScreenOn(_screenOn), cubit.look.cycleScreenOn)
+        else
           (
-            strings.grantAutoStart,
-            () => cubit.device.action(DeviceActionEnum.openOverlaySettings),
+            strings.keepScreenOn(strings.onOff(value: d.keepScreenOn)),
+            _act(
+              d.keepScreenOn
+                  ? DeviceActionEnum.keepScreenOnOff
+                  : DeviceActionEnum.keepScreenOnOn,
+            ),
           ),
-        (
-          strings.keepScreenOn(strings.onOff(value: d.keepScreenOn)),
-          () => cubit.device.action(
-            d.keepScreenOn
-                ? DeviceActionEnum.keepScreenOnOff
-                : DeviceActionEnum.keepScreenOnOn,
-          ),
-        ),
         if (d.tv && d.keepScreenOn && d.tvSleep > Duration.zero)
           (
             strings.tvSleepTimer(d.tvSleep.inMinutes),
-            () => cubit.device.action(DeviceActionEnum.openSettings),
+            _act(DeviceActionEnum.openSettings),
           ),
         if (d.tv) ...<(String, VoidCallback)>[
-          (
-            strings.otherApps,
-            () => cubit.device.action(DeviceActionEnum.openOtherApps),
-          ),
-          (
-            strings.dateSettings,
-            () => cubit.device.action(DeviceActionEnum.openDateSettings),
-          ),
-          (
-            strings.tvSettings,
-            () => cubit.device.action(DeviceActionEnum.openSettings),
-          ),
+          (strings.otherApps, _act(DeviceActionEnum.openOtherApps)),
+          (strings.dateSettings, _act(DeviceActionEnum.openDateSettings)),
+          (strings.tvSettings, _act(DeviceActionEnum.openSettings)),
           (
             strings.homeMode(strings.onOff(value: d.homeMode)),
             () => cubit.device.action(
@@ -207,10 +206,7 @@ final class HomeMenuItems {
             cubit.updates.openStore,
           ),
         if (d.selfUpdate && state.status.updateNeedsPermission && !d.canInstall)
-          (
-            strings.grantInstall,
-            () => cubit.device.action(DeviceActionEnum.openInstallSettings),
-          ),
+          (strings.grantInstall, _act(DeviceActionEnum.openInstallSettings)),
       ],
       if (!TouchWording.on) (strings.close, cubit.closeMenu),
     ]);

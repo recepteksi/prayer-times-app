@@ -1128,4 +1128,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String slideshowMinutesOnly(int minutes) {
     return '$minutes min';
   }
+
+  @override
+  String nightRest(String state) {
+    return 'Night rest: $state';
+  }
+
+  @override
+  String nightRestScreen(String time) {
+    return 'Night rest · the screen comes back by itself at $time.\nPress any key on the remote to bring it back now.';
+  }
+
+  @override
+  String get screenNightRest => 'On, rests at night';
 }

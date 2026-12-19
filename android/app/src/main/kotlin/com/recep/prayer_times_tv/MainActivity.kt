@@ -26,6 +26,7 @@ class MainActivity : FlutterActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         keepLink(intent)
+        NightRest.turnScreenOnFor(this, intent)
         applyKeepScreenOn()
         AutoStart.startWatcher(this)
     }
@@ -33,6 +34,7 @@ class MainActivity : FlutterActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         keepLink(intent)
+        NightRest.turnScreenOnFor(this, intent)
     }
 
     private fun keepLink(intent: Intent?) {
@@ -76,6 +78,15 @@ class MainActivity : FlutterActivity() {
                     )
                     "setKeepScreenOn" -> {
                         AutoStart.setKeepScreenOn(this, call.arguments == true)
+                        applyKeepScreenOn()
+                        result.success(null)
+                    }
+                    "rest" -> {
+                        NightRest.rest(this, (call.arguments as? Number)?.toLong() ?: 0L)
+                        result.success(null)
+                    }
+                    "awake" -> {
+                        NightRest.awake(this)
                         applyKeepScreenOn()
                         result.success(null)
                     }

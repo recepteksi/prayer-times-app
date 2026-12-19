@@ -1130,4 +1130,17 @@ class AppLocalizationsTr extends AppLocalizations {
   String slideshowMinutesOnly(int minutes) {
     return '$minutes dk';
   }
+
+  @override
+  String nightRest(String state) {
+    return 'Gece dinlenmesi: $state';
+  }
+
+  @override
+  String nightRestScreen(String time) {
+    return 'Gece dinlenmesi · ekran $time\'de kendiliğinden açılır.\nŞimdi açmak için kumandada bir tuşa basın.';
+  }
+
+  @override
+  String get screenNightRest => 'Açık, gece dinlenir';
 }

@@ -7,6 +7,7 @@ teaching anything.
 
 | Class | What happened | Guard |
 |---|---|---|
+| Two kinds of DateTime mixed | The night rest built "today" as a local DateTime while the board's clock is Turkey's wall time in UTC form; the wake alarm came 3 hours early (caught on the emulator before release, 2026-12-19). | Rules take midnight from `now` itself (`NightRestRules`); `night_rest_rules_test.dart` runs a UTC-form clock. |
 | A limit kept only by the sender | The phone's editor cut the announcement to 8 lines / 400 characters, but the TV took any text from a paired phone, and a photo id went into a file name unchecked (a `../` id could read outside the photo folder). Found in the security review, 2026-12-19. | `SettingsMapRules.fromMap` (every settings read and every phone change) applies `AnnouncementRules.clean` and `BackgroundRules.clean`; `settings_map_rules_test.dart`, `background_rules_test.dart`. |
 | A text measured differently from how it is drawn | The daily hadith of 2026-12-18 was measured without the Turkish locale and the inherited line-height rule, came out 6 px short and lost its last line on phones and the TV; other days' passages were short too. | `PassageView._height` measures with the same locale, width basis and height behaviour as `Text`; `passage_view_test.dart` fits every verse, hadith and prayer of `daily.json` in three boxes. |
 | A notice that hides what it stands on | "… vakti girdi" replaced the countdown for 10 minutes; users want it for one or two (2026-12-16). | `ScheduleRules.enteredMinutes` = 2; `schedule_rules_test.dart`. |

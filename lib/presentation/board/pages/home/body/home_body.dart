@@ -20,6 +20,7 @@ import 'package:prayer_times_tv/presentation/board/pages/home/widgets/frame/boar
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/frame/board_stage.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/frame/home_board_model.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/frame/home_keys.dart';
+import 'package:prayer_times_tv/presentation/board/pages/home/widgets/frame/night_rest_view.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/menu/board_page_routes.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/menu/home_menu_items.dart';
 import 'package:prayer_times_tv/presentation/remote/pages/tvs/tvs_page.dart';
@@ -209,6 +210,7 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
           if (e.kind == PointerDeviceKind.touch && !_fingerSeen) {
             setState(() => _fingerSeen = true);
           }
+          cubit.night.wake();
           cubit.play.gesture();
           if (!touch) cubit.showControls();
         },
@@ -217,25 +219,30 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
           focusNode: _root,
           autofocus: true,
           onKeyEvent: _keys.onKey,
-          child: Material(
-            color: photo == null ? sky.top : AppPalette.background,
-            textStyle: TextStyle(
-              color: AppPalette.ink,
-              fontFamily: s.font.family,
-              decoration: TextDecoration.none,
-            ),
-            child: BoardFrame(
-              cubit: cubit,
-              state: state,
-              stage: stage,
-              sky: skyLayer,
-              photo: photo,
-              keys: _keys,
-              items: _items,
-              touch: touch,
-              mobile: !web && touch,
-              portrait: portrait,
-              quranScreen: quranScreen,
+          child: ValueListenableBuilder<DateTime?>(
+            valueListenable: cubit.night.resting,
+            builder: (BuildContext _, DateTime? wake, Widget? board) =>
+                wake == null ? board! : NightRestView(wake: wake),
+            child: Material(
+              color: photo == null ? sky.top : AppPalette.background,
+              textStyle: TextStyle(
+                color: AppPalette.ink,
+                fontFamily: s.font.family,
+                decoration: TextDecoration.none,
+              ),
+              child: BoardFrame(
+                cubit: cubit,
+                state: state,
+                stage: stage,
+                sky: skyLayer,
+                photo: photo,
+                keys: _keys,
+                items: _items,
+                touch: touch,
+                mobile: !web && touch,
+                portrait: portrait,
+                quranScreen: quranScreen,
+              ),
             ),
           ),
         ),

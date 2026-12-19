@@ -772,5 +772,10 @@
   "slideshowMinutes": "{minutes} dk {seconds} sn",
   "@slideshowMinutes": {"placeholders": {"minutes": {"type": "int"}, "seconds": {"type": "int"}}},
   "slideshowMinutesOnly": "{minutes} dk",
-  "@slideshowMinutesOnly": {"placeholders": {"minutes": {"type": "int"}}}
+  "@slideshowMinutesOnly": {"placeholders": {"minutes": {"type": "int"}}},
+  "nightRest": "Gece dinlenmesi: {state}",
+  "@nightRest": {"description": "TV row: the TV rests from an hour after isha until 30 minutes before imsak.", "placeholders": {"state": {"type": "String"}}},
+  "nightRestScreen": "Gece dinlenmesi · ekran {time}'de kendiliğinden açılır.\nŞimdi açmak için kumandada bir tuşa basın.",
+  "@nightRestScreen": {"placeholders": {"time": {"type": "String"}}},
+  "screenNightRest": "Açık, gece dinlenir"
 }

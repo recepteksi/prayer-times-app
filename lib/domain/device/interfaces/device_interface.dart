@@ -14,7 +14,11 @@ import 'package:prayer_times_tv/domain/device/read_models/device_status_read_mod
 /// fallback font). [location] asks the phone where it is (the permission
 /// dialog first, when needed). [takeLink] gives, once, a TV's pairing link
 /// that opened the app (`prayertimes://pair/…`; null when there is none, on
-/// the web and on a Mac). None of them throws.
+/// the web and on a Mac). [rest] lets a TV sleep at night: the board stops
+/// holding the screen on and dims it, and Android wakes the screen and opens
+/// the board again after [rest]'s `wakeIn` (an inexact alarm, a few minutes
+/// late at most); [awake] undoes it at once. Both do nothing off Android.
+/// None of them throws.
 abstract interface class DeviceInterface {
   bool get isWeb;
 
@@ -37,4 +41,6 @@ abstract interface class DeviceInterface {
   Future<DeviceLocationReadModel> location();
 
   Future<String?> takeLink();
+  Future<void> rest(Duration wakeIn);
+  Future<void> awake();
 }
