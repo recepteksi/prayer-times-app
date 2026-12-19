@@ -12,7 +12,9 @@ import 'package:prayer_times_tv/domain/device/read_models/device_status_read_mod
 /// words (notification, launcher chooser). [loadFonts] fetches the browser's
 /// fonts before the first frame (nothing elsewhere; a failure keeps the
 /// fallback font). [location] asks the phone where it is (the permission
-/// dialog first, when needed). None of them throws.
+/// dialog first, when needed). [takeLink] gives, once, a TV's pairing link
+/// that opened the app (`prayertimes://pair/…`; null when there is none, on
+/// the web and on a Mac). None of them throws.
 abstract interface class DeviceInterface {
   bool get isWeb;
 
@@ -33,4 +35,6 @@ abstract interface class DeviceInterface {
   Future<void> loadFonts();
 
   Future<DeviceLocationReadModel> location();
+
+  Future<String?> takeLink();
 }

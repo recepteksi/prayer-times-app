@@ -22,6 +22,7 @@ import 'package:prayer_times_tv/presentation/board/pages/home/widgets/frame/home
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/frame/home_keys.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/menu/board_page_routes.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/menu/home_menu_items.dart';
+import 'package:prayer_times_tv/presentation/remote/pages/tvs/tvs_page.dart';
 
 /// The board on its fixed 1280×720 canvas, scaled to the screen with tight
 /// constraints (so a browser wider than 1280 scales it up too, not only the
@@ -50,7 +51,8 @@ import 'package:prayer_times_tv/presentation/board/pages/home/widgets/menu/home_
 ///
 /// Keys: [HomeKeys]; the board itself: [BoardStage] inside [BoardFrame].
 ///
-/// When another app comes to the front the cubit stops the timer and the
+/// A TV's pairing link that opened the app (its QR, scanned with the phone's
+/// camera) opens the phone's TV list with it. When another app comes to the front the cubit stops the timer and the
 /// sound.
 class HomeBody extends StatefulWidget {
   const HomeBody({required this.state, super.key});
@@ -80,14 +82,18 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
     return size.height > size.width;
   }
 
+  late final ValueNotifier<String?> _link = _cubit.device.link;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _link.addListener(_openLink);
   }
 
   @override
   void dispose() {
+    _link.removeListener(_openLink);
     WidgetsBinding.instance.removeObserver(this);
     _root.dispose();
     _keys.dispose();
@@ -126,6 +132,14 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
     _cubit.closeMenu();
     await BoardPageRoutes.open(context, page, _cubit.clock);
     if (mounted) _cubit.look.switchDesign(ValueConstants.zero);
+  }
+
+  void _openLink() {
+    final String? link = _link.value;
+    if (link == null || !mounted) return;
+    _link.value = null;
+    _cubit.closeMenu();
+    TvsPage.open(context, link: link);
   }
 
   void _syncSystemBars({required bool hide}) {

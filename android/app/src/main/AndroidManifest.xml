@@ -52,6 +52,13 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER"/>
             </intent-filter>
+            <!-- A TV's pairing QR, handed over by the site's /pair page. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="prayertimes" android:host="pair"/>
+            </intent-filter>
         </activity>
 
         <!-- Backup "home mode", off by default; switched on from the in-app menu only if

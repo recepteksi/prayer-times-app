@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:prayer_times_tv/application/board/cubit/home/home_cubit.dart';
 import 'package:prayer_times_tv/application/device/use_cases/read_device_status_use_case.dart';
@@ -15,7 +16,9 @@ import 'package:prayer_times_tv/domain/device/read_models/device_status_read_mod
 /// browser) asks once by itself (`locationAsked`), and an update waiting for
 /// the install permission is tried again once it is granted. [action]: a
 /// menu row for the device (full screen, auto start, home mode…). [sendTexts]:
-/// the Android side's texts in the board's language.
+/// the Android side's texts in the board's language. [link]: a TV's pairing
+/// link that opened the app (checked at start and when it comes to the
+/// front); the page opens the phone's TV list with it and sets it back.
 @injectable
 class DevicePart {
   DevicePart(this._read, this._run, this._sendTexts, this._save, this._device);
@@ -28,6 +31,7 @@ class DevicePart {
   final SaveSettingsUseCase _save;
   final DeviceInterface _device;
   late final HomeCubit _home;
+  final ValueNotifier<String?> link = ValueNotifier<String?>(null);
 
   void attach(HomeCubit home) => _home = home;
 
@@ -40,6 +44,7 @@ class DevicePart {
   void sendTexts(Map<String, String> texts) => _sendTexts(texts);
 
   Future<void> refresh() async {
+    final Future<String?> opened = _device.takeLink();
     final DeviceStatusReadModel device = await _read();
     if (_home.isClosed) return;
     _home.show(
@@ -49,6 +54,8 @@ class DevicePart {
       _save(_home.settings.copyWith(locationAsked: true));
       unawaited(_home.times.locatePlace());
     }
+    final String? taken = await opened;
+    if (taken != null && !_home.isClosed) link.value = taken;
     if (_home.state.status.updateNeedsPermission &&
         device.canInstall &&
         !_home.state.status.checkingUpdate) {

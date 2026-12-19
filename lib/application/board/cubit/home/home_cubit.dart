@@ -260,6 +260,7 @@ class HomeCubit extends Cubit<HomeState> {
     ticker.dispose();
     await play.dispose();
     photos.dispose();
+    device.link.dispose();
     return super.close();
   }
 }

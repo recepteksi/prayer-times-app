@@ -114,6 +114,12 @@ class DeviceService extends BaseService implements DeviceInterface {
   }
 
   @override
+  Future<String?> takeLink() async {
+    if (kIsWeb) return null;
+    return guardOr(() => _channel.invokeMethod<String>('takeLink'), null);
+  }
+
+  @override
   Future<bool> isOnline() async {
     if (kIsWeb) return BrowserBridge.online();
     return guardOr(

@@ -20,10 +20,24 @@ class MainActivity : FlutterActivity() {
     /** A "location" call waiting for the permission dialog. */
     private var locationResult: MethodChannel.Result? = null
 
+    /** A TV's pairing link (prayertimes://pair/…) not yet taken by the Dart side. */
+    private var pendingLink: String? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        keepLink(intent)
         applyKeepScreenOn()
         AutoStart.startWatcher(this)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        keepLink(intent)
+    }
+
+    private fun keepLink(intent: Intent?) {
+        val data = intent?.data ?: return
+        if (data.scheme == "prayertimes" && data.host == "pair") pendingLink = data.toString()
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -38,6 +52,10 @@ class MainActivity : FlutterActivity() {
                         result.success(null)
                     }
                     "isOnline" -> result.success(isOnline())
+                    "takeLink" -> {
+                        result.success(pendingLink)
+                        pendingLink = null
+                    }
                     "location" -> locate(result)
                     "status" -> result.success(
                         mapOf(

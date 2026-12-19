@@ -31,6 +31,7 @@ import 'package:prayer_times_tv/presentation/board/pages/home/widgets/menu/menu_
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/phone/phone_menu_sheet.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/phone/phone_tab_bar.dart';
 import 'package:prayer_times_tv/presentation/prayer_times_app.dart';
+import 'package:prayer_times_tv/presentation/remote/pages/tvs/tvs_page.dart';
 import 'package:quran_sync/quran_sync.dart';
 
 /// The board page on the TV's 1280×720 canvas: every design in every colour
@@ -60,6 +61,8 @@ void main() {
   int locationCalls = 0;
   // The device has a location service (asks once at start, offers the row).
   bool canLocate = false;
+  // A TV's pairing link waiting on the platform side (its QR opened the app).
+  String? link;
 
   setUpAll(() async {
     final TestDefaultBinaryMessenger messenger =
@@ -77,6 +80,11 @@ void main() {
         if (call.method == 'location') {
           locationCalls++;
           return <String, Object?>{'result': 'denied'};
+        }
+        if (call.method == 'takeLink') {
+          final String? taken = link;
+          link = null;
+          return taken;
         }
         if (call.method == 'setKeepScreenOn') {
           keepScreenOn = call.arguments == true;
@@ -603,6 +611,26 @@ void main() {
         reason: 'the board shows the real HH:MM after $s',
       );
     }
+    await tester.runAsync(getIt<QuranSessionInterface>().stop);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a pairing link that opened the app shows the TV list', (
+    WidgetTester tester,
+  ) async {
+    quietAudio();
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpBoard(tester, defaults);
+    expect(find.byType(TvsPage), findsNothing);
+    link = 'prayertimes://pair/v1.tv.key.pair';
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(TvsPage), findsOneWidget);
+    expect(link, isNull, reason: 'the link is taken once');
     await tester.runAsync(getIt<QuranSessionInterface>().stop);
     await tester.pumpWidget(const SizedBox());
   });
