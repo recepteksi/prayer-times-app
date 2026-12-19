@@ -1,6 +1,5 @@
 // What the apps read: /backgrounds/backgrounds.json (the published list) and the photos added in
-// the panel, /backgrounds/<id>-<l|p|s>.jpg. Photos in site/backgrounds are served as static files
-// and never reach this function.
+// the panel, /backgrounds/<id>-<l|p|s>.jpg, all from the store.
 const { redis, enabled, lists, fileKey } = require('./_photos');
 
 module.exports = async function handler(req, res) {
