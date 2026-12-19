@@ -6,6 +6,8 @@
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Sends your changes straight to a paired TV on the same Wi-Fi, so it shows them at once.</string>
 	<key>CFBundleDisplayName</key>
 	<string>Namaz Vakti</string>
 	<key>CFBundleExecutable</key>
@@ -32,6 +34,17 @@
 	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>pair</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>prayertimes</string>
+			</array>
+		</dict>
+	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

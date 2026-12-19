@@ -56,7 +56,7 @@ abstract final class MenuPicker {
             ? _portraitAyahColumns
             : _ayahColumns,
         initial: ValueConstants.zero,
-        onPicked: (int a) => cubit.pickAyah(surah, a + ValueConstants.one),
+        onPicked: (int a) => cubit.play.pickAyah(surah, a + ValueConstants.one),
         onClose: () => cubit.showMenu(BoardMenuEnum.reading),
         touch: touch,
         onExit: exit,
@@ -88,7 +88,7 @@ abstract final class MenuPicker {
           q.reciter?.name(q.lang) ?? CharConstants.empty,
         ),
         initial: q.pickerIndex,
-        onPicked: cubit.pickReading,
+        onPicked: cubit.play.pickReading,
         onClose: () => cubit.showMenu(BoardMenuEnum.quran),
         touch: touch,
         onExit: exit,
@@ -107,10 +107,10 @@ abstract final class MenuPicker {
     }
     if (state.menu == BoardMenuEnum.place) {
       return PlacePicker(
-        provinces: cubit.provinces,
-        districts: cubit.districts,
+        provinces: cubit.times.provinces,
+        districts: cubit.times.districts,
         current: state.board.place,
-        onPicked: cubit.changePlace,
+        onPicked: cubit.times.changePlace,
         onClose: () => cubit.showMenu(BoardMenuEnum.settings),
         touch: touch,
         onExit: exit,

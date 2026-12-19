@@ -1,6 +1,6 @@
 # Project map
 
-**GENERATED — do not edit.** `dart run tool/generate_project_map.dart` rewrites it; `dart run tool/check_structure.dart` fails while it is stale. Rules: [CLAUDE.md](CLAUDE.md). 252 source files.
+**GENERATED — do not edit.** `dart run tool/generate_project_map.dart` rewrites it; `dart run tool/check_structure.dart` fails while it is stale. Rules: [CLAUDE.md](CLAUDE.md). 363 source files.
 
 `core` → nothing · `domain` → core · `application` → domain · `infrastructure` → domain · `presentation` → application, domain. `main.dart` and `application/di/` are the composition root.
 
@@ -8,14 +8,16 @@
 
 | feature | domain | application | infrastructure | presentation pages |
 |---|---|---|---|---|
-| `board` | enums 4 · interfaces 1 · read_models 3 · rules 4 | cubit 2 · use_cases 2 | services 1 | home |
+| `announcement` | rules 1 | use_cases 1 |  |  |
+| `board` | enums 5 · interfaces 1 · read_models 3 · rules 5 | cubit 16 · use_cases 2 | services 1 | announcement, home, slideshow |
 | `device` | enums 2 · interfaces 1 · read_models 2 | use_cases 4 | services 1 |  |
 | `daily` | interfaces 1 · read_models 2 · rules 1 | use_cases 1 | repositories 1 |  |
 | `place` | entities 2 · interfaces 1 · rules 1 | use_cases 4 | repositories 1 |  |
-| `quran` | enums 5 · interfaces 2 · read_models 2 · rules 2 | use_cases 6 | services 2 |  |
-| `settings` | enums 7 · interfaces 1 · read_models 1 · rules 1 | use_cases 2 | repositories 1 |  |
+| `quran` | enums 5 · interfaces 2 · read_models 2 · rules 3 | use_cases 6 | services 2 |  |
+| `remote` | enums 3 · interfaces 4 · read_models 8 · rules 2 | cubit 6 · use_cases 15 | repositories 1 · services 3 | manage_tv, phones, tvs |
+| `settings` | enums 7 · interfaces 1 · read_models 3 · rules 3 | use_cases 2 | repositories 1 |  |
 | `telemetry` | interfaces 1 · rules 1 | use_cases 1 | services 1 |  |
-| `background` | enums 1 · interfaces 1 · read_models 3 | use_cases 7 | repositories 1 |  |
+| `background` | enums 1 · interfaces 1 · read_models 3 · rules 1 | use_cases 7 | repositories 1 |  |
 | `times` | enums 2 · interfaces 1 · read_models 1 · rules 2 | use_cases 2 | repositories 1 |  |
 | `update` | enums 2 · interfaces 1 · read_models 1 · rules 1 | use_cases 2 | services 2 |  |
 
@@ -29,12 +31,12 @@ Kind folders hold one suffix each: entities · value_objects · read_models · e
 - `core/validators/` _(0)_
 - `application/di/` _(1)_
 - `infrastructure/config/` _(3)_
-- `infrastructure/network/` _(1)_
+- `infrastructure/network/` _(4)_
 - `infrastructure/platform/` _(19)_
-- `presentation/base/` _(29)_ — ui
+- `presentation/base/` _(31)_ — ui
 - `presentation/debug/` _(0)_
 - `presentation/router/` _(0)_
-- `presentation/base/ui/widgets/` — buttons, notice, text
+- `presentation/base/ui/widgets/` — buttons, layout, notice, text
 
 ## Tests — mirror lib
 

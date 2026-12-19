@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:prayer_times_tv/core/constants/value_constants.dart';
 import 'package:prayer_times_tv/infrastructure/platform/photo_files_interface.dart';
 
 /// The `<filesDir>/backgrounds` folder; [open] answers null without a folder
@@ -43,7 +44,7 @@ final class PlatformPhotoFiles implements PhotoFilesInterface {
         throw HttpException('HTTP ${res.statusCode}');
       }
       final IOSink sink = part.openWrite();
-      int got = 0;
+      int got = ValueConstants.zero;
       try {
         await for (final List<int> chunk in res.timeout(_silence)) {
           sink.add(chunk);
@@ -52,7 +53,9 @@ final class PlatformPhotoFiles implements PhotoFilesInterface {
       } finally {
         await sink.close();
       }
-      if (got == 0 || (res.contentLength > 0 && got != res.contentLength)) {
+      if (got == ValueConstants.zero ||
+          (res.contentLength > ValueConstants.zero &&
+              got != res.contentLength)) {
         throw HttpException('incomplete download ($got bytes)');
       }
       part.renameSync(_file(name).path);

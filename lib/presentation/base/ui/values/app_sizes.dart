@@ -10,6 +10,7 @@
 /// controls are the [text…] steps.
 abstract final class AppSizes {
   static const double canvasWidth = 1280;
+  static const double focusRing = 2;
   static const double canvasHeight = 720;
   static const double portraitWidth = 720;
   static const double portraitHeight = 1280;
@@ -19,6 +20,12 @@ abstract final class AppSizes {
   static const double placeMenuWidth = 600;
   static const double readingMenuWidth = 1180;
   static const double pickerHeight = 500;
+  static const double sheetHeight = .8;
+  static const double pageWidth = 640;
+  static const double slideScreensWidth = 300;
+  static const double slideDetailWidth = 280;
+  static const double slideshowWide = 900;
+  static const int editorLines = 3;
   static const double textSmall = 15;
   static const double textBody = 17;
   static const double textButton = 18;

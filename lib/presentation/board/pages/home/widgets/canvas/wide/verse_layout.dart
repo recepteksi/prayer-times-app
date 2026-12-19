@@ -6,7 +6,8 @@ import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/rea
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/times/prayer_strip.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/wide/board_header.dart';
 
-/// Verse and hadith first, large; times as a slim strip at the bottom.
+/// Verse and hadith first, large; times as a slim strip at the bottom. (The
+/// verse-only and hadith-only screens are `readingLayout`.)
 List<Widget> verseLayout(Board b) {
   final d = b.daily;
   return [

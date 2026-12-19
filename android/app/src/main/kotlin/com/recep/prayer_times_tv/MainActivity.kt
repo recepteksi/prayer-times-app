@@ -20,10 +20,26 @@ class MainActivity : FlutterActivity() {
     /** A "location" call waiting for the permission dialog. */
     private var locationResult: MethodChannel.Result? = null
 
+    /** A TV's pairing link (prayertimes://pair/…) not yet taken by the Dart side. */
+    private var pendingLink: String? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        keepLink(intent)
+        NightRest.turnScreenOnFor(this, intent)
         applyKeepScreenOn()
         AutoStart.startWatcher(this)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        keepLink(intent)
+        NightRest.turnScreenOnFor(this, intent)
+    }
+
+    private fun keepLink(intent: Intent?) {
+        val data = intent?.data ?: return
+        if (data.scheme == "prayertimes" && data.host == "pair") pendingLink = data.toString()
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -38,6 +54,10 @@ class MainActivity : FlutterActivity() {
                         result.success(null)
                     }
                     "isOnline" -> result.success(isOnline())
+                    "takeLink" -> {
+                        result.success(pendingLink)
+                        pendingLink = null
+                    }
                     "location" -> locate(result)
                     "status" -> result.success(
                         mapOf(
@@ -53,10 +73,20 @@ class MainActivity : FlutterActivity() {
                             "store" to Updater.store(this),
                             "appId" to packageName,
                             "canInstall" to canInstall(),
+                            "lowRam" to lowRam(),
                         )
                     )
                     "setKeepScreenOn" -> {
                         AutoStart.setKeepScreenOn(this, call.arguments == true)
+                        applyKeepScreenOn()
+                        result.success(null)
+                    }
+                    "rest" -> {
+                        NightRest.rest(this, (call.arguments as? Number)?.toLong() ?: 0L)
+                        result.success(null)
+                    }
+                    "awake" -> {
+                        NightRest.awake(this)
                         applyKeepScreenOn()
                         result.success(null)
                     }
@@ -138,6 +168,13 @@ class MainActivity : FlutterActivity() {
         Build.VERSION.SDK_INT < Build.VERSION_CODES.O || packageManager.canRequestPackageInstalls()
     } catch (_: Exception) {
         false
+    }
+
+    /** A low-memory device (Android's own flag) or under 2 GB: the board keeps a small image cache. */
+    private fun lowRam(): Boolean {
+        val am = getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager
+        val info = android.app.ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
+        return am.isLowRamDevice || info.totalMem < 2L * 1024 * 1024 * 1024
     }
 
     private fun tvSleepMs(): Long = try {

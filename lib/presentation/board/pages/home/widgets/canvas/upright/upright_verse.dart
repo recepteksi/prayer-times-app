@@ -9,10 +9,18 @@ import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/rea
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/times/prayer_strip.dart';
 
 /// "Ayet", upright: the verse and the hadith first, the times as a slim strip.
+/// Without [hadith] the verse screen, without [verse] the hadith screen.
 class UprightVerse extends StatelessWidget {
-  const UprightVerse(this.b, {super.key});
+  const UprightVerse(
+    this.b, {
+    super.key,
+    this.verse = true,
+    this.hadith = true,
+  });
 
   final Board b;
+  final bool verse;
+  final bool hadith;
 
   @override
   Widget build(BuildContext context) {
@@ -45,16 +53,16 @@ class UprightVerse extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (d?.verse case final verse?)
+                  if (d?.verse case final v? when verse)
                     Expanded(
                       child: PassageCard(
                         label: strings.verseOfDay,
-                        passage: verse,
+                        passage: v,
                         textSize: 40,
                         card: false,
                       ),
                     ),
-                  if (d?.verse != null && d?.hadith != null)
+                  if (verse && hadith && d?.verse != null && d?.hadith != null)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       child: Container(
@@ -62,11 +70,11 @@ class UprightVerse extends StatelessWidget {
                         color: AppPalette.white.withValues(alpha: .1),
                       ),
                     ),
-                  if (d?.hadith case final hadith?)
+                  if (d?.hadith case final h? when hadith)
                     Expanded(
                       child: PassageCard(
                         label: strings.hadithOfDay,
-                        passage: hadith,
+                        passage: h,
                         textSize: 40,
                         card: false,
                       ),

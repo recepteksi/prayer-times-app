@@ -4,8 +4,7 @@ Masters: app_icon_1024.png (icon on navy), logo_symbol_transparent_2048_square.p
 (symbol only), tv_banner_1280x720.png (Android TV banner), full_logo.png.
 Run: python3 tool/brand/make_icons.py            (Android + site + web app)
      python3 tool/brand/make_icons.py --web-only (site + web app; Android res untouched)
-v1.6.0/ keeps the masters that shipped in APK 1.6.0 (eight-point star on top, crescent in
-the last arch); the current masters have the crescent on top and a cloud in the last arch.
+The masters have the crescent on top and a cloud in the last arch (older logos: git history).
 """
 import os, sys
 from PIL import Image

@@ -20,7 +20,9 @@ module.exports = async function handler(req, res) {
   const events = (out[0] || []).map((s) => { try { return JSON.parse(s); } catch (_) { return {}; } });
 
   if (req.query.csv) {
-    const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+    // A cell a visitor wrote (path, ref, ua) that starts like a formula is kept as text in Excel.
+    const cell = (v) => { const t = String(v == null ? '' : v); return /^[=+\-@\t\r]/.test(t) ? "'" + t : t; };
+    const q = (v) => '"' + cell(v).replace(/"/g, '""') + '"';
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     res.setHeader('Content-Disposition', 'attachment; filename="prayer-times-log.csv"');
     return res.send('﻿' + [COLS.join(','), ...events.map((ev) => COLS.map((c) => q(ev[c])).join(','))].join('\n'));

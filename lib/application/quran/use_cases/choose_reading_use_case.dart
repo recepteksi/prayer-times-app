@@ -1,4 +1,5 @@
 import 'package:injectable/injectable.dart';
+import 'package:prayer_times_tv/core/constants/value_constants.dart';
 import 'package:prayer_times_tv/domain/quran/interfaces/quran_session_interface.dart';
 
 /// Chooses what is read — passage `passage` of the list, or the whole Quran
@@ -9,7 +10,11 @@ final class ChooseReadingUseCase {
 
   final QuranSessionInterface _quran;
 
-  Future<void> call({int? passage, int surah = 1, int ayah = 1}) async {
+  Future<void> call({
+    int? passage,
+    int surah = ValueConstants.one,
+    int ayah = ValueConstants.one,
+  }) async {
     if (!_quran.available) return;
     if (passage != null) {
       _quran.choosePassage(passage);

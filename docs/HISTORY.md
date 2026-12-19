@@ -1,5 +1,47 @@
 # History
 
+## 2026-12-19 — Announcement, slideshow, phone remote (1.19.0)
+- **Announcement** (TV only): Ayarlar › "Duyuru yaz…" writes a notice (8 lines, 400 characters) shown
+  on its own screen in large type with the clock and the next prayer.
+- **Slideshow** (TV only): Ayarlar › "Slayt gösterisi" turns the app's own screens (times designs, the
+  announcement, the new verse-only and hadith-only screens) for 5 s – 1 min each, in an order set on
+  the TV or a phone. It rides the one-second tick (no new timer), waits while a menu is open, never
+  writes the shown screen to `settings.json`; ◂ ▸ step through the slides; Quran screens stay out.
+  New key `slideshow` (`{on, slides:[{d,s}]}`); older files read as off. 0.34 CPU-s a minute on the
+  1 GB emulator.
+- **Phone remote**: Ayarlar › "Telefonlar…" shows a QR (10 minutes); the phone app opens through
+  `/pair` (`prayertimes://pair/…`), the TV accepts it after comparing codes. Changes are sealed on the
+  devices (NaCl box); `site/api/remote.js` only stores ciphertext; the TV reads its mailbox once a
+  minute. The phone edits the announcement, slideshow and the TV's look, prayer and Quran settings.
+- **Photo requests** on the site: `/send-photo` (TR/EN, drag and drop), approved in the `/photos` panel.
+- **Night rest** (TV, off by default): "Keep screen on" cycles On → On, rests at night →
+  Off. From isha + 1 h to imsak − 30 min the board goes dark, stops holding the screen on (the
+  TV's own sleep timer can switch it off) and sets an inexact Android alarm (≤ 10 min late, no
+  exact-alarm permission) that wakes the screen and opens the board (`NightRest.kt`,
+  `NightWakeReceiver`, `NightPart`, `NightRestRules`). A key, a touch or the TV switched on ends it, and
+  the rest starts again only after 10 minutes without a key. Emulator: dark screen, flag cleared and alarm registered seen; the screen waking
+  from sleep still needs the real TV.
+- TV APK for ARM only: 58.5 → 40 MB (x86_64 ran only on emulators). Background photos are no
+  longer in the repository (owner).
+- Performance: image cache capped on TVs under 2 GB RAM; the reciter index parsed off the UI thread.
+  Review with measurements: `docs/PERFORMANCE_SECURITY.md` (two fixes: the TV holds the announcement
+  limits and accepts only a plain photo id; the log CSV keeps formula-like cells as text).
+- Code: HomeCubit split into parts (`cubit/home/parts/`), home_body into `widgets/frame/`; no bare
+  numbers in any layer; tests find words through `strings` (checked); CI skips drafts and
+  docs/site-only pull requests and cancels superseded runs; docs/site-only merges make no release.
+- Site: the guide covers the new features, the version list shows release dates and how many
+  versions came in the last 30 days, a "Fotoğraf gönder" link.
+- **After the owner's test (same day)**: the verse, hadith and announcement screens fill the whole
+  screen (no header band, no tiles; date, countdown and clock in one slim bottom line), so a
+  slideshow changes all of the screen. Adding slides no longer starts the show (off by default). A
+  phone's announcement shows at once: it joins a running slideshow, closes menus and pages on the
+  TV and ends a night rest. Changes reach a TV on the same Wi-Fi directly (seconds), else through
+  the site with 5-second checks for 3 minutes after a message; the phone follows until the TV
+  confirms, and its refresh button says what it heard. The phone picks the TV's background from
+  photos (grouped previews). Main buttons are filled. Tried on the TV and phone emulators
+  (pairing, announcement over a menu, slideshow, refresh, photos); the same-Wi-Fi path needs two
+  real devices.
+
 ## 2026-12-18 — Quran listening as in the Quran app; daily text no longer cut (1.18.0)
 - Kur'an menu rows like the Quran app's "Dinleme" sheet: volume (100 → 25 %), reading speed
   (0.5–2×), repeat (all = before, off, each ayah, a range of ayahs from the one being read), how many

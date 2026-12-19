@@ -96,7 +96,7 @@ final class HomeStatus extends Equatable {
     this.storeVersion = CharConstants.empty,
     this.designNameShown = false,
     this.controlsShown = false,
-    this.revision = 0,
+    this.revision = ValueConstants.zero,
     this.fullScreen = false,
   });
 

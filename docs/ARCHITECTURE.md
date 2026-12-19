@@ -22,7 +22,8 @@ core  ←  domain  ←  application  ←  infrastructure
 - **Composition root**: `main.dart` and `application/di/` (get_it + injectable; run
   `dart run build_runner build` after adding an `@injectable` class).
 
-Features: board, times, place, daily, settings, quran, device, update, telemetry, background.
+Features: board, times, place, daily, settings, quran, device, update, telemetry, background,
+announcement.
 
 ## Rules (checked)
 - Layer imports as above; presentation reaches services only through use cases and the cubit.

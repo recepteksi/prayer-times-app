@@ -52,7 +52,8 @@ Installed as an APK from USB; later versions arrive by **remote update** (docs/U
 11. A release needs new `distribution/whatsnew` texts (tr + en, ≤ 500 characters) and a `docs/HISTORY.md` entry.
 
 ## Status
-Released: 1.17.0 (2026-12-16, every platform, from the CI release). What each version brought, and the
+Released: 1.18.0 (2026-12-18). 1.19.0 (announcement, slideshow, phone remote) waits on branch
+`feat/phone-remote`; review before it: `docs/PERFORMANCE_SECURITY.md`. What each version brought, and the
 older status notes: `docs/HISTORY.md`. Quran voices, default reader and OTA: "Open items" below.
 
 ## Map
@@ -75,6 +76,10 @@ older status notes: `docs/HISTORY.md`. Quran voices, default reader and OTA: "Op
 | `web/`, `tool/build_web.sh` | Web shell (index.html, wake lock, Roboto weights) and build → `site/app` |
 | `site/api/diyanet.js`, `site/api/voice.js` | Vercel functions: Diyanet proxy, Drive voice proxy (web only) |
 | `site/api/{_log,t,apk,logs}.js` | Usage log in Upstash Redis: page views/clicks (`/api/t` beacon), every `/apk` download (logs then 302), app pings; private page `/logs?key=<LOG_KEY>` (+`&csv=1`). No cookies, no raw IPs (HMAC visitor id). LOG_KEY in `~/.config/prayer-times-tv/log-key` |
+| `site/duyuru.html`, `site/api/announce.js` | Phone page of a TV's announcement (`/duyuru?c=<code>`, QR on the TV) and its store in the same Redis (`ann:<code>`); the TV side is `lib/*/announcement/` + `pages/announcement/` |
+| `lib/*/remote/`, `site/api/remote.js`, `site/pair.html` | Phone remote: pairing (QR → `/pair` → `prayertimes://pair/…`), sealed messages (NaCl box), the TV reads its mailbox once a minute; the server sees ciphertext only |
+| `lib/*/settings/…/slideshow*`, `pages/slideshow/`, `cubit/home/parts/slideshow_part.dart` | Slideshow of the app's own screens on the one-second tick (TV only; editor also from a phone) |
+| `site/send-photo.html`, `site/api/photo-requests.js` | Users send background photos (TR/EN); approved in the `/photos` panel |
 | `site/photos.html`, `site/api/{photos,backgrounds,_photos}.js` | Background photo panel `/photos?key=<LOG_KEY>` (add, edit, publish without a deploy; stored in the same Redis) and the list + photos the apps read |
 | `tool/deploy_site_only.sh` | Site-only deploy that keeps the live release files; never `vercel deploy` straight from `site/` |
 | `tool/check_structure.dart` | Architecture checker (layers, names, no bare numbers/strings, docs, tests mirror lib) — must be clean |
@@ -93,7 +98,7 @@ older status notes: `docs/HISTORY.md`. Quran voices, default reader and OTA: "Op
 | `tool/calibrate.dart` | Fits calc offsets vs official table |
 | `tool/daily_content/` | OCR (macOS Vision) + parser that produced `daily.json` |
 | `site/` | Static download site (Turkish), for Vercel: `index.html`, `img/`, `download/` (newest APK only), `update.json`, `vercel.json` (`/apk` → newest APK) |
-| `tool/brand/` | Logo masters (owner's final, 2026-11-29; crescent on top, cloud in the 5th arch) + `make_icons.py` → launcher icons, adaptive foreground, TV banner, site + web icons (`--web-only` skips Android). `v1.6.0/` = masters in APK 1.6.0 (star on top, crescent in arch 5) |
+| `tool/brand/` | Logo masters (owner's final, 2026-11-29; crescent on top, cloud in the 5th arch) + `make_icons.py` → launcher icons, adaptive foreground, TV banner, site + web icons (`--web-only` skips Android). Old logos only in git history. |
 | `tool/publish_site.sh` | Copies the release APK into `site/`, writes `site/update.json` (app update format + size/date); site now serves `/app` + download page only |
 | `.github/workflows/release.yml` | **Merge into `main` = release** (tag, APK/AAB, Drive, Play, App Store Connect, web, GitHub release; targets = `distribution/release-targets` (all four since 2026-12-15) AND a repo variable) — `docs/RELEASING.md` |
 | `tool/release.sh` | Local fallback: **one-command OTA release**: version guard → `flutter test` → build → `push_drive.sh` (no Desktop copy) |
@@ -105,7 +110,7 @@ older status notes: `docs/HISTORY.md`. Quran voices, default reader and OTA: "Op
 export JAVA_HOME=/opt/homebrew/opt/openjdk@17
 flutter gen-l10n   # after editing the ARB files (also runs on build)
 flutter analyze && dart run tool/check_structure.dart && dart run tool/generate_project_map.dart && flutter test   # gate
-flutter test && flutter build apk --release && cp build/app/outputs/flutter-apk/app-release.apk ~/Desktop/PrayerTimes.apk
+flutter test && flutter build apk --release --obfuscate --split-debug-info=build/symbols/apk && cp build/app/outputs/flutter-apk/app-release.apk ~/Desktop/PrayerTimes.apk
 tool/build_web.sh && (cd site && vercel deploy --prod)   # web version → /app
 flutter build appbundle --release --dart-define=STORE=play   # Google Play AAB: no Drive self-update (docs/DECISIONS.md "Google Play build")
 ```

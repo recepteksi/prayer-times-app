@@ -866,4 +866,291 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get quranRangeHere => 'Aralığı okunan ayetten başlat';
+
+  @override
+  String get designAnnouncement => 'Duyuru';
+
+  @override
+  String get announcementMenu => 'Duyuru yaz…';
+
+  @override
+  String get announcementHint =>
+      'Cemaate göstermek istediğiniz duyuruyu yazın…';
+
+  @override
+  String get announcementSave => 'Kaydet ve ekranda göster';
+
+  @override
+  String get announcementRemove => 'Duyuruyu kaldır';
+
+  @override
+  String get announcementPhoneNote =>
+      'Eşleştirdiğiniz telefonlardan da yazılabilir: Menü › Ayarlar › Telefonlar.';
+
+  @override
+  String get announcementNone => 'Henüz duyuru yok · Menü › Duyuru';
+
+  @override
+  String announcementLimit(int lines, int chars) {
+    return 'En çok $lines satır, $chars karakter.';
+  }
+
+  @override
+  String get phonesMenu => 'Telefonlar…';
+
+  @override
+  String get phonesTitle => 'Telefondan yönetim';
+
+  @override
+  String get phonesStep1 => '1. Telefona Namaz Vakti uygulamasını kurun.';
+
+  @override
+  String get phonesStep2 =>
+      '2. Telefonun kamerasıyla bu kodu okutun; uygulama açılır.';
+
+  @override
+  String get phonesStep3 =>
+      '3. Telefondaki kod buradakiyle aynıysa Kabul et\'i seçin; değilse Reddet.';
+
+  @override
+  String get phonesSecure =>
+      'Bağlantı uçtan uca şifrelidir: ayarları yalnızca kabul ettiğiniz telefonlar değiştirebilir, aradaki sunucu bile okuyamaz.';
+
+  @override
+  String phonesExpires(int minutes) {
+    return 'Bu kod $minutes dakika geçerli.';
+  }
+
+  @override
+  String get phonesExpired => 'Kodun süresi doldu.';
+
+  @override
+  String get phonesOffline =>
+      'Eşleştirmek için TV\'nin internete bağlı olması gerekir.';
+
+  @override
+  String get phonesNewCode => 'Yeni kod göster';
+
+  @override
+  String get phonesWaiting => 'Kabul bekleyen telefonlar';
+
+  @override
+  String get phonesPaired => 'Eşleşmiş telefonlar';
+
+  @override
+  String get phonesNone => 'Henüz eşleşmiş telefon yok.';
+
+  @override
+  String phoneCode(String code) {
+    return 'Telefon · kod $code';
+  }
+
+  @override
+  String get phoneAccept => 'Kabul et';
+
+  @override
+  String get phoneDecline => 'Reddet';
+
+  @override
+  String get phoneRemove => 'Kaldır';
+
+  @override
+  String get tvsMenu => 'TV\'yi yönet…';
+
+  @override
+  String get tvsTitle => 'Yönettiğiniz TV\'ler';
+
+  @override
+  String get tvsNone => 'Henüz TV eklenmedi.';
+
+  @override
+  String get tvsHowTo =>
+      'TV\'de Menü › Ayarlar › Telefonlar\'ı açın ve gösterilen kodu telefonun kamerasıyla okutun. Yalnızca kendi TV\'nizde gördüğünüz kodu okutun.';
+
+  @override
+  String get tvsPaste => 'Ya da TV\'nin bağlantısını buraya yapıştırın';
+
+  @override
+  String get tvsAdd => 'Ekle';
+
+  @override
+  String get tvsBadLink => 'Bu bir TV bağlantısı değil.';
+
+  @override
+  String get tvsOffline => 'İnternete bağlanılamadı; tekrar deneyin.';
+
+  @override
+  String tvsSent(String code) {
+    return 'İstek gönderildi. TV\'de kod $code görününce Kabul et\'i seçin.';
+  }
+
+  @override
+  String tvWaiting(String code) {
+    return 'TV\'de kabul bekliyor · kod $code';
+  }
+
+  @override
+  String get tvLinked => 'Bağlı';
+
+  @override
+  String get tvRemoved => 'Bu TV telefonu kaldırdı.';
+
+  @override
+  String get tvForget => 'Listeden sil';
+
+  @override
+  String get tvRefresh => 'Yenile';
+
+  @override
+  String get tvUnnamed => 'TV';
+
+  @override
+  String get tvBusy => 'Gönderildi · TV\'nin göstermesi bekleniyor…';
+
+  @override
+  String tvLastHeard(String time) {
+    return 'TV\'den son bilgi: $time';
+  }
+
+  @override
+  String get tvSendFailed =>
+      'Gönderilemedi; internet bağlantısını kontrol edin.';
+
+  @override
+  String get tvNeverHeard =>
+      'TV henüz bilgi göndermedi; biraz sonra Yenile\'yi seçin.';
+
+  @override
+  String get tvForgetSure => 'Silmek için tekrar dokunun';
+
+  @override
+  String get manageLook => 'Görünüm';
+
+  @override
+  String get managePrayer => 'Vakitler ve konum';
+
+  @override
+  String get manageQuran => 'Kur\'an ve ses';
+
+  @override
+  String get manageDone => 'TV\'de uygulandı.';
+
+  @override
+  String quranScreen(String name) {
+    return 'Kur\'an ekranı: $name';
+  }
+
+  @override
+  String get designAyah => 'Günün ayeti';
+
+  @override
+  String get designHadith => 'Günün hadisi';
+
+  @override
+  String slideshowMenu(String state) {
+    return 'Slayt gösterisi: $state';
+  }
+
+  @override
+  String get slideshowTitle => 'Slayt gösterisi';
+
+  @override
+  String get slideshowOffNote =>
+      'Kapalıyken TV seçtiğiniz tek ekranı gösterir.';
+
+  @override
+  String get slideshowOnNote =>
+      'Açıkken TV aşağıdaki ekranları sırayla gösterir.';
+
+  @override
+  String get slideshowScreens => 'Eklenecek ekranlar';
+
+  @override
+  String get slideshowOrder => 'Sıra';
+
+  @override
+  String slideshowRound(String time) {
+    return 'Bir tur: $time';
+  }
+
+  @override
+  String get slideshowEmpty =>
+      'Henüz slayt yok. Eklenecek ekranlardan birini seçin.';
+
+  @override
+  String slideshowSeconds(int seconds) {
+    return '$seconds sn';
+  }
+
+  @override
+  String get slideshowDuration => 'Süre';
+
+  @override
+  String get slideshowUp => 'Yukarı taşı';
+
+  @override
+  String get slideshowDown => 'Aşağı taşı';
+
+  @override
+  String get slideshowRemove => 'Çıkar';
+
+  @override
+  String get slideshowSave => 'Kaydet ve uygula';
+
+  @override
+  String slideshowFull(int count) {
+    return 'En çok $count slayt eklenebilir.';
+  }
+
+  @override
+  String get slideshowSelected => 'Seçili slayt';
+
+  @override
+  String get slideshowPick => 'Düzenlemek için sıradan bir slayt seçin.';
+
+  @override
+  String get slideshowNeedsText => 'Duyuru yazılınca gösterilir.';
+
+  @override
+  String slideshowRow(int number, String screen, String time) {
+    return '$number. $screen · $time';
+  }
+
+  @override
+  String slideshowMarked(String label) {
+    return '✓ $label';
+  }
+
+  @override
+  String slideshowMinutes(int minutes, int seconds) {
+    return '$minutes dk $seconds sn';
+  }
+
+  @override
+  String slideshowMinutesOnly(int minutes) {
+    return '$minutes dk';
+  }
+
+  @override
+  String nightRest(String state) {
+    return 'Gece dinlenmesi: $state';
+  }
+
+  @override
+  String nightRestScreen(String time) {
+    return 'Gece dinlenmesi · ekran $time\'de kendiliğinden açılır.\nŞimdi açmak için kumandada bir tuşa basın.';
+  }
+
+  @override
+  String get screenNightRest => 'Açık, gece dinlenir';
+
+  @override
+  String get tvHeard => 'TV\'nin son durumu alındı.';
+
+  @override
+  String get tvNotHeard =>
+      'TV\'ye ulaşılamadı; internet bağlantısını kontrol edin.';
+
+  @override
+  String get tvAsking => 'TV\'ye soruluyor…';
 }
