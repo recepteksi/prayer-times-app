@@ -14,7 +14,8 @@ import 'package:prayer_times_tv/domain/settings/rules/settings_rules.dart';
 
 /// The board's settings, from the menu or a paired phone. [switchDesign]:
 /// ◂ ▸: the next or previous design of the current mode; its name shows for a
-/// moment (`announce`). [switchMode]: Times mode ⇄ Quran mode, back to the
+/// moment (`announce`). While the slideshow runs, ◂ ▸ move through its slides
+/// instead (nothing is saved). [switchMode]: Times mode ⇄ Quran mode, back to the
 /// design last used there. [cycleFajrMode]: automatic → winter → summer.
 /// [cycleLanguage]: the next language (the page sends the Android side its
 /// texts in it). [applyRemote]: a phone's change takes the menu's steps: a new
@@ -31,6 +32,10 @@ class LookPart {
   BoardSettingsReadModel get _s => _home.settings;
 
   void switchDesign(int step, {bool announce = true}) {
+    if (_home.slideshow.running && _home.slideshow.step(step)) {
+      _home.emitBoard();
+      return;
+    }
     _home.saveAndShow(
       _s.withDesign(SettingsRules.cycle(_s.modeDesigns, _s.design, step)),
     );

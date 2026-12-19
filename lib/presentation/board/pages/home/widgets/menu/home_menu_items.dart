@@ -30,14 +30,14 @@ import 'package:quran_sync/quran_sync.dart';
 ///
 /// On a touch device ([TouchWording.on]) the "Kapat" / "Geri" rows are left
 /// out: the phone sheet's ✕ and ← do that. [openPage] opens a page over the
-/// board: a TV has the announcement editor's row and its phones' row, any
-/// other device the row of the TVs it manages.
+/// board: a TV has the announcement, slideshow and phones rows, any other
+/// device the row of the TVs it manages.
 ///
 /// A press that cannot act now (a download already running) is ignored
 /// rather than the row disabled: a disabled row cannot hold the focus.
 /// [locationRow], [readingRow] and [backgroundRow] are where the focus goes
-/// back to when the location, reading or background picker closes; [chosenReciterRow] is where the reciter
-/// list and the voices open.
+/// back to when the location, reading or background picker closes;
+/// [chosenReciterRow] is where the reciter list and the voices open.
 final class HomeMenuItems {
   HomeMenuItems(this.state, this.cubit, this.openPage) {
     final QuranSessionInterface? q = cubit.quran;
@@ -65,6 +65,8 @@ final class HomeMenuItems {
   int backgroundRow = ValueConstants.zero;
   late final int chosenReciterRow;
 
+  String get _slideshow =>
+      strings.slideshowMenu(_s.slideshow.on ? strings.on : strings.off);
   BoardSettingsReadModel get _s => state.board.settings;
 
   static String mb(int bytes) => '${(bytes / _bytesPerMb).round()} MB';
@@ -105,8 +107,10 @@ final class HomeMenuItems {
           strings.screenMargin(screenMarginCopy(_s.margin)),
           cubit.look.cycleMargin,
         ),
-      if (d.tv)
+      if (d.tv) ...<(String, VoidCallback)>[
         (strings.announcementMenu, () => openPage(BoardPageEnum.announcement)),
+        (_slideshow, () => openPage(BoardPageEnum.slideshow)),
+      ],
       if (d.tv) (strings.phonesMenu, () => openPage(BoardPageEnum.phones)),
       if (!d.tv) (strings.tvsMenu, () => openPage(BoardPageEnum.tvs)),
     ];

@@ -29,6 +29,8 @@ List<Widget> designLayout(
         ScreenDesignEnum.classic => classicLayout(b),
         ScreenDesignEnum.balanced => balancedLayout(b),
         ScreenDesignEnum.verse => verseLayout(b),
+        ScreenDesignEnum.ayah => verseLayout(b, hadith: false),
+        ScreenDesignEnum.hadith => verseLayout(b, verse: false),
         ScreenDesignEnum.clock => clockLayout(b),
         ScreenDesignEnum.mihrab => mihrabLayout(b),
         ScreenDesignEnum.timeline => timelineLayout(b),

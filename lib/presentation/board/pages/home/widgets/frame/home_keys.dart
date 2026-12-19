@@ -23,7 +23,7 @@ class HomeKeys {
     required this.portrait,
   });
 
-  static const int _maxMenuRows = 24;
+  static const int _maxMenuRows = 28;
   static const int _wideColumns = 2;
 
   final HomeCubit Function() cubit;

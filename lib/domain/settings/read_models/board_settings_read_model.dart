@@ -13,6 +13,7 @@ import 'package:prayer_times_tv/domain/settings/enums/fajr_mode_enum.dart';
 import 'package:prayer_times_tv/domain/settings/enums/screen_design_enum.dart';
 import 'package:prayer_times_tv/domain/settings/enums/screen_margin_enum.dart';
 import 'package:prayer_times_tv/domain/settings/enums/text_scale_enum.dart';
+import 'package:prayer_times_tv/domain/settings/read_models/slideshow_read_model.dart';
 import 'package:prayer_times_tv/domain/settings/rules/settings_rules.dart';
 import 'package:prayer_times_tv/domain/times/enums/fajr_rule_enum.dart';
 
@@ -38,7 +39,7 @@ import 'package:prayer_times_tv/domain/times/enums/fajr_rule_enum.dart';
 /// the TV or sent from a paired phone. [modeDesigns] are the designs ◂ ▸
 /// go through now; [withAnnouncement] puts a new text (trimmed) on screen, and
 /// an empty one takes the announcement screen away, back to the default
-/// times design.
+/// times design. [slideshow]: the TV's slideshow (`SlideshowRules`).
 /// [defaults] is a TV that never chose anything: the owner's pick of
 /// 2026-11-21 (times list left, verse and hadith right), navy and gold,
 /// Pendik.
@@ -72,6 +73,7 @@ final class BoardSettingsReadModel extends BaseReadModel {
     this.quranRepeatFrom = ValueConstants.one,
     this.quranRepeatTo = ValueConstants.one,
     this.announcement = CharConstants.empty,
+    this.slideshow = SlideshowReadModel.off,
   });
 
   static const BoardSettingsReadModel defaults = BoardSettingsReadModel(
@@ -119,6 +121,7 @@ final class BoardSettingsReadModel extends BaseReadModel {
   final int quranRepeatFrom;
   final int quranRepeatTo;
   final String announcement;
+  final SlideshowReadModel slideshow;
 
   bool get hasPhoto => background.isNotEmpty;
 
@@ -185,6 +188,7 @@ final class BoardSettingsReadModel extends BaseReadModel {
     int? quranRepeatFrom,
     int? quranRepeatTo,
     String? announcement,
+    SlideshowReadModel? slideshow,
   }) => BoardSettingsReadModel(
     design: design ?? this.design,
     timesDesign: timesDesign ?? this.timesDesign,
@@ -214,6 +218,7 @@ final class BoardSettingsReadModel extends BaseReadModel {
     quranRepeatFrom: quranRepeatFrom ?? this.quranRepeatFrom,
     quranRepeatTo: quranRepeatTo ?? this.quranRepeatTo,
     announcement: announcement ?? this.announcement,
+    slideshow: slideshow ?? this.slideshow,
   );
 
   @override
@@ -246,5 +251,6 @@ final class BoardSettingsReadModel extends BaseReadModel {
     quranRepeatFrom,
     quranRepeatTo,
     announcement,
+    slideshow,
   ];
 }

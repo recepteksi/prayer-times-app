@@ -1037,4 +1037,95 @@ class AppLocalizationsEn extends AppLocalizations {
   String quranScreen(String name) {
     return 'Quran screen: $name';
   }
+
+  @override
+  String get designAyah => 'Verse of the day';
+
+  @override
+  String get designHadith => 'Hadith of the day';
+
+  @override
+  String slideshowMenu(String state) {
+    return 'Slideshow: $state';
+  }
+
+  @override
+  String get slideshowTitle => 'Slideshow';
+
+  @override
+  String get slideshowOffNote =>
+      'While off, the TV shows the one screen you chose.';
+
+  @override
+  String get slideshowOnNote =>
+      'While on, the TV shows the screens below in turn.';
+
+  @override
+  String get slideshowScreens => 'Screens to add';
+
+  @override
+  String get slideshowOrder => 'Order';
+
+  @override
+  String slideshowRound(String time) {
+    return 'One round: $time';
+  }
+
+  @override
+  String get slideshowEmpty =>
+      'No slides yet. Choose one of the screens to add.';
+
+  @override
+  String slideshowSeconds(int seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String get slideshowDuration => 'Duration';
+
+  @override
+  String get slideshowUp => 'Move up';
+
+  @override
+  String get slideshowDown => 'Move down';
+
+  @override
+  String get slideshowRemove => 'Remove';
+
+  @override
+  String get slideshowSave => 'Save and apply';
+
+  @override
+  String slideshowFull(int count) {
+    return 'At most $count slides.';
+  }
+
+  @override
+  String get slideshowSelected => 'Selected slide';
+
+  @override
+  String get slideshowPick => 'Choose a slide in the order to edit it.';
+
+  @override
+  String get slideshowNeedsText => 'Shown once there is an announcement.';
+
+  @override
+  String slideshowRow(int number, String screen, String time) {
+    return '$number. $screen · $time';
+  }
+
+  @override
+  String slideshowMarked(String label) {
+    return '✓ $label';
+  }
+
+  @override
+  String slideshowMinutes(int minutes, int seconds) {
+    return '$minutes min $seconds s';
+  }
+
+  @override
+  String slideshowMinutesOnly(int minutes) {
+    return '$minutes min';
+  }
 }

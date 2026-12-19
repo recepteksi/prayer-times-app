@@ -10,6 +10,7 @@ import 'package:prayer_times_tv/application/board/cubit/home/parts/look_part.dar
 import 'package:prayer_times_tv/application/board/cubit/home/parts/menu_part.dart';
 import 'package:prayer_times_tv/application/board/cubit/home/parts/photos_part.dart';
 import 'package:prayer_times_tv/application/board/cubit/home/parts/quran_play_part.dart';
+import 'package:prayer_times_tv/application/board/cubit/home/parts/slideshow_part.dart';
 import 'package:prayer_times_tv/application/board/cubit/home/parts/times_part.dart';
 import 'package:prayer_times_tv/application/board/cubit/home/parts/update_part.dart';
 import 'package:prayer_times_tv/application/board/use_cases/read_board_use_case.dart';
@@ -37,7 +38,7 @@ part 'home_state.dart';
 /// its own job: [ticker] the clock and the app's only timer, [times] the
 /// download and the place, [updates] app updates, [photos] the background,
 /// [play] the Quran, [look] the settings, [menu] the menu panel, [device] the
-/// device under the board. The parts change the board only through this Cubit
+/// device under the board, [slideshow] the TV's slides (shown, never saved). The parts change the board only through this Cubit
 /// ([show], [emitStatus], [emitBoard], [say], [saveAndShow]).
 ///
 /// The [HomeState] changes once a minute ([onSecond]: a new minute refreshes
@@ -69,6 +70,7 @@ class HomeCubit extends Cubit<HomeState> {
     this.look,
     this.menu,
     this.device,
+    this.slideshow,
   ) : super(
         HomeBoardState(
           board: _readBoard(
@@ -86,6 +88,7 @@ class HomeCubit extends Cubit<HomeState> {
     look.attach(this);
     menu.attach(this);
     device.attach(this);
+    slideshow.attach(this);
   }
 
   static const Duration _designNameFor = Duration(seconds: 4);
@@ -105,6 +108,7 @@ class HomeCubit extends Cubit<HomeState> {
   final LookPart look;
   final MenuPart menu;
   final DevicePart device;
+  final SlideshowPart slideshow;
   DateTime? _designNameUntil;
   DateTime? _controlsUntil;
   bool _overBar = false;
@@ -158,6 +162,7 @@ class HomeCubit extends Cubit<HomeState> {
         ),
       );
     }
+    if (slideshow.tick(prev, at)) emitBoard();
     if (at.minute == prev.minute &&
         at.hour == prev.hour &&
         at.day == prev.day) {
@@ -179,7 +184,9 @@ class HomeCubit extends Cubit<HomeState> {
     if (isClosed) return;
     emit(
       state
-          .withBoard(state.board.copyWith(settings: _readSettings()))
+          .withBoard(
+            state.board.copyWith(settings: slideshow.apply(_readSettings())),
+          )
           .withStatus(
             state.status.copyWith(
               revision: state.status.revision + ValueConstants.one,
@@ -197,7 +204,7 @@ class HomeCubit extends Cubit<HomeState> {
               now: now,
               device: state.board.device,
               daily: state.board.daily,
-            ).copyWith(settings: settings),
+            ).copyWith(settings: slideshow.apply(settings ?? _readSettings())),
           )
           .withStatus(
             state.status.copyWith(

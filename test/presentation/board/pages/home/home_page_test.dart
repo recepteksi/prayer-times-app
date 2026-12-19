@@ -19,6 +19,8 @@ import 'package:prayer_times_tv/domain/settings/enums/screen_design_enum.dart';
 import 'package:prayer_times_tv/domain/settings/enums/screen_margin_enum.dart';
 import 'package:prayer_times_tv/domain/settings/interfaces/settings_repository_interface.dart';
 import 'package:prayer_times_tv/domain/settings/read_models/board_settings_read_model.dart';
+import 'package:prayer_times_tv/domain/settings/read_models/slide_read_model.dart';
+import 'package:prayer_times_tv/domain/settings/read_models/slideshow_read_model.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/quran/quran_title_copy.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/strings.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/use_board_language.dart';
@@ -631,6 +633,57 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(TvsPage), findsOneWidget);
     expect(link, isNull, reason: 'the link is taken once');
+    await tester.runAsync(getIt<QuranSessionInterface>().stop);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the slideshow turns screens on a TV and never saves them', (
+    WidgetTester tester,
+  ) async {
+    quietAudio();
+    tester.view.physicalSize = const Size(1280, 720);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpBoard(
+      tester,
+      defaults.copyWith(
+        slideshow: const SlideshowReadModel(
+          on: true,
+          slides: <SlideReadModel>[
+            SlideReadModel(ScreenDesignEnum.ayah, 5),
+            SlideReadModel(ScreenDesignEnum.hadith, 10),
+          ],
+        ),
+      ),
+    );
+    final HomeCubit cubit = tester
+        .element(find.byType(HomeBody))
+        .read<HomeCubit>();
+    ScreenDesignEnum shown() => cubit.state.board.settings.design;
+    final DateTime t0 = cubit.now;
+    DateTime at(int s) => t0.add(Duration(seconds: s));
+    cubit.onSecond(t0, at(1));
+    expect(shown(), ScreenDesignEnum.ayah);
+    cubit.onSecond(at(1), at(6));
+    expect(shown(), ScreenDesignEnum.hadith, reason: 'the verse had 5 s');
+    cubit.onSecond(at(6), at(16));
+    expect(shown(), ScreenDesignEnum.ayah, reason: 'round and round');
+    expect(
+      settings().read().design,
+      defaults.design,
+      reason: 'a slide is shown, never written to settings.json',
+    );
+    cubit.clock.value = at(16);
+    cubit.look.switchDesign(1);
+    expect(
+      shown(),
+      ScreenDesignEnum.hadith,
+      reason: '▸ goes to the next slide',
+    );
+    expect(settings().read().design, defaults.design);
+    settings().write(defaults);
+    cubit.onSecond(at(16), at(17));
+    expect(shown(), defaults.design, reason: 'off: the chosen screen is back');
     await tester.runAsync(getIt<QuranSessionInterface>().stop);
     await tester.pumpWidget(const SizedBox());
   });

@@ -1783,6 +1783,150 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Kur\'an ekranı: {name}'**
   String quranScreen(String name);
+
+  /// No description provided for @designAyah.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günün ayeti'**
+  String get designAyah;
+
+  /// No description provided for @designHadith.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günün hadisi'**
+  String get designHadith;
+
+  /// No description provided for @slideshowMenu.
+  ///
+  /// In tr, this message translates to:
+  /// **'Slayt gösterisi: {state}'**
+  String slideshowMenu(String state);
+
+  /// No description provided for @slideshowTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Slayt gösterisi'**
+  String get slideshowTitle;
+
+  /// No description provided for @slideshowOffNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapalıyken TV seçtiğiniz tek ekranı gösterir.'**
+  String get slideshowOffNote;
+
+  /// No description provided for @slideshowOnNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açıkken TV aşağıdaki ekranları sırayla gösterir.'**
+  String get slideshowOnNote;
+
+  /// No description provided for @slideshowScreens.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eklenecek ekranlar'**
+  String get slideshowScreens;
+
+  /// No description provided for @slideshowOrder.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sıra'**
+  String get slideshowOrder;
+
+  /// No description provided for @slideshowRound.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir tur: {time}'**
+  String slideshowRound(String time);
+
+  /// No description provided for @slideshowEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz slayt yok. Eklenecek ekranlardan birini seçin.'**
+  String get slideshowEmpty;
+
+  /// No description provided for @slideshowSeconds.
+  ///
+  /// In tr, this message translates to:
+  /// **'{seconds} sn'**
+  String slideshowSeconds(int seconds);
+
+  /// No description provided for @slideshowDuration.
+  ///
+  /// In tr, this message translates to:
+  /// **'Süre'**
+  String get slideshowDuration;
+
+  /// No description provided for @slideshowUp.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yukarı taşı'**
+  String get slideshowUp;
+
+  /// No description provided for @slideshowDown.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aşağı taşı'**
+  String get slideshowDown;
+
+  /// No description provided for @slideshowRemove.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çıkar'**
+  String get slideshowRemove;
+
+  /// No description provided for @slideshowSave.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydet ve uygula'**
+  String get slideshowSave;
+
+  /// No description provided for @slideshowFull.
+  ///
+  /// In tr, this message translates to:
+  /// **'En çok {count} slayt eklenebilir.'**
+  String slideshowFull(int count);
+
+  /// No description provided for @slideshowSelected.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçili slayt'**
+  String get slideshowSelected;
+
+  /// No description provided for @slideshowPick.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düzenlemek için sıradan bir slayt seçin.'**
+  String get slideshowPick;
+
+  /// No description provided for @slideshowNeedsText.
+  ///
+  /// In tr, this message translates to:
+  /// **'Duyuru yazılınca gösterilir.'**
+  String get slideshowNeedsText;
+
+  /// No description provided for @slideshowRow.
+  ///
+  /// In tr, this message translates to:
+  /// **'{number}. {screen} · {time}'**
+  String slideshowRow(int number, String screen, String time);
+
+  /// No description provided for @slideshowMarked.
+  ///
+  /// In tr, this message translates to:
+  /// **'✓ {label}'**
+  String slideshowMarked(String label);
+
+  /// No description provided for @slideshowMinutes.
+  ///
+  /// In tr, this message translates to:
+  /// **'{minutes} dk {seconds} sn'**
+  String slideshowMinutes(int minutes, int seconds);
+
+  /// No description provided for @slideshowMinutesOnly.
+  ///
+  /// In tr, this message translates to:
+  /// **'{minutes} dk'**
+  String slideshowMinutesOnly(int minutes);
 }
 
 class _AppLocalizationsDelegate

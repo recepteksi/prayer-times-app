@@ -10,6 +10,7 @@ import 'package:prayer_times_tv/domain/settings/enums/screen_design_enum.dart';
 import 'package:prayer_times_tv/domain/settings/enums/screen_margin_enum.dart';
 import 'package:prayer_times_tv/domain/settings/enums/text_scale_enum.dart';
 import 'package:prayer_times_tv/domain/settings/read_models/board_settings_read_model.dart';
+import 'package:prayer_times_tv/domain/settings/rules/slideshow_rules.dart';
 import 'package:prayer_times_tv/domain/times/enums/fajr_rule_enum.dart';
 
 /// The settings as a JSON map: the shape of `settings.json`, and of what a
@@ -22,7 +23,8 @@ import 'package:prayer_times_tv/domain/times/enums/fajr_rule_enum.dart';
 /// `locationAsked`, `quranMealScale`, `quranArabicScale`, `background`, since
 /// 1.18 the listening: `quranVolume`, `quranSpeed`, `quranRepeat`,
 /// `quranRepeatTimes`, `quranRepeatGap`, `quranRepeatSurah`,
-/// `quranRepeatFrom`, `quranRepeatTo`, and since 1.19 `announcement`.
+/// `quranRepeatFrom`, `quranRepeatTo`, and since 1.19 `announcement` and
+/// `slideshow` (`SlideshowRules.toMap`).
 /// [fromMap] never fails: a value that is missing, of the wrong type or no
 /// longer known falls back to [BoardSettingsReadModel.defaults] (a count or
 /// silence not offered, or a volume outside 0–1, falls back or is held to the
@@ -56,6 +58,7 @@ abstract final class SettingsMapRules {
     'quranVolume',
     'quranSpeed',
     'announcement',
+    'slideshow',
   ];
 
   static Map<String, Object?> toMap(BoardSettingsReadModel s) =>
@@ -92,6 +95,7 @@ abstract final class SettingsMapRules {
         'quranRepeatFrom': s.quranRepeatFrom,
         'quranRepeatTo': s.quranRepeatTo,
         'announcement': s.announcement,
+        'slideshow': SlideshowRules.toMap(s.slideshow),
       };
 
   static BoardSettingsReadModel fromMap(
@@ -167,6 +171,7 @@ abstract final class SettingsMapRules {
       quranRepeatFrom: _int(v['quranRepeatFrom'], d.quranRepeatFrom),
       quranRepeatTo: _int(v['quranRepeatTo'], d.quranRepeatTo),
       announcement: announcement,
+      slideshow: SlideshowRules.fromMap(v['slideshow']),
     );
   }
 

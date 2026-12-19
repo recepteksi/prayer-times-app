@@ -45,10 +45,14 @@ import 'package:prayer_times_tv/application/board/cubit/home/parts/photos_part.d
     as _i989;
 import 'package:prayer_times_tv/application/board/cubit/home/parts/quran_play_part.dart'
     as _i928;
+import 'package:prayer_times_tv/application/board/cubit/home/parts/slideshow_part.dart'
+    as _i195;
 import 'package:prayer_times_tv/application/board/cubit/home/parts/times_part.dart'
     as _i969;
 import 'package:prayer_times_tv/application/board/cubit/home/parts/update_part.dart'
     as _i665;
+import 'package:prayer_times_tv/application/board/cubit/slideshow/slideshow_cubit.dart'
+    as _i955;
 import 'package:prayer_times_tv/application/board/use_cases/read_board_use_case.dart'
     as _i141;
 import 'package:prayer_times_tv/application/board/use_cases/read_network_time_use_case.dart'
@@ -203,6 +207,7 @@ extension GetItInjectableX on _i174.GetIt {
     final quranModule = _$QuranModule();
     gh.factory<_i593.LookPart>(() => _i593.LookPart());
     gh.factory<_i725.MenuPart>(() => _i725.MenuPart());
+    gh.factory<_i195.SlideshowPart>(() => _i195.SlideshowPart());
     gh.factory<_i281.MethodChannel>(() => platformModule.channel);
     gh.lazySingleton<_i858.DiyanetClient>(() => _i858.DiyanetClient());
     gh.lazySingleton<_i620.AppStoreLookupService>(
@@ -555,6 +560,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i378.DeviceInterface>(),
       ),
     );
+    gh.factory<_i955.SlideshowCubit>(
+      () => _i955.SlideshowCubit(
+        gh<_i804.ReadSettingsUseCase>(),
+        gh<_i994.SaveSettingsUseCase>(),
+      ),
+    );
     gh.factory<_i488.PhonesCubit>(
       () => _i488.PhonesCubit(
         gh<_i602.OpenPairingUseCase>(),
@@ -583,6 +594,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i593.LookPart>(),
         gh<_i725.MenuPart>(),
         gh<_i716.DevicePart>(),
+        gh<_i195.SlideshowPart>(),
       ),
     );
     return this;

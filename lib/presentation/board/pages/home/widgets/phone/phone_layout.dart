@@ -47,6 +47,8 @@ class PhoneLayout extends StatelessWidget {
   static Alignment _buttonsAt(ScreenDesignEnum design) => switch (design) {
     ScreenDesignEnum.classic ||
     ScreenDesignEnum.verse ||
+    ScreenDesignEnum.ayah ||
+    ScreenDesignEnum.hadith ||
     ScreenDesignEnum.timeline => Alignment.topCenter,
     ScreenDesignEnum.balanced => Alignment.bottomRight,
     ScreenDesignEnum.quranSide => _sidePanelGap,

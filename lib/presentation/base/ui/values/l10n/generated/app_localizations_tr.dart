@@ -1039,4 +1039,95 @@ class AppLocalizationsTr extends AppLocalizations {
   String quranScreen(String name) {
     return 'Kur\'an ekranı: $name';
   }
+
+  @override
+  String get designAyah => 'Günün ayeti';
+
+  @override
+  String get designHadith => 'Günün hadisi';
+
+  @override
+  String slideshowMenu(String state) {
+    return 'Slayt gösterisi: $state';
+  }
+
+  @override
+  String get slideshowTitle => 'Slayt gösterisi';
+
+  @override
+  String get slideshowOffNote =>
+      'Kapalıyken TV seçtiğiniz tek ekranı gösterir.';
+
+  @override
+  String get slideshowOnNote =>
+      'Açıkken TV aşağıdaki ekranları sırayla gösterir.';
+
+  @override
+  String get slideshowScreens => 'Eklenecek ekranlar';
+
+  @override
+  String get slideshowOrder => 'Sıra';
+
+  @override
+  String slideshowRound(String time) {
+    return 'Bir tur: $time';
+  }
+
+  @override
+  String get slideshowEmpty =>
+      'Henüz slayt yok. Eklenecek ekranlardan birini seçin.';
+
+  @override
+  String slideshowSeconds(int seconds) {
+    return '$seconds sn';
+  }
+
+  @override
+  String get slideshowDuration => 'Süre';
+
+  @override
+  String get slideshowUp => 'Yukarı taşı';
+
+  @override
+  String get slideshowDown => 'Aşağı taşı';
+
+  @override
+  String get slideshowRemove => 'Çıkar';
+
+  @override
+  String get slideshowSave => 'Kaydet ve uygula';
+
+  @override
+  String slideshowFull(int count) {
+    return 'En çok $count slayt eklenebilir.';
+  }
+
+  @override
+  String get slideshowSelected => 'Seçili slayt';
+
+  @override
+  String get slideshowPick => 'Düzenlemek için sıradan bir slayt seçin.';
+
+  @override
+  String get slideshowNeedsText => 'Duyuru yazılınca gösterilir.';
+
+  @override
+  String slideshowRow(int number, String screen, String time) {
+    return '$number. $screen · $time';
+  }
+
+  @override
+  String slideshowMarked(String label) {
+    return '✓ $label';
+  }
+
+  @override
+  String slideshowMinutes(int minutes, int seconds) {
+    return '$minutes dk $seconds sn';
+  }
+
+  @override
+  String slideshowMinutesOnly(int minutes) {
+    return '$minutes dk';
+  }
 }

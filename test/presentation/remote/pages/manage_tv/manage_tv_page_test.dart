@@ -166,6 +166,47 @@ void main() {
       }, reason: 'saved and shown, as on the TV');
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets('a slideshow made here reaches the TV on $on', (
+      WidgetTester tester,
+    ) async {
+      await pumpPage(tester, size);
+      final Finder row = find.text(strings.slideshowMenu(strings.off));
+      await tester.ensureVisible(row);
+      await tester.pumpAndSettle();
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      final Finder ayah = find.text(strings.designAyah);
+      if (ayah.evaluate().isEmpty) {
+        await tester.dragUntilVisible(
+          ayah,
+          find.byType(ListView),
+          const Offset(0, -200),
+        );
+      }
+      await tester.ensureVisible(ayah);
+      await tester.pumpAndSettle();
+      await tester.tap(ayah);
+      await tester.pumpAndSettle();
+      final Finder save = find.text(strings.slideshowSave);
+      if (save.evaluate().isEmpty) {
+        await tester.drag(find.byType(ListView), const Offset(0, 3000));
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      await tester.pump();
+      final RemoteInboxReadModel inbox = await tvMinute();
+      expect(inbox.patch, <String, Object?>{
+        'slideshow': <String, Object?>{
+          'on': true,
+          'slides': <Map<String, Object?>>[
+            <String, Object?>{'d': 'ayah', 's': 10},
+          ],
+        },
+      });
+      expect(tester.takeException(), isNull);
+    });
   }
 
   testWidgets('a TV that removed the phone shows no settings', (

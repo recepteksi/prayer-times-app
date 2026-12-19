@@ -21,6 +21,9 @@ abstract final class AppSizes {
   static const double pickerHeight = 500;
   static const double sheetHeight = .8;
   static const double pageWidth = 640;
+  static const double slideScreensWidth = 300;
+  static const double slideDetailWidth = 280;
+  static const double slideshowWide = 900;
   static const int editorLines = 3;
   static const double textSmall = 15;
   static const double textBody = 17;

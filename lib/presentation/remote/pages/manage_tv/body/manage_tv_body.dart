@@ -8,17 +8,20 @@ import 'package:prayer_times_tv/domain/announcement/rules/announcement_rules.dar
 import 'package:prayer_times_tv/domain/remote/enums/linked_tv_status_enum.dart';
 import 'package:prayer_times_tv/domain/remote/read_models/linked_tv_read_model.dart';
 import 'package:prayer_times_tv/domain/settings/read_models/board_settings_read_model.dart';
+import 'package:prayer_times_tv/domain/settings/read_models/slideshow_read_model.dart';
 import 'package:prayer_times_tv/domain/settings/rules/settings_map_rules.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/app_spacing.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/strings.dart';
 import 'package:prayer_times_tv/presentation/base/ui/widgets/layout/app_scaffold.dart';
+import 'package:prayer_times_tv/presentation/board/pages/slideshow/slideshow_page.dart';
 import 'package:prayer_times_tv/presentation/remote/pages/manage_tv/widgets/announcement_editor.dart';
 import 'package:prayer_times_tv/presentation/remote/pages/manage_tv/widgets/manage_choices.dart';
 import 'package:prayer_times_tv/presentation/remote/pages/manage_tv/widgets/manage_row.dart';
 import 'package:prayer_times_tv/presentation/remote/pages/manage_tv/widgets/manage_section.dart';
 import 'package:prayer_times_tv/presentation/remote/pages/manage_tv/widgets/send_status.dart';
 
-/// The manage screen in the page column: the announcement, then the TV's settings in three groups (only while the TV
+/// The manage screen in the page column: the announcement, the slideshow
+/// (its editor, given the TV's slides), then the TV's settings in three groups (only while the TV
 /// keeps this phone; a TV that removed it shows why instead), and under them,
 /// always in sight, where the last change is. The settings shown
 /// are what the TV last reported with the phone's unapplied changes on top;
@@ -68,6 +71,27 @@ class ManageTvBody extends StatelessWidget {
                         onSave: (String text) => c.send(
                           s.withAnnouncement(AnnouncementRules.clean(text)),
                         ),
+                      ),
+                    ],
+                  ),
+                  ManageSection(
+                    title: strings.slideshowTitle,
+                    rows: <Widget>[
+                      ManageRow(
+                        label: strings.slideshowMenu(
+                          s.slideshow.on ? strings.on : strings.off,
+                        ),
+                        onTap: () async {
+                          final SlideshowReadModel? next =
+                              await SlideshowPage.open(
+                                context,
+                                remote: s.slideshow,
+                                announcement: s.hasAnnouncement,
+                              );
+                          if (next != null) {
+                            c.send(s.copyWith(slideshow: next));
+                          }
+                        },
                       ),
                     ],
                   ),
