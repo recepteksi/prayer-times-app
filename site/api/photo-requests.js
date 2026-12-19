@@ -1,4 +1,4 @@
-// Background photos sent in by users (page: /fotograf-gonder), waiting for the owner's approval in
+// Background photos sent in by users (page: /send-photo), waiting for the owner's approval in
 // the photo panel (/photos?key=<LOG_KEY>, "Requests"). Nothing here is shown to users: an approved
 // photo goes through the panel's own add + publish, then its request is deleted.
 //
@@ -10,6 +10,7 @@
 //   bgreq:ip:<hash>      requests from one address today (no raw IP is kept)
 //
 // POST {action: "send", name, uploader, category, consent, photo, preview}  anyone; → {ok}
+// Errors are {error: <code>} in English (photo_size, daily_limit, …); the page shows its own words.
 // GET  (X-Panel-Key)                                                       → {requests}
 // GET  ?key=<LOG_KEY>&file=<id>&size=l|s                                    → the JPEG (img src)
 // POST {action: "delete", id} (X-Panel-Key)                                → {requests}
@@ -30,10 +31,10 @@ const need = (ok, message) => { if (!ok) throw new Refused(message); };
 const text = (v, n) => (typeof v === 'string' ? v.trim().replace(/\s+/g, ' ').slice(0, n) : '');
 
 function jpeg(data, max) {
-  need(typeof data === 'string', 'fotoğraf eksik');
+  need(typeof data === 'string', 'photo_missing');
   const bytes = Buffer.from(data, 'base64');
-  need(bytes.length > 1000 && bytes.length <= max, 'fotoğraf çok büyük ya da bozuk');
-  need(bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff, 'fotoğraf JPEG değil');
+  need(bytes.length > 1000 && bytes.length <= max, 'photo_size');
+  need(bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff, 'photo_not_jpeg');
   return bytes.toString('base64');
 }
 
@@ -49,17 +50,17 @@ async function list() {
 async function send(req, a) {
   const name = text(a.name, 80);
   const uploader = text(a.uploader, 80);
-  need(name && uploader, 'ad ve gönderen gerekli');
-  need(CATEGORIES.includes(a.category), 'kategori seçin');
-  need(a.consent === true, 'izin kutusunu işaretleyin');
+  need(name && uploader, 'name_required');
+  need(CATEGORIES.includes(a.category), 'category_required');
+  need(a.consent === true, 'consent_required');
   const photo = jpeg(a.photo, MAX_PHOTO);
   const preview = jpeg(a.preview, MAX_PREVIEW);
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
   const who = crypto.createHmac('sha256', process.env.LOG_KEY || 'requests').update(ip).digest('hex').slice(0, 16);
   const day = `bgreq:ip:${who}:${new Date().toISOString().slice(0, 10)}`;
   const [count, , waiting] = await redis([['INCR', day], ['EXPIRE', day, 86400], ['LLEN', 'bgreq:list']]);
-  need(count <= PER_DAY, 'bugün çok fotoğraf gönderildi; yarın tekrar deneyin');
-  need(waiting < MAX_WAITING, 'bekleyen fotoğraf çok; birkaç gün sonra tekrar deneyin');
+  need(count <= PER_DAY, 'daily_limit');
+  need(waiting < MAX_WAITING, 'queue_full');
   const id = crypto.randomBytes(9).toString('base64url').toLowerCase().replace(/[^a-z0-9]/g, '0').slice(0, 12);
   const meta = { id, name, uploader, category: a.category, at: new Date().toISOString() };
   await redis([
@@ -81,7 +82,7 @@ async function remove(id) {
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
-  if (!enabled()) return res.status(503).json({ error: 'depo bağlı değil' });
+  if (!enabled()) return res.status(503).json({ error: 'storage_off' });
   const a = (req.method === 'POST' && req.body) || {};
   try {
     if (req.method === 'POST' && a.action === 'send') {
@@ -104,6 +105,6 @@ module.exports = async function handler(req, res) {
   } catch (e) {
     return e instanceof Refused
       ? res.status(400).json({ error: e.message })
-      : res.status(503).json({ error: 'depoya ulaşılamadı; tekrar deneyin' });
+      : res.status(503).json({ error: 'storage_unreachable' });
   }
 };
