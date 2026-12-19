@@ -62,6 +62,11 @@
   .fields .wide { grid-column: 1 / -1; }
   .actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; align-items: center; }
   .actions .msg { color: var(--danger); font-size: 13px; margin-right: auto; }
+  .opt { color: var(--muted); font-size: 13px; display: flex; gap: 6px; align-items: center; }
+  .opt input[type=text] { width: 170px; font: inherit; font-size: 13px; color: var(--ink); background: var(--panel);
+    border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; }
+  section.requests { background: rgba(216, 178, 106, .06); border: 1px solid var(--line); padding: 14px; }
+  .meta { color: var(--muted); font-size: 12px; }
   @media (max-width: 640px) {
     header { padding: 12px 14px; flex-wrap: wrap; gap: 8px 12px; }
     #status { order: 3; flex-basis: 100%; }
@@ -82,6 +87,10 @@
 <header>
   <h1>Background photos</h1>
   <div id="status">Loading…</div>
+  <label class="opt" title="Off: dropped photos are added at once, named automatically">
+    <input id="check" type="checkbox"> Check each photo first</label>
+  <label class="opt" title="Credit for your own photos (Pexels files name their photographer)">
+    Default credit <input id="credit" type="text" placeholder="Namaz Vakitleri TV"></label>
   <button id="publish" class="primary" disabled>Publish to site</button>
 </header>
 <main id="main"></main>
@@ -162,6 +171,7 @@ function render() {
 
   const main = $('main');
   main.innerHTML = '';
+  main.append(requestsSection());
   for (const cat of S.categories) {
     const items = S.images.filter((im) => im.category === cat);
     const input = el('input', { type: 'file', accept: 'image/*,.heic', multiple: true, hidden: true });
@@ -296,12 +306,12 @@ async function addFiles(files, category) {
   files = files.filter((f) => f.type.startsWith('image/') || /\.hei[cf]$/i.test(f.name));
   let added = 0;
   for (const [i, file] of files.entries()) {
-    if (await askAndAdd(file, category, `${i + 1} of ${files.length}`)) added++;
+    if (await addOne(file, category, `${i + 1} of ${files.length}`)) added++;
   }
   if (added) toast(`${added} photo${added === 1 ? '' : 's'} added`);
 }
 
-async function askAndAdd(file, category, counter) {
+async function askAndAdd(file, category, counter, extra = {}) {
   const img = await loadImage(file);
   if (!img || Math.min(img.width, img.height) < 1000) {
     toast(img ? `${file.name}: too small (${img.width}×${img.height})`
@@ -312,11 +322,12 @@ async function askAndAdd(file, category, counter) {
   $('addTitle').textContent = `Add photo (${counter}): ${file.name}`;
   $('fCat').replaceChildren(...S.categories.map((c) =>
     el('option', { value: c, textContent: LABELS[c], selected: c === category })));
-  $('fTr').value = '';
-  $('fEn').value = '';
-  $('fId').value = '';
-  $('fId').dataset.touched = '';
-  $('fCredit').value = creditFrom(file.name);
+  const auto = autoMeta({ ...extra, category, fileName: file.name });
+  $('fTr').value = auto.tr;
+  $('fEn').value = auto.en;
+  $('fId').value = auto.id;
+  $('fId').dataset.touched = '1';
+  $('fCredit').value = auto.credit;
   $('fFocus').value = 0.5;
   $('addMsg').textContent = '';
   const redraw = () => {
@@ -355,6 +366,134 @@ async function askAndAdd(file, category, counter) {
   });
 }
 
+// ---- automatic details ----
+// Every field of a new photo is filled in: a request's own name and sender, else the category and
+// a number ("Cami 13" / "Mosque 13"); the credit from a Pexels file name or the default credit;
+// an id from the name plus a random part, so two photos never share one.
+const NAMES = {
+  haram: ['Mekke ve Medine', 'Mecca and Medina'], mosque: ['Cami', 'Mosque'],
+  interior: ['Cami içi', 'Mosque interior'], nature: ['Doğa', 'Nature'], other: ['Fotoğraf', 'Photo'],
+};
+const PREFS = { check: 'photos.checkFirst', credit: 'photos.defaultCredit' };
+$('check').checked = localStorage.getItem(PREFS.check) === '1';
+$('check').onchange = () => localStorage.setItem(PREFS.check, $('check').checked ? '1' : '');
+$('credit').value = localStorage.getItem(PREFS.credit) || '';
+$('credit').onchange = () => localStorage.setItem(PREFS.credit, $('credit').value.trim());
+
+function shortRandom() {
+  const b = crypto.getRandomValues(new Uint8Array(3));
+  return [...b].map((x) => x.toString(36).padStart(2, '0')).join('').slice(0, 5);
+}
+
+function autoMeta({ name, uploader, category, fileName }) {
+  const given = (name || '').trim();
+  const [tr, en] = NAMES[category] || NAMES.other;
+  const n = S.images.filter((im) => im.category === category).length + 1;
+  const nameTr = given || `${tr} ${n}`, nameEn = given || `${en} ${n}`;
+  return {
+    id: `${slug(nameEn).slice(0, 40) || 'photo'}-${shortRandom()}`,
+    tr: nameTr, en: nameEn, category, focus: 0.5,
+    credit: (uploader || '').trim() || creditFrom(fileName || '') || $('credit').value.trim() || 'Namaz Vakitleri TV',
+  };
+}
+
+/// One photo added: at once with automatic details, or through the dialog when "check" is on.
+async function addOne(file, category, counter, extra = {}) {
+  if ($('check').checked) return askAndAdd(file, category, counter, extra);
+  const img = await loadImage(file);
+  if (!img || Math.min(img.width, img.height) < 1000) {
+    toast(img ? `${file.name}: too small (${img.width}×${img.height})`
+      : `${file.name}: this browser can't open it (HEIC works in Safari)`);
+    return false;
+  }
+  toast(`Adding ${counter}…`);
+  try {
+    S = await upload(img, autoMeta({ ...extra, category, fileName: file.name }));
+    render();
+    return true;
+  } catch (e) {
+    toast(`${file.name}: ${e.message}`);
+    return false;
+  }
+}
+
+// ---- requests from users (/fotograf-gonder) ----
+let R = [];
+
+async function requestApi(action, args = {}) {
+  const r = await fetch('/api/photo-requests', {
+    method: action ? 'POST' : 'GET',
+    headers: { 'X-Panel-Key': KEY, 'Content-Type': 'application/json' },
+    body: action ? JSON.stringify({ action, ...args }) : undefined,
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || `error ${r.status}`);
+  return data.requests;
+}
+
+async function loadRequests() {
+  try { R = await requestApi(); } catch (e) { toast(`Requests: ${e.message}`); }
+  if (S) render();
+}
+
+function requestsSection() {
+  return el('section', { className: 'requests' }, [
+    el('div', { className: 'sechead' }, [
+      el('h2', { textContent: 'Requests from users' }),
+      el('span', { className: 'count', textContent: `${R.length}` }),
+      el('span', { className: 'hint', textContent: 'sent at /fotograf-gonder · nobody sees them until approved' }),
+    ]),
+    R.length
+      ? el('div', { className: 'grid' }, R.map(requestCard))
+      : el('div', { className: 'empty', textContent: 'No requests waiting.' }),
+  ]);
+}
+
+function requestCard(r) {
+  const name = el('input', { value: r.name, title: 'Name (Turkish and English)' });
+  const uploader = el('input', { value: r.uploader, title: 'Credit' });
+  const cat = el('select', {}, S.categories.map((c) =>
+    el('option', { value: c, textContent: LABELS[c].split(' · ')[0], selected: c === r.category })));
+  const approve = el('button', { className: 'small primary', textContent: 'Approve' });
+  const reject = el('button', { className: 'small danger', textContent: 'Reject' });
+  approve.onclick = async () => {
+    approve.disabled = reject.disabled = true;
+    try {
+      const res = await fetch(`/api/photo-requests?file=${r.id}&size=l`, { headers: { 'X-Panel-Key': KEY } });
+      if (!res.ok) throw new Error('the photo is gone');
+      const file = new File([await res.blob()], `${r.id}.jpg`, { type: 'image/jpeg' });
+      if (!await addOne(file, cat.value, 'request', { name: name.value, uploader: uploader.value })) return;
+      S = await api('publish');
+      R = await requestApi('delete', { id: r.id });
+      render();
+      toast(`Approved and published: ${name.value}`);
+    } catch (e) {
+      toast(e.message);
+    } finally {
+      approve.disabled = reject.disabled = false;
+    }
+  };
+  reject.onclick = async () => {
+    if (reject.dataset.armed !== '1') {
+      reject.dataset.armed = '1';
+      reject.textContent = 'Sure?';
+      setTimeout(() => { reject.dataset.armed = ''; reject.textContent = 'Reject'; }, 3000);
+      return;
+    }
+    try { R = await requestApi('delete', { id: r.id }); render(); toast('Rejected'); } catch (e) { toast(e.message); }
+  };
+  return el('div', { className: 'card' }, [
+    el('img', {
+      src: `/api/photo-requests?key=${encodeURIComponent(KEY)}&file=${r.id}&size=s`, loading: 'lazy', alt: r.name,
+    }),
+    el('div', { className: 'body' }, [
+      name, uploader, cat,
+      el('div', { className: 'meta', textContent: `sent ${new Date(r.at).toLocaleString()}` }),
+      el('div', { className: 'row' }, [approve, reject]),
+    ]),
+  ]);
+}
+
 // ---- publishing ----
 $('publish').onclick = async () => {
   $('publish').disabled = true;
@@ -365,7 +504,7 @@ $('publish').onclick = async () => {
   render();
 };
 
-load().catch((e) => { $('status').textContent = 'Error: ' + e.message; });
+load().then(loadRequests).catch((e) => { $('status').textContent = 'Error: ' + e.message; });
 </script>
 </body>
 </html>
