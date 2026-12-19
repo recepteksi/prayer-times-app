@@ -68,10 +68,9 @@ class HomeKeys {
   KeyEventResult onKey(FocusNode _, KeyEvent e) {
     if (e is! KeyDownEvent) return KeyEventResult.ignored;
     final HomeCubit c = cubit();
-    if (c.night.isResting) {
-      c.night.wake();
-      return KeyEventResult.handled;
-    }
+    final bool resting = c.night.isResting;
+    c.night.used();
+    if (resting) return KeyEventResult.handled;
     c.play.gesture();
     final LogicalKeyboardKey k = e.logicalKey;
     final HomeState s = state();

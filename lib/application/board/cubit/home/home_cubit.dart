@@ -145,7 +145,7 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   void foreground() {
-    night.wake();
+    night.used();
     unawaited(play.send(QuranControlEnum.resume));
     syncClock();
     unawaited(device.refresh());

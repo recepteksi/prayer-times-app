@@ -210,7 +210,7 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
           if (e.kind == PointerDeviceKind.touch && !_fingerSeen) {
             setState(() => _fingerSeen = true);
           }
-          cubit.night.wake();
+          cubit.night.used();
           cubit.play.gesture();
           if (!touch) cubit.showControls();
         },

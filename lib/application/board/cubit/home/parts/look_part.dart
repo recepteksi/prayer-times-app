@@ -110,7 +110,7 @@ class LookPart {
     final bool held = _home.state.board.device.keepScreenOn;
     final bool rest = held && !_s.nightRest;
     _home.saveAndShow(_s.copyWith(nightRest: rest));
-    if (rest) _home.night.holdTonight(_home.now);
+    if (rest) _home.night.used();
     if (!rest) {
       unawaited(
         _home.device.action(
