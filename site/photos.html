@@ -62,6 +62,11 @@
   .fields .wide { grid-column: 1 / -1; }
   .actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; align-items: center; }
   .actions .msg { color: var(--danger); font-size: 13px; margin-right: auto; }
+  .opt { color: var(--muted); font-size: 13px; display: flex; gap: 6px; align-items: center; }
+  .opt input[type=text] { width: 170px; font: inherit; font-size: 13px; color: var(--ink); background: var(--panel);
+    border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; }
+  section.requests { background: rgba(216, 178, 106, .06); border: 1px solid var(--line); padding: 14px; }
+  .meta { color: var(--muted); font-size: 12px; }
   @media (max-width: 640px) {
     header { padding: 12px 14px; flex-wrap: wrap; gap: 8px 12px; }
     #status { order: 3; flex-basis: 100%; }
@@ -80,43 +85,102 @@
 </head>
 <body>
 <header>
-  <h1>Background photos</h1>
+  <h1 data-t="title"></h1>
   <div id="status">Loading…</div>
-  <button id="publish" class="primary" disabled>Publish to site</button>
+  <label class="opt" data-t-title="checkHint">
+    <input id="check" type="checkbox"> <span data-t="checkFirst"></span></label>
+  <label class="opt" data-t-title="creditHint">
+    <span data-t="defaultCredit"></span> <input id="credit" type="text" placeholder="Namaz Vakitleri TV"></label>
+  <button id="lang" class="small" title="Türkçe / English"></button>
+  <button id="publish" class="primary" disabled data-t="publish"></button>
 </header>
 <main id="main"></main>
 
 <dialog id="add">
-  <h3 id="addTitle">Add photo</h3>
+  <h3 id="addTitle"></h3>
   <div class="crops">
-    <figure><canvas id="cWide" width="384" height="216"></canvas><figcaption>TV / wide screens</figcaption></figure>
-    <figure><canvas id="cTall" width="122" height="216"></canvas><figcaption>Phones (upright)</figcaption></figure>
+    <figure><canvas id="cWide" width="384" height="216"></canvas><figcaption data-t="wide"></figcaption></figure>
+    <figure><canvas id="cTall" width="122" height="216"></canvas><figcaption data-t="upright"></figcaption></figure>
   </div>
   <div class="fields">
-    <label class="wide">Upright crop position <input id="fFocus" type="range" min="0" max="1" step="0.01" value="0.5"></label>
-    <label>Name (Turkish) <input id="fTr" placeholder="Süleymaniye Camii, akşam"></label>
-    <label>Name (English) <input id="fEn" placeholder="Süleymaniye Mosque at dusk"></label>
-    <label>Credit <input id="fCredit" placeholder="Photographer · Pexels"></label>
-    <label>Category <select id="fCat"></select></label>
-    <label class="wide">Id (file names; can't change later) <input id="fId" placeholder="suleymaniye-dusk"></label>
+    <label class="wide"><span data-t="cropPos"></span> <input id="fFocus" type="range" min="0" max="1" step="0.01" value="0.5"></label>
+    <label><span data-t="nameTr"></span> <input id="fTr" placeholder="Süleymaniye Camii, akşam"></label>
+    <label><span data-t="nameEn"></span> <input id="fEn" placeholder="Süleymaniye Mosque at dusk"></label>
+    <label><span data-t="credit"></span> <input id="fCredit" placeholder="Photographer · Pexels"></label>
+    <label><span data-t="category"></span> <select id="fCat"></select></label>
+    <label class="wide"><span data-t="idLabel"></span> <input id="fId" placeholder="suleymaniye-dusk"></label>
   </div>
   <div class="actions">
     <span class="msg" id="addMsg"></span>
-    <button id="addSkip">Skip</button>
-    <button id="addOk" class="primary">Add</button>
+    <button id="addSkip" data-t="skip"></button>
+    <button id="addOk" class="primary" data-t="add"></button>
   </div>
 </dialog>
 
 <div id="toast"></div>
 
 <script>
-const LABELS = {
-  haram: 'Mecca and Medina · Mekke ve Medine',
-  mosque: 'Mosques · Camiler',
-  interior: 'Mosque interiors · Cami içleri',
-  nature: 'Nature · Doğa',
-  other: 'Other · Diğer',
+// Every word of the panel, in English and Turkish (the switch in the header; remembered).
+const TEXT = {
+  en: {
+    title: 'Background photos', checkFirst: 'Check each photo first',
+    checkHint: 'Off: dropped photos are added at once, named automatically',
+    defaultCredit: 'Default credit', creditHint: 'Credit for your own photos (Pexels files name their photographer)',
+    publish: 'Publish to site', wide: 'TV / wide screens', upright: 'Phones (upright)',
+    cropPos: 'Upright crop position', nameTr: 'Name (Turkish)', nameEn: 'Name (English)', credit: 'Credit',
+    category: 'Category', idLabel: "Id (file names; can't change later)", skip: 'Skip', add: 'Add',
+    uploading: 'Uploading…', addTitle: (counter, name) => `Add photo (${counter}): ${name}`,
+    photos: (n) => `${n} photos`, here: ' here · ', same: (n) => `same as the live site (${n})`,
+    changed: (n) => `changes not on the site yet (live: ${n})`, dropHint: 'drop photos here, or',
+    addPhotos: '+ Add photos', noPhotos: 'No photos in this category.', saved: 'Saved',
+    remove: 'Remove', sure: 'Sure?', removed: (n) => `Removed ${n}`, earlier: 'Earlier', later: 'Later',
+    notLive: 'not live yet', taken: (id) => `"${id}" is taken; pick another id`,
+    added: (n) => `${n} photo${n === 1 ? '' : 's'} added`, tooSmall: (f, w, h) => `${f}: too small (${w}×${h})`,
+    cantOpen: (f) => `${f}: this browser can't open it (HEIC works in Safari)`, adding: (c) => `Adding ${c}…`,
+    requests: 'Requests from users', requestsHint: 'sent at /send-photo · nobody sees them until approved',
+    noRequests: 'No requests waiting.', nameBoth: 'Name (Turkish and English)', approve: 'Approve',
+    reject: 'Reject', rejected: 'Rejected', gone: 'the photo is gone', approved: (n) => `Approved and published: ${n}`,
+    sent: (d) => `sent ${d}`, published: 'Published: live within a minute', requestsError: (m) => `Requests: ${m}`,
+    error: (m) => `Error: ${m}`, request: 'request', of: (i, n) => `${i} of ${n}`,
+    haram: 'Mecca and Medina', mosque: 'Mosques', interior: 'Mosque interiors', nature: 'Nature', other: 'Other',
+  },
+  tr: {
+    title: 'Arka plan fotoğrafları', checkFirst: 'Her fotoğrafı eklemeden önce göster',
+    checkHint: 'Kapalı: bırakılan fotoğraflar hemen, adları otomatik verilerek eklenir',
+    defaultCredit: 'Varsayılan künye', creditHint: 'Kendi fotoğraflarınızın künyesi (Pexels dosyaları fotoğrafçıyı yazar)',
+    publish: 'Sitede yayınla', wide: 'TV / yatay ekranlar', upright: 'Telefonlar (dikey)',
+    cropPos: 'Dikey kırpma yeri', nameTr: 'Ad (Türkçe)', nameEn: 'Ad (İngilizce)', credit: 'Künye',
+    category: 'Kategori', idLabel: 'Kimlik (dosya adları; sonra değişmez)', skip: 'Atla', add: 'Ekle',
+    uploading: 'Yükleniyor…', addTitle: (counter, name) => `Fotoğraf ekle (${counter}): ${name}`,
+    photos: (n) => `${n} fotoğraf`, here: ' burada · ', same: (n) => `canlı siteyle aynı (${n})`,
+    changed: (n) => `değişiklikler henüz sitede değil (canlı: ${n})`, dropHint: 'fotoğrafları buraya bırakın ya da',
+    addPhotos: '+ Fotoğraf ekle', noPhotos: 'Bu kategoride fotoğraf yok.', saved: 'Kaydedildi',
+    remove: 'Kaldır', sure: 'Emin misiniz?', removed: (n) => `Kaldırıldı: ${n}`, earlier: 'Öne', later: 'Arkaya',
+    notLive: 'henüz yayında değil', taken: (id) => `"${id}" kullanılıyor; başka bir kimlik seçin`,
+    added: (n) => `${n} fotoğraf eklendi`, tooSmall: (f, w, h) => `${f}: çok küçük (${w}×${h})`,
+    cantOpen: (f) => `${f}: bu tarayıcı açamıyor (HEIC Safari'de açılır)`, adding: (c) => `Ekleniyor ${c}…`,
+    requests: 'Kullanıcılardan gelenler', requestsHint: '/send-photo sayfasından · onaylanana kadar kimse görmez',
+    noRequests: 'Bekleyen istek yok.', nameBoth: 'Ad (Türkçe ve İngilizce)', approve: 'Onayla',
+    reject: 'Reddet', rejected: 'Reddedildi', gone: 'fotoğraf artık yok', approved: (n) => `Onaylandı ve yayınlandı: ${n}`,
+    sent: (d) => `gönderildi ${d}`, published: 'Yayınlandı: bir dakika içinde sitede', requestsError: (m) => `İstekler: ${m}`,
+    error: (m) => `Hata: ${m}`, request: 'istek', of: (i, n) => `${i} / ${n}`,
+    haram: 'Mekke ve Medine', mosque: 'Camiler', interior: 'Cami içleri', nature: 'Doğa', other: 'Diğer',
+  },
 };
+let LANG = localStorage.getItem('photos.lang') || (navigator.language.startsWith('tr') ? 'tr' : 'en');
+const t = (key, ...args) => {
+  const v = TEXT[LANG][key] ?? TEXT.en[key];
+  return typeof v === 'function' ? v(...args) : v;
+};
+
+/// The words outside the script: [data-t] = text, [data-t-title] = tooltip.
+function applyStatic() {
+  document.documentElement.lang = LANG;
+  document.title = t('title');
+  for (const e of document.querySelectorAll('[data-t]')) e.textContent = t(e.dataset.t);
+  for (const e of document.querySelectorAll('[data-t-title]')) e.title = t(e.dataset.tTitle);
+  document.getElementById('lang').textContent = LANG === 'tr' ? 'EN' : 'TR';
+}
 let S = null;
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, kids = []) => {
@@ -155,28 +219,29 @@ function render() {
   const live = S.live;
   const status = $('status');
   status.innerHTML = '';
-  status.append(el('b', { textContent: `${S.images.length} photos` }), ' here · ');
-  if (S.published) status.append(el('span', { className: 'ok', textContent: `same as the live site (${live.length})` }));
-  else status.append(el('span', { className: 'warn', textContent: `changes not on the site yet (live: ${live.length})` }));
+  status.append(el('b', { textContent: t('photos', S.images.length) }), t('here'));
+  if (S.published) status.append(el('span', { className: 'ok', textContent: t('same', live.length) }));
+  else status.append(el('span', { className: 'warn', textContent: t('changed', live.length) }));
   $('publish').disabled = S.published;
 
   const main = $('main');
   main.innerHTML = '';
+  main.append(requestsSection());
   for (const cat of S.categories) {
     const items = S.images.filter((im) => im.category === cat);
     const input = el('input', { type: 'file', accept: 'image/*,.heic', multiple: true, hidden: true });
     input.onchange = () => addFiles([...input.files], cat);
     const sec = el('section', {}, [
       el('div', { className: 'sechead' }, [
-        el('h2', { textContent: LABELS[cat] }),
+        el('h2', { textContent: t(cat) }),
         el('span', { className: 'count', textContent: `${items.length}` }),
-        el('span', { className: 'hint', textContent: 'drop photos here, or' }),
-        el('button', { textContent: '+ Add photos', onclick: () => input.click() }),
+        el('span', { className: 'hint', textContent: t('dropHint') }),
+        el('button', { textContent: t('addPhotos'), onclick: () => input.click() }),
         input,
       ]),
       items.length
         ? el('div', { className: 'grid' }, items.map((im, i) => card(im, i, items.length)))
-        : el('div', { className: 'empty', textContent: 'No photos in this category.' }),
+        : el('div', { className: 'empty', textContent: t('noPhotos') }),
     ]);
     sec.ondragover = (e) => { e.preventDefault(); sec.classList.add('drop'); };
     sec.ondragleave = () => sec.classList.remove('drop');
@@ -191,30 +256,30 @@ function render() {
 
 function card(im, index, count) {
   const isNew = !S.live.includes(im.id);
-  const tr = el('input', { value: im.name.tr, title: 'Turkish name' });
-  const en = el('input', { value: im.name.en, title: 'English name' });
-  const credit = el('input', { value: im.credit, title: 'Credit' });
+  const tr = el('input', { value: im.name.tr, title: t('nameTr') });
+  const en = el('input', { value: im.name.en, title: t('nameEn') });
+  const credit = el('input', { value: im.credit, title: t('credit') });
   const cat = el('select', {}, S.categories.map((c) =>
-    el('option', { value: c, textContent: LABELS[c].split(' · ')[0], selected: c === im.category })));
+    el('option', { value: c, textContent: t(c), selected: c === im.category })));
   const save = async () => {
     try {
       S = await api('update', { id: im.id, tr: tr.value, en: en.value, credit: credit.value, category: cat.value });
       render();
-      toast('Saved');
+      toast(t('saved'));
     } catch (e) { toast(e.message); render(); }
   };
   for (const f of [tr, en, credit]) f.onchange = save;
   cat.onchange = save;
   const move = (dir) => api('move', { id: im.id, dir }).then((s) => { S = s; render(); }, (e) => toast(e.message));
-  const remove = el('button', { className: 'small danger', textContent: 'Remove' });
+  const remove = el('button', { className: 'small danger', textContent: t('remove') });
   remove.onclick = async () => {
     if (remove.dataset.armed !== '1') {
       remove.dataset.armed = '1';
-      remove.textContent = 'Sure?';
-      setTimeout(() => { remove.dataset.armed = ''; remove.textContent = 'Remove'; }, 3000);
+      remove.textContent = t('sure');
+      setTimeout(() => { remove.dataset.armed = ''; remove.textContent = t('remove'); }, 3000);
       return;
     }
-    try { S = await api('remove', { id: im.id }); render(); toast(`Removed ${im.name.en}`); }
+    try { S = await api('remove', { id: im.id }); render(); toast(t('removed', LANG === 'tr' ? im.name.tr : im.name.en)); }
     catch (e) { toast(e.message); }
   };
   return el('div', { className: 'card' }, [
@@ -223,12 +288,12 @@ function card(im, index, count) {
       tr, en, credit,
       el('div', { className: 'row' }, [
         cat,
-        el('button', { className: 'small', textContent: '↑', title: 'Earlier', disabled: index === 0, onclick: () => move(-1) }),
-        el('button', { className: 'small', textContent: '↓', title: 'Later', disabled: index === count - 1, onclick: () => move(1) }),
+        el('button', { className: 'small', textContent: '↑', title: t('earlier'), disabled: index === 0, onclick: () => move(-1) }),
+        el('button', { className: 'small', textContent: '↓', title: t('later'), disabled: index === count - 1, onclick: () => move(1) }),
       ]),
       el('div', { className: 'row' }, [
         el('span', { className: 'id', textContent: im.id, title: im.id }),
-        isNew ? el('span', { className: 'tag', textContent: 'not live yet' }) : '',
+        isNew ? el('span', { className: 'tag', textContent: t('notLive') }) : '',
         remove,
       ]),
     ]),
@@ -284,7 +349,7 @@ const FILES = { l: [2560, 1440, 0.8], p: [1440, 2560, 0.8], s: [480, 270, 0.78] 
 async function upload(img, meta) {
   // The first photos are plain files on the site, also those no longer listed.
   const taken = await fetch(`/backgrounds/${encodeURIComponent(meta.id)}-s.jpg?check=${Date.now()}`, { method: 'HEAD', cache: 'no-store' });
-  if (meta.id && taken.ok) throw new Error(`"${meta.id}" is taken; pick another id`);
+  if (meta.id && taken.ok) throw new Error(t('taken', meta.id));
   for (const size of Object.keys(FILES)) {
     const data = await jpeg(img, FILES[size], size === 'p' ? meta.focus : 0.5);
     await api('file', { id: meta.id, size, data });
@@ -296,27 +361,27 @@ async function addFiles(files, category) {
   files = files.filter((f) => f.type.startsWith('image/') || /\.hei[cf]$/i.test(f.name));
   let added = 0;
   for (const [i, file] of files.entries()) {
-    if (await askAndAdd(file, category, `${i + 1} of ${files.length}`)) added++;
+    if (await addOne(file, category, t('of', i + 1, files.length))) added++;
   }
-  if (added) toast(`${added} photo${added === 1 ? '' : 's'} added`);
+  if (added) toast(t('added', added));
 }
 
-async function askAndAdd(file, category, counter) {
+async function askAndAdd(file, category, counter, extra = {}) {
   const img = await loadImage(file);
   if (!img || Math.min(img.width, img.height) < 1000) {
-    toast(img ? `${file.name}: too small (${img.width}×${img.height})`
-      : `${file.name}: this browser can't open it (HEIC works in Safari)`);
+    toast(img ? t('tooSmall', file.name, img.width, img.height) : t('cantOpen', file.name));
     return false;
   }
   const d = $('add');
-  $('addTitle').textContent = `Add photo (${counter}): ${file.name}`;
+  $('addTitle').textContent = t('addTitle', counter, file.name);
   $('fCat').replaceChildren(...S.categories.map((c) =>
-    el('option', { value: c, textContent: LABELS[c], selected: c === category })));
-  $('fTr').value = '';
-  $('fEn').value = '';
-  $('fId').value = '';
-  $('fId').dataset.touched = '';
-  $('fCredit').value = creditFrom(file.name);
+    el('option', { value: c, textContent: t(c), selected: c === category })));
+  const auto = autoMeta({ ...extra, category, fileName: file.name });
+  $('fTr').value = auto.tr;
+  $('fEn').value = auto.en;
+  $('fId').value = auto.id;
+  $('fId').dataset.touched = '1';
+  $('fCredit').value = auto.credit;
   $('fFocus').value = 0.5;
   $('addMsg').textContent = '';
   const redraw = () => {
@@ -338,7 +403,7 @@ async function askAndAdd(file, category, counter) {
         credit: $('fCredit').value, category: $('fCat').value, focus: Number($('fFocus').value),
       };
       $('addOk').disabled = $('addSkip').disabled = true;
-      $('addOk').textContent = 'Uploading…';
+      $('addOk').textContent = t('uploading');
       $('addMsg').textContent = '';
       try {
         S = await upload(img, meta);
@@ -349,10 +414,137 @@ async function askAndAdd(file, category, counter) {
         $('addMsg').textContent = e.message;
       } finally {
         $('addOk').disabled = $('addSkip').disabled = false;
-        $('addOk').textContent = 'Add';
+        $('addOk').textContent = t('add');
       }
     };
   });
+}
+
+// ---- automatic details ----
+// Every field of a new photo is filled in: a request's own name and sender, else the category and
+// a number ("Cami 13" / "Mosque 13"); the credit from a Pexels file name or the default credit;
+// an id from the name plus a random part, so two photos never share one.
+const NAMES = {
+  haram: ['Mekke ve Medine', 'Mecca and Medina'], mosque: ['Cami', 'Mosque'],
+  interior: ['Cami içi', 'Mosque interior'], nature: ['Doğa', 'Nature'], other: ['Fotoğraf', 'Photo'],
+};
+const PREFS = { check: 'photos.checkFirst', credit: 'photos.defaultCredit' };
+$('check').checked = localStorage.getItem(PREFS.check) === '1';
+$('check').onchange = () => localStorage.setItem(PREFS.check, $('check').checked ? '1' : '');
+$('credit').value = localStorage.getItem(PREFS.credit) || '';
+$('credit').onchange = () => localStorage.setItem(PREFS.credit, $('credit').value.trim());
+
+function shortRandom() {
+  const b = crypto.getRandomValues(new Uint8Array(3));
+  return [...b].map((x) => x.toString(36).padStart(2, '0')).join('').slice(0, 5);
+}
+
+function autoMeta({ name, uploader, category, fileName }) {
+  const given = (name || '').trim();
+  const [tr, en] = NAMES[category] || NAMES.other;
+  const n = S.images.filter((im) => im.category === category).length + 1;
+  const nameTr = given || `${tr} ${n}`, nameEn = given || `${en} ${n}`;
+  return {
+    id: `${slug(nameEn).slice(0, 40) || 'photo'}-${shortRandom()}`,
+    tr: nameTr, en: nameEn, category, focus: 0.5,
+    credit: (uploader || '').trim() || creditFrom(fileName || '') || $('credit').value.trim() || 'Namaz Vakitleri TV',
+  };
+}
+
+/// One photo added: at once with automatic details, or through the dialog when "check" is on.
+async function addOne(file, category, counter, extra = {}) {
+  if ($('check').checked) return askAndAdd(file, category, counter, extra);
+  const img = await loadImage(file);
+  if (!img || Math.min(img.width, img.height) < 1000) {
+    toast(img ? t('tooSmall', file.name, img.width, img.height) : t('cantOpen', file.name));
+    return false;
+  }
+  toast(t('adding', counter));
+  try {
+    S = await upload(img, autoMeta({ ...extra, category, fileName: file.name }));
+    render();
+    return true;
+  } catch (e) {
+    toast(`${file.name}: ${e.message}`);
+    return false;
+  }
+}
+
+// ---- requests from users (/send-photo) ----
+let R = [];
+
+async function requestApi(action, args = {}) {
+  const r = await fetch('/api/photo-requests', {
+    method: action ? 'POST' : 'GET',
+    headers: { 'X-Panel-Key': KEY, 'Content-Type': 'application/json' },
+    body: action ? JSON.stringify({ action, ...args }) : undefined,
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || `error ${r.status}`);
+  return data.requests;
+}
+
+async function loadRequests() {
+  try { R = await requestApi(); } catch (e) { toast(t('requestsError', e.message)); }
+  if (S) render();
+}
+
+function requestsSection() {
+  return el('section', { className: 'requests' }, [
+    el('div', { className: 'sechead' }, [
+      el('h2', { textContent: t('requests') }),
+      el('span', { className: 'count', textContent: `${R.length}` }),
+      el('span', { className: 'hint', textContent: t('requestsHint') }),
+    ]),
+    R.length
+      ? el('div', { className: 'grid' }, R.map(requestCard))
+      : el('div', { className: 'empty', textContent: t('noRequests') }),
+  ]);
+}
+
+function requestCard(r) {
+  const name = el('input', { value: r.name, title: t('nameBoth') });
+  const uploader = el('input', { value: r.uploader, title: t('credit') });
+  const cat = el('select', {}, S.categories.map((c) =>
+    el('option', { value: c, textContent: t(c), selected: c === r.category })));
+  const approve = el('button', { className: 'small primary', textContent: t('approve') });
+  const reject = el('button', { className: 'small danger', textContent: t('reject') });
+  approve.onclick = async () => {
+    approve.disabled = reject.disabled = true;
+    try {
+      const res = await fetch(`/api/photo-requests?file=${r.id}&size=l`, { headers: { 'X-Panel-Key': KEY } });
+      if (!res.ok) throw new Error(t('gone'));
+      const file = new File([await res.blob()], `${r.id}.jpg`, { type: 'image/jpeg' });
+      if (!await addOne(file, cat.value, t('request'), { name: name.value, uploader: uploader.value })) return;
+      S = await api('publish');
+      R = await requestApi('delete', { id: r.id });
+      render();
+      toast(t('approved', name.value));
+    } catch (e) {
+      toast(e.message);
+    } finally {
+      approve.disabled = reject.disabled = false;
+    }
+  };
+  reject.onclick = async () => {
+    if (reject.dataset.armed !== '1') {
+      reject.dataset.armed = '1';
+      reject.textContent = t('sure');
+      setTimeout(() => { reject.dataset.armed = ''; reject.textContent = t('reject'); }, 3000);
+      return;
+    }
+    try { R = await requestApi('delete', { id: r.id }); render(); toast(t('rejected')); } catch (e) { toast(e.message); }
+  };
+  return el('div', { className: 'card' }, [
+    el('img', {
+      src: `/api/photo-requests?key=${encodeURIComponent(KEY)}&file=${r.id}&size=s`, loading: 'lazy', alt: r.name,
+    }),
+    el('div', { className: 'body' }, [
+      name, uploader, cat,
+      el('div', { className: 'meta', textContent: t('sent', new Date(r.at).toLocaleString(LANG)) }),
+      el('div', { className: 'row' }, [approve, reject]),
+    ]),
+  ]);
 }
 
 // ---- publishing ----
@@ -360,12 +552,19 @@ $('publish').onclick = async () => {
   $('publish').disabled = true;
   try {
     S = await api('publish');
-    toast('Published: live within a minute');
+    toast(t('published'));
   } catch (e) { toast(e.message); }
   render();
 };
 
-load().catch((e) => { $('status').textContent = 'Error: ' + e.message; });
+applyStatic();
+$('lang').onclick = () => {
+  LANG = LANG === 'tr' ? 'en' : 'tr';
+  localStorage.setItem('photos.lang', LANG);
+  applyStatic();
+  if (S) render();
+};
+load().then(loadRequests).catch((e) => { $('status').textContent = t('error', e.message); });
 </script>
 </body>
 </html>

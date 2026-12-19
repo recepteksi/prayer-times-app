@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Namaz Vakti – TV'yi bağla</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<style>
+  :root { --bg: #0b1730; --panel: #13213f; --ink: #ece4d2; --muted: #a9b3c7; --gold: #e8b852; --line: #2a3a5e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 520px; margin: 0 auto; padding: 36px 22px 56px; }
+  h1 { font-size: 26px; font-weight: 500; margin: 0 0 10px; }
+  p { margin: 10px 0; }
+  .muted { color: var(--muted); font-size: 15px; }
+  .box { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin: 18px 0; }
+  a.button { display: block; text-align: center; background: var(--gold); color: #1b1300; text-decoration: none;
+             font-weight: 600; border-radius: 10px; padding: 14px; margin: 18px 0 8px; }
+  a { color: var(--gold); }
+  ol { padding-left: 22px; }
+  .lang { float: right; font-size: 14px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+<a class="lang" href="#" id="lang">English</a>
+<h1 data-t="title">TV'yi telefondan yönet</h1>
+
+<div id="ok" hidden>
+  <p data-t="lead">Bu bağlantı Namaz Vakti uygulamasında açılır ve TV'yi telefonunuza bağlar.</p>
+  <a class="button" id="open" href="#" data-t="open">Uygulamada aç</a>
+  <p class="muted" data-t="code">Uygulama açılınca telefonda ve TV'de bir kod görünür. Kodlar aynıysa TV'de “Kabul et”e basın.</p>
+  <div class="box">
+    <strong data-t="noapp">Uygulama açılmadı mı?</strong>
+    <ol>
+      <li data-t="android">Android: <a href="https://play.google.com/store/apps/details?id=com.recep.prayer_times_tv">Google Play'den Namaz Vakti</a>'ni yükleyin.</li>
+      <li data-t="ios">iPhone / iPad: App Store'da “Namaz Vakti Pano”yu yükleyin.</li>
+      <li data-t="again">Sonra TV'deki kodu telefonun kamerasıyla yeniden okutun.</li>
+    </ol>
+  </div>
+  <p class="muted" data-t="safe">Bu sayfa bağlantıdaki anahtarı hiçbir yere göndermez. Yalnızca kendi TV'nizin ekranındaki kodu okutun.</p>
+</div>
+
+<div id="bad" hidden>
+  <p data-t="bad">Bu bağlantı eksik veya bozuk. TV'de Menü → Telefonlar… ekranındaki kodu telefonun kamerasıyla okutun.</p>
+</div>
+</main>
+<script>
+  // The part after # holds the TV's keys; it is never sent to a server and
+  // this page sends it nowhere but to the app on this phone.
+  const TEXT = {
+    en: {
+      title: "Manage the TV from your phone",
+      lead: "This link opens in the Prayer Times app and connects the TV to your phone.",
+      open: "Open in the app",
+      code: "When the app opens, a code shows on the phone and on the TV. If the codes match, press “Accept” on the TV.",
+      noapp: "The app didn't open?",
+      android: 'Android: install <a href="https://play.google.com/store/apps/details?id=com.recep.prayer_times_tv">Prayer Times from Google Play</a>.',
+      ios: "iPhone / iPad: install “Namaz Vakti Pano” from the App Store.",
+      again: "Then scan the code on the TV with the phone's camera again.",
+      safe: "This page sends the key in the link nowhere. Only scan the code shown on your own TV's screen.",
+      bad: "This link is incomplete or broken. On the TV, open Menu → Phones… and scan its code with the phone's camera.",
+      other: "Türkçe",
+    },
+  };
+  const tr = {};
+  document.querySelectorAll("[data-t]").forEach((e) => (tr[e.dataset.t] = e.innerHTML));
+  tr.other = "English";
+  let lang = (navigator.language || "tr").toLowerCase().startsWith("tr") ? "tr" : "en";
+  function show() {
+    const t = lang === "tr" ? tr : TEXT.en;
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-t]").forEach((e) => (e.innerHTML = t[e.dataset.t]));
+    document.getElementById("lang").textContent = t.other;
+  }
+  document.getElementById("lang").addEventListener("click", (e) => {
+    e.preventDefault();
+    lang = lang === "tr" ? "en" : "tr";
+    show();
+  });
+  show();
+  const part = location.hash.slice(1);
+  if (/^v1\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}\.[A-Za-z0-9_-]{43}$/.test(part)) {
+    const app = "prayertimes://pair/" + part;
+    document.getElementById("ok").hidden = false;
+    document.getElementById("open").href = app;
+    location.href = app;
+  } else {
+    document.getElementById("bad").hidden = false;
+  }
+</script>
+</body>
+</html>

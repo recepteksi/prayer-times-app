@@ -1,5 +1,6 @@
 import 'package:prayer_times_tv/core/base/base_read_model.dart';
 import 'package:prayer_times_tv/core/constants/char_constants.dart';
+import 'package:prayer_times_tv/core/constants/value_constants.dart';
 import 'package:prayer_times_tv/domain/board/enums/board_message_enum.dart';
 
 /// A menu message: its [kind], the number it names ([count]: days saved),
@@ -9,7 +10,7 @@ import 'package:prayer_times_tv/domain/board/enums/board_message_enum.dart';
 final class BoardMessageReadModel extends BaseReadModel {
   const BoardMessageReadModel(
     this.kind, {
-    this.count = 0,
+    this.count = ValueConstants.zero,
     this.detail = CharConstants.empty,
     this.reason = CharConstants.empty,
   });

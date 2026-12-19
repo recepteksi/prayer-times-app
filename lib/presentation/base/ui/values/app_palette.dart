@@ -22,6 +22,7 @@ abstract final class AppPalette {
   static const Color muted = Color(0xFF9AA3B5);
   static const Color hairline = Color(0x14FFFFFF);
   static const Color background = Color(0xFF05080F);
+  static const Color black = Color(0xFF000000);
   static const Color panel = Color(0xFF0E1628);
   static const Color glass = Color(0xF00E1628);
   static const Color cornerGlass = Color(0xCC0E1628);

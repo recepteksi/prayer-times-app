@@ -15,7 +15,9 @@ import 'package:quran_sync/quran_sync.dart';
 /// passages). A part that cannot load leaves the board working without it:
 /// no text, no Quran screens; no bundled reciters, only quran.com's (each
 /// surah's timings fetched when it is first read). The web always streams;
-/// a TV streams only while online.
+/// a TV streams only while online. The reciters' index (11 MB of word
+/// timings) is parsed off the UI thread: on a slow TV it held the first
+/// frame back for about half a second.
 @module
 abstract class QuranModule with BaseGuard {
   @preResolve
@@ -35,8 +37,11 @@ abstract class QuranModule with BaseGuard {
     () async => kIsWeb || await device.isOnline(),
   );
 
-  static Future<AudioCatalog> _catalog() async => AudioCatalog.parse(
-    QuranSessionService.audioDir,
+  static Future<AudioCatalog> _catalog() async => compute(
+    _parse,
     await rootBundle.loadString('${QuranSessionService.audioDir}/index.json'),
   );
+
+  static AudioCatalog _parse(String json) =>
+      AudioCatalog.parse(QuranSessionService.audioDir, json);
 }

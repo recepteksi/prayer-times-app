@@ -24,7 +24,7 @@ class PhonePlayerBar extends StatelessWidget {
     mainAxisAlignment: MainAxisAlignment.center,
     children: <Widget>[
       AppIconButton(
-        onPressed: () => cubit.controlQuran(QuranControlEnum.previousAyah),
+        onPressed: () => cubit.play.control(QuranControlEnum.previousAyah),
         tooltip: strings.barPreviousAyah,
         icon: Icons.skip_previous,
         size: _icon,
@@ -39,7 +39,7 @@ class PhonePlayerBar extends StatelessWidget {
           final bool paused =
               player.userPaused.value || player.needsGesture.value;
           return AppIconButton(
-            onPressed: cubit.barTogglePause,
+            onPressed: cubit.play.barTogglePause,
             tooltip: paused ? strings.quranResume : strings.quranPause,
             icon: paused ? Icons.play_circle_filled : Icons.pause_circle_filled,
             size: _bigIcon,
@@ -48,7 +48,7 @@ class PhonePlayerBar extends StatelessWidget {
         },
       ),
       AppIconButton(
-        onPressed: () => cubit.controlQuran(QuranControlEnum.nextAyah),
+        onPressed: () => cubit.play.control(QuranControlEnum.nextAyah),
         tooltip: strings.barNextAyah,
         icon: Icons.skip_next,
         size: _icon,

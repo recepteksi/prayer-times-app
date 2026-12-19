@@ -3,6 +3,8 @@
     <!-- Only used to fetch the yearly Diyanet table when Wi-Fi happens to be available. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Night rest: the morning alarm wakes the TV's screen (NightRest.kt). -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- Lets the boot receiver bring the app to front on Android 10+ if the user grants it. -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -52,6 +54,13 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER"/>
             </intent-filter>
+            <!-- A TV's pairing QR, handed over by the site's /pair page. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="prayertimes" android:host="pair"/>
+            </intent-filter>
         </activity>
 
         <!-- Backup "home mode", off by default; switched on from the in-app menu only if
@@ -90,6 +99,10 @@
 
         <receiver
             android:name=".InstallResultReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".NightWakeReceiver"
             android:exported="false" />
 
         <!-- Skia instead of Impeller: on the PEAQ's cheap GPU (Android 14, 1 GB) Impeller left

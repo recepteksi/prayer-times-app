@@ -24,6 +24,8 @@ dependencies:
   either_dart: ^1.0.0
   equatable: ^3.0.0
   meta: any
+  qr_flutter: ^4.1.0
+  pinenacl: ^0.6.0
 
 dev_dependencies:
   flutter_test:

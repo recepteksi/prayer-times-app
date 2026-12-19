@@ -7,9 +7,13 @@ Each release's notes are distribution/whatsnew/whatsnew-tr-TR at its git tag, th
 stores show; the version being released may have no tag yet, then the file as it is here is used.
 Versions up to 1.10 had no such notes: tool/site_older_versions.html. The newest NEWEST are
 open, the rest fold away. A line already shown for a newer version of the same notes is left out.
+Each version shows its release day (its tag's date; today for the version being released), and a
+line above the list says how fresh the newest one is and how many came in the last 30 days, so a
+visitor can tell whether the copy on their TV is current (owner 2026-12-19).
 Stops with an error when the version has no notes, so the list cannot fall behind unnoticed.
 """
 
+import datetime
 import html
 import pathlib
 import re
@@ -20,7 +24,10 @@ NOTES = "distribution/whatsnew/whatsnew-tr-TR"
 FIRST = (1, 11, 0)
 NEWEST = 4
 SKIP = ("TV görünümü değişmedi.",)
-BLOCK = re.compile(r'<ul class="log">.*?</ul>(?:\s*<details class="older">.*?</details>)?(?=\s*</div>)', re.S)
+MONTHS = ("Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim",
+          "Kasım", "Aralık")
+RECENT_DAYS = 30
+BLOCK = re.compile(r'(?:<p class="cadence">.*?</p>\s*)?<ul class="log">.*?</ul>(?:\s*<details class="older">.*?</details>)?(?=\s*</div>)', re.S)
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
@@ -55,17 +62,43 @@ def releases(current: str | None) -> list[tuple[str, list[str]]]:
     return out[::-1]
 
 
+def released(version: str) -> datetime.date:
+    day = git("for-each-ref", f"refs/tags/v{version}", "--format=%(creatordate:short)").strip()
+    return datetime.date.fromisoformat(day) if day else datetime.date.today()
+
+
+def spoken(day: datetime.date) -> str:
+    return f"{day.day} {MONTHS[day.month - 1]} {day.year}"
+
+
 def item(version: str, notes: list[str]) -> str:
     points = "".join(f"<li>{html.escape(x, quote=False)}</li>" for x in notes)
-    return f"          <li><b>{version}</b><ul>{points}</ul></li>\n"
+    day = released(version)
+    stamp = f'<time datetime="{day.isoformat()}">{spoken(day)}</time>'
+    return f"          <li><b>{version}{stamp}</b><ul>{points}</ul></li>\n"
+
+
+def cadence(newest: str, older: str) -> str:
+    """Every release counts here, also patch tags without notes and those in the older list."""
+    tags = re.findall(r"^v(\d+\.\d+\.\d+)$", git("tag", "-l", "v*"), re.M)
+    days = [released(v) for v in set(tags) | {newest}]
+    days += [datetime.date.fromisoformat(d) for d in re.findall(r'datetime="(\d{4}-\d\d-\d\d)"', older)]
+    since = datetime.date.today() - datetime.timedelta(days=RECENT_DAYS)
+    recent = sum(1 for d in days if d >= since)
+    return (
+        f'<p class="cadence">Son sürüm <b>{newest}</b> · {spoken(released(newest))}. '
+        f"Son {RECENT_DAYS} günde {recent} yeni sürüm çıktı; TV'deki uygulama güncellemeyi "
+        "kendiliğinden alır. TV'nizdeki sürüm Menü › Ayarlar'ın üstünde yazar.</p>\n        "
+    )
 
 
 def main() -> None:
     page = pathlib.Path(sys.argv[1])
-    items = [item(v, n) for v, n in releases(sys.argv[2] if len(sys.argv) > 2 else None)]
+    found = releases(sys.argv[2] if len(sys.argv) > 2 else None)
+    items = [item(v, n) for v, n in found]
     older = (ROOT / "tool/site_older_versions.html").read_text(encoding="utf-8")
     block = (
-        '<ul class="log">\n' + "".join(items[:NEWEST]) + "        </ul>\n"
+        cadence(found[0][0], older) + '<ul class="log">\n' + "".join(items[:NEWEST]) + "        </ul>\n"
         '        <details class="older"><summary>Önceki sürümler</summary>\n'
         '        <ul class="log">\n' + "".join(items[NEWEST:]) + older + "        </ul></details>"
     )

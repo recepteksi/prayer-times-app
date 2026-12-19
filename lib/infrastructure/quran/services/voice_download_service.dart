@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:either_dart/either.dart';
 import 'package:prayer_times_tv/core/base/base_service.dart';
 import 'package:prayer_times_tv/core/constants/failure_message_key.dart';
+import 'package:prayer_times_tv/core/constants/value_constants.dart';
 import 'package:prayer_times_tv/core/failure/failure.dart';
 import 'package:prayer_times_tv/domain/quran/interfaces/voice_downloads_interface.dart';
 import 'package:prayer_times_tv/domain/quran/read_models/voice_state_read_model.dart';
@@ -35,6 +36,7 @@ class VoiceDownloadService extends BaseService
 
   static const int _progressStep = 1 << 20;
   static const int _nameWidth = 3;
+  static const String _namePad = '0';
 
   final AudioCatalog _catalog;
   final VoiceFilesInterface? _files;
@@ -43,15 +45,18 @@ class VoiceDownloadService extends BaseService
   Map<String, VoiceStateReadModel> _states = <String, VoiceStateReadModel>{};
   String? _busy;
   bool _stop = false;
-  int _lastPublished = 0;
+  int _lastPublished = ValueConstants.zero;
 
   static String fileName(Clip c) {
     final List<String> segs =
         Uri.tryParse(c.url ?? '/')?.pathSegments ?? const <String>[];
     final String last = segs.isEmpty ? '/' : segs.last;
     final String ext =
-        RegExp(r'\.([a-z0-9]{2,4})$').firstMatch(last)?.group(0) ?? '.opus';
-    return '${c.passage ?? c.surah.toString().padLeft(_nameWidth, '0')}$ext';
+        RegExp(r'\.([a-z0-9]{2,4})$')
+            .firstMatch(last)
+            ?.group(ValueConstants.zero) ??
+        '.opus';
+    return '${c.passage ?? c.surah.toString().padLeft(_nameWidth, _namePad)}$ext';
   }
 
   @override
@@ -108,7 +113,7 @@ class VoiceDownloadService extends BaseService
         const NetworkFailure(FailureMessageKey.network),
         onFailure: () => f.discard(r.id, name),
       );
-      _lastPublished = 0;
+      _lastPublished = ValueConstants.zero;
       if (done.isLeft) {
         failure = done.left;
         break;
@@ -141,7 +146,10 @@ class VoiceDownloadService extends BaseService
     _publish();
   }
 
-  void _publish({int received = 0, MapEntry<String, String>? error}) {
+  void _publish({
+    int received = ValueConstants.zero,
+    MapEntry<String, String>? error,
+  }) {
     _states = <String, VoiceStateReadModel>{
       for (final Reciter r in _catalog.reciters)
         r.id: VoiceStateReadModel(
@@ -149,9 +157,9 @@ class VoiceDownloadService extends BaseService
           onDevice: r.downloads
               .where((Clip c) => _present[r.id]?.contains(fileName(c)) ?? false)
               .length,
-          bytes: _files?.bytes(r.id) ?? 0,
+          bytes: _files?.bytes(r.id) ?? ValueConstants.zero,
           downloading: _busy == r.id,
-          received: _busy == r.id ? received : 0,
+          received: _busy == r.id ? received : ValueConstants.zero,
           error: error?.key == r.id ? error!.value : null,
         ),
     };

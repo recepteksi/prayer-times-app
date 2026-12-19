@@ -866,4 +866,279 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quranRangeHere => 'Start the range at the ayah being read';
+
+  @override
+  String get designAnnouncement => 'Announcement';
+
+  @override
+  String get announcementMenu => 'Write an announcement…';
+
+  @override
+  String get announcementHint =>
+      'Write the announcement to show to the congregation…';
+
+  @override
+  String get announcementSave => 'Save and show on screen';
+
+  @override
+  String get announcementRemove => 'Remove the announcement';
+
+  @override
+  String get announcementPhoneNote =>
+      'Paired phones can write it too: Menu › Settings › Phones.';
+
+  @override
+  String get announcementNone => 'No announcement yet · Menu › Announcement';
+
+  @override
+  String announcementLimit(int lines, int chars) {
+    return 'At most $lines lines, $chars characters.';
+  }
+
+  @override
+  String get phonesMenu => 'Phones…';
+
+  @override
+  String get phonesTitle => 'Manage from a phone';
+
+  @override
+  String get phonesStep1 => '1. Install the Prayer Times app on the phone.';
+
+  @override
+  String get phonesStep2 =>
+      '2. Scan this code with the phone\'s camera; the app opens.';
+
+  @override
+  String get phonesStep3 =>
+      '3. Choose Accept only if the phone shows the same code as here; otherwise Decline.';
+
+  @override
+  String get phonesSecure =>
+      'The link is end-to-end encrypted: only phones you accept can change settings, and not even the server in between can read them.';
+
+  @override
+  String phonesExpires(int minutes) {
+    return 'This code works for $minutes minutes.';
+  }
+
+  @override
+  String get phonesExpired => 'The code has expired.';
+
+  @override
+  String get phonesOffline => 'The TV must be online to pair a phone.';
+
+  @override
+  String get phonesNewCode => 'Show a new code';
+
+  @override
+  String get phonesWaiting => 'Phones waiting';
+
+  @override
+  String get phonesPaired => 'Paired phones';
+
+  @override
+  String get phonesNone => 'No phone is paired yet.';
+
+  @override
+  String phoneCode(String code) {
+    return 'Phone · code $code';
+  }
+
+  @override
+  String get phoneAccept => 'Accept';
+
+  @override
+  String get phoneDecline => 'Decline';
+
+  @override
+  String get phoneRemove => 'Remove';
+
+  @override
+  String get tvsMenu => 'Manage a TV…';
+
+  @override
+  String get tvsTitle => 'Your TVs';
+
+  @override
+  String get tvsNone => 'No TV added yet.';
+
+  @override
+  String get tvsHowTo =>
+      'On the TV open Menu › Settings › Phones and scan the code shown with the phone\'s camera. Only scan a code you see on your own TV.';
+
+  @override
+  String get tvsPaste => 'Or paste the TV\'s link here';
+
+  @override
+  String get tvsAdd => 'Add';
+
+  @override
+  String get tvsBadLink => 'This is not a TV link.';
+
+  @override
+  String get tvsOffline => 'Couldn\'t connect; try again.';
+
+  @override
+  String tvsSent(String code) {
+    return 'Request sent. Choose Accept on the TV when it shows code $code.';
+  }
+
+  @override
+  String tvWaiting(String code) {
+    return 'Waiting for the TV · code $code';
+  }
+
+  @override
+  String get tvLinked => 'Linked';
+
+  @override
+  String get tvRemoved => 'This TV removed the phone.';
+
+  @override
+  String get tvForget => 'Remove from the list';
+
+  @override
+  String get tvRefresh => 'Refresh';
+
+  @override
+  String get tvUnnamed => 'TV';
+
+  @override
+  String get tvBusy => 'Sent · the TV applies it within a minute.';
+
+  @override
+  String tvLastHeard(String time) {
+    return 'Last heard from the TV: $time';
+  }
+
+  @override
+  String get tvSendFailed => 'Couldn\'t send; check the internet connection.';
+
+  @override
+  String get tvNeverHeard =>
+      'The TV hasn\'t reported yet; choose Refresh in a moment.';
+
+  @override
+  String get tvForgetSure => 'Tap again to remove';
+
+  @override
+  String get manageLook => 'Look';
+
+  @override
+  String get managePrayer => 'Times and place';
+
+  @override
+  String get manageQuran => 'Quran and sound';
+
+  @override
+  String get manageDone => 'Done on the TV.';
+
+  @override
+  String quranScreen(String name) {
+    return 'Quran screen: $name';
+  }
+
+  @override
+  String get designAyah => 'Verse of the day';
+
+  @override
+  String get designHadith => 'Hadith of the day';
+
+  @override
+  String slideshowMenu(String state) {
+    return 'Slideshow: $state';
+  }
+
+  @override
+  String get slideshowTitle => 'Slideshow';
+
+  @override
+  String get slideshowOffNote =>
+      'While off, the TV shows the one screen you chose.';
+
+  @override
+  String get slideshowOnNote =>
+      'While on, the TV shows the screens below in turn.';
+
+  @override
+  String get slideshowScreens => 'Screens to add';
+
+  @override
+  String get slideshowOrder => 'Order';
+
+  @override
+  String slideshowRound(String time) {
+    return 'One round: $time';
+  }
+
+  @override
+  String get slideshowEmpty =>
+      'No slides yet. Choose one of the screens to add.';
+
+  @override
+  String slideshowSeconds(int seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String get slideshowDuration => 'Duration';
+
+  @override
+  String get slideshowUp => 'Move up';
+
+  @override
+  String get slideshowDown => 'Move down';
+
+  @override
+  String get slideshowRemove => 'Remove';
+
+  @override
+  String get slideshowSave => 'Save and apply';
+
+  @override
+  String slideshowFull(int count) {
+    return 'At most $count slides.';
+  }
+
+  @override
+  String get slideshowSelected => 'Selected slide';
+
+  @override
+  String get slideshowPick => 'Choose a slide in the order to edit it.';
+
+  @override
+  String get slideshowNeedsText => 'Shown once there is an announcement.';
+
+  @override
+  String slideshowRow(int number, String screen, String time) {
+    return '$number. $screen · $time';
+  }
+
+  @override
+  String slideshowMarked(String label) {
+    return '✓ $label';
+  }
+
+  @override
+  String slideshowMinutes(int minutes, int seconds) {
+    return '$minutes min $seconds s';
+  }
+
+  @override
+  String slideshowMinutesOnly(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String nightRest(String state) {
+    return 'Night rest: $state';
+  }
+
+  @override
+  String nightRestScreen(String time) {
+    return 'Night rest · the screen comes back by itself at $time.\nPress any key on the remote to bring it back now.';
+  }
+
+  @override
+  String get screenNightRest => 'On, rests at night';
 }

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:injectable/injectable.dart';
 import 'package:prayer_times_tv/core/base/base_service.dart';
+import 'package:prayer_times_tv/core/constants/value_constants.dart';
 import 'package:prayer_times_tv/domain/device/enums/device_action_enum.dart';
 import 'package:prayer_times_tv/domain/device/enums/location_result_enum.dart';
 import 'package:prayer_times_tv/domain/device/interfaces/device_interface.dart';
@@ -70,8 +71,11 @@ class DeviceService extends BaseService implements DeviceInterface {
       canInstall: m['canInstall'] != false,
       version: m['version'] as String? ?? DeviceStatusReadModel.unknown.version,
       keepScreenOn: m['keepScreenOn'] != false,
-      tvSleep: Duration(milliseconds: (m['tvSleepMs'] as num?)?.toInt() ?? 0),
+      tvSleep: Duration(
+        milliseconds: (m['tvSleepMs'] as num?)?.toInt() ?? ValueConstants.zero,
+      ),
       selfUpdate: m['selfUpdate'] != false,
+      lowRam: m['lowRam'] == true,
       tv: m['tv'] != false,
       canLocate: m['canLocate'] == true,
       store: AppStoreEnum.values.asNameMap()[m['store']] ?? AppStoreEnum.none,
@@ -110,6 +114,12 @@ class DeviceService extends BaseService implements DeviceInterface {
   }
 
   @override
+  Future<String?> takeLink() async {
+    if (kIsWeb) return null;
+    return guardOr(() => _channel.invokeMethod<String>('takeLink'), null);
+  }
+
+  @override
   Future<bool> isOnline() async {
     if (kIsWeb) return BrowserBridge.online();
     return guardOr(
@@ -138,6 +148,21 @@ class DeviceService extends BaseService implements DeviceInterface {
       DeviceActionEnum.toggleFullScreen => ('toggleFullScreen', null),
     };
     await guardOr<void>(() => _channel.invokeMethod<void>(method, arg), null);
+  }
+
+  @override
+  Future<void> rest(Duration wakeIn) async {
+    if (kIsWeb) return;
+    await guardOr<void>(
+      () => _channel.invokeMethod<void>('rest', wakeIn.inMilliseconds),
+      null,
+    );
+  }
+
+  @override
+  Future<void> awake() async {
+    if (kIsWeb) return;
+    await guardOr<void>(() => _channel.invokeMethod<void>('awake'), null);
   }
 
   @override

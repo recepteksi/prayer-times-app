@@ -1,5 +1,6 @@
 import 'package:prayer_times_tv/core/base/base_read_model.dart';
 import 'package:prayer_times_tv/core/constants/char_constants.dart';
+import 'package:prayer_times_tv/core/constants/value_constants.dart';
 import 'package:prayer_times_tv/domain/place/entities/place_entity.dart';
 import 'package:prayer_times_tv/domain/place/rules/place_rules.dart';
 import 'package:prayer_times_tv/domain/quran/enums/reading_speed_enum.dart';
@@ -12,6 +13,8 @@ import 'package:prayer_times_tv/domain/settings/enums/fajr_mode_enum.dart';
 import 'package:prayer_times_tv/domain/settings/enums/screen_design_enum.dart';
 import 'package:prayer_times_tv/domain/settings/enums/screen_margin_enum.dart';
 import 'package:prayer_times_tv/domain/settings/enums/text_scale_enum.dart';
+import 'package:prayer_times_tv/domain/settings/read_models/slideshow_read_model.dart';
+import 'package:prayer_times_tv/domain/settings/rules/settings_rules.dart';
 import 'package:prayer_times_tv/domain/times/enums/fajr_rule_enum.dart';
 
 /// Everything the owner chose, as one immutable snapshot that survives power
@@ -32,6 +35,12 @@ import 'package:prayer_times_tv/domain/times/enums/fajr_rule_enum.dart';
 /// [quranRepeatSurah]:[quranRepeatFrom]-[quranRepeatTo]. Their defaults read
 /// on without end at full volume, as the board did before. [background] is the id of the
 /// background photo in use; empty is the default sky.
+/// [announcement] is the TV's announcement text (empty = none), written on
+/// the TV or sent from a paired phone. [modeDesigns] are the designs ◂ ▸
+/// go through now; [withAnnouncement] puts a new text (trimmed) on screen, and
+/// an empty one takes the announcement screen away, back to the default
+/// times design. [slideshow]: the TV's slideshow (`SlideshowRules`).
+/// [nightRest]: the TV rests at night (`NightRestRules`), off by default.
 /// [defaults] is a TV that never chose anything: the owner's pick of
 /// 2026-11-21 (times list left, verse and hadith right), navy and gold,
 /// Pendik.
@@ -61,9 +70,12 @@ final class BoardSettingsReadModel extends BaseReadModel {
     this.quranRepeat = RepeatModeEnum.all,
     this.quranRepeatTimes = ListeningRules.endless,
     this.quranRepeatGap = ListeningRules.noGap,
-    this.quranRepeatSurah = 1,
-    this.quranRepeatFrom = 1,
-    this.quranRepeatTo = 1,
+    this.quranRepeatSurah = ValueConstants.one,
+    this.quranRepeatFrom = ValueConstants.one,
+    this.quranRepeatTo = ValueConstants.one,
+    this.announcement = CharConstants.empty,
+    this.slideshow = SlideshowReadModel.off,
+    this.nightRest = false,
   });
 
   static const BoardSettingsReadModel defaults = BoardSettingsReadModel(
@@ -77,9 +89,9 @@ final class BoardSettingsReadModel extends BaseReadModel {
     fajrRemote: FajrRuleEnum.afterImsak,
     place: PlaceRules.home,
     language: BoardLanguageEnum.tr,
-    quranPassage: 0,
-    quranSurah: 1,
-    quranAyah: 1,
+    quranPassage: ValueConstants.zero,
+    quranSurah: ValueConstants.one,
+    quranAyah: ValueConstants.one,
     installId: CharConstants.empty,
   );
 
@@ -110,15 +122,39 @@ final class BoardSettingsReadModel extends BaseReadModel {
   final int quranRepeatSurah;
   final int quranRepeatFrom;
   final int quranRepeatTo;
+  final String announcement;
+  final SlideshowReadModel slideshow;
+  final bool nightRest;
 
   bool get hasPhoto => background.isNotEmpty;
 
   FajrRuleEnum get fajrRule => fajrMode.fixed ?? fajrRemote;
 
-  bool get wholeQuran => quranPassage < 0;
+  bool get wholeQuran => quranPassage < ValueConstants.zero;
 
   ScreenDesignEnum lastDesign({required bool quran}) =>
       quran ? quranDesign : timesDesign;
+
+  bool get hasAnnouncement => announcement.isNotEmpty;
+
+  List<ScreenDesignEnum> get modeDesigns =>
+      SettingsRules.modeDesigns(design, announcement: hasAnnouncement);
+
+  BoardSettingsReadModel withAnnouncement(String text) {
+    final String kept = text.trim();
+    if (kept.isNotEmpty) {
+      return copyWith(announcement: kept)
+          .withDesign(ScreenDesignEnum.announcement);
+    }
+    const ScreenDesignEnum back = ScreenDesignEnum.balanced;
+    return copyWith(
+      announcement: kept,
+      design: design == ScreenDesignEnum.announcement ? back : design,
+      timesDesign: timesDesign == ScreenDesignEnum.announcement
+          ? back
+          : timesDesign,
+    );
+  }
 
   BoardSettingsReadModel withDesign(ScreenDesignEnum next) => copyWith(
     design: next,
@@ -154,6 +190,9 @@ final class BoardSettingsReadModel extends BaseReadModel {
     int? quranRepeatSurah,
     int? quranRepeatFrom,
     int? quranRepeatTo,
+    String? announcement,
+    SlideshowReadModel? slideshow,
+    bool? nightRest,
   }) => BoardSettingsReadModel(
     design: design ?? this.design,
     timesDesign: timesDesign ?? this.timesDesign,
@@ -182,6 +221,9 @@ final class BoardSettingsReadModel extends BaseReadModel {
     quranRepeatSurah: quranRepeatSurah ?? this.quranRepeatSurah,
     quranRepeatFrom: quranRepeatFrom ?? this.quranRepeatFrom,
     quranRepeatTo: quranRepeatTo ?? this.quranRepeatTo,
+    announcement: announcement ?? this.announcement,
+    slideshow: slideshow ?? this.slideshow,
+    nightRest: nightRest ?? this.nightRest,
   );
 
   @override
@@ -213,5 +255,8 @@ final class BoardSettingsReadModel extends BaseReadModel {
     quranRepeatSurah,
     quranRepeatFrom,
     quranRepeatTo,
+    announcement,
+    slideshow,
+    nightRest,
   ];
 }

@@ -4,7 +4,8 @@ import UIKit
 
 /// The iPhone/iPad side of the `prayer_tv/platform` channel (Android: MainActivity.kt).
 /// iOS has no auto-start, home mode, TV settings or self-update, so it answers only:
-/// `filesDir`, `isOnline`, `status`, `setTexts`, `setKeepScreenOn` and `openStore`.
+/// `filesDir`, `isOnline`, `status`, `setTexts`, `setKeepScreenOn`, `openStore` and
+/// `takeLink` (a TV's pairing link kept by SceneDelegate, given once).
 /// Every other call is "not implemented", which the Dart side turns into its fallback.
 /// Updates come from the App Store only: the Dart side looks the newest version up
 /// (UpdateService) and `openStore` opens the app's App Store page.
@@ -13,6 +14,11 @@ import UIKit
   private static let keepScreenOnKey = "keepScreenOn"
   private let pathMonitor = NWPathMonitor()
   private var online = true
+  private static var pendingLink: String?
+
+  static func keep(_ url: URL) {
+    if url.scheme == "prayertimes" && url.host == "pair" { pendingLink = url.absoluteString }
+  }
 
   override func application(
     _ application: UIApplication,
@@ -43,6 +49,9 @@ import UIKit
       result(filesDir())
     case "isOnline":
       result(online)
+    case "takeLink":
+      result(Self.pendingLink)
+      Self.pendingLink = nil
     case "status":
       result(status())
     case "setTexts":

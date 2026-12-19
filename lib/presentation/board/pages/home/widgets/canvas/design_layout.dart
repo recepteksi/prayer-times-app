@@ -3,6 +3,7 @@ import 'package:prayer_times_tv/domain/settings/enums/screen_design_enum.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/board.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/upright/portrait_quran_layout.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/upright/portrait_times_layout.dart';
+import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/wide/announcement_layout.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/wide/balanced_layout.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/wide/classic_layout.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/wide/clock_layout.dart';
@@ -28,10 +29,13 @@ List<Widget> designLayout(
         ScreenDesignEnum.classic => classicLayout(b),
         ScreenDesignEnum.balanced => balancedLayout(b),
         ScreenDesignEnum.verse => verseLayout(b),
+        ScreenDesignEnum.ayah => verseLayout(b, hadith: false),
+        ScreenDesignEnum.hadith => verseLayout(b, verse: false),
         ScreenDesignEnum.clock => clockLayout(b),
         ScreenDesignEnum.mihrab => mihrabLayout(b),
         ScreenDesignEnum.timeline => timelineLayout(b),
         ScreenDesignEnum.simple => simpleLayout(b),
+        ScreenDesignEnum.announcement => announcementLayout(b),
         ScreenDesignEnum.quranSide => quranSideLayout(b),
         ScreenDesignEnum.quranBand => quranBandLayout(b),
       };

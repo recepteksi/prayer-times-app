@@ -21,7 +21,7 @@ class BackgroundNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       ValueListenableBuilder<BackgroundDownloadReadModel?>(
-        valueListenable: cubit.photoDownload,
+        valueListenable: cubit.photos.download,
         builder: (_, BackgroundDownloadReadModel? d, _) => AppText(
           _text(d),
           style: TextStyle(

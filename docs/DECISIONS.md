@@ -295,3 +295,18 @@ for good or unplugged headphones pause until ▶; ducking is left to the system.
 where the OS reports it (Android, iOS, macOS); Windows, Linux and browsers give no such signal.
 A "play alongside other apps" setting was dropped: the board pauses Quran in the background, so
 nothing else plays while it is in front.
+
+## TV announcement, also from a phone (2026-12-19)
+Owner: an announcement screen "user can write anything to show people", just for the TV, also
+managed from a phone. It is a design of its own (`ScreenDesignEnum.announcement`, times mode), in
+large type with the clock and the countdown, no times row; ◂ ▸ reach it only while there is a text.
+Written on the TV in its own page (`AnnouncementPage`: a page of its own so the board's key handler
+never swallows the keyboard's keys). Phones: the TV makes a random 10-character code (the only key,
+renewable, "anyone with the code" was the owner's choice) and shows a QR code of `/duyuru?c=<code>`;
+the site keeps `{text, rev}` per code in the same Upstash Redis (`site/api/announce.js`). A linked TV
+asks every 5 minutes (one GET; the free store allows ~500k commands a month, so ~50 linked TVs), only
+from the one timer's minute (`SyncAnnouncementUseCase` keeps its own schedule); an edit on the TV is
+sent at once and waits (`announcePending`) when offline. A newer site revision wins and goes on
+screen. Limits (400 characters, 8 lines) keep the text readable on the 1280×720 board; the size is
+the largest that fits, never below 28 px.
+

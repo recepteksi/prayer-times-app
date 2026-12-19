@@ -1,6 +1,5 @@
 // What the apps read: /backgrounds/backgrounds.json (the published list) and the photos added in
-// the panel, /backgrounds/<id>-<l|p|s>.jpg. Photos in site/backgrounds are served as static files
-// and never reach this function.
+// the panel, /backgrounds/<id>-<l|p|s>.jpg, all from the store.
 const { redis, enabled, lists, fileKey } = require('./_photos');
 
 module.exports = async function handler(req, res) {
@@ -21,6 +20,7 @@ module.exports = async function handler(req, res) {
       return res.status(404).send('Not found');
     }
     res.setHeader('Content-Type', 'image/jpeg');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
     res.setHeader('Vercel-CDN-Cache-Control', 'max-age=31536000');
     return res.status(200).send(Buffer.from(data, 'base64'));

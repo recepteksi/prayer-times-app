@@ -7,7 +7,9 @@ import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/tim
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/wide/board_header.dart';
 
 /// Verse and hadith first, large; times as a slim strip at the bottom.
-List<Widget> verseLayout(Board b) {
+/// Without [hadith] it is the verse screen, without [verse] the hadith
+/// screen: one text, the whole width.
+List<Widget> verseLayout(Board b, {bool verse = true, bool hadith = true}) {
   final d = b.daily;
   return [
     Positioned(left: 20, right: 20, top: 12, child: BoardHeader(b)),
@@ -20,7 +22,7 @@ List<Widget> verseLayout(Board b) {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (d.verse != null)
+            if (verse && d.verse != null)
               Expanded(
                 child: PassageCard(
                   label: strings.verseOfDay,
@@ -29,7 +31,7 @@ List<Widget> verseLayout(Board b) {
                   card: false,
                 ),
               ),
-            if (d.verse != null && d.hadith != null)
+            if (verse && hadith && d.verse != null && d.hadith != null)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 child: Container(
@@ -37,7 +39,7 @@ List<Widget> verseLayout(Board b) {
                   color: AppPalette.white.withValues(alpha: .1),
                 ),
               ),
-            if (d.hadith != null)
+            if (hadith && d.hadith != null)
               Expanded(
                 child: PassageCard(
                   label: strings.hadithOfDay,

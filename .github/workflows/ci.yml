@@ -5,20 +5,57 @@ name: CI
 # merge itself is not re-checked: no run on push to dev); release.yml calls it first on every
 # merge into main, as the last check before shipping. `dev` is just the working branch (no dev environment, nothing deployed).
 
+#
+# Fewer runs (owner 2026-12-19, "put a limit to CI/CD checks"):
+#   - a new push to a pull request cancels its older run;
+#   - draft pull requests are not checked until marked ready;
+#   - a pull request that changes only docs, Markdown, the site or the version notes skips the
+#     gate job. A skipped job counts as passed for the required "Lint, structure & tests"
+#     check, so such a pull request can still merge (paths-ignore would leave it waiting).
+#     The `scope` job reads the change from the merge commit (fetch depth 2), no extra action.
+
 on:
   pull_request:
     branches: [dev, main]
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_call:
 
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
   FLUTTER_VERSION: '3.50.0'
 
 jobs:
+  scope:
+    name: What changed
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      app: ${{ steps.files.outputs.app }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+      - id: files
+        run: |
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            echo "app=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          changed=$(git diff --name-only HEAD^1 HEAD)
+          echo "$changed"
+          rest=$(echo "$changed" | grep -vE '^(docs/|site/|distribution/whatsnew/)|\.md$' || true)
+          if [ -n "$rest" ]; then echo "app=true"; else echo "app=false"; fi >> "$GITHUB_OUTPUT"
+
   gate:
     name: Lint, structure & tests
+    needs: scope
+    if: needs.scope.outputs.app == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:

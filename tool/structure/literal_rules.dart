@@ -1,21 +1,22 @@
 import 'source_file.dart';
 
-/// No magic literals: an empty string, a bare number in a widget, a colour
-/// hex outside the palette (rule 7).
+/// No magic literals: an empty string, a bare number anywhere in `lib/` (`0`,
+/// `1`, `2` are `ValueConstants.zero` / `one` / `two`; anything else gets a
+/// name — owner 2026-12-19, as in Recipely), a colour hex outside the palette
+/// (rule 7).
 ///
 /// Holders of named values — `core/constants/`, `*_rules.dart`,
 /// `presentation/base/ui/values/`, and the board's drawings on its fixed
 /// 1280×720 canvas (`widgets/canvas/`, where a number is a position) — are
-/// where the literals are allowed to be written, and a line that IS a declaration names its own number. A hex in
+/// where the literals are allowed to be written, and a line that IS a
+/// declaration names its own number (a `static const`, a top-level `const`,
+/// an enum value such as `fast(1.5),`). A hex in
 /// infrastructure is data being parsed, not a colour being chosen.
 List<String> literalRules(List<SourceFile> lib) {
   final List<String> problems = <String>[];
 
   for (final SourceFile file in lib) {
     if (_holdsValues(file.path)) continue;
-    final bool widget =
-        file.isUnder('lib/presentation/base/ui/widgets/') ||
-        file.path.contains('/pages/');
 
     for (int i = 0; i < file.lines.length; i++) {
       final String line = file.lines[i];
@@ -28,8 +29,7 @@ List<String> literalRules(List<SourceFile> lib) {
         problems.add('$where  empty string — use CharConstants.empty');
       }
       final RegExpMatch? number = _number.firstMatch(code);
-      if (widget &&
-          number != null &&
+      if (number != null &&
           !_isDeclaration(line) &&
           !file.isUnder('lib/presentation/debug/')) {
         problems.add(
@@ -60,5 +60,6 @@ bool _isDeclaration(String line) {
   final String trimmed = line.trimLeft();
   return trimmed.startsWith('static const') ||
       RegExp(r'^const \w+ \w+ =').hasMatch(trimmed) ||
+      RegExp(r'^\w+\([\d.]+\)[,;]$').hasMatch(trimmed) ||
       trimmed.startsWith('//');
 }

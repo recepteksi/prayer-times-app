@@ -9,6 +9,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:prayer_times_tv/application/board/cubit/home/home_cubit.dart';
 import 'package:prayer_times_tv/application/di/injection.dart';
 import 'package:prayer_times_tv/application/times/use_cases/load_times_use_case.dart';
+import 'package:prayer_times_tv/core/constants/char_constants.dart';
+import 'package:prayer_times_tv/domain/announcement/rules/announcement_rules.dart';
 import 'package:prayer_times_tv/domain/board/rules/board_clock_rules.dart';
 import 'package:prayer_times_tv/domain/quran/interfaces/quran_session_interface.dart';
 import 'package:prayer_times_tv/domain/settings/enums/board_colors_enum.dart';
@@ -18,17 +20,23 @@ import 'package:prayer_times_tv/domain/settings/enums/screen_design_enum.dart';
 import 'package:prayer_times_tv/domain/settings/enums/screen_margin_enum.dart';
 import 'package:prayer_times_tv/domain/settings/interfaces/settings_repository_interface.dart';
 import 'package:prayer_times_tv/domain/settings/read_models/board_settings_read_model.dart';
-import 'package:prayer_times_tv/presentation/base/ui/values/l10n/quran_title_copy.dart';
+import 'package:prayer_times_tv/domain/settings/read_models/slide_read_model.dart';
+import 'package:prayer_times_tv/domain/settings/read_models/slideshow_read_model.dart';
+import 'package:prayer_times_tv/presentation/base/ui/values/l10n/quran/quran_title_copy.dart';
+import 'package:prayer_times_tv/presentation/base/ui/values/l10n/strings.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/use_board_language.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/body/home_body.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/times/day_column.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/times/fajr_badge.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/times/prayer_grid.dart';
+import 'package:prayer_times_tv/presentation/board/pages/home/widgets/frame/board_frame.dart';
+import 'package:prayer_times_tv/presentation/board/pages/home/widgets/frame/night_rest_view.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/menu/choice_picker.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/menu/menu_panel.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/phone/phone_menu_sheet.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/phone/phone_tab_bar.dart';
 import 'package:prayer_times_tv/presentation/prayer_times_app.dart';
+import 'package:prayer_times_tv/presentation/remote/pages/tvs/tvs_page.dart';
 import 'package:quran_sync/quran_sync.dart';
 
 /// The board page on the TV's 1280×720 canvas: every design in every colour
@@ -41,6 +49,11 @@ import 'package:quran_sync/quran_sync.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const BoardSettingsReadModel defaults = BoardSettingsReadModel.defaults;
+  // The parts of longer rows that a test looks for.
+  String sleepTimer() =>
+      strings.tvSleepTimer(10).split(CharConstants.middotSpaced).first;
+  String rangeRepeat() =>
+      strings.quranRepeat(strings.repeatRange(1, 1)).split(' (').first;
 
   Future<void> loadFont(String family, List<String> files) async {
     final FontLoader loader = FontLoader(family);
@@ -58,6 +71,10 @@ void main() {
   int locationCalls = 0;
   // The device has a location service (asks once at start, offers the row).
   bool canLocate = false;
+  // A TV's pairing link waiting on the platform side (its QR opened the app).
+  String? link;
+  // The night-rest calls the board made ('rest' with ms to the wake, 'awake').
+  final List<MethodCall> nightCalls = <MethodCall>[];
 
   setUpAll(() async {
     final TestDefaultBinaryMessenger messenger =
@@ -75,6 +92,14 @@ void main() {
         if (call.method == 'location') {
           locationCalls++;
           return <String, Object?>{'result': 'denied'};
+        }
+        if (call.method == 'takeLink') {
+          final String? taken = link;
+          link = null;
+          return taken;
+        }
+        if (call.method == 'rest' || call.method == 'awake') {
+          nightCalls.add(call);
         }
         if (call.method == 'setKeepScreenOn') {
           keepScreenOn = call.arguments == true;
@@ -200,39 +225,51 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.select);
     await tester.pump(const Duration(seconds: 1));
     expect(tester.takeException(), isNull);
-    expect(find.text('Kapat'), findsOneWidget);
+    expect(find.text(strings.close), findsOneWidget);
     expect(
-      tester.getRect(find.text('Kapat')).bottom,
+      tester.getRect(find.text(strings.close)).bottom,
       lessThan(712),
       reason: 'menu must fit on the 720-px canvas',
     );
-    expect(find.text('Uygulama güncellemesini denetle'), findsOneWidget);
-    expect(find.text('TV ayarları'), findsOneWidget);
-    expect(find.text('Konumumu kullan'), findsNothing);
+    expect(find.text(strings.checkAppUpdate), findsOneWidget);
+    expect(find.text(strings.tvSettings), findsOneWidget);
+    expect(find.text(strings.useMyLocation), findsNothing);
     expect(
       locationCalls,
       0,
       reason: 'a TV without a location service never asks for its location',
     );
-    expect(find.text('Ekran açık kalsın: Açık'), findsOneWidget);
+    expect(find.text(strings.keepScreenOn(strings.on)), findsOneWidget);
     expect(
-      find.textContaining('10 dk sonra kapatıyor'),
+      find.textContaining(sleepTimer()),
       findsOneWidget,
       reason: "the TV's own timer is shown while the screen is kept on",
     );
-    await click(tester, find.text('Ekran açık kalsın: Açık'));
+    await click(tester, find.text(strings.keepScreenOn(strings.on)));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(
+      find.text(strings.keepScreenOn(strings.screenNightRest)),
+      findsOneWidget,
+      reason: 'on → on with a night rest',
+    );
+    expect(settings().read().nightRest, isTrue);
+    await click(
+      tester,
+      find.text(strings.keepScreenOn(strings.screenNightRest)),
+    );
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 30)),
     );
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Ekran açık kalsın: Kapalı'), findsOneWidget);
-    expect(find.textContaining('10 dk sonra kapatıyor'), findsNothing);
-    await click(tester, find.text('Ekran açık kalsın: Kapalı'));
+    expect(find.text(strings.keepScreenOn(strings.off)), findsOneWidget);
+    expect(settings().read().nightRest, isFalse, reason: 'off ends the rest');
+    expect(find.textContaining(sleepTimer()), findsNothing);
+    await click(tester, find.text(strings.keepScreenOn(strings.off)));
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 30)),
     );
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Ekran açık kalsın: Açık'), findsOneWidget);
+    expect(find.text(strings.keepScreenOn(strings.on)), findsOneWidget);
     final BuildContext? focused = FocusManager.instance.primaryFocus?.context;
     expect(
       find.descendant(
@@ -250,11 +287,20 @@ void main() {
     await pumpBoard(tester, defaults);
     await tester.sendKeyEvent(LogicalKeyboardKey.select);
     await tester.pump(const Duration(seconds: 1));
+    // Owner 2026-12-19: TV features never show on a phone (a paired phone
+    // reaches them only in its remote screen), phone features never on a TV.
     for (final String row in <String>[
-      'TV ayarları',
-      'TV açılınca otomatik aç',
-      'Ana ekran modu',
-      'Kenar boşluğu',
+      strings.tvSettings,
+      strings.autoStart(CharConstants.empty).trim(),
+      strings.homeMode(CharConstants.empty).trim(),
+      strings.screenMargin(CharConstants.empty).trim(),
+      strings.otherApps,
+      strings.dateSettings,
+      strings.announcementMenu,
+      strings.phonesMenu,
+      strings.slideshowMenu(CharConstants.empty).trim(),
+      strings.screenNightRest,
+      strings.nightRest(CharConstants.empty).trim(),
     ]) {
       expect(
         find.textContaining(row),
@@ -262,19 +308,22 @@ void main() {
         reason: 'a phone is an ordinary mobile app: no "$row"',
       );
     }
-    expect(find.textContaining('Ekran açık kalsın'), findsOneWidget);
+    expect(
+      find.textContaining(strings.keepScreenOn(CharConstants.empty).trim()),
+      findsOneWidget,
+    );
     expect(
       locationCalls,
       1,
       reason: 'a device with location asks once by itself at start',
     );
-    await click(tester, find.text('Konumumu kullan'));
+    await click(tester, find.text(strings.useMyLocation));
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 30)),
     );
     await tester.pump(const Duration(milliseconds: 400));
     expect(locationCalls, 2);
-    expect(find.textContaining('Konum izni verilmedi'), findsOneWidget);
+    expect(find.textContaining(strings.locationDenied), findsOneWidget);
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pump(const Duration(seconds: 1));
     tv = true;
@@ -285,7 +334,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.select);
     await tester.pump(const Duration(seconds: 1));
     expect(
-      find.text('Uygulama güncellemesini denetle'),
+      find.text(strings.checkAppUpdate),
       findsNothing,
       reason: 'a Google Play copy is updated by Play only',
     );
@@ -298,35 +347,62 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(tester.takeException(), isNull);
     expect(find.text("Kur'an"), findsOneWidget);
-    expect(find.textContaining('Okunacak'), findsOneWidget);
-    expect(find.text('Sesler (indir / sil)'), findsOneWidget);
-    expect(find.textContaining('Renk teması'), findsNothing);
-    expect(tester.getRect(find.text('Kapat')).bottom, lessThan(712));
+    expect(
+      find.textContaining(strings.quranReading(CharConstants.empty).trim()),
+      findsOneWidget,
+    );
+    expect(find.text(strings.quranVoices), findsOneWidget);
+    expect(
+      find.textContaining(strings.colorTheme(CharConstants.empty).trim()),
+      findsNothing,
+    );
+    expect(tester.getRect(find.text(strings.close)).bottom, lessThan(712));
     // Listening as in the Quran app: each row one step on OK (2026-12-18).
-    expect(find.text('Ses düzeyi: %100'), findsOneWidget);
-    await click(tester, find.text('Okuma hızı: 1×'));
+    expect(find.text(strings.quranVolume(100)), findsOneWidget);
+    await click(tester, find.text(strings.quranSpeed(strings.speedNormal)));
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('Okuma hızı: 1,25×'), findsOneWidget);
+    expect(find.text(strings.quranSpeed(strings.speedBrisk)), findsOneWidget);
     expect(quran.player.speed.value, 1.25);
-    expect(find.text('Kaç kez: Sürekli'), findsOneWidget);
-    for (final String mode in <String>['Tamamı', 'Yok', 'Her ayet']) {
-      await click(tester, find.textContaining('Tekrar: $mode'));
+    expect(
+      find.text(strings.quranRepeatTimes(strings.repeatEndless)),
+      findsOneWidget,
+    );
+    for (final String mode in <String>[
+      strings.repeatAll,
+      strings.repeatOff,
+      strings.repeatAyah,
+    ]) {
+      await click(tester, find.text(strings.quranRepeat(mode)));
       await tester.pump(const Duration(seconds: 1));
     }
-    expect(find.textContaining('Tekrar: Ayet aralığı'), findsOneWidget);
-    expect(find.textContaining('Aralık sonu'), findsOneWidget);
-    expect(find.text('Aralığı okunan ayetten başlat'), findsOneWidget);
-    expect(find.textContaining('Tekrar öncesi sessizlik'), findsOneWidget);
+    expect(find.textContaining(rangeRepeat()), findsOneWidget);
+    expect(
+      find.textContaining(
+        strings.quranRangeEnd(1).split(CharConstants.colon).first,
+      ),
+      findsOneWidget,
+    );
+    expect(find.text(strings.quranRangeHere), findsOneWidget);
+    expect(
+      find.textContaining(strings.quranRepeatGap(CharConstants.empty).trim()),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull, reason: 'the longest Kur\'an menu');
-    expect(tester.getRect(find.text('Kapat')).bottom, lessThan(712));
-    await click(tester, find.textContaining('Tekrar: Ayet aralığı'));
+    expect(tester.getRect(find.text(strings.close)).bottom, lessThan(712));
+    await click(tester, find.textContaining(rangeRepeat()));
     await tester.pump(const Duration(seconds: 1));
     expect(quran.player.repeat.value?.mode, QuranRepeatMode.all);
-    await click(tester, find.text('Ayarlar…'));
+    await click(tester, find.text(strings.openSettings));
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('Ayarlar'), findsOneWidget);
-    expect(find.textContaining('Renk teması'), findsOneWidget);
-    expect(find.textContaining('Okunacak'), findsNothing);
+    expect(find.text(strings.settings), findsOneWidget);
+    expect(
+      find.textContaining(strings.colorTheme(CharConstants.empty).trim()),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining(strings.quranReading(CharConstants.empty).trim()),
+      findsNothing,
+    );
 
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pump(const Duration(seconds: 1));
@@ -407,13 +483,19 @@ void main() {
     await pumpBoard(tester, defaults.withDesign(ScreenDesignEnum.quranSide));
     await tester.sendKeyEvent(LogicalKeyboardKey.select);
     await tester.pump(const Duration(seconds: 1));
-    await click(tester, find.textContaining('Okunacak'));
+    await click(
+      tester,
+      find.textContaining(strings.quranReading(CharConstants.empty).trim()),
+    );
     await tester.pump(const Duration(seconds: 1));
     await tester.ensureVisible(find.text('2. Bakara'));
     await tester.pump();
     await click(tester, find.text('2. Bakara'));
     await tester.pump(const Duration(seconds: 1));
-    expect(find.textContaining('hangi ayetten'), findsOneWidget);
+    expect(
+      find.textContaining(strings.quranChooseAyah(CharConstants.empty).trim()),
+      findsOneWidget,
+    );
     final Finder five = find.descendant(
       of: find.byType(ChoicePicker),
       matching: find.text('5'),
@@ -456,16 +538,107 @@ void main() {
       tester.view.devicePixelRatio = 2;
       addTearDown(tester.view.reset);
       await pumpBoard(tester, defaults);
-      expect(find.byTooltip('Ayarlar'), findsNothing, reason: 'TV board first');
+      expect(
+        find.byTooltip(strings.settings),
+        findsNothing,
+        reason: 'TV board first',
+      );
       await tester.tapAt(const Offset(215, 466));
       await tester.pump(const Duration(seconds: 1));
       expect(tester.takeException(), isNull);
       expect(
-        find.byTooltip('Ayarlar'),
+        find.byTooltip(strings.settings),
         findsOneWidget,
         reason: 'phone top bar',
       );
       await tester.runAsync(getIt<QuranSessionInterface>().stop);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets(
+    'a TV announcement: fits the board, ◂ ▸ reach it, menu opens it',
+    (WidgetTester tester) async {
+      quietAudio();
+      tester.view.physicalSize = const Size(1280, 720);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final String longest = AnnouncementRules.clean(
+        List<String>.generate(
+          AnnouncementRules.maxLines,
+          (int i) =>
+              'Cuma namazından sonra kermes var, herkes davetlidir $i '
+              've yardımlar toplanacaktır.',
+        ).join('\n'),
+      );
+      for (final String text in <String>['Kermes', longest, 'A' * 400]) {
+        await pumpBoard(tester, defaults.withAnnouncement(text));
+        await tester.pump(const Duration(seconds: 2));
+        expect(tester.takeException(), isNull, reason: text);
+        expect(find.text(AnnouncementRules.clean(text)), findsOneWidget);
+      }
+
+      await pumpBoard(tester, defaults.withDesign(ScreenDesignEnum.simple));
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pump(const Duration(seconds: 1));
+      expect(
+        settings().read().design,
+        ScreenDesignEnum.classic,
+        reason: 'no announcement: ◂ ▸ skip its screen',
+      );
+      await pumpBoard(
+        tester,
+        defaults.withAnnouncement('Kermes').withDesign(ScreenDesignEnum.simple),
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pump(const Duration(seconds: 1));
+      expect(settings().read().design, ScreenDesignEnum.announcement);
+
+      await pumpBoard(tester, defaults);
+      await tester.sendKeyEvent(LogicalKeyboardKey.select);
+      await tester.pump(const Duration(seconds: 1));
+      expect(
+        tester.getRect(find.text(strings.close)).bottom,
+        lessThan(712),
+        reason: 'the menu with the announcement and phone rows still fits',
+      );
+      expect(
+        find.text(strings.phonesMenu),
+        findsOneWidget,
+        reason: 'TV pairs phones',
+      );
+      expect(find.text(strings.tvsMenu), findsNothing, reason: 'a phone row');
+      await click(tester, find.text(strings.announcementMenu));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.enterText(find.byType(TextField), 'Hatim duası cuma');
+      await tester.tap(find.text(strings.announcementSave));
+      for (int i = 0; i < 3; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 30)),
+        );
+        await tester.pump(const Duration(milliseconds: 400));
+      }
+      expect(tester.takeException(), isNull);
+      expect(find.text('Hatim duası cuma'), findsOneWidget);
+      expect(settings().read().design, ScreenDesignEnum.announcement);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pump(const Duration(seconds: 1));
+      expect(
+        settings().read().design,
+        ScreenDesignEnum.classic,
+        reason: 'the remote works on the board again after the editor',
+      );
+
+      tv = false;
+      await pumpBoard(tester, defaults);
+      await tester.sendKeyEvent(LogicalKeyboardKey.select);
+      await tester.pump(const Duration(seconds: 1));
+      expect(
+        find.textContaining(strings.announcementMenu),
+        findsNothing,
+        reason: 'the announcement is for TVs only',
+      );
+      tv = true;
       await tester.pumpWidget(const SizedBox());
     },
   );
@@ -514,6 +687,128 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('a pairing link that opened the app shows the TV list', (
+    WidgetTester tester,
+  ) async {
+    quietAudio();
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpBoard(tester, defaults);
+    expect(find.byType(TvsPage), findsNothing);
+    link = 'prayertimes://pair/v1.tv.key.pair';
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(TvsPage), findsOneWidget);
+    expect(link, isNull, reason: 'the link is taken once');
+    await tester.runAsync(getIt<QuranSessionInterface>().stop);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a TV rests at night and any key brings the board back', (
+    WidgetTester tester,
+  ) async {
+    quietAudio();
+    tester.view.physicalSize = const Size(1280, 720);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    nightCalls.clear();
+    await pumpBoard(tester, defaults.copyWith(nightRest: true));
+    final HomeCubit cubit = tester
+        .element(find.byType(HomeBody))
+        .read<HomeCubit>();
+    final DateTime now = cubit.now;
+    final DateTime day = DateTime(now.year, now.month, now.day);
+    final List<int> times = cubit.state.board.schedule.minutes;
+    final DateTime night = day.add(Duration(minutes: times.first - 120));
+    cubit.night.check(night);
+    await tester.pump();
+    expect(find.byType(NightRestView), findsOneWidget, reason: 'dark at night');
+    expect(find.byType(BoardFrame), findsNothing, reason: 'nothing drawn');
+    expect(nightCalls.single.method, 'rest');
+    expect(
+      nightCalls.single.arguments,
+      const Duration(minutes: 90).inMilliseconds,
+      reason: 'wakes 30 minutes before imsak',
+    );
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pump();
+    expect(find.byType(NightRestView), findsNothing, reason: 'a key wakes it');
+    expect(nightCalls.last.method, 'awake');
+    expect(
+      cubit.state,
+      isNot(isA<HomeMenuState>()),
+      reason: 'the key only woke it',
+    );
+    cubit.night.check(night.add(const Duration(minutes: 5)));
+    await tester.pump();
+    expect(
+      find.byType(NightRestView),
+      findsNothing,
+      reason: 'woken by hand, it stays awake that night',
+    );
+    cubit.night.check(day.add(Duration(minutes: times.first)));
+    settings().write(defaults);
+    cubit.night.check(night.add(const Duration(days: 1)));
+    await tester.pump();
+    expect(find.byType(NightRestView), findsNothing, reason: 'setting off');
+    await tester.runAsync(getIt<QuranSessionInterface>().stop);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the slideshow turns screens on a TV and never saves them', (
+    WidgetTester tester,
+  ) async {
+    quietAudio();
+    tester.view.physicalSize = const Size(1280, 720);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpBoard(
+      tester,
+      defaults.copyWith(
+        slideshow: const SlideshowReadModel(
+          on: true,
+          slides: <SlideReadModel>[
+            SlideReadModel(ScreenDesignEnum.ayah, 5),
+            SlideReadModel(ScreenDesignEnum.hadith, 10),
+          ],
+        ),
+      ),
+    );
+    final HomeCubit cubit = tester
+        .element(find.byType(HomeBody))
+        .read<HomeCubit>();
+    ScreenDesignEnum shown() => cubit.state.board.settings.design;
+    final DateTime t0 = cubit.now;
+    DateTime at(int s) => t0.add(Duration(seconds: s));
+    cubit.onSecond(t0, at(1));
+    expect(shown(), ScreenDesignEnum.ayah);
+    cubit.onSecond(at(1), at(6));
+    expect(shown(), ScreenDesignEnum.hadith, reason: 'the verse had 5 s');
+    cubit.onSecond(at(6), at(16));
+    expect(shown(), ScreenDesignEnum.ayah, reason: 'round and round');
+    expect(
+      settings().read().design,
+      defaults.design,
+      reason: 'a slide is shown, never written to settings.json',
+    );
+    cubit.clock.value = at(16);
+    cubit.look.switchDesign(1);
+    expect(
+      shown(),
+      ScreenDesignEnum.hadith,
+      reason: '▸ goes to the next slide',
+    );
+    expect(settings().read().design, defaults.design);
+    settings().write(defaults);
+    cubit.onSecond(at(16), at(17));
+    expect(shown(), defaults.design, reason: 'off: the chosen screen is back');
+    await tester.runAsync(getIt<QuranSessionInterface>().stop);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('on an upright phone screen every design and menu fits', (
     WidgetTester tester,
   ) async {
@@ -538,8 +833,8 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.select);
     await tester.pump(const Duration(seconds: 1));
     expect(tester.takeException(), isNull);
-    expect(tester.getRect(find.text('Kapat')).bottom, lessThan(1272));
-    expect(tester.getRect(find.text('Kapat')).right, lessThan(712));
+    expect(tester.getRect(find.text(strings.close)).bottom, lessThan(1272));
+    expect(tester.getRect(find.text(strings.close)).right, lessThan(712));
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pump(const Duration(seconds: 1));
 
@@ -555,7 +850,9 @@ void main() {
     await finger.removePointer();
     await tester.sendKeyEvent(LogicalKeyboardKey.select);
     await tester.pump(const Duration(seconds: 1));
-    await tester.tap(find.textContaining('Okunacak'));
+    await tester.tap(
+      find.textContaining(strings.quranReading(CharConstants.empty).trim()),
+    );
     await tester.pump(const Duration(seconds: 1));
     expect(tester.takeException(), isNull, reason: 'reading picker fits');
     await tester.runAsync(quran.stop);
@@ -584,13 +881,15 @@ void main() {
     expect(find.byType(DayColumn), findsOneWidget, reason: 'upright day');
 
     await pumpBoard(tester, defaults);
-    await tester.tap(find.byTooltip('Ayarlar'));
+    await tester.tap(find.byTooltip(strings.settings));
     await tester.pump(const Duration(seconds: 1));
     expect(tester.takeException(), isNull);
     expect(find.byType(PhoneMenuSheet), findsOneWidget);
     expect(find.byType(MenuPanel), findsNothing, reason: 'TV panel only');
-    expect(find.text('Kapat'), findsNothing, reason: 'the ✕ closes');
-    final Finder row = find.textContaining('Renk teması');
+    expect(find.text(strings.close), findsNothing, reason: 'the ✕ closes');
+    final Finder row = find.textContaining(
+      strings.colorTheme(CharConstants.empty).trim(),
+    );
     expect(
       tester
           .getSize(find.ancestor(of: row, matching: find.byType(TextButton)))
@@ -598,17 +897,21 @@ void main() {
       greaterThanOrEqualTo(48),
       reason: 'rows are finger-sized at the screen scale',
     );
-    await tester.tap(find.textContaining('Konum: Pendik'));
+    await tester.tap(find.textContaining(strings.location('Pendik')));
     await tester.pump(const Duration(seconds: 1));
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 50)),
     );
     await tester.pump(const Duration(seconds: 1));
     expect(tester.takeException(), isNull, reason: 'place picker fits');
-    expect(find.text('Konum: il seçin'), findsOneWidget);
-    await tester.tap(find.byTooltip('Geri'));
+    expect(find.text(strings.chooseProvince), findsOneWidget);
+    await tester.tap(find.byTooltip(strings.back));
     await tester.pump(const Duration(seconds: 1));
-    expect(find.textContaining('Renk teması'), findsOneWidget, reason: '← up');
+    expect(
+      find.textContaining(strings.colorTheme(CharConstants.empty).trim()),
+      findsOneWidget,
+      reason: '← up',
+    );
 
     await tester.tapAt(const Offset(215, 20));
     await tester.pump(const Duration(seconds: 1));
@@ -691,11 +994,11 @@ void main() {
       reason: 'the mode button floats with the settings',
     );
     expect(
-      tester.getRect(find.byTooltip('Ayarlar')).right,
+      tester.getRect(find.byTooltip(strings.settings)).right,
       greaterThan(tester.view.physicalSize.width / 2 - 40),
       reason: 'the buttons float at the top right',
     );
-    await tester.tap(find.byTooltip('Ayarlar'));
+    await tester.tap(find.byTooltip(strings.settings));
     await tester.pump(const Duration(seconds: 1));
     expect(tester.takeException(), isNull, reason: 'sheet fits sideways');
     expect(find.byType(PhoneMenuSheet), findsOneWidget);

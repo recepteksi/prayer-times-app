@@ -1,3 +1,5 @@
+import 'package:prayer_times_tv/core/constants/value_constants.dart';
+
 /// When the morning (fajr) prayer is held in the mosque. Diyanet's
 /// instruction: in winter 30 minutes after imsak ([afterImsak]), in summer 30
 /// minutes before sunrise ([beforeSunrise]).
@@ -11,8 +13,9 @@ enum FajrRuleEnum {
 
   static const int _offset = 30;
 
-  int minutes(List<int> day) =>
-      this == afterImsak ? day[0] + _offset : day[1] - _offset;
+  int minutes(List<int> day) => this == afterImsak
+      ? day[ValueConstants.zero] + _offset
+      : day[ValueConstants.one] - _offset;
 
   static FajrRuleEnum? fromRemote(String? word) => switch (word) {
     'winter' => afterImsak,
