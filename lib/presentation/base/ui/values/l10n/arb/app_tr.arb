@@ -729,7 +729,7 @@
   "tvForget": "Listeden sil",
   "tvRefresh": "Yenile",
   "tvUnnamed": "TV",
-  "tvBusy": "Gönderildi · TV en geç bir dakikada uygular.",
+  "tvBusy": "Gönderildi · TV'nin göstermesi bekleniyor…",
   "tvLastHeard": "TV'den son bilgi: {time}",
   "@tvLastHeard": {"placeholders": {"time": {"type": "String"}}},
   "tvSendFailed": "Gönderilemedi; internet bağlantısını kontrol edin.",
@@ -777,5 +777,8 @@
   "@nightRest": {"description": "TV row: the TV rests from an hour after isha until 30 minutes before imsak.", "placeholders": {"state": {"type": "String"}}},
   "nightRestScreen": "Gece dinlenmesi · ekran {time}'de kendiliğinden açılır.\nŞimdi açmak için kumandada bir tuşa basın.",
   "@nightRestScreen": {"placeholders": {"time": {"type": "String"}}},
-  "screenNightRest": "Açık, gece dinlenir"
+  "screenNightRest": "Açık, gece dinlenir",
+  "tvHeard": "TV'nin son durumu alındı.",
+  "tvNotHeard": "TV'ye ulaşılamadı; internet bağlantısını kontrol edin.",
+  "tvAsking": "TV'ye soruluyor…"
 }

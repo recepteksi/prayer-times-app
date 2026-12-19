@@ -8,7 +8,8 @@ import 'package:prayer_times_tv/domain/remote/read_models/remote_keys_read_model
 /// phone's [phoneId] and [keys] for it, the [code] the TV shows for this
 /// phone, its [status], the last change number sent ([seq]) and the last one
 /// the TV reported done ([applied]), the TV's [settings] as it last reported
-/// them (`settings.json`'s shape) with its place as [label], the changes sent
+/// them (`settings.json`'s shape) with its place as [label] and where it
+/// listens on the local network ([lan], empty: not known), the changes sent
 /// and not yet reported done ([pending]), and when the phone last heard from
 /// it ([checkedAt]). [busy]: a change has not reached the screen yet; [shown]
 /// is what the screen will show once it has.
@@ -25,6 +26,7 @@ final class LinkedTvReadModel extends BaseReadModel {
     this.settings = const <String, Object?>{},
     this.pending = const <String, Object?>{},
     this.label = CharConstants.empty,
+    this.lan = CharConstants.empty,
     this.checkedAt,
   });
 
@@ -39,6 +41,7 @@ final class LinkedTvReadModel extends BaseReadModel {
   final Map<String, Object?> settings;
   final Map<String, Object?> pending;
   final String label;
+  final String lan;
   final DateTime? checkedAt;
 
   bool get busy => seq > applied;
@@ -55,6 +58,7 @@ final class LinkedTvReadModel extends BaseReadModel {
     Map<String, Object?>? settings,
     Map<String, Object?>? pending,
     String? label,
+    String? lan,
     DateTime? checkedAt,
   }) => LinkedTvReadModel(
     tvId: tvId,
@@ -68,6 +72,7 @@ final class LinkedTvReadModel extends BaseReadModel {
     settings: settings ?? this.settings,
     pending: pending ?? this.pending,
     label: label ?? this.label,
+    lan: lan ?? this.lan,
     checkedAt: checkedAt ?? this.checkedAt,
   );
 
@@ -84,6 +89,7 @@ final class LinkedTvReadModel extends BaseReadModel {
     settings,
     pending,
     label,
+    lan,
     checkedAt,
   ];
 }

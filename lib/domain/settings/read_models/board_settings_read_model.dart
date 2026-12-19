@@ -15,6 +15,7 @@ import 'package:prayer_times_tv/domain/settings/enums/screen_margin_enum.dart';
 import 'package:prayer_times_tv/domain/settings/enums/text_scale_enum.dart';
 import 'package:prayer_times_tv/domain/settings/read_models/slideshow_read_model.dart';
 import 'package:prayer_times_tv/domain/settings/rules/settings_rules.dart';
+import 'package:prayer_times_tv/domain/settings/rules/slideshow_rules.dart';
 import 'package:prayer_times_tv/domain/times/enums/fajr_rule_enum.dart';
 
 /// Everything the owner chose, as one immutable snapshot that survives power
@@ -37,7 +38,8 @@ import 'package:prayer_times_tv/domain/times/enums/fajr_rule_enum.dart';
 /// background photo in use; empty is the default sky.
 /// [announcement] is the TV's announcement text (empty = none), written on
 /// the TV or sent from a paired phone. [modeDesigns] are the designs ◂ ▸
-/// go through now; [withAnnouncement] puts a new text (trimmed) on screen, and
+/// go through now; [withAnnouncement] puts a new text (trimmed) on screen (a
+/// running slideshow keeps going and jumps to its announcement slide), and
 /// an empty one takes the announcement screen away, back to the default
 /// times design. [slideshow]: the TV's slideshow (`SlideshowRules`).
 /// [nightRest]: the TV rests at night (`NightRestRules`), off by default.
@@ -142,6 +144,12 @@ final class BoardSettingsReadModel extends BaseReadModel {
 
   BoardSettingsReadModel withAnnouncement(String text) {
     final String kept = text.trim();
+    if (kept.isNotEmpty && slideshow.on) {
+      return copyWith(
+        announcement: kept,
+        slideshow: SlideshowRules.withAnnouncement(slideshow),
+      );
+    }
     if (kept.isNotEmpty) {
       return copyWith(announcement: kept)
           .withDesign(ScreenDesignEnum.announcement);

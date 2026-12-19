@@ -128,6 +128,7 @@ class _AnnouncementBodyState extends State<AnnouncementBody> {
                                   : null,
                               onPressed: act,
                               fontFamily: BoardFontEnum.standard.family,
+                              primary: i == ValueConstants.zero,
                             ),
                           ),
                       ],

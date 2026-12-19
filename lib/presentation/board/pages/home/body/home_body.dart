@@ -84,17 +84,20 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
   }
 
   late final ValueNotifier<String?> _link = _cubit.device.link;
+  late final ValueNotifier<int> _front = _cubit.look.toFront;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _link.addListener(_openLink);
+    _front.addListener(_toFront);
   }
 
   @override
   void dispose() {
     _link.removeListener(_openLink);
+    _front.removeListener(_toFront);
     WidgetsBinding.instance.removeObserver(this);
     _root.dispose();
     _keys.dispose();
@@ -133,6 +136,11 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
     _cubit.closeMenu();
     await BoardPageRoutes.open(context, page, _cubit.clock);
     if (mounted) _cubit.look.switchDesign(ValueConstants.zero);
+  }
+
+  void _toFront() {
+    if (!mounted) return;
+    Navigator.of(context).popUntil((Route<dynamic> r) => r.isFirst);
   }
 
   void _openLink() {

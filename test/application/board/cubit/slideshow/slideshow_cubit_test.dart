@@ -74,7 +74,11 @@ void main() {
     cubit.setSeconds(60);
     cubit.save();
     expect(store.writes, 1);
-    expect(store.s.slideshow.on, isTrue);
+    expect(
+      store.s.slideshow.on,
+      isFalse,
+      reason: 'adding slides never turns the show on (owner 2026-12-19)',
+    );
     expect(store.s.slideshow.slides.last.seconds, 60);
     expect(s().saved, isTrue);
   });

@@ -1727,7 +1727,7 @@ abstract class AppLocalizations {
   /// No description provided for @tvBusy.
   ///
   /// In tr, this message translates to:
-  /// **'Gönderildi · TV en geç bir dakikada uygular.'**
+  /// **'Gönderildi · TV\'nin göstermesi bekleniyor…'**
   String get tvBusy;
 
   /// No description provided for @tvLastHeard.
@@ -1945,6 +1945,24 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Açık, gece dinlenir'**
   String get screenNightRest;
+
+  /// No description provided for @tvHeard.
+  ///
+  /// In tr, this message translates to:
+  /// **'TV\'nin son durumu alındı.'**
+  String get tvHeard;
+
+  /// No description provided for @tvNotHeard.
+  ///
+  /// In tr, this message translates to:
+  /// **'TV\'ye ulaşılamadı; internet bağlantısını kontrol edin.'**
+  String get tvNotHeard;
+
+  /// No description provided for @tvAsking.
+  ///
+  /// In tr, this message translates to:
+  /// **'TV\'ye soruluyor…'**
+  String get tvAsking;
 }
 
 class _AppLocalizationsDelegate

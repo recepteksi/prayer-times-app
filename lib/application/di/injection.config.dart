@@ -109,6 +109,8 @@ import 'package:prayer_times_tv/application/remote/use_cases/link_tv_use_case.da
     as _i223;
 import 'package:prayer_times_tv/application/remote/use_cases/list_tvs_use_case.dart'
     as _i954;
+import 'package:prayer_times_tv/application/remote/use_cases/listen_lan_use_case.dart'
+    as _i988;
 import 'package:prayer_times_tv/application/remote/use_cases/open_pairing_use_case.dart'
     as _i602;
 import 'package:prayer_times_tv/application/remote/use_cases/publish_remote_use_case.dart'
@@ -151,6 +153,8 @@ import 'package:prayer_times_tv/domain/quran/interfaces/quran_session_interface.
     as _i380;
 import 'package:prayer_times_tv/domain/remote/interfaces/remote_cipher_interface.dart'
     as _i389;
+import 'package:prayer_times_tv/domain/remote/interfaces/remote_lan_interface.dart'
+    as _i339;
 import 'package:prayer_times_tv/domain/remote/interfaces/remote_mailbox_interface.dart'
     as _i493;
 import 'package:prayer_times_tv/domain/remote/interfaces/remote_store_interface.dart'
@@ -185,6 +189,8 @@ import 'package:prayer_times_tv/infrastructure/remote/repositories/remote_store_
     as _i838;
 import 'package:prayer_times_tv/infrastructure/remote/services/remote_cipher_service.dart'
     as _i69;
+import 'package:prayer_times_tv/infrastructure/remote/services/remote_lan_service.dart'
+    as _i484;
 import 'package:prayer_times_tv/infrastructure/remote/services/remote_mailbox_service.dart'
     as _i561;
 import 'package:prayer_times_tv/infrastructure/settings/repositories/settings_repository.dart'
@@ -231,6 +237,7 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i389.RemoteCipherInterface>(
       () => _i69.RemoteCipherService(),
     );
+    gh.lazySingleton<_i339.RemoteLanInterface>(() => _i484.RemoteLanService());
     gh.lazySingleton<_i378.DeviceInterface>(
       () => _i71.DeviceService(gh<_i281.MethodChannel>()),
     );
@@ -280,6 +287,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i697.SyncTimesUseCase>(
       () => _i697.SyncTimesUseCase(gh<_i494.TimesRepositoryInterface>()),
     );
+    gh.lazySingleton<_i988.ListenLanUseCase>(
+      () => _i988.ListenLanUseCase(gh<_i339.RemoteLanInterface>()),
+    );
     gh.lazySingleton<_i805.UpdateInterface>(
       () => _i970.UpdateService(
         gh<_i281.MethodChannel>(),
@@ -308,13 +318,6 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i982.CheckAppUpdateUseCase(
         gh<_i805.UpdateInterface>(),
         gh<_i360.SettingsRepositoryInterface>(),
-      ),
-    );
-    gh.lazySingleton<_i137.TakeRemoteUseCase>(
-      () => _i137.TakeRemoteUseCase(
-        gh<_i152.RemoteStoreInterface>(),
-        gh<_i493.RemoteMailboxInterface>(),
-        gh<_i690.ReadRemoteMessageUseCase>(),
       ),
     );
     gh.factory<_i689.ChooseBackgroundUseCase>(
@@ -374,18 +377,19 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i460.BackgroundRepositoryInterface>(),
       ),
     );
+    gh.factory<_i312.ChangeTvUseCase>(
+      () => _i312.ChangeTvUseCase(
+        gh<_i152.RemoteStoreInterface>(),
+        gh<_i389.RemoteCipherInterface>(),
+        gh<_i493.RemoteMailboxInterface>(),
+        gh<_i339.RemoteLanInterface>(),
+      ),
+    );
     gh.factory<_i303.ReadNetworkTimeUseCase>(
       () => _i303.ReadNetworkTimeUseCase(gh<_i952.NetworkTimeInterface>()),
     );
     gh.lazySingleton<_i366.PublishRemoteUseCase>(
       () => _i366.PublishRemoteUseCase(
-        gh<_i152.RemoteStoreInterface>(),
-        gh<_i389.RemoteCipherInterface>(),
-        gh<_i493.RemoteMailboxInterface>(),
-      ),
-    );
-    gh.factory<_i312.ChangeTvUseCase>(
-      () => _i312.ChangeTvUseCase(
         gh<_i152.RemoteStoreInterface>(),
         gh<_i389.RemoteCipherInterface>(),
         gh<_i493.RemoteMailboxInterface>(),
@@ -419,10 +423,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i493.RemoteMailboxInterface>(),
       ),
     );
-    gh.factory<_i820.ExchangeRemoteUseCase>(
-      () => _i820.ExchangeRemoteUseCase(
-        gh<_i137.TakeRemoteUseCase>(),
-        gh<_i366.PublishRemoteUseCase>(),
+    gh.lazySingleton<_i137.TakeRemoteUseCase>(
+      () => _i137.TakeRemoteUseCase(
+        gh<_i152.RemoteStoreInterface>(),
+        gh<_i493.RemoteMailboxInterface>(),
+        gh<_i690.ReadRemoteMessageUseCase>(),
+        gh<_i988.ListenLanUseCase>(),
       ),
     );
     gh.factory<_i652.GetDailyEntryUseCase>(
@@ -496,6 +502,13 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i378.DeviceInterface>(),
       ),
     );
+    gh.factory<_i820.ExchangeRemoteUseCase>(
+      () => _i820.ExchangeRemoteUseCase(
+        gh<_i137.TakeRemoteUseCase>(),
+        gh<_i366.PublishRemoteUseCase>(),
+        gh<_i988.ListenLanUseCase>(),
+      ),
+    );
     gh.factory<_i677.ChooseReadingUseCase>(
       () => _i677.ChooseReadingUseCase(gh<_i380.QuranSessionInterface>()),
     );
@@ -520,14 +533,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i360.SettingsRepositoryInterface>(),
       ),
     );
-    gh.factory<_i1062.TvsCubit>(
-      () => _i1062.TvsCubit(
-        gh<_i954.ListTvsUseCase>(),
-        gh<_i223.LinkTvUseCase>(),
-        gh<_i731.RefreshTvUseCase>(),
-        gh<_i341.ForgetTvUseCase>(),
-      ),
-    );
     gh.factory<_i138.ManageTvCubit>(
       () => _i138.ManageTvCubit(
         gh<_i954.ListTvsUseCase>(),
@@ -536,7 +541,16 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i271.ListProvincesUseCase>(),
         gh<_i497.ListDistrictsUseCase>(),
         gh<_i423.ListBackgroundsUseCase>(),
+        gh<_i192.LoadBackgroundPreviewUseCase>(),
         gh<_i380.QuranSessionInterface>(),
+      ),
+    );
+    gh.factory<_i1062.TvsCubit>(
+      () => _i1062.TvsCubit(
+        gh<_i954.ListTvsUseCase>(),
+        gh<_i223.LinkTvUseCase>(),
+        gh<_i731.RefreshTvUseCase>(),
+        gh<_i341.ForgetTvUseCase>(),
       ),
     );
     gh.factory<_i0.AnnouncementCubit>(

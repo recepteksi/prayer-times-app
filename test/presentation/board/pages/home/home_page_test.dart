@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -23,6 +24,7 @@ import 'package:prayer_times_tv/domain/settings/interfaces/settings_repository_i
 import 'package:prayer_times_tv/domain/settings/read_models/board_settings_read_model.dart';
 import 'package:prayer_times_tv/domain/settings/read_models/slide_read_model.dart';
 import 'package:prayer_times_tv/domain/settings/read_models/slideshow_read_model.dart';
+import 'package:prayer_times_tv/domain/settings/rules/slideshow_rules.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/quran/quran_title_copy.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/strings.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/use_board_language.dart';
@@ -777,6 +779,48 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('a phone\'s new announcement comes to the front at once, '
+      'also from a night rest', (WidgetTester tester) async {
+    quietAudio();
+    tester.view.physicalSize = const Size(1280, 720);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpBoard(tester, defaults.copyWith(nightRest: true));
+    final HomeCubit cubit = tester
+        .element(find.byType(HomeBody))
+        .read<HomeCubit>();
+    final DateTime now = cubit.now;
+    final DateTime night = DateTime(
+      now.year,
+      now.month,
+      now.day,
+    ).add(Duration(minutes: cubit.state.board.schedule.minutes.first - 120));
+    cubit.night.check(night);
+    cubit.clock.value = night;
+    expect(cubit.night.isResting, isTrue, reason: 'resting before');
+    const Key page = Key('a page over the board');
+    unawaited(
+      Navigator.of(tester.element(find.byType(HomeBody))).push<void>(
+        MaterialPageRoute<void>(builder: (_) => const SizedBox(key: page)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(page), findsOneWidget);
+    cubit.look.switchMode();
+    expect(cubit.state.board.settings.design.isQuran, isTrue);
+    // The phone's copy is old: it sends the new text alone.
+    final Map<String, Object?> patch = <String, Object?>{
+      'announcement': 'Kermes',
+    };
+    await tester.runAsync(() => cubit.look.applyRemote(patch));
+    await tester.pumpAndSettle();
+    expect(find.byKey(page), findsNothing, reason: 'the page gave way');
+    expect(cubit.night.isResting, isFalse);
+    expect(cubit.state.board.settings.design, ScreenDesignEnum.announcement);
+    await tester.runAsync(getIt<QuranSessionInterface>().stop);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('the slideshow turns screens on a TV and never saves them', (
     WidgetTester tester,
   ) async {
@@ -821,8 +865,17 @@ void main() {
       reason: '▸ goes to the next slide',
     );
     expect(settings().read().design, defaults.design);
-    settings().write(defaults);
+    settings().write(settings().read().withAnnouncement('Kermes'));
     cubit.onSecond(at(16), at(17));
+    expect(
+      shown(),
+      ScreenDesignEnum.announcement,
+      reason: 'a new announcement shows at once, the show keeps going',
+    );
+    cubit.onSecond(at(17), at(17 + SlideshowRules.defaultSeconds));
+    expect(shown(), ScreenDesignEnum.ayah, reason: 'then the next round');
+    settings().write(defaults);
+    cubit.onSecond(at(17 + SlideshowRules.defaultSeconds), at(28));
     expect(shown(), defaults.design, reason: 'off: the chosen screen is back');
     await tester.runAsync(getIt<QuranSessionInterface>().stop);
     await tester.pumpWidget(const SizedBox());

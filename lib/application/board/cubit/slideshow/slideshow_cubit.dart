@@ -15,7 +15,8 @@ part 'slideshow_state.dart';
 /// The slideshow editor: a draft of the TV's slides that [save] keeps. On the
 /// TV it edits this device's settings; a paired phone opens it with the TV's
 /// slideshow ([open] with `remote`) and sends the saved draft itself. [add]
-/// puts a screen at the end (selected, [SlideshowRules.defaultSeconds]);
+/// puts a screen at the end (selected, [SlideshowRules.defaultSeconds]; it
+/// never turns the show on: only [toggle] does, owner 2026-12-19);
 /// [select], [setSeconds], [move] (one place up or down) and [remove] act on
 /// the selected slide; [toggle] turns the show on or off. Nothing reaches the
 /// board before [save].
@@ -63,7 +64,7 @@ class SlideshowCubit extends Cubit<SlideshowState> {
       ..._s.show.slides,
       SlideReadModel(design, SlideshowRules.defaultSeconds),
     ];
-    _draft(next, selected: next.length - ValueConstants.one, on: true);
+    _draft(next, selected: next.length - ValueConstants.one);
   }
 
   void select(int index) => _draft(_s.show.slides, selected: index);

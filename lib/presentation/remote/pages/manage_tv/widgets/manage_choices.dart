@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:prayer_times_tv/application/remote/cubit/manage_tv/manage_tv_cubit.dart';
-import 'package:prayer_times_tv/core/constants/char_constants.dart';
 import 'package:prayer_times_tv/domain/background/read_models/background_option_read_model.dart';
 import 'package:prayer_times_tv/domain/place/entities/place_entity.dart';
 import 'package:prayer_times_tv/domain/place/entities/province_entity.dart';
@@ -23,6 +22,7 @@ import 'package:prayer_times_tv/presentation/base/ui/values/l10n/screen_margin_c
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/string_lists.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/strings.dart';
 import 'package:prayer_times_tv/presentation/remote/pages/manage_tv/widgets/choice_sheet.dart';
+import 'package:prayer_times_tv/presentation/remote/pages/manage_tv/widgets/photo_sheet.dart';
 import 'package:quran_sync/quran_sync.dart';
 
 /// The rows of the manage screen and what each one asks: every row is its
@@ -202,18 +202,15 @@ class ManageChoices {
   Future<void> _background() async {
     final List<BackgroundOptionReadModel> all = await _cubit.backgrounds();
     if (!_context.mounted) return;
-    final bool tr = _s.language == BoardLanguageEnum.tr;
-    await _ask<String>(
-      strings.background(
-        _s.hasPhoto ? strings.backgroundPhoto : strings.backgroundSky,
-      ),
-      <(String, String)>[
-        (strings.backgroundSky, CharConstants.empty),
-        for (final BackgroundOptionReadModel o in all)
-          (tr ? o.nameTr : o.nameEn, o.id),
-      ],
-      _s.background,
-      (String id) => _s.copyWith(background: id),
+    final String? id = await PhotoSheet.pick(
+      _context,
+      options: all,
+      current: _s.background,
+      preview: _cubit.preview,
+      english: _s.language == BoardLanguageEnum.en,
     );
+    if (id != null && id != _s.background) {
+      send(_s.copyWith(background: id));
+    }
   }
 }

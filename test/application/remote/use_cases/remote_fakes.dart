@@ -1,3 +1,4 @@
+import 'package:prayer_times_tv/domain/remote/interfaces/remote_lan_interface.dart';
 import 'package:prayer_times_tv/domain/remote/interfaces/remote_mailbox_interface.dart';
 import 'package:prayer_times_tv/domain/remote/interfaces/remote_store_interface.dart';
 import 'package:prayer_times_tv/domain/remote/read_models/linked_tv_read_model.dart';
@@ -18,6 +19,9 @@ final class FakeSite implements RemoteMailboxInterface {
   final List<String> log = <String>[];
   bool online = true;
   int takes = 0;
+
+  /// The local network the TVs and phones of this test share.
+  final FakeLan lan = FakeLan();
 
   @override
   String pairLink(RemoteLinkReadModel link) =>
@@ -82,4 +86,38 @@ final class FakeStore implements RemoteStoreInterface {
 
   @override
   void saveTvs(List<LinkedTvReadModel> tvs) => linked = tvs;
+}
+
+/// The local network of one test: a TV that [open]s listens at [address]
+/// while [up]; a phone's [send] to that address reaches it at once. [up]
+/// false (default) = no shared network: everything goes through the site.
+final class FakeLan implements RemoteLanInterface {
+  static const String at = '192.168.1.20:47800';
+  bool up = false;
+  int sent = 0;
+  void Function(RemoteEnvelopeReadModel message)? _heard;
+
+  @override
+  Future<bool> open(
+    void Function(RemoteEnvelopeReadModel message) heard,
+  ) async {
+    if (!up) return false;
+    _heard = heard;
+    return true;
+  }
+
+  @override
+  Future<String> address() async => up && _heard != null ? at : '';
+
+  @override
+  Future<void> close() async => _heard = null;
+
+  @override
+  Future<bool> send(String address, RemoteEnvelopeReadModel message) async {
+    final void Function(RemoteEnvelopeReadModel)? heard = _heard;
+    if (!up || address != at || heard == null) return false;
+    sent++;
+    heard(message);
+    return true;
+  }
 }

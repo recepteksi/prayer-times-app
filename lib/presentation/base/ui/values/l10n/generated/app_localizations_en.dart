@@ -1004,7 +1004,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tvUnnamed => 'TV';
 
   @override
-  String get tvBusy => 'Sent · the TV applies it within a minute.';
+  String get tvBusy => 'Sent · waiting for the TV to show it…';
 
   @override
   String tvLastHeard(String time) {
@@ -1141,4 +1141,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get screenNightRest => 'On, rests at night';
+
+  @override
+  String get tvHeard => 'Got the TV\'s latest state.';
+
+  @override
+  String get tvNotHeard =>
+      'Couldn\'t reach the TV; check the internet connection.';
+
+  @override
+  String get tvAsking => 'Asking the TV…';
 }

@@ -2,10 +2,10 @@ import 'dart:convert';
 
 import 'package:injectable/injectable.dart';
 import 'package:prayer_times_tv/core/base/base_service.dart';
-import 'package:prayer_times_tv/domain/remote/enums/remote_message_enum.dart';
 import 'package:prayer_times_tv/domain/remote/interfaces/remote_mailbox_interface.dart';
 import 'package:prayer_times_tv/domain/remote/read_models/remote_envelope_read_model.dart';
 import 'package:prayer_times_tv/domain/remote/read_models/remote_link_read_model.dart';
+import 'package:prayer_times_tv/domain/remote/rules/remote_lan_rules.dart';
 import 'package:prayer_times_tv/domain/remote/rules/remote_rules.dart';
 import 'package:prayer_times_tv/infrastructure/platform/platform_http.dart';
 
@@ -36,11 +36,7 @@ class RemoteMailboxService extends BaseService
       _ok(<String, Object?>{
         'action': 'send',
         'tv': tvId,
-        'msg': <String, Object?>{
-          'p': message.phone,
-          'k': message.kind.name,
-          'b': message.body,
-        },
+        'msg': RemoteLanRules.map(message),
       });
 
   @override
@@ -52,7 +48,8 @@ class RemoteMailboxService extends BaseService
           'token': token,
         }))['messages'];
         return <RemoteEnvelopeReadModel>[
-          for (final Object? m in list! as List<Object?>) ?_envelope(m),
+          for (final Object? m in list! as List<Object?>)
+            ?RemoteLanRules.envelope(m),
         ];
       }, null);
 
@@ -76,19 +73,6 @@ class RemoteMailboxService extends BaseService
             as String?,
     null,
   );
-
-  static RemoteEnvelopeReadModel? _envelope(Object? m) => switch (m) {
-    {'p': final String p, 'k': final String k, 'b': final String b} =>
-      switch (RemoteMessageEnum.values.where((e) => e.name == k).firstOrNull) {
-        final RemoteMessageEnum kind => RemoteEnvelopeReadModel(
-          phone: p,
-          kind: kind,
-          body: b,
-        ),
-        null => null,
-      },
-    _ => null,
-  };
 
   Future<bool> _ok(Map<String, Object?> body) => guardOr(() async {
     await _post(body);

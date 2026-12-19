@@ -271,7 +271,7 @@
   "tvForget": "Remove from the list",
   "tvRefresh": "Refresh",
   "tvUnnamed": "TV",
-  "tvBusy": "Sent · the TV applies it within a minute.",
+  "tvBusy": "Sent · waiting for the TV to show it…",
   "tvLastHeard": "Last heard from the TV: {time}",
   "tvSendFailed": "Couldn't send; check the internet connection.",
   "tvNeverHeard": "The TV hasn't reported yet; choose Refresh in a moment.",
@@ -307,5 +307,8 @@
   "slideshowMinutesOnly": "{minutes} min",
   "nightRest": "Night rest: {state}",
   "nightRestScreen": "Night rest · the screen comes back by itself at {time}.\nPress any key on the remote to bring it back now.",
-  "screenNightRest": "On, rests at night"
+  "screenNightRest": "On, rests at night",
+  "tvHeard": "Got the TV's latest state.",
+  "tvNotHeard": "Couldn't reach the TV; check the internet connection.",
+  "tvAsking": "Asking the TV…"
 }

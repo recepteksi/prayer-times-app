@@ -42,7 +42,7 @@ class SendStatus extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               AppText(
-                state.refreshing ? strings.loadingList : text,
+                state.refreshing ? strings.tvAsking : text,
                 style: TextStyle(
                   color: done ? AppPalette.accent : AppPalette.ink,
                   fontSize: AppSizes.textBody,

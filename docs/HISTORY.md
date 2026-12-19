@@ -31,6 +31,16 @@
   docs/site-only pull requests and cancels superseded runs; docs/site-only merges make no release.
 - Site: the guide covers the new features, the version list shows release dates and how many
   versions came in the last 30 days, a "Fotoğraf gönder" link.
+- **After the owner's test (same day)**: the verse, hadith and announcement screens fill the whole
+  screen (no header band, no tiles; date, countdown and clock in one slim bottom line), so a
+  slideshow changes all of the screen. Adding slides no longer starts the show (off by default). A
+  phone's announcement shows at once: it joins a running slideshow, closes menus and pages on the
+  TV and ends a night rest. Changes reach a TV on the same Wi-Fi directly (seconds), else through
+  the site with 5-second checks for 3 minutes after a message; the phone follows until the TV
+  confirms, and its refresh button says what it heard. The phone picks the TV's background from
+  photos (grouped previews). Main buttons are filled. Tried on the TV and phone emulators
+  (pairing, announcement over a menu, slideshow, refresh, photos); the same-Wi-Fi path needs two
+  real devices.
 
 ## 2026-12-18 — Quran listening as in the Quran app; daily text no longer cut (1.18.0)
 - Kur'an menu rows like the Quran app's "Dinleme" sheet: volume (100 → 25 %), reading speed

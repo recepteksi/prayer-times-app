@@ -47,6 +47,7 @@ final class RefreshTvUseCase {
                 ? const <String, Object?>{}
                 : latest.pending,
             label: state.label,
+            lan: RemoteRules.readLan(body),
             checkedAt: now,
           );
     _store.saveTvs(<LinkedTvReadModel>[

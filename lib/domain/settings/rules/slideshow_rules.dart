@@ -11,7 +11,9 @@ import 'package:prayer_times_tv/domain/settings/read_models/slideshow_read_model
 /// on screen `elapsed` after the show began — no state and no timer of its
 /// own: the board's one-second tick asks it. [toMap] / [fromMap]: its JSON
 /// (`{on, slides: [{d, s}]}`); [fromMap] never fails, it drops what it does
-/// not know.
+/// not know. [withAnnouncement]: a running show gets an announcement slide
+/// when it has none (the last one gives way when the show is full), so a
+/// new announcement can show at once without stopping the show.
 abstract final class SlideshowRules {
   static const List<int> seconds = <int>[5, 10, 15, 20, 30, 60];
   static const int defaultSeconds = 10;
@@ -34,6 +36,21 @@ abstract final class SlideshowRules {
       for (final SlideReadModel s in show.slides)
         if (ok.contains(s.design)) s,
     ];
+  }
+
+  static SlideshowReadModel withAnnouncement(SlideshowReadModel show) {
+    final bool has = show.slides.any(
+      (SlideReadModel s) => s.design == ScreenDesignEnum.announcement,
+    );
+    if (!show.on || has) return show;
+    const SlideReadModel slide = SlideReadModel(
+      ScreenDesignEnum.announcement,
+      defaultSeconds,
+    );
+    return SlideshowReadModel(
+      on: true,
+      slides: <SlideReadModel>[...show.slides.take(maxSlides - 1), slide],
+    );
   }
 
   static Duration total(List<SlideReadModel> slides) => Duration(

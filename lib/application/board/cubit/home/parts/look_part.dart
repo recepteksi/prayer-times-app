@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:prayer_times_tv/application/board/cubit/home/home_cubit.dart';
 import 'package:prayer_times_tv/core/constants/value_constants.dart';
@@ -21,7 +22,11 @@ import 'package:prayer_times_tv/domain/settings/rules/settings_rules.dart';
 /// [cycleLanguage]: the next language (the page sends the Android side its
 /// texts in it). [cycleScreenOn]: "keep the screen on" goes on → on with a
 /// night rest → off → on (the rest needs the screen held on to mean
-/// anything; one row keeps the TV's menu within the screen). [applyRemote]: a phone's change takes the menu's steps: a new
+/// anything; one row keeps the TV's menu within the screen). [toFront] counts
+/// the times a phone sent a new announcement to show: the board puts it on
+/// screen by its own state (the phone's copy may be old), closes
+/// its menu and any page over it and ends a night rest, so it is on
+/// screen at once. [applyRemote]: a phone's change takes the menu's steps: a new
 /// place downloads its times, a reciter or photo is fetched, the listening
 /// reaches the player.
 @injectable
@@ -29,6 +34,7 @@ class LookPart {
   LookPart();
 
   late final HomeCubit _home;
+  final ValueNotifier<int> toFront = ValueNotifier<int>(ValueConstants.zero);
 
   void attach(HomeCubit home) => _home = home;
 
@@ -126,9 +132,19 @@ class LookPart {
   Future<void> applyRemote(Map<String, Object?> patch) async {
     final BoardSettingsReadModel was = _s;
     final BoardSettingsReadModel to = SettingsMapRules.merge(was, patch);
-    _home.saveAndShow(
-      SettingsMapRules.merge(was, SettingsMapRules.plain(patch)),
+    final bool news = to.hasAnnouncement && to.announcement != was.announcement;
+    final BoardSettingsReadModel shown = SettingsMapRules.merge(
+      was,
+      SettingsMapRules.plain(patch),
     );
+    _home.saveAndShow(
+      news ? shown.withAnnouncement(shown.announcement) : shown,
+    );
+    if (news) {
+      _home.night.used();
+      _home.closeMenu();
+      toFront.value++;
+    }
     _home.quran?.applyListening();
     if (to.language != was.language) unawaited(_home.refreshBoard());
     unawaited(_home.play.onScreen(restart: false));

@@ -3,13 +3,15 @@ import 'package:prayer_times_tv/core/constants/value_constants.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/app_button_size_enum.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/app_opacity.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/app_palette.dart';
+import 'package:prayer_times_tv/presentation/base/ui/values/app_sizes.dart';
 import 'package:prayer_times_tv/presentation/base/ui/widgets/text/app_text.dart';
 
 /// A row or cell of a menu, made for the remote: it turns the accent colour
 /// while focused (the cursor), and it is never disabled — a disabled button
 /// cannot hold the focus, so a press that cannot act now is ignored by its
 /// [onPressed] instead. [size] picks the menu, location, choice or touch
-/// measures; menu and touch rows wrap long labels.
+/// measures; menu and touch rows wrap long labels. [primary]: the one main
+/// action of a screen, filled with the accent and centred (focused: a ring).
 class AppButton extends StatelessWidget {
   const AppButton({
     required this.label,
@@ -18,6 +20,7 @@ class AppButton extends StatelessWidget {
     this.focusNode,
     this.size = AppButtonSizeEnum.menu,
     this.fontFamily,
+    this.primary = false,
   });
 
   final String label;
@@ -25,6 +28,7 @@ class AppButton extends StatelessWidget {
   final FocusNode? focusNode;
   final AppButtonSizeEnum size;
   final String? fontFamily;
+  final bool primary;
 
   bool get _wraps =>
       size == AppButtonSizeEnum.menu || size == AppButtonSizeEnum.touch;
@@ -34,7 +38,12 @@ class AppButton extends StatelessWidget {
     focusNode: focusNode,
     onPressed: onPressed,
     style: ButtonStyle(
-      alignment: Alignment.centerLeft,
+      alignment: primary ? Alignment.center : Alignment.centerLeft,
+      side: WidgetStateProperty.resolveWith(
+        (Set<WidgetState> s) => primary && s.contains(WidgetState.focused)
+            ? const BorderSide(color: AppPalette.ink, width: AppSizes.focusRing)
+            : BorderSide.none,
+      ),
       padding: WidgetStatePropertyAll<EdgeInsets>(
         EdgeInsets.symmetric(
           horizontal: size.paddingX,
@@ -51,12 +60,12 @@ class AppButton extends StatelessWidget {
         ),
       ),
       backgroundColor: WidgetStateProperty.resolveWith(
-        (Set<WidgetState> s) => s.contains(WidgetState.focused)
+        (Set<WidgetState> s) => primary || s.contains(WidgetState.focused)
             ? AppPalette.accent
             : AppPalette.white.withValues(alpha: AppOpacity.fill),
       ),
       foregroundColor: WidgetStateProperty.resolveWith(
-        (Set<WidgetState> s) => s.contains(WidgetState.focused)
+        (Set<WidgetState> s) => primary || s.contains(WidgetState.focused)
             ? AppPalette.focusInk
             : AppPalette.ink,
       ),

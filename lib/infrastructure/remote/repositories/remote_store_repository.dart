@@ -10,6 +10,7 @@ import 'package:prayer_times_tv/domain/remote/read_models/linked_tv_read_model.d
 import 'package:prayer_times_tv/domain/remote/read_models/remote_keys_read_model.dart';
 import 'package:prayer_times_tv/domain/remote/read_models/remote_phone_read_model.dart';
 import 'package:prayer_times_tv/domain/remote/read_models/remote_tv_read_model.dart';
+import 'package:prayer_times_tv/domain/remote/rules/remote_lan_rules.dart';
 import 'package:prayer_times_tv/infrastructure/config/app_storage.dart';
 import 'package:prayer_times_tv/infrastructure/platform/file_store_interface.dart';
 
@@ -79,6 +80,7 @@ class RemoteStoreRepository extends BaseRepository
             'settings': t.settings,
             'pending': t.pending,
             'label': t.label,
+            'lan': t.lan,
             'checkedAt': t.checkedAt?.toIso8601String(),
           },
       ]),
@@ -173,6 +175,10 @@ class RemoteStoreRepository extends BaseRepository
           _ => const <String, Object?>{},
         },
         label: json['label'] as String? ?? CharConstants.empty,
+        lan: switch (json['lan']) {
+          final String lan when RemoteLanRules.isAddress(lan) => lan,
+          _ => CharConstants.empty,
+        },
         checkedAt: _date(json['checkedAt']),
       ),
     _ => null,

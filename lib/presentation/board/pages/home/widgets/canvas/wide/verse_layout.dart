@@ -6,10 +6,9 @@ import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/rea
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/times/prayer_strip.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/wide/board_header.dart';
 
-/// Verse and hadith first, large; times as a slim strip at the bottom.
-/// Without [hadith] it is the verse screen, without [verse] the hadith
-/// screen: one text, the whole width.
-List<Widget> verseLayout(Board b, {bool verse = true, bool hadith = true}) {
+/// Verse and hadith first, large; times as a slim strip at the bottom. (The
+/// verse-only and hadith-only screens are `readingLayout`.)
+List<Widget> verseLayout(Board b) {
   final d = b.daily;
   return [
     Positioned(left: 20, right: 20, top: 12, child: BoardHeader(b)),
@@ -22,7 +21,7 @@ List<Widget> verseLayout(Board b, {bool verse = true, bool hadith = true}) {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (verse && d.verse != null)
+            if (d.verse != null)
               Expanded(
                 child: PassageCard(
                   label: strings.verseOfDay,
@@ -31,7 +30,7 @@ List<Widget> verseLayout(Board b, {bool verse = true, bool hadith = true}) {
                   card: false,
                 ),
               ),
-            if (verse && hadith && d.verse != null && d.hadith != null)
+            if (d.verse != null && d.hadith != null)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 child: Container(
@@ -39,7 +38,7 @@ List<Widget> verseLayout(Board b, {bool verse = true, bool hadith = true}) {
                   color: AppPalette.white.withValues(alpha: .1),
                 ),
               ),
-            if (hadith && d.hadith != null)
+            if (d.hadith != null)
               Expanded(
                 child: PassageCard(
                   label: strings.hadithOfDay,
