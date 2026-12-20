@@ -636,6 +636,9 @@
     "placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}
   },
   "quranVolume": "Ses düzeyi: %{percent}",
+  "quranStartOnTv": "Kur'an'ı başlat (Kur'an ekranı)",
+  "@quranStartOnTv": {"description": "Phone, managing a TV: puts the TV on its last Quran screen, which starts the recitation."},
+  "quranStopOnTv": "Kur'an'ı durdur (vakitlere dön)",
   "@quranVolume": {
     "placeholders": {"percent": {"type": "int"}}
   },

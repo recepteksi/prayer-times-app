@@ -136,7 +136,12 @@ class ManageChoices {
             ?.name(lang) ??
         reciters.firstOrNull?.name(lang) ??
         strings.tvUnnamed;
+    final bool reading = _s.design.isQuran;
     return <(String, VoidCallback)>[
+      (
+        reading ? strings.quranStopOnTv : strings.quranStartOnTv,
+        () => send(_s.withDesign(_s.lastDesign(quran: !reading))),
+      ),
       if (reciters.isNotEmpty)
         _row(
           strings.quranReciter(reciter),

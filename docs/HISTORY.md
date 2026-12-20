@@ -1,5 +1,10 @@
 # History
 
+## 2026-12-20 — Quran start/stop from the phone (unreleased)
+- The phone's Quran section starts with a Start / Stop the Quran row: it sends the TV's
+  last Quran screen or its last times screen (`design`, no new message kind); the sound follows the
+  screen as on the TV, and a Quran screen ends a slideshow. Volume was already there.
+
 ## 2026-12-20 — TV names on the phone (unreleased)
 - The phone's TV list has **Ad ver** on each TV: a name kept on that phone only (≤ 40 characters,
   empty = the place again), shown as the title on the list and the manage screen, the place under it

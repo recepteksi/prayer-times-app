@@ -211,6 +211,8 @@
   "backgroundsReady": "All {total} photos are on this device; they open without the internet.",
   "backgroundsPartly": "{done} / {total} photos are on this device. Connect to the internet and choose \"Update photos\" for the rest.",
   "quranVolume": "Volume: {percent}%",
+  "quranStartOnTv": "Start the Quran (Quran screen)",
+  "quranStopOnTv": "Stop the Quran (back to the times)",
   "quranSpeed": "Reading speed: {speed}",
   "speedHalf": "0.5×",
   "speedSlow": "0.75×",

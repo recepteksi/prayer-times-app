@@ -792,6 +792,12 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get quranStartOnTv => 'Kur\'an\'ı başlat (Kur\'an ekranı)';
+
+  @override
+  String get quranStopOnTv => 'Kur\'an\'ı durdur (vakitlere dön)';
+
+  @override
   String quranSpeed(String speed) {
     return 'Okuma hızı: $speed';
   }

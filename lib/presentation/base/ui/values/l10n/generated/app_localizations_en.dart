@@ -792,6 +792,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get quranStartOnTv => 'Start the Quran (Quran screen)';
+
+  @override
+  String get quranStopOnTv => 'Stop the Quran (back to the times)';
+
+  @override
   String quranSpeed(String speed) {
     return 'Reading speed: $speed';
   }

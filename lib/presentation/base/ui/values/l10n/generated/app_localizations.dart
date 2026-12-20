@@ -1364,6 +1364,18 @@ abstract class AppLocalizations {
   /// **'Ses düzeyi: %{percent}'**
   String quranVolume(int percent);
 
+  /// Phone, managing a TV: puts the TV on its last Quran screen, which starts the recitation.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kur\'an\'ı başlat (Kur\'an ekranı)'**
+  String get quranStartOnTv;
+
+  /// No description provided for @quranStopOnTv.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kur\'an\'ı durdur (vakitlere dön)'**
+  String get quranStopOnTv;
+
   /// No description provided for @quranSpeed.
   ///
   /// In tr, this message translates to:
