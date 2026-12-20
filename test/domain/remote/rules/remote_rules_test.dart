@@ -18,6 +18,14 @@ void main() {
       expect(Uri.parse(link).fragment, RemoteRules.fragment(_link));
     });
 
+    test('the QR holds only the app\'s code, no web address', () {
+      final String code = RemoteRules.code(_link);
+      expect(code, startsWith('v1.'));
+      expect(code, isNot(contains('://')));
+      expect(Uri.parse(code).hasScheme, isFalse);
+      expect(RemoteRules.parse(code), _link);
+    });
+
     test('reads back from the site link, the app link and the bare part', () {
       final String fragment = RemoteRules.fragment(_link);
       for (final String text in <String>[

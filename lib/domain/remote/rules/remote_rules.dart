@@ -4,11 +4,13 @@ import 'package:prayer_times_tv/domain/remote/rules/remote_lan_rules.dart';
 
 /// How a phone and a TV find and trust each other through the site.
 ///
-/// The TV's QR is [link]: the site's `/pair` page with, after `#`, [version],
-/// the TV's id, its public key and the pairing key, joined by dots. The part
-/// after `#` never reaches a server; the page hands it to the app as
-/// `prayertimes://pair/…`. [parse] reads any of these forms back (or the bare
-/// part) and is null for anything else. A pairing stays open [pairFor]; a TV
+/// The TV's QR is [code]: [version], the TV's id, its public key and the
+/// pairing key, joined by dots, and nothing else — not a web address, so only
+/// the app (its camera screen, or its paste box) can use it; a phone's own
+/// camera shows it as plain text. Before 1.21 the QR was [link], the site's
+/// `/pair` page with the same part after `#`, which the page handed to the
+/// app as `prayertimes://pair/…`. [parse] reads all of these forms back and is
+/// null for anything else. A pairing stays open [pairFor]; a TV
 /// with phones asks the site every [checkEvery], every [pairingCheck] while
 /// its phone screen is open, and every [hotCheck] for [hotFor] after a phone
 /// sent something (someone is using it: the next change comes quickly). A
@@ -49,6 +51,8 @@ abstract final class RemoteRules {
 
   static String link(String site, RemoteLinkReadModel l) =>
       '$site$pairPath#${fragment(l)}';
+
+  static String code(RemoteLinkReadModel l) => fragment(l);
 
   static String fragment(RemoteLinkReadModel l) =>
       <String>[version, l.tvId, l.tvKey, l.pairKey].join(CharConstants.dot);

@@ -310,3 +310,12 @@ sent at once and waits (`announcePending`) when offline. A newer site revision w
 screen. Limits (400 characters, 8 lines) keep the text readable on the 1280×720 board; the size is
 the largest that fits, never below 28 px.
 
+## Pairing QR read inside the app (2026-12-20)
+The owner wants a camera inside the app, and a QR that only the app can use. The QR holds the
+bare pairing code, not a site link, so it never goes through a browser. It is not encrypted
+further: the app is open source, so a key built into it would be public. The keys in the code are
+already the NaCl keys, and the owner still compares the code and accepts the phone on the TV.
+Scanner: Google's code scanner on Android (+0.4 MB; its camera screen and model come from Play
+services, so no camera permission) and AVFoundation on iOS (built in). We do not use
+`mobile_scanner` with bundled ML Kit (3–10 MB; the owner asked to keep the app small).
+Phones without Play services paste the code instead.

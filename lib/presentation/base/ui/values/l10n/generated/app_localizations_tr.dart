@@ -912,7 +912,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get phonesStep2 =>
-      '2. Telefonun kamerasıyla bu kodu okutun; uygulama açılır.';
+      '2. Telefondaki uygulamada TV\'yi yönet… › «TV\'nin kodunu okut»u seçin ve kamerayı bu koda tutun.';
 
   @override
   String get phonesStep3 =>
@@ -971,19 +971,26 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get tvsHowTo =>
-      'TV\'de Menü › Ayarlar › Telefonlar\'ı açın ve gösterilen kodu telefonun kamerasıyla okutun. Yalnızca kendi TV\'nizde gördüğünüz kodu okutun.';
+      'TV\'de Menü › Ayarlar › Telefonlar\'ı açın, gösterilen kodu aşağıdaki «TV\'nin kodunu okut» düğmesiyle okutun. Yalnızca kendi TV\'nizde gördüğünüz kodu okutun.';
 
   @override
-  String get tvsPaste => 'Ya da TV\'nin bağlantısını buraya yapıştırın';
+  String get tvsPaste => 'Ya da TV\'nin kodunu buraya yapıştırın';
 
   @override
   String get tvsAdd => 'Ekle';
 
   @override
-  String get tvsBadLink => 'Bu bir TV bağlantısı değil.';
+  String get tvsBadLink => 'Bu bir TV kodu değil.';
 
   @override
   String get tvsOffline => 'İnternete bağlanılamadı; tekrar deneyin.';
+
+  @override
+  String get tvsScan => 'TV\'nin kodunu okut';
+
+  @override
+  String get tvsNoCamera =>
+      'Kamera açılamadı. Uygulamaya kamera izni verin ya da birkaç saniye bekleyip tekrar deneyin; TV\'nin kodunu yapıştırabilirsiniz de.';
 
   @override
   String tvsSent(String code) {

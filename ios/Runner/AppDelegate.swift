@@ -5,7 +5,8 @@ import UIKit
 /// The iPhone/iPad side of the `prayer_tv/platform` channel (Android: MainActivity.kt).
 /// iOS has no auto-start, home mode, TV settings or self-update, so it answers only:
 /// `filesDir`, `isOnline`, `status`, `setTexts`, `setKeepScreenOn`, `openStore` and
-/// `takeLink` (a TV's pairing link kept by SceneDelegate, given once).
+/// `takeLink` (a TV's pairing link kept by SceneDelegate, given once) and `scanCode`
+/// (the app's own camera screen for a TV's QR, QrScannerController).
 /// Every other call is "not implemented", which the Dart side turns into its fallback.
 /// Updates come from the App Store only: the Dart side looks the newest version up
 /// (UpdateService) and `openStore` opens the app's App Store page.
@@ -52,6 +53,10 @@ import UIKit
     case "takeLink":
       result(Self.pendingLink)
       Self.pendingLink = nil
+    case "scanCode":
+      QrScannerController.present(over: topController()) { found, text in
+        result(["result": found, "text": text as Any])
+      }
     case "status":
       result(status())
     case "setTexts":
@@ -70,6 +75,16 @@ import UIKit
     default:
       result(FlutterMethodNotImplemented)
     }
+  }
+
+  /// The screen in front, to show the camera over it.
+  private func topController() -> UIViewController? {
+    let window = UIApplication.shared.connectedScenes
+      .compactMap { ($0 as? UIWindowScene)?.keyWindow }
+      .first
+    var top = window?.rootViewController
+    while let shown = top?.presentedViewController { top = shown }
+    return top
   }
 
   /// Application Support: kept across launches, backed up, never shown in the Files app.

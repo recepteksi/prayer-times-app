@@ -121,7 +121,7 @@ void main() {
   group('pairing', () {
     test('scan, accept on the TV with matching codes, then linked', () async {
       final String? link = await tv.open(now: _t0);
-      expect(link, startsWith('https://site.test/pair#v1.'));
+      expect(link, startsWith('v1.'), reason: 'the app\'s code, no web address');
       expect(await phone.link(link!), LinkResultEnum.sent);
       expect(phone.tv.status, LinkedTvStatusEnum.waiting);
 
