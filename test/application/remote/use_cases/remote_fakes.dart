@@ -24,8 +24,7 @@ final class FakeSite implements RemoteMailboxInterface {
   final FakeLan lan = FakeLan();
 
   @override
-  String pairLink(RemoteLinkReadModel link) =>
-      RemoteRules.link('https://site.test', link);
+  String pairLink(RemoteLinkReadModel link) => RemoteRules.code(link);
 
   @override
   Future<bool> register(String tvId, String token) async {

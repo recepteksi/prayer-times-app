@@ -1,5 +1,6 @@
 import 'package:prayer_times_tv/domain/device/enums/device_action_enum.dart';
 import 'package:prayer_times_tv/domain/device/read_models/device_location_read_model.dart';
+import 'package:prayer_times_tv/domain/device/read_models/device_scan_read_model.dart';
 import 'package:prayer_times_tv/domain/device/read_models/device_status_read_model.dart';
 
 /// The platform under the board: the Android TV side (a method channel) or
@@ -14,7 +15,8 @@ import 'package:prayer_times_tv/domain/device/read_models/device_status_read_mod
 /// fallback font). [location] asks the phone where it is (the permission
 /// dialog first, when needed). [takeLink] gives, once, a TV's pairing link
 /// that opened the app (`prayertimes://pair/…`; null when there is none, on
-/// the web and on a Mac). [rest] lets a TV sleep at night: the board stops
+/// the web and on a Mac). [scan] reads a TV's QR with the phone's camera inside
+/// the app; only the Android and iPhone/iPad apps can ([canScan]). [rest] lets a TV sleep at night: the board stops
 /// holding the screen on and dims it, and Android wakes the screen and opens
 /// the board again after [rest]'s `wakeIn` (an inexact alarm, a few minutes
 /// late at most); [awake] undoes it at once. Both do nothing off Android.
@@ -41,6 +43,10 @@ abstract interface class DeviceInterface {
   Future<DeviceLocationReadModel> location();
 
   Future<String?> takeLink();
+
+  bool get canScan;
+
+  Future<DeviceScanReadModel> scan();
   Future<void> rest(Duration wakeIn);
   Future<void> awake();
 }

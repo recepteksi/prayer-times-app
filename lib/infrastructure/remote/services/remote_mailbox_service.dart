@@ -25,7 +25,7 @@ class RemoteMailboxService extends BaseService
   static const Duration _timeout = Duration(seconds: 20);
 
   @override
-  String pairLink(RemoteLinkReadModel link) => RemoteRules.link(site, link);
+  String pairLink(RemoteLinkReadModel link) => RemoteRules.code(link);
 
   @override
   Future<bool> register(String tvId, String token) =>

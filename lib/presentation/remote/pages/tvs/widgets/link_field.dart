@@ -8,6 +8,7 @@ import 'package:prayer_times_tv/presentation/base/ui/widgets/buttons/app_button.
 
 /// A box for a TV's pairing link (pasted, when the camera cannot open it in
 /// the app) and the button that adds the TV; the box empties once it is used.
+/// Its hint wraps on a narrow phone instead of being cut.
 class LinkField extends StatefulWidget {
   const LinkField({required this.busy, required this.onAdd, super.key});
 
@@ -19,6 +20,8 @@ class LinkField extends StatefulWidget {
 }
 
 class _LinkFieldState extends State<LinkField> {
+  static const int _hintLines = 3;
+
   final TextEditingController _text = TextEditingController();
 
   @override
@@ -45,6 +48,7 @@ class _LinkFieldState extends State<LinkField> {
           ),
           decoration: InputDecoration(
             hintText: strings.tvsPaste,
+            hintMaxLines: _hintLines,
             hintStyle: const TextStyle(color: AppPalette.muted),
             border: const OutlineInputBorder(),
           ),

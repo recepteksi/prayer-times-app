@@ -2,7 +2,8 @@ import 'package:prayer_times_tv/domain/remote/read_models/remote_envelope_read_m
 import 'package:prayer_times_tv/domain/remote/read_models/remote_link_read_model.dart';
 
 /// The site that carries sealed messages between a TV and its phones and
-/// reads none of them. [pairLink] is the address in the TV's QR. A TV
+/// reads none of them. [pairLink] is what the TV's QR holds
+/// (the app's own pairing code, `RemoteRules.code`). A TV
 /// [register]s its id with a token, [take]s the messages phones [send] it,
 /// oldest first (null: the site could not be reached; a message the site
 /// holds in another shape is left out) and [publish]es one sealed state per

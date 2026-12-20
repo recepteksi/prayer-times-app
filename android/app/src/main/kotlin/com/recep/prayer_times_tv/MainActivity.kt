@@ -59,6 +59,7 @@ class MainActivity : FlutterActivity() {
                         pendingLink = null
                     }
                     "location" -> locate(result)
+                    "scanCode" -> QrScanner.scan(this) { result.success(it) }
                     "status" -> result.success(
                         mapOf(
                             "autoStart" to AutoStart.enabled(this),

@@ -912,7 +912,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get phonesStep2 =>
-      '2. Scan this code with the phone\'s camera; the app opens.';
+      '2. In the app on the phone choose Manage a TV… › “Scan the TV\'s code” and point the camera at this code.';
 
   @override
   String get phonesStep3 =>
@@ -970,19 +970,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tvsHowTo =>
-      'On the TV open Menu › Settings › Phones and scan the code shown with the phone\'s camera. Only scan a code you see on your own TV.';
+      'On the TV open Menu › Settings › Phones, then read the code it shows with the “Scan the TV\'s code” button below. Only scan a code you see on your own TV.';
 
   @override
-  String get tvsPaste => 'Or paste the TV\'s link here';
+  String get tvsPaste => 'Or paste the TV\'s code here';
 
   @override
   String get tvsAdd => 'Add';
 
   @override
-  String get tvsBadLink => 'This is not a TV link.';
+  String get tvsBadLink => 'This is not a TV\'s code.';
 
   @override
   String get tvsOffline => 'Couldn\'t connect; try again.';
+
+  @override
+  String get tvsScan => 'Scan the TV\'s code';
+
+  @override
+  String get tvsNoCamera =>
+      'The camera couldn\'t open. Allow the camera for the app, or wait a few seconds and try again; you can also paste the TV\'s code.';
 
   @override
   String tvsSent(String code) {
