@@ -1,5 +1,20 @@
 # History
 
+## 2026-12-20 — The phone reads the TV's code inside the app (1.21.0)
+- The pairing link on the site did not open the app on a phone (owner's photo of `/pair`): an
+  older app copy has no `prayertimes://pair` handler, and Chrome then does nothing. Owner: a camera
+  inside the app, so the user never leaves it; the QR readable only by the app.
+- The phone's "Manage a TV…" screen has **Scan the TV's code**: Android uses Google's code scanner
+  (`QrScanner.kt`, `play-services-code-scanner`, shown over the app by Play services, no camera
+  permission); iPhone/iPad a native camera screen (`QrScannerController.swift`, AVFoundation,
+  `NSCameraUsageDescription`). Cost: Android APK +0.4 MB (62.78 → 63.19 MB), iOS ~0.
+- The TV's QR now holds only the app's code (`v1.<tv id>.<tv key>.<pair key>`, `RemoteRules.code`),
+  no web address; a phone's own camera shows it as text. Old site links and pasted links still
+  parse. The paste box stays as the fallback (phones without Play services, a refused camera).
+- Checked on Pixel_9 + TV_1080p: the scanner opens, ✕ and Back return quietly, the TV's QR
+  decodes to the bare code, and that code pairs (same code on both screens). iOS builds; the
+  camera itself needs a real iPhone.
+
 ## 2026-12-20 — Rest on the web (1.20.0); original photos back (site)
 - The web board rests too (best effort): the keep-screen-on row cycles on → night → night +
   mid-morning → mid-morning → on (a browser always holds the screen, so no off). Resting = the

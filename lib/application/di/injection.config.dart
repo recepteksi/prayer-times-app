@@ -67,6 +67,8 @@ import 'package:prayer_times_tv/application/device/use_cases/read_device_status_
     as _i54;
 import 'package:prayer_times_tv/application/device/use_cases/run_device_action_use_case.dart'
     as _i868;
+import 'package:prayer_times_tv/application/device/use_cases/scan_code_use_case.dart'
+    as _i70;
 import 'package:prayer_times_tv/application/device/use_cases/send_device_texts_use_case.dart'
     as _i763;
 import 'package:prayer_times_tv/application/place/use_cases/change_place_use_case.dart'
@@ -264,6 +266,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i868.RunDeviceActionUseCase>(
       () => _i868.RunDeviceActionUseCase(gh<_i378.DeviceInterface>()),
+    );
+    gh.factory<_i70.ScanCodeUseCase>(
+      () => _i70.ScanCodeUseCase(gh<_i378.DeviceInterface>()),
     );
     gh.factory<_i763.SendDeviceTextsUseCase>(
       () => _i763.SendDeviceTextsUseCase(gh<_i378.DeviceInterface>()),
@@ -521,6 +526,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i731.RefreshTvUseCase>(),
         gh<_i304.ForgetTvUseCase>(),
         gh<_i381.RenameTvUseCase>(),
+        gh<_i70.ScanCodeUseCase>(),
       ),
     );
     gh.factory<_i677.ChooseReadingUseCase>(

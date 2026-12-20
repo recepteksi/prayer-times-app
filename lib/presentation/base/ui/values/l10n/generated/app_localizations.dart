@@ -1565,7 +1565,7 @@ abstract class AppLocalizations {
   /// No description provided for @phonesStep2.
   ///
   /// In tr, this message translates to:
-  /// **'2. Telefonun kamerasıyla bu kodu okutun; uygulama açılır.'**
+  /// **'2. Telefondaki uygulamada TV\'yi yönet… › «TV\'nin kodunu okut»u seçin ve kamerayı bu koda tutun.'**
   String get phonesStep2;
 
   /// No description provided for @phonesStep3.
@@ -1667,13 +1667,13 @@ abstract class AppLocalizations {
   /// No description provided for @tvsHowTo.
   ///
   /// In tr, this message translates to:
-  /// **'TV\'de Menü › Ayarlar › Telefonlar\'ı açın ve gösterilen kodu telefonun kamerasıyla okutun. Yalnızca kendi TV\'nizde gördüğünüz kodu okutun.'**
+  /// **'TV\'de Menü › Ayarlar › Telefonlar\'ı açın, gösterilen kodu aşağıdaki «TV\'nin kodunu okut» düğmesiyle okutun. Yalnızca kendi TV\'nizde gördüğünüz kodu okutun.'**
   String get tvsHowTo;
 
   /// No description provided for @tvsPaste.
   ///
   /// In tr, this message translates to:
-  /// **'Ya da TV\'nin bağlantısını buraya yapıştırın'**
+  /// **'Ya da TV\'nin kodunu buraya yapıştırın'**
   String get tvsPaste;
 
   /// No description provided for @tvsAdd.
@@ -1685,7 +1685,7 @@ abstract class AppLocalizations {
   /// No description provided for @tvsBadLink.
   ///
   /// In tr, this message translates to:
-  /// **'Bu bir TV bağlantısı değil.'**
+  /// **'Bu bir TV kodu değil.'**
   String get tvsBadLink;
 
   /// No description provided for @tvsOffline.
@@ -1693,6 +1693,18 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'İnternete bağlanılamadı; tekrar deneyin.'**
   String get tvsOffline;
+
+  /// No description provided for @tvsScan.
+  ///
+  /// In tr, this message translates to:
+  /// **'TV\'nin kodunu okut'**
+  String get tvsScan;
+
+  /// No description provided for @tvsNoCamera.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kamera açılamadı. Uygulamaya kamera izni verin ya da birkaç saniye bekleyip tekrar deneyin; TV\'nin kodunu yapıştırabilirsiniz de.'**
+  String get tvsNoCamera;
 
   /// No description provided for @tvsSent.
   ///
