@@ -1005,6 +1005,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get tvUnnamed => 'TV';
 
   @override
+  String get tvName => 'Ad ver';
+
+  @override
+  String get tvNameHint => 'Örn. Cami alt kat';
+
+  @override
+  String get tvNameSave => 'Kaydet';
+
+  @override
   String get tvBusy => 'Gönderildi · TV\'nin göstermesi bekleniyor…';
 
   @override

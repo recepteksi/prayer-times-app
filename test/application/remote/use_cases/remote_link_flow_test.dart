@@ -2,8 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/answer_phone_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/change_tv_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/close_pairing_use_case.dart';
-import 'package:prayer_times_tv/application/remote/use_cases/forget_tv_use_case.dart';
-import 'package:prayer_times_tv/application/remote/use_cases/link_tv_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/listen_lan_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/open_pairing_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/publish_remote_use_case.dart';
@@ -11,6 +9,8 @@ import 'package:prayer_times_tv/application/remote/use_cases/read_remote_message
 import 'package:prayer_times_tv/application/remote/use_cases/refresh_tv_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/remove_phone_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/take_remote_use_case.dart';
+import 'package:prayer_times_tv/application/remote/use_cases/tvs/forget_tv_use_case.dart';
+import 'package:prayer_times_tv/application/remote/use_cases/tvs/link_tv_use_case.dart';
 import 'package:prayer_times_tv/domain/remote/enums/link_result_enum.dart';
 import 'package:prayer_times_tv/domain/remote/enums/linked_tv_status_enum.dart';
 import 'package:prayer_times_tv/domain/remote/enums/remote_message_enum.dart';

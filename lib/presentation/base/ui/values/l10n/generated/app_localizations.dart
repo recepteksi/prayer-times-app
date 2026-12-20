@@ -1724,6 +1724,24 @@ abstract class AppLocalizations {
   /// **'TV'**
   String get tvUnnamed;
 
+  /// Phone: button that names a TV on this phone, to tell TVs apart.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ad ver'**
+  String get tvName;
+
+  /// No description provided for @tvNameHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Örn. Cami alt kat'**
+  String get tvNameHint;
+
+  /// No description provided for @tvNameSave.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydet'**
+  String get tvNameSave;
+
   /// No description provided for @tvBusy.
   ///
   /// In tr, this message translates to:

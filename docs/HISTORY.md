@@ -1,5 +1,11 @@
 # History
 
+## 2026-12-20 — TV names on the phone (unreleased)
+- The phone's TV list has **Ad ver** on each TV: a name kept on that phone only (≤ 40 characters,
+  empty = the place again), shown as the title on the list and the manage screen, the place under it
+  (owner: to tell TVs apart). New field `name` in the phone's `tvs.json`; older files read as no name.
+  Site guide row added.
+
 ## 2026-12-20 — Mid-morning rest (unreleased)
 - The rest also runs from sunrise + 1 h to dhuhr − 1 h (owner), same setting, same wake alarm and
   idle rule; a window under an hour is skipped. Texts now say "Dinlenme" / "rests at night and

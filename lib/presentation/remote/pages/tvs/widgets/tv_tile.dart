@@ -8,21 +8,27 @@ import 'package:prayer_times_tv/presentation/base/ui/values/app_spacing.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/strings.dart';
 import 'package:prayer_times_tv/presentation/base/ui/widgets/buttons/app_button.dart';
 import 'package:prayer_times_tv/presentation/base/ui/widgets/text/app_text.dart';
+import 'package:prayer_times_tv/presentation/remote/pages/tvs/widgets/tv_name_field.dart';
 
-/// One TV on the phone: its place (or "TV"), its status (waiting with the
+/// One TV on the phone: its name on this phone, else its place (or "TV"),
+/// the place under a name, its status (waiting with the
 /// code the TV shows, linked, removed by the TV), a button that opens a linked
-/// TV, and one that removes it from the phone, asked twice so a slip does not.
+/// TV, one that opens a box to name it (owner 2026-12-20: to tell TVs
+/// apart), and one that removes it from the phone, asked twice so a slip does
+/// not.
 class TvTile extends StatefulWidget {
   const TvTile({
     required this.tv,
     required this.onOpen,
     required this.onForget,
+    required this.onRename,
     super.key,
   });
 
   final LinkedTvReadModel tv;
   final VoidCallback onOpen;
   final VoidCallback onForget;
+  final ValueChanged<String> onRename;
 
   @override
   State<TvTile> createState() => _TvTileState();
@@ -30,6 +36,7 @@ class TvTile extends StatefulWidget {
 
 class _TvTileState extends State<TvTile> {
   bool _armed = false;
+  bool _naming = false;
 
   @override
   Widget build(BuildContext context) {
@@ -52,13 +59,21 @@ class _TvTileState extends State<TvTile> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               AppText(
-                tv.label.isEmpty ? strings.tvUnnamed : tv.label,
+                tv.title.isEmpty ? strings.tvUnnamed : tv.title,
                 style: const TextStyle(
                   color: AppPalette.ink,
                   fontSize: AppSizes.textNotice,
                   fontWeight: FontWeight.w500,
                 ),
               ),
+              if (tv.name.isNotEmpty && tv.label.isNotEmpty)
+                AppText(
+                  tv.label,
+                  style: const TextStyle(
+                    color: AppPalette.muted,
+                    fontSize: AppSizes.textBody,
+                  ),
+                ),
               const SizedBox(height: AppSpacing.xs),
               AppText(
                 status,
@@ -67,6 +82,16 @@ class _TvTileState extends State<TvTile> {
                   fontSize: AppSizes.textBody,
                 ),
               ),
+              if (_naming) ...<Widget>[
+                const SizedBox(height: AppSpacing.l),
+                TvNameField(
+                  name: tv.name,
+                  onSave: (String name) {
+                    setState(() => _naming = false);
+                    widget.onRename(name);
+                  },
+                ),
+              ],
               const SizedBox(height: AppSpacing.l),
               Wrap(
                 spacing: AppSpacing.l,
@@ -77,6 +102,12 @@ class _TvTileState extends State<TvTile> {
                       label: strings.settings,
                       size: AppButtonSizeEnum.touch,
                       onPressed: widget.onOpen,
+                    ),
+                  if (!_naming)
+                    AppButton(
+                      label: strings.tvName,
+                      size: AppButtonSizeEnum.touch,
+                      onPressed: () => setState(() => _naming = true),
                     ),
                   AppButton(
                     label: _armed ? strings.tvForgetSure : strings.tvForget,

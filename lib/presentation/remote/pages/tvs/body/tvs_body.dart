@@ -78,6 +78,7 @@ class TvsBody extends StatelessWidget {
                 await cubit.refresh();
               },
               onForget: () => cubit.forget(tv.tvId),
+              onRename: (String name) => cubit.rename(tv.tvId, name),
             ),
         ],
       ),

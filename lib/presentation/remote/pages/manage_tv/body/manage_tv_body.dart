@@ -51,7 +51,7 @@ class ManageTvBody extends StatelessWidget {
       if (patch.isNotEmpty) cubit.change(patch);
     });
     return AppScaffold(
-      title: tv == null || tv.label.isEmpty ? strings.tvUnnamed : tv.label,
+      title: tv == null || tv.title.isEmpty ? strings.tvUnnamed : tv.title,
       onRefresh: state.refreshing ? null : cubit.refresh,
       refreshTip: strings.tvRefresh,
       body: Column(

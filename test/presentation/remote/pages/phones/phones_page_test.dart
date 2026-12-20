@@ -2,7 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:prayer_times_tv/application/di/injection.dart';
-import 'package:prayer_times_tv/application/remote/use_cases/link_tv_use_case.dart';
+import 'package:prayer_times_tv/application/remote/use_cases/tvs/link_tv_use_case.dart';
 import 'package:prayer_times_tv/domain/remote/enums/link_result_enum.dart';
 import 'package:prayer_times_tv/domain/remote/interfaces/remote_mailbox_interface.dart';
 import 'package:prayer_times_tv/domain/remote/interfaces/remote_store_interface.dart';

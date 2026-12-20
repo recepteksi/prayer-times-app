@@ -1004,6 +1004,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tvUnnamed => 'TV';
 
   @override
+  String get tvName => 'Name';
+
+  @override
+  String get tvNameHint => 'e.g. Mosque, lower floor';
+
+  @override
+  String get tvNameSave => 'Save';
+
+  @override
   String get tvBusy => 'Sent · waiting for the TV to show it…';
 
   @override
