@@ -76,9 +76,6 @@ android {
 dependencies {
     // Google Play In-App Updates (PlayUpdate.kt): a Play copy asks Play for a newer version.
     implementation("com.google.android.play:app-update:2.1.0")
-    // Pairing a phone: Google's code scanner (QrScanner.kt). The camera screen and its model
-    // come from Google Play services, so the APK grows only a little; no camera permission.
-    implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
 }
 
 kotlin {

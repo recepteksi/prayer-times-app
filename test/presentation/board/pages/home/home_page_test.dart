@@ -17,7 +17,6 @@ import 'package:prayer_times_tv/domain/board/rules/night_rest_rules.dart';
 import 'package:prayer_times_tv/domain/device/enums/device_action_enum.dart';
 import 'package:prayer_times_tv/domain/device/interfaces/device_interface.dart';
 import 'package:prayer_times_tv/domain/device/read_models/device_location_read_model.dart';
-import 'package:prayer_times_tv/domain/device/read_models/device_scan_read_model.dart';
 import 'package:prayer_times_tv/domain/device/read_models/device_status_read_model.dart';
 import 'package:prayer_times_tv/domain/quran/interfaces/quran_session_interface.dart';
 import 'package:prayer_times_tv/domain/settings/enums/board_colors_enum.dart';
@@ -1254,9 +1253,6 @@ final class _WebDevice implements DeviceInterface {
 
   @override
   bool get canScan => false;
-
-  @override
-  Future<DeviceScanReadModel> scan() async => DeviceScanReadModel.unavailable;
 
   @override
   Future<void> rest(Duration wakeIn) async => calls.add('rest');

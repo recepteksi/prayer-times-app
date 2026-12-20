@@ -5,10 +5,8 @@ import 'package:prayer_times_tv/core/base/base_service.dart';
 import 'package:prayer_times_tv/core/constants/value_constants.dart';
 import 'package:prayer_times_tv/domain/device/enums/device_action_enum.dart';
 import 'package:prayer_times_tv/domain/device/enums/location_result_enum.dart';
-import 'package:prayer_times_tv/domain/device/enums/scan_result_enum.dart';
 import 'package:prayer_times_tv/domain/device/interfaces/device_interface.dart';
 import 'package:prayer_times_tv/domain/device/read_models/device_location_read_model.dart';
-import 'package:prayer_times_tv/domain/device/read_models/device_scan_read_model.dart';
 import 'package:prayer_times_tv/domain/device/read_models/device_status_read_model.dart';
 import 'package:prayer_times_tv/domain/update/enums/app_store_enum.dart';
 import 'package:prayer_times_tv/infrastructure/platform/browser_bridge.dart';
@@ -122,29 +120,11 @@ class DeviceService extends BaseService implements DeviceInterface {
   }
 
   @override
-  bool get canScan => !kIsWeb && _phoneBrowser;
-
-  @override
-  Future<DeviceScanReadModel> scan() async {
-    if (!canScan) return DeviceScanReadModel.unavailable;
-    return guardOr(_askScan, DeviceScanReadModel.unavailable);
-  }
-
-  Future<DeviceScanReadModel> _askScan() async {
-    final Map<String, Object?>? m = await _channel
-        .invokeMapMethod<String, Object?>('scanCode');
-    final ScanResultEnum result = ScanResultEnum.values.firstWhere(
-      (ScanResultEnum r) => r.name == m?['result'],
-      orElse: () => ScanResultEnum.unavailable,
-    );
-    final Object? text = m?['text'];
-    if (result == ScanResultEnum.found && text is String && text.isNotEmpty) {
-      return DeviceScanReadModel(result: result, text: text);
-    }
-    return result == ScanResultEnum.found
-        ? DeviceScanReadModel.unavailable
-        : DeviceScanReadModel(result: result);
-  }
+  bool get canScan =>
+      kIsWeb ||
+      defaultTargetPlatform == TargetPlatform.android ||
+      defaultTargetPlatform == TargetPlatform.iOS ||
+      defaultTargetPlatform == TargetPlatform.macOS;
 
   @override
   Future<bool> isOnline() async {

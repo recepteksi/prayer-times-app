@@ -3,15 +3,13 @@ import 'dart:async';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
-import 'package:prayer_times_tv/application/device/use_cases/scan_code_use_case.dart';
+import 'package:prayer_times_tv/application/device/use_cases/can_scan_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/refresh_tv_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/tvs/forget_tv_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/tvs/link_tv_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/tvs/list_tvs_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/tvs/rename_tv_use_case.dart';
 import 'package:prayer_times_tv/core/constants/char_constants.dart';
-import 'package:prayer_times_tv/domain/device/enums/scan_result_enum.dart';
-import 'package:prayer_times_tv/domain/device/read_models/device_scan_read_model.dart';
 import 'package:prayer_times_tv/domain/remote/enums/link_result_enum.dart';
 import 'package:prayer_times_tv/domain/remote/enums/linked_tv_status_enum.dart';
 import 'package:prayer_times_tv/domain/remote/read_models/linked_tv_read_model.dart';
@@ -21,8 +19,8 @@ part 'tvs_state.dart';
 
 /// The phone's list of TVs. [refresh] asks every TV for its last report
 /// (on opening, and from the screen's button); [link] adds a TV from its
-/// pairing code (read by [scan] with the camera inside the app, opened from
-/// an older TV's site link, or pasted); [forget] takes one
+/// pairing code (read with the camera inside the app, opened from an older
+/// TV's site link, or pasted); [forget] takes one
 /// off the phone; [rename] names one on this phone. While a TV still has to accept this phone, its answer is
 /// asked for every `RemoteRules.followEvery` (at most `RemoteRules.pairFor`,
 /// this screen's only timer), and the "request sent" note goes once the TV
@@ -35,15 +33,15 @@ class TvsCubit extends Cubit<TvsState> {
     this._refresh,
     this._forget,
     this._rename,
-    this._scan,
-  ) : super(TvsShownState(tvs: _list(), canScan: _scan.canScan));
+    this._canScan,
+  ) : super(TvsShownState(tvs: _list(), canScan: _canScan()));
 
   final ListTvsUseCase _list;
   final LinkTvUseCase _link;
   final RefreshTvUseCase _refresh;
   final ForgetTvUseCase _forget;
   final RenameTvUseCase _rename;
-  final ScanCodeUseCase _scan;
+  final CanScanUseCase _canScan;
   Timer? _follow;
   DateTime? _followUntil;
 
@@ -95,28 +93,8 @@ class TvsCubit extends Cubit<TvsState> {
     return super.close();
   }
 
-  Future<void> scan() async {
-    if (_shown.busy) return;
-    final DeviceScanReadModel read = await _scan();
-    if (isClosed) return;
-    switch (read.result) {
-      case ScanResultEnum.found:
-        await link(read.text);
-      case ScanResultEnum.cancelled:
-        return;
-      case ScanResultEnum.unavailable:
-        emit(
-          TvsShownState(
-            tvs: _list(),
-            result: LinkResultEnum.noCamera,
-            canScan: _scan.canScan,
-          ),
-        );
-    }
-  }
-
   Future<void> link(String text) async {
-    emit(TvsShownState(tvs: _list(), busy: true, canScan: _scan.canScan));
+    emit(TvsShownState(tvs: _list(), busy: true, canScan: _canScan()));
     final LinkResultEnum result = await _link(text);
     if (isClosed) return;
     final String? tvId = RemoteRules.parse(text)?.tvId;
@@ -130,7 +108,7 @@ class TvsCubit extends Cubit<TvsState> {
         code: result == LinkResultEnum.sent
             ? added?.code ?? CharConstants.empty
             : CharConstants.empty,
-        canScan: _scan.canScan,
+        canScan: _canScan(),
       ),
     );
     _watch();
