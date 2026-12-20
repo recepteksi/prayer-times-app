@@ -31,7 +31,7 @@ void main() {
           ),
         )
         .withAnnouncement('Kermes')
-        .copyWith(nightRest: true);
+        .copyWith(nightRest: true, morningRest: true);
     expect(SettingsMapRules.fromMap(SettingsMapRules.toMap(s), newId: _id), s);
   });
 
@@ -51,6 +51,22 @@ void main() {
     final Map<String, Object?> old = SettingsMapRules.toMap(_s)
       ..remove('nightRest');
     expect(SettingsMapRules.fromMap(old, newId: _id).nightRest, isFalse);
+    final Map<String, Object?> v119 = SettingsMapRules.toMap(
+      _s.copyWith(nightRest: true),
+    )..remove('morningRest');
+    final BoardSettingsReadModel read = SettingsMapRules.fromMap(
+      v119,
+      newId: _id,
+    );
+    expect(read.nightRest, isTrue, reason: '1.19 night rest stays night only');
+    expect(read.morningRest, isFalse);
+    expect(
+      SettingsMapRules.merge(_s, <String, Object?>{
+        'morningRest': true,
+      }).morningRest,
+      isTrue,
+      reason: 'a phone switches it',
+    );
     expect(
       SettingsMapRules.merge(_s, <String, Object?>{
         'nightRest': true,

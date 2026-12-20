@@ -12,10 +12,11 @@
   Site guide row added.
 
 ## 2026-12-20 — Mid-morning rest (unreleased)
-- The rest also runs from sunrise + 1 h to dhuhr − 1 h (owner), same setting, same wake alarm and
-  idle rule; a window under an hour is skipped. Texts now say "Dinlenme" / "rests at night and
-  mid-morning" (menu row, rest screen, site guide). TVs that already have the rest on get it after
-  the update (1.19.0 shipped it one day earlier; the key keeps its name, the meaning widens).
+- A rest of its own from sunrise + 1 h to dhuhr − 1 h (owner): new key `morningRest`, off by default;
+  `nightRest` keeps its 1.19 meaning (night only; older files read `morningRest` as off). Same wake
+  alarm and idle rule; a window under an hour is skipped. The TV's "keep the screen on" row cycles
+  on → night → night + mid-morning → mid-morning → off (the settings menu has no room for a row);
+  the phone has a row each. Site guide lists the rest times.
 
 ## 2026-12-19 — Announcement, slideshow, phone remote (1.19.0)
 - **Announcement** (TV only): Ayarlar › "Duyuru yaz…" writes a notice (8 lines, 400 characters) shown

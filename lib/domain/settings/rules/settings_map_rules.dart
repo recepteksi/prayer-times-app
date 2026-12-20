@@ -26,7 +26,8 @@ import 'package:prayer_times_tv/domain/times/enums/fajr_rule_enum.dart';
 /// 1.18 the listening: `quranVolume`, `quranSpeed`, `quranRepeat`,
 /// `quranRepeatTimes`, `quranRepeatGap`, `quranRepeatSurah`,
 /// `quranRepeatFrom`, `quranRepeatTo`, and since 1.19 `announcement` and
-/// `slideshow` (`SlideshowRules.toMap`).
+/// `slideshow` (`SlideshowRules.toMap`) and `nightRest`, since 1.20
+/// `morningRest`.
 /// [fromMap] never fails: a value that is missing, of the wrong type or no
 /// longer known falls back to [BoardSettingsReadModel.defaults] (a count or
 /// silence not offered, or a volume outside 0–1, falls back or is held to the
@@ -63,6 +64,7 @@ abstract final class SettingsMapRules {
     'announcement',
     'slideshow',
     'nightRest',
+    'morningRest',
   ];
 
   static Map<String, Object?> toMap(BoardSettingsReadModel s) =>
@@ -101,6 +103,7 @@ abstract final class SettingsMapRules {
         'announcement': s.announcement,
         'slideshow': SlideshowRules.toMap(s.slideshow),
         'nightRest': s.nightRest,
+        'morningRest': s.morningRest,
       };
 
   static BoardSettingsReadModel fromMap(
@@ -180,6 +183,7 @@ abstract final class SettingsMapRules {
       announcement: announcement,
       slideshow: SlideshowRules.fromMap(v['slideshow']),
       nightRest: v['nightRest'] == true,
+      morningRest: v['morningRest'] == true,
     );
   }
 

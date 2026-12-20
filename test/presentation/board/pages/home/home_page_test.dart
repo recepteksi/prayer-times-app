@@ -260,12 +260,27 @@ void main() {
       tester,
       find.text(strings.keepScreenOn(strings.screenNightRest)),
     );
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(settings().read().morningRest, isTrue, reason: 'night + morning');
+    expect(settings().read().nightRest, isTrue);
+    await click(
+      tester,
+      find.text(strings.keepScreenOn(strings.screenBothRest)),
+    );
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(settings().read().nightRest, isFalse, reason: 'morning only');
+    expect(settings().read().morningRest, isTrue);
+    await click(
+      tester,
+      find.text(strings.keepScreenOn(strings.screenMorningRest)),
+    );
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 30)),
     );
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text(strings.keepScreenOn(strings.off)), findsOneWidget);
     expect(settings().read().nightRest, isFalse, reason: 'off ends the rest');
+    expect(settings().read().morningRest, isFalse);
     expect(find.textContaining(sleepTimer()), findsNothing);
     await click(tester, find.text(strings.keepScreenOn(strings.off)));
     await tester.runAsync(
@@ -303,7 +318,10 @@ void main() {
       strings.phonesMenu,
       strings.slideshowMenu(CharConstants.empty).trim(),
       strings.screenNightRest,
+      strings.screenBothRest,
+      strings.screenMorningRest,
       strings.nightRest(CharConstants.empty).trim(),
+      strings.morningRest(CharConstants.empty).trim(),
     ]) {
       expect(
         find.textContaining(row),

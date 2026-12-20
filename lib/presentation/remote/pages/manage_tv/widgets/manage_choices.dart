@@ -121,6 +121,10 @@ class ManageChoices {
       strings.nightRest(strings.onOff(value: _s.nightRest)),
       () => send(_s.copyWith(nightRest: !_s.nightRest)),
     ),
+    (
+      strings.morningRest(strings.onOff(value: _s.morningRest)),
+      () => send(_s.copyWith(morningRest: !_s.morningRest)),
+    ),
   ];
 
   List<(String, VoidCallback)> get quran {

@@ -1148,7 +1148,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String nightRest(String state) {
-    return 'Dinlenme: $state';
+    return 'Gece dinlenmesi: $state';
   }
 
   @override
@@ -1157,7 +1157,18 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get screenNightRest => 'Açık, gece ve kuşlukta dinlenir';
+  String get screenNightRest => 'Açık, gece dinlenir';
+
+  @override
+  String get screenBothRest => 'Açık, gece ve kuşlukta dinlenir';
+
+  @override
+  String get screenMorningRest => 'Açık, kuşlukta dinlenir';
+
+  @override
+  String morningRest(String state) {
+    return 'Kuşluk dinlenmesi: $state';
+  }
 
   @override
   String get tvHeard => 'TV\'nin son durumu alındı.';
