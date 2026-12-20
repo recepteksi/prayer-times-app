@@ -315,7 +315,9 @@ The owner wants a camera inside the app, and a QR that only the app can use. The
 bare pairing code, not a site link, so it never goes through a browser. It is not encrypted
 further: the app is open source, so a key built into it would be public. The keys in the code are
 already the NaCl keys, and the owner still compares the code and accepts the phone on the TV.
-Scanner: Google's code scanner on Android (+0.4 MB; its camera screen and model come from Play
-services, so no camera permission) and AVFoundation on iOS (built in). We do not use
-`mobile_scanner` with bundled ML Kit (3–10 MB; the owner asked to keep the app small).
-Phones without Play services paste the code instead.
+Scanner: `mobile_scanner` (verified publisher, current, Android/iOS/macOS/web), because the owner's
+rule is official or verified, current packages first, and our own library (published like
+`quran_sync`, on the newest Flutter) only when none exists. Android uses the unbundled ML Kit
+model from Play services (`gradle.properties`), so the app grows +1.5 MB, not 3–10 MB. The first
+try, Google's native code scanner (+0.4 MB), only worked on Android and iPhone, and its
+portrait-locked screen dropped every TV on Play (1.21.0).

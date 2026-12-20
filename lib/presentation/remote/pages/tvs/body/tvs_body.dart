@@ -12,12 +12,13 @@ import 'package:prayer_times_tv/presentation/base/ui/widgets/buttons/app_button.
 import 'package:prayer_times_tv/presentation/base/ui/widgets/layout/app_scaffold.dart';
 import 'package:prayer_times_tv/presentation/base/ui/widgets/text/app_text.dart';
 import 'package:prayer_times_tv/presentation/remote/pages/manage_tv/manage_tv_page.dart';
+import 'package:prayer_times_tv/presentation/remote/pages/scan/scan_page.dart';
 import 'package:prayer_times_tv/presentation/remote/pages/tvs/widgets/link_field.dart';
 import 'package:prayer_times_tv/presentation/remote/pages/tvs/widgets/tv_tile.dart';
 
 /// The phone's TV list in the page column: how to add a TV
-/// (read the TV's code with the camera inside the app, where the phone has
-/// one; or paste it), how the last
+/// (read the TV's code with the camera inside the app ([ScanPage]); or paste
+/// it), how the last
 /// attempt went, then each TV with its status. A linked TV opens its manage
 /// screen; the list is asked again when that closes.
 class TvsBody extends StatelessWidget {
@@ -29,7 +30,6 @@ class TvsBody extends StatelessWidget {
     LinkResultEnum.sent => strings.tvsSent(state.code),
     LinkResultEnum.badLink => strings.tvsBadLink,
     LinkResultEnum.offline => strings.tvsOffline,
-    LinkResultEnum.noCamera => strings.tvsNoCamera,
     null => null,
   };
 
@@ -57,7 +57,11 @@ class TvsBody extends StatelessWidget {
               label: strings.tvsScan,
               size: AppButtonSizeEnum.touch,
               primary: true,
-              onPressed: cubit.scan,
+              onPressed: () async {
+                if (state.busy) return;
+                final String? code = await ScanPage.open(context);
+                if (code != null) await cubit.link(code);
+              },
             ),
             const SizedBox(height: AppSpacing.l),
           ],

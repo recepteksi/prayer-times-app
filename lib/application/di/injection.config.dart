@@ -61,14 +61,14 @@ import 'package:prayer_times_tv/application/board/use_cases/read_network_time_us
     as _i303;
 import 'package:prayer_times_tv/application/daily/use_cases/get_daily_entry_use_case.dart'
     as _i652;
+import 'package:prayer_times_tv/application/device/use_cases/can_scan_use_case.dart'
+    as _i13;
 import 'package:prayer_times_tv/application/device/use_cases/check_online_use_case.dart'
     as _i352;
 import 'package:prayer_times_tv/application/device/use_cases/read_device_status_use_case.dart'
     as _i54;
 import 'package:prayer_times_tv/application/device/use_cases/run_device_action_use_case.dart'
     as _i868;
-import 'package:prayer_times_tv/application/device/use_cases/scan_code_use_case.dart'
-    as _i70;
 import 'package:prayer_times_tv/application/device/use_cases/send_device_texts_use_case.dart'
     as _i763;
 import 'package:prayer_times_tv/application/place/use_cases/change_place_use_case.dart'
@@ -82,7 +82,7 @@ import 'package:prayer_times_tv/application/place/use_cases/locate_place_use_cas
 import 'package:prayer_times_tv/application/quran/use_cases/choose_reading_use_case.dart'
     as _i677;
 import 'package:prayer_times_tv/application/quran/use_cases/choose_reciter_use_case.dart'
-    as _i1062;
+    as _i1061;
 import 'package:prayer_times_tv/application/quran/use_cases/control_quran_use_case.dart'
     as _i520;
 import 'package:prayer_times_tv/application/quran/use_cases/cycle_quran_option_use_case.dart'
@@ -96,7 +96,7 @@ import 'package:prayer_times_tv/application/remote/cubit/manage_tv/manage_tv_cub
 import 'package:prayer_times_tv/application/remote/cubit/phones/phones_cubit.dart'
     as _i488;
 import 'package:prayer_times_tv/application/remote/cubit/tvs/tvs_cubit.dart'
-    as _i1061;
+    as _i1062;
 import 'package:prayer_times_tv/application/remote/use_cases/answer_phone_use_case.dart'
     as _i912;
 import 'package:prayer_times_tv/application/remote/use_cases/change_tv_use_case.dart'
@@ -258,6 +258,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i48.NightPart>(
       () => _i48.NightPart(gh<_i378.DeviceInterface>()),
     );
+    gh.factory<_i13.CanScanUseCase>(
+      () => _i13.CanScanUseCase(gh<_i378.DeviceInterface>()),
+    );
     gh.factory<_i352.CheckOnlineUseCase>(
       () => _i352.CheckOnlineUseCase(gh<_i378.DeviceInterface>()),
     );
@@ -266,9 +269,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i868.RunDeviceActionUseCase>(
       () => _i868.RunDeviceActionUseCase(gh<_i378.DeviceInterface>()),
-    );
-    gh.factory<_i70.ScanCodeUseCase>(
-      () => _i70.ScanCodeUseCase(gh<_i378.DeviceInterface>()),
     );
     gh.factory<_i763.SendDeviceTextsUseCase>(
       () => _i763.SendDeviceTextsUseCase(gh<_i378.DeviceInterface>()),
@@ -519,21 +519,11 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i988.ListenLanUseCase>(),
       ),
     );
-    gh.factory<_i1061.TvsCubit>(
-      () => _i1061.TvsCubit(
-        gh<_i999.ListTvsUseCase>(),
-        gh<_i1026.LinkTvUseCase>(),
-        gh<_i731.RefreshTvUseCase>(),
-        gh<_i304.ForgetTvUseCase>(),
-        gh<_i381.RenameTvUseCase>(),
-        gh<_i70.ScanCodeUseCase>(),
-      ),
-    );
     gh.factory<_i677.ChooseReadingUseCase>(
       () => _i677.ChooseReadingUseCase(gh<_i380.QuranSessionInterface>()),
     );
-    gh.factory<_i1062.ChooseReciterUseCase>(
-      () => _i1062.ChooseReciterUseCase(gh<_i380.QuranSessionInterface>()),
+    gh.factory<_i1061.ChooseReciterUseCase>(
+      () => _i1061.ChooseReciterUseCase(gh<_i380.QuranSessionInterface>()),
     );
     gh.factory<_i853.ManageVoiceUseCase>(
       () => _i853.ManageVoiceUseCase(gh<_i380.QuranSessionInterface>()),
@@ -564,7 +554,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i992.SyncQuranUseCase>(),
         gh<_i520.ControlQuranUseCase>(),
         gh<_i491.CycleQuranOptionUseCase>(),
-        gh<_i1062.ChooseReciterUseCase>(),
+        gh<_i1061.ChooseReciterUseCase>(),
         gh<_i677.ChooseReadingUseCase>(),
         gh<_i853.ManageVoiceUseCase>(),
         gh<_i380.QuranSessionInterface>(),
@@ -615,6 +605,16 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i954.SlideshowCubit(
         gh<_i804.ReadSettingsUseCase>(),
         gh<_i994.SaveSettingsUseCase>(),
+      ),
+    );
+    gh.factory<_i1062.TvsCubit>(
+      () => _i1062.TvsCubit(
+        gh<_i999.ListTvsUseCase>(),
+        gh<_i1026.LinkTvUseCase>(),
+        gh<_i731.RefreshTvUseCase>(),
+        gh<_i304.ForgetTvUseCase>(),
+        gh<_i381.RenameTvUseCase>(),
+        gh<_i13.CanScanUseCase>(),
       ),
     );
     gh.factory<_i488.PhonesCubit>(
