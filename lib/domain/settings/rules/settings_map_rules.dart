@@ -39,12 +39,16 @@ import 'package:prayer_times_tv/domain/times/enums/fajr_rule_enum.dart';
 /// checks, so a phone can send nothing a settings file could not hold (an
 /// announcement is cut to its limits, a photo id must be a plain id);
 /// [plain] leaves out the [fetchedKeys], which the board must fetch before
-/// they take effect (a place's times, a reciter's voice, a photo).
+/// they take effect (a place's times, a reciter's voice, a photo) or check
+/// first (a reading: the TV's passages and the Quran's ayahs).
 abstract final class SettingsMapRules {
   static const List<String> fetchedKeys = <String>[
     'place',
     'quranReciter',
     'background',
+    'quranPassage',
+    'quranSurah',
+    'quranAyah',
   ];
 
   static const List<String> phoneKeys = <String>[
@@ -56,6 +60,9 @@ abstract final class SettingsMapRules {
     'place',
     'language',
     'quranReciter',
+    'quranPassage',
+    'quranSurah',
+    'quranAyah',
     'quranMealScale',
     'quranArabicScale',
     'background',

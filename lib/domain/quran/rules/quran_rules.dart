@@ -1,3 +1,4 @@
+import 'package:prayer_times_tv/core/constants/char_constants.dart';
 import 'package:quran_sync/quran_sync.dart';
 
 /// The Quran feature's numbers and its label rule.
@@ -9,7 +10,8 @@ import 'package:quran_sync/quran_sync.dart';
 ///
 /// [recordedPassages] is a reciter's passage list: one passage per recording
 /// of a passage only (an aşr), its clips sharing the recording's name; in
-/// Mushaf order. A reciter without such recordings has none. [ownCopies]
+/// Mushaf order. A reciter without such recordings has none; [passagesOf]
+/// finds the reciter by id first (a phone lists the TV's passages). [ownCopies]
 /// are the quran.com recitations hosted as our own downloads (Alafasy,
 /// Husary, Minshawi), so quran.com's are not listed twice.
 abstract final class QuranRules {
@@ -36,6 +38,12 @@ abstract final class QuranRules {
     }
     return parts.join(' · ');
   }
+
+  static List<Passage> passagesOf(AudioCatalog catalog, String? reciterId) =>
+      switch (catalog.reciter(reciterId ?? CharConstants.empty)) {
+        final Reciter r => recordedPassages(r.clips),
+        null => const <Passage>[],
+      };
 
   static List<Passage> recordedPassages(List<Clip> clips) {
     final Map<String, List<AyahRange>> byName = <String, List<AyahRange>>{};

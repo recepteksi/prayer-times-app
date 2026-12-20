@@ -14,6 +14,8 @@ import 'package:prayer_times_tv/domain/quran/enums/quran_control_enum.dart';
 import 'package:prayer_times_tv/domain/quran/enums/quran_option_enum.dart';
 import 'package:prayer_times_tv/domain/quran/enums/voice_action_enum.dart';
 import 'package:prayer_times_tv/domain/quran/interfaces/quran_session_interface.dart';
+import 'package:prayer_times_tv/domain/quran/rules/quran_rules.dart';
+import 'package:prayer_times_tv/domain/settings/read_models/board_settings_read_model.dart';
 
 /// The Quran on the board. [session] is null when the Quran text could not be
 /// loaded; the board then has no Quran mode. [onScreen] starts or stops the
@@ -22,7 +24,10 @@ import 'package:prayer_times_tv/domain/quran/interfaces/quran_session_interface.
 /// after a key press or tap ([gesture]); the bar's ⏯ ([barTogglePause]) must
 /// not pause what that same tap just started ([_gestureGrace]). [pickReading]:
 /// a row of the reading picker: a passage, or a surah (then which ayah, unless
-/// it has only one). [cycleOption]: a Kur'an menu row one step on.
+/// it has only one). [remoteReading]: what a paired phone chose to read,
+/// checked against this TV's passages and the Quran's surahs and ayahs (a bad
+/// choice is left alone), read at once when a Quran screen is up.
+/// [cycleOption]: a Kur'an menu row one step on.
 @injectable
 class QuranPlayPart {
   QuranPlayPart(
@@ -117,6 +122,30 @@ class QuranPlayPart {
       return pickAyah(surah, ValueConstants.one);
     }
     _home.showMenu(BoardMenuEnum.ayah, ayahSurah: surah);
+  }
+
+  Future<void> remoteReading(BoardSettingsReadModel to) async {
+    final QuranSessionInterface? q = session;
+    if (q == null) return;
+    final int surah = to.quranSurah;
+    final bool known =
+        surah >= ValueConstants.one &&
+        surah <= QuranRules.surahCount &&
+        to.quranAyah >= ValueConstants.one &&
+        to.quranAyah <= q.text.surah(surah).ayahCount &&
+        to.quranPassage < q.passages.length;
+    if (!known) return;
+    if (!_home.settings.design.isQuran) {
+      return to.wholeQuran
+          ? q.chooseWhole(surah, ayah: to.quranAyah)
+          : q.choosePassage(to.quranPassage);
+    }
+    await _chooseReading(
+      passage: to.wholeQuran ? null : to.quranPassage,
+      surah: surah,
+      ayah: to.quranAyah,
+    );
+    _played();
   }
 
   Future<void> pickAyah(int surah, int ayah) async {

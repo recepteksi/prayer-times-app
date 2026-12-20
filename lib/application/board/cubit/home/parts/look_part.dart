@@ -29,7 +29,7 @@ import 'package:prayer_times_tv/domain/settings/rules/settings_rules.dart';
 /// its menu and any page over it and ends a night rest, so it is on
 /// screen at once. [applyRemote]: a phone's change takes the menu's steps: a new
 /// place downloads its times, a reciter or photo is fetched, the listening
-/// reaches the player.
+/// reaches the player, a chosen reading is read.
 @injectable
 class LookPart {
   LookPart();
@@ -158,6 +158,9 @@ class LookPart {
     }
     if (to.quranReciter case final String r when r != was.quranReciter) {
       if (!_home.isClosed) await _home.play.chooseReciter(r, backToMenu: false);
+    }
+    if (patch.containsKey('quranPassage') || patch.containsKey('quranSurah')) {
+      if (!_home.isClosed) await _home.play.remoteReading(to);
     }
     if (to.background == was.background || _home.isClosed) return;
     await _home.photos.pick(await _home.photos.find(to.background));

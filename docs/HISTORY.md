@@ -1,5 +1,11 @@
 # History
 
+## 2026-12-20 — What the TV reads, chosen on the phone (unreleased)
+- The phone's Quran section has the reading row: the TV reciter's passages, then the 114 surahs
+  (from ayah 1). A choice also puts the TV on its Quran screen. The TV checks it against its own
+  passages and the Quran's ayahs before anything is saved (`fetchedKeys`, `QuranPlayPart.remoteReading`);
+  a bad one is left alone.
+
 ## 2026-12-20 — Quran start/stop from the phone (unreleased)
 - The phone's Quran section starts with a Start / Stop the Quran row: it sends the TV's
   last Quran screen or its last times screen (`design`, no new message kind); the sound follows the

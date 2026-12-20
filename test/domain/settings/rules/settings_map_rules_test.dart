@@ -97,17 +97,30 @@ void main() {
       expect(next.place.diyanetId, 9904);
     });
 
-    test('cannot touch the install id, the fajr rule or the reading place', () {
+    test('cannot touch the install id or the fajr rule', () {
       final BoardSettingsReadModel next = SettingsMapRules.merge(
         _s,
         <String, Object?>{
           'installId': 'stolen',
           'fajrRemote': 'beforeSunrise',
-          'quranSurah': 99,
           'locationAsked': true,
         },
       );
       expect(next, _s);
+    });
+
+    test('the reading is never shown before the TV checked it', () {
+      final Map<String, Object?> patch = <String, Object?>{
+        'quranPassage': -1,
+        'quranSurah': 99,
+        'quranAyah': 1,
+      };
+      expect(SettingsMapRules.plain(patch), isEmpty);
+      expect(
+        SettingsMapRules.merge(_s, patch).quranSurah,
+        99,
+        reason: 'a phone may choose it (owner 2026-12-20); the TV checks it',
+      );
     });
 
     test('a value no settings file could hold falls back safely', () {
@@ -194,6 +207,7 @@ void main() {
       'place': <String, Object?>{'id': 9541},
       'quranReciter': 'alafasy',
       'background': 'cami-13',
+      'quranSurah': 36,
       'announcement': 'Cuma',
     };
     expect(SettingsMapRules.plain(patch), <String, Object?>{

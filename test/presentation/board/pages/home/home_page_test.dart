@@ -797,6 +797,42 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('a phone chooses what the TV reads; a bad choice is left alone', (
+    WidgetTester tester,
+  ) async {
+    quietAudio();
+    tester.view.physicalSize = const Size(1280, 720);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpBoard(tester, defaults);
+    final HomeCubit cubit = tester
+        .element(find.byType(HomeBody))
+        .read<HomeCubit>();
+    await tester.runAsync(
+      () => cubit.look.applyRemote(<String, Object?>{
+        'quranPassage': -1,
+        'quranSurah': 36,
+        'quranAyah': 1,
+      }),
+    );
+    await tester.pump();
+    BoardSettingsReadModel s = settings().read();
+    expect((s.wholeQuran, s.quranSurah, s.quranAyah), (true, 36, 1));
+    expect(s.design.isQuran, isFalse, reason: 'chosen, not started');
+    await tester.runAsync(
+      () => cubit.look.applyRemote(<String, Object?>{
+        'quranPassage': -1,
+        'quranSurah': 200,
+        'quranAyah': 1,
+      }),
+    );
+    await tester.pump();
+    s = settings().read();
+    expect(s.quranSurah, 36, reason: 'no surah 200: never saved');
+    await tester.runAsync(getIt<QuranSessionInterface>().stop);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('a phone\'s new announcement comes to the front at once, '
       'also from a night rest', (WidgetTester tester) async {
     quietAudio();
