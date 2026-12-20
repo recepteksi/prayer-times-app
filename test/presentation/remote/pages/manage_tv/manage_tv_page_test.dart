@@ -206,7 +206,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(row);
       await tester.pumpAndSettle();
-      final Finder yasin = find.textContaining(' · 36. ');
+      final Finder yasin = find.textContaining(RegExp(r'^36\. '));
       await tester.scrollUntilVisible(
         yasin,
         300,

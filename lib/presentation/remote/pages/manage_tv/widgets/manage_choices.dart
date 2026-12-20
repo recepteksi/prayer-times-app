@@ -212,7 +212,7 @@ class ManageChoices {
           (q.passageLabel(p), i),
         for (final SurahInfo s in q.text.surahs)
           (
-            '${strings.quranSurahs} · ${s.number}. ${s.name(lang)}',
+            '${s.number}. ${s.name(lang)}',
             passages.length + s.number - ValueConstants.one,
           ),
       ],
