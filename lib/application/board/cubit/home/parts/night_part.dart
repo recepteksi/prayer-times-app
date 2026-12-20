@@ -6,11 +6,11 @@ import 'package:prayer_times_tv/application/board/cubit/home/home_cubit.dart';
 import 'package:prayer_times_tv/domain/board/rules/night_rest_rules.dart';
 import 'package:prayer_times_tv/domain/device/interfaces/device_interface.dart';
 
-/// The TV's night rest on the board (`NightRestRules`). The board's minute
-/// calls [check]; inside the night, with the setting on and the remote left
+/// The TV's rest on the board (`NightRestRules`: night and mid-morning).
+/// The board's minute calls [check]; inside a rest window, with the setting on and the remote left
 /// alone for `NightRestRules.idle`, [resting] holds the wake time, the
 /// screen goes dark and Android may let the TV sleep (`DeviceInterface.rest`),
-/// with an alarm that wakes it before the dawn prayer. [used]: a key, a
+/// with an alarm that wakes it when the window ends. [used]: a key, a
 /// touch, the TV switched on by hand or the app back in front ends a rest at
 /// once and puts the next one off for that idle time. No timer of its own;
 /// while resting the board's minute does only this check, the update check

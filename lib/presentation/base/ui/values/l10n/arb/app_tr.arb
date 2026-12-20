@@ -636,6 +636,9 @@
     "placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}
   },
   "quranVolume": "Ses düzeyi: %{percent}",
+  "quranStartOnTv": "Kur'an'ı başlat (Kur'an ekranı)",
+  "@quranStartOnTv": {"description": "Phone, managing a TV: puts the TV on its last Quran screen, which starts the recitation."},
+  "quranStopOnTv": "Kur'an'ı durdur (vakitlere dön)",
   "@quranVolume": {
     "placeholders": {"percent": {"type": "int"}}
   },
@@ -729,6 +732,10 @@
   "tvForget": "Listeden sil",
   "tvRefresh": "Yenile",
   "tvUnnamed": "TV",
+  "tvName": "Ad ver",
+  "@tvName": {"description": "Phone: button that names a TV on this phone, to tell TVs apart."},
+  "tvNameHint": "Örn. Cami alt kat",
+  "tvNameSave": "Kaydet",
   "tvBusy": "Gönderildi · TV'nin göstermesi bekleniyor…",
   "tvLastHeard": "TV'den son bilgi: {time}",
   "@tvLastHeard": {"placeholders": {"time": {"type": "String"}}},
@@ -773,11 +780,11 @@
   "@slideshowMinutes": {"placeholders": {"minutes": {"type": "int"}, "seconds": {"type": "int"}}},
   "slideshowMinutesOnly": "{minutes} dk",
   "@slideshowMinutesOnly": {"placeholders": {"minutes": {"type": "int"}}},
-  "nightRest": "Gece dinlenmesi: {state}",
-  "@nightRest": {"description": "TV row: the TV rests from an hour after isha until 30 minutes before imsak.", "placeholders": {"state": {"type": "String"}}},
-  "nightRestScreen": "Gece dinlenmesi · ekran {time}'de kendiliğinden açılır.\nŞimdi açmak için kumandada bir tuşa basın.",
+  "nightRest": "Dinlenme: {state}",
+  "@nightRest": {"description": "TV row: the TV rests from an hour after isha until 30 minutes before imsak, and from an hour after sunrise until an hour before dhuhr.", "placeholders": {"state": {"type": "String"}}},
+  "nightRestScreen": "Dinlenme · ekran {time}'de kendiliğinden açılır.\nŞimdi açmak için kumandada bir tuşa basın.",
   "@nightRestScreen": {"placeholders": {"time": {"type": "String"}}},
-  "screenNightRest": "Açık, gece dinlenir",
+  "screenNightRest": "Açık, gece ve kuşlukta dinlenir",
   "tvHeard": "TV'nin son durumu alındı.",
   "tvNotHeard": "TV'ye ulaşılamadı; internet bağlantısını kontrol edin.",
   "tvAsking": "TV'ye soruluyor…"

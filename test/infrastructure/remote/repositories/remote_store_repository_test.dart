@@ -66,6 +66,7 @@ void main() {
         pending: const <String, Object?>{'font': 'serif'},
         label: 'PENDİK',
         lan: '192.168.1.20:47800',
+        name: 'Cami alt kat',
         checkedAt: _at,
       ),
       const LinkedTvReadModel(
@@ -80,7 +81,7 @@ void main() {
     expect(_store(dir).tvs(), tvs);
   });
 
-  test('a TV list saved before 1.19 (no local address) still reads', () {
+  test('a TV list saved before 1.19 (no address, no name) still reads', () {
     _store(dir).saveTvs(const <LinkedTvReadModel>[
       LinkedTvReadModel(
         tvId: 'one',
@@ -96,12 +97,15 @@ void main() {
       if (!text.contains('"lan"')) continue;
       final List<Object?> list = jsonDecode(text) as List<Object?>;
       for (final Object? t in list) {
-        (t! as Map<String, Object?>).remove('lan');
+        (t! as Map<String, Object?>)
+          ..remove('lan')
+          ..remove('name');
       }
       f.writeAsStringSync(jsonEncode(list));
     }
     final LinkedTvReadModel old = _store(dir).tvs().single;
     expect(old.lan, isEmpty, reason: 'the site carries it until the TV tells');
+    expect(old.name, isEmpty, reason: 'no name: the place is shown');
     expect(old.tvId, 'one');
   });
 

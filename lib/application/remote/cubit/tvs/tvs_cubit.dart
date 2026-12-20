@@ -3,10 +3,11 @@ import 'dart:async';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
-import 'package:prayer_times_tv/application/remote/use_cases/forget_tv_use_case.dart';
-import 'package:prayer_times_tv/application/remote/use_cases/link_tv_use_case.dart';
-import 'package:prayer_times_tv/application/remote/use_cases/list_tvs_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/refresh_tv_use_case.dart';
+import 'package:prayer_times_tv/application/remote/use_cases/tvs/forget_tv_use_case.dart';
+import 'package:prayer_times_tv/application/remote/use_cases/tvs/link_tv_use_case.dart';
+import 'package:prayer_times_tv/application/remote/use_cases/tvs/list_tvs_use_case.dart';
+import 'package:prayer_times_tv/application/remote/use_cases/tvs/rename_tv_use_case.dart';
 import 'package:prayer_times_tv/core/constants/char_constants.dart';
 import 'package:prayer_times_tv/domain/remote/enums/link_result_enum.dart';
 import 'package:prayer_times_tv/domain/remote/enums/linked_tv_status_enum.dart';
@@ -18,19 +19,20 @@ part 'tvs_state.dart';
 /// The phone's list of TVs. [refresh] asks every TV for its last report
 /// (on opening, and from the screen's button); [link] adds a TV from its
 /// pairing link (scanned, opened from the site, or pasted); [forget] takes one
-/// off the phone. While a TV still has to accept this phone, its answer is
+/// off the phone; [rename] names one on this phone. While a TV still has to accept this phone, its answer is
 /// asked for every `RemoteRules.followEvery` (at most `RemoteRules.pairFor`,
 /// this screen's only timer), and the "request sent" note goes once the TV
 /// answered.
 @injectable
 class TvsCubit extends Cubit<TvsState> {
-  TvsCubit(this._list, this._link, this._refresh, this._forget)
+  TvsCubit(this._list, this._link, this._refresh, this._forget, this._rename)
     : super(TvsShownState(tvs: _list()));
 
   final ListTvsUseCase _list;
   final LinkTvUseCase _link;
   final RefreshTvUseCase _refresh;
   final ForgetTvUseCase _forget;
+  final RenameTvUseCase _rename;
   Timer? _follow;
   DateTime? _followUntil;
 
@@ -104,6 +106,11 @@ class TvsCubit extends Cubit<TvsState> {
 
   Future<void> forget(String tvId) async {
     await _forget(tvId);
+    _show();
+  }
+
+  void rename(String tvId, String name) {
+    _rename(tvId, name);
     _show();
   }
 

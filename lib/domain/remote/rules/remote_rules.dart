@@ -14,7 +14,8 @@ import 'package:prayer_times_tv/domain/remote/rules/remote_lan_rules.dart';
 /// sent something (someone is using it: the next change comes quickly). A
 /// phone that sent a change asks for the TV's report every [followEvery] for
 /// at most [followFor], until the TV says it is done. At most [maxWaiting] phones wait to be accepted
-/// and [maxPhones] are paired. [codeOf] makes the [codeLength]-character
+/// and [maxPhones] are paired. A TV's name on a phone is at most [maxName]
+/// characters. [codeOf] makes the [codeLength]-character
 /// code both screens show for one phone from its key's digest, so the owner
 /// accepts the right phone. The message bodies: [join] (the phone's public
 /// key), [set] (a change and its number), [leave] (the phone removed the TV,
@@ -37,6 +38,7 @@ abstract final class RemoteRules {
   static const Duration followFor = Duration(minutes: 2);
   static const int maxWaiting = 5;
   static const int maxPhones = 10;
+  static const int maxName = 40;
   static const int codeLength = 6;
   static const String codeAlphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
   static const int idLength = 22;

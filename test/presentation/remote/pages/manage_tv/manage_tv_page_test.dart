@@ -3,12 +3,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:prayer_times_tv/application/di/injection.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/answer_phone_use_case.dart';
-import 'package:prayer_times_tv/application/remote/use_cases/link_tv_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/listen_lan_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/open_pairing_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/publish_remote_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/read_remote_message_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/take_remote_use_case.dart';
+import 'package:prayer_times_tv/application/remote/use_cases/tvs/link_tv_use_case.dart';
 import 'package:prayer_times_tv/domain/remote/interfaces/remote_lan_interface.dart';
 import 'package:prayer_times_tv/domain/remote/interfaces/remote_mailbox_interface.dart';
 import 'package:prayer_times_tv/domain/remote/interfaces/remote_store_interface.dart';
@@ -27,7 +27,8 @@ import '../../../../application/remote/use_cases/remote_fakes.dart';
 /// 1280×720 window, against the site in memory and a TV made of its own use
 /// cases: it shows what the TV reported; a colour picked from the list is
 /// "sent" until the TV's minute applies it, then "done on the TV"; an
-/// announcement written here reaches the TV; nothing overflows.
+/// announcement written here reaches the TV; the Quran is started (the TV's
+/// Quran screen) and stopped (back to its times screen); nothing overflows.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final FakeSite site = FakeSite();
@@ -152,6 +153,39 @@ void main() {
         find.text(strings.colorTheme(boardColorsCopy(next))),
         findsOneWidget,
       );
+    });
+
+    testWidgets('the Quran is started and stopped from here on $on', (
+      WidgetTester tester,
+    ) async {
+      await pumpPage(tester, size);
+      await tester.scrollUntilVisible(
+        find.text(strings.quranStartOnTv),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(strings.quranStartOnTv));
+      await tester.pumpAndSettle();
+      RemoteInboxReadModel inbox = await tvMinute();
+      const BoardSettingsReadModel defaults = BoardSettingsReadModel.defaults;
+      expect(inbox.patch, <String, Object?>{
+        'design': defaults.quranDesign.name,
+      });
+      await refresh(tester);
+      await tester.scrollUntilVisible(
+        find.text(strings.quranStopOnTv),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(strings.quranStopOnTv));
+      await tester.pumpAndSettle();
+      inbox = await tvMinute();
+      expect(inbox.patch, <String, Object?>{
+        'design': defaults.timesDesign.name,
+      }, reason: 'back to the times screen it showed');
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('an announcement written here reaches the TV on $on', (
