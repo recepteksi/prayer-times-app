@@ -52,8 +52,8 @@ Installed as an APK from USB; later versions arrive by **remote update** (docs/U
 11. A release needs new `distribution/whatsnew` texts (tr + en, ≤ 500 characters) and a `docs/HISTORY.md` entry.
 
 ## Status
-Released: 1.20.0 (2026-12-20: mid-morning rest, TV names, Quran start/stop and reading from the
-phone, web rest). What each version brought, and the older status notes: `docs/HISTORY.md`. Quran voices, default reader and OTA: "Open items" below.
+Released: 1.21.0 (2026-12-20: the phone reads the TV's pairing QR with a camera inside the app;
+the QR holds an app-only code). 1.20.0 the same day: mid-morning rest, TV names, Quran from the phone. What each version brought, and the older status notes: `docs/HISTORY.md`. Quran voices, default reader and OTA: "Open items" below.
 
 ## Map
 | Path | What |

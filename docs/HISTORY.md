@@ -1,6 +1,6 @@
 # History
 
-## 2026-12-20 — The phone reads the TV's code inside the app (next release)
+## 2026-12-20 — The phone reads the TV's code inside the app (1.21.0)
 - The pairing link on the site did not open the app on a phone (owner's photo of `/pair`): an
   older app copy has no `prayertimes://pair` handler, and Chrome then does nothing. Owner: a camera
   inside the app, so the user never leaves it; the QR readable only by the app.
