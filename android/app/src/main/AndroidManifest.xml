@@ -25,6 +25,11 @@
     <!-- Runs on TVs and on ordinary Android devices alike. -->
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <!-- Google's code scanner (QrScanner.kt) locks its hidden helper screen to portrait, and Play
+         then takes a portrait screen as required and drops every TV (1.21.0: 3,142 devices).
+         Neither orientation is required: TVs are landscape, phones turn. -->
+    <uses-feature android:name="android.hardware.screen.portrait" android:required="false" />
+    <uses-feature android:name="android.hardware.screen.landscape" android:required="false" />
 
     <!-- usesCleartextTraffic: a paired phone posts to its TV on the same network
          (http://192.168.x.x:47800/remote, RemoteLanRules). Every body is sealed

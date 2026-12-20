@@ -1,5 +1,11 @@
 # History
 
+## 2026-12-20 — TVs back on Google Play (1.21.1)
+- Play Console refused 1.21.0 for 3,142 devices (every TV): the code scanner's helper screen is
+  locked to portrait, so Play took a portrait screen as required. The manifest now says neither
+  orientation is required, the structure gate checks it, and `aapt dump badging` shows no
+  required feature again. Mosque TVs updating from Drive were never affected.
+
 ## 2026-12-20 — The phone reads the TV's code inside the app (1.21.0)
 - The pairing link on the site did not open the app on a phone (owner's photo of `/pair`): an
   older app copy has no `prayertimes://pair` handler, and Chrome then does nothing. Owner: a camera
