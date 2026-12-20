@@ -1,5 +1,19 @@
 # History
 
+## 2026-12-20 — TVs back on Google Play; one scanner for every platform (1.21.1)
+- Play Console refused 1.21.0 for 3,142 devices (every TV): Google's code scanner locks its
+  helper screen to portrait, so Play took a portrait screen as required. The manifest now says
+  no orientation and no camera feature is required, the structure gate checks it, and
+  `aapt dump badging` shows no required feature. Mosque TVs updating from Drive were never affected.
+- Owner: use official/verified, current packages; write our own library only when none exists,
+  on the newest Flutter. The native scanners (`QrScanner.kt`, `QrScannerController.swift`) are
+  replaced by `mobile_scanner` 7.5.1 (verified publisher steenbakker.dev): one Flutter camera
+  screen (`pages/scan/`) on Android, iPhone/iPad, Mac and web; Android uses the unbundled model
+  from Play services. APK 62.78 → 64.28 MB (+1.5 MB, CameraX). Needs the camera permission.
+- CI pinned to Flutter 3.50.3 (newest stable); the owner's Mac still has 3.50.0.
+- Checked on Pixel_9: our screen opens, asks for the camera, shows the picture in the frame,
+  and says "Kamera açılamadı…" when refused; TV_1080p runs the same build. iOS, macOS and web build.
+
 ## 2026-12-20 — The phone reads the TV's code inside the app (1.21.0)
 - The pairing link on the site did not open the app on a phone (owner's photo of `/pair`): an
   older app copy has no `prayertimes://pair` handler, and Chrome then does nothing. Owner: a camera

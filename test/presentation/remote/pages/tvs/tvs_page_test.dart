@@ -14,6 +14,7 @@ import 'package:prayer_times_tv/domain/settings/read_models/board_settings_read_
 import 'package:prayer_times_tv/domain/settings/rules/settings_map_rules.dart';
 import 'package:prayer_times_tv/infrastructure/remote/services/remote_cipher_service.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/strings.dart';
+import 'package:prayer_times_tv/presentation/remote/pages/scan/scan_page.dart';
 import 'package:prayer_times_tv/presentation/remote/pages/tvs/tvs_page.dart';
 
 import '../../../../application/remote/use_cases/remote_fakes.dart';
@@ -30,18 +31,12 @@ void main() {
   final FakeSite site = FakeSite();
   final FakeStore phoneStore = FakeStore();
   final RemoteCipherService cipher = RemoteCipherService();
-  Map<String, Object?>? scanAnswer;
-  int scans = 0;
 
   setUpAll(() async {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
           const MethodChannel('prayer_tv/platform'),
-          (MethodCall call) async {
-            if (call.method != 'scanCode') return null;
-            scans++;
-            return scanAnswer;
-          },
+          (MethodCall call) async => null,
         );
     await configureDependencies();
     getIt.allowReassignment = true;
@@ -50,8 +45,6 @@ void main() {
   });
 
   setUp(() {
-    scanAnswer = null;
-    scans = 0;
     site.online = true;
     phoneStore.linked = const [];
   });
@@ -150,7 +143,7 @@ void main() {
       expect(tvStore.kept!.phones, isEmpty, reason: 'the TV was told');
     });
 
-    testWidgets('reads the TV\'s code with the camera inside the app on $on', (
+    testWidgets('opens the camera screen inside the app on $on', (
       WidgetTester tester,
     ) async {
       final String code = (await OpenPairingUseCase(FakeStore(), cipher, site)(
@@ -158,27 +151,11 @@ void main() {
       ))!;
       expect(code, isNot(contains('://')), reason: 'the QR is no web address');
       await pumpPage(tester, size);
-
-      scanAnswer = <String, Object?>{'result': 'cancelled'};
       await tester.tap(find.text(strings.tvsScan));
       await tester.pump();
-      expect(scans, 1);
-      expect(phoneStore.linked, isEmpty);
-      expect(find.text(strings.tvsNoCamera), findsNothing);
-
-      scanAnswer = <String, Object?>{'result': 'unavailable'};
-      await tester.tap(find.text(strings.tvsScan));
-      await tester.pump();
-      expect(find.text(strings.tvsNoCamera), findsOneWidget);
-
-      scanAnswer = <String, Object?>{'result': 'found', 'text': code};
-      await tester.tap(find.text(strings.tvsScan));
-      await tester.pump();
-      await tester.pump();
-      final String shown = phoneStore.linked.single.code;
-      expect(find.text(strings.tvsSent(shown)), findsOneWidget);
-      expect(find.text(strings.tvsNoCamera), findsNothing);
-      expect(tester.takeException(), isNull);
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.byType(ScanPage), findsOneWidget);
+      expect(phoneStore.linked, isEmpty, reason: 'nothing read yet');
     });
 
     testWidgets('refuses a pasted text that is no TV link on $on', (
