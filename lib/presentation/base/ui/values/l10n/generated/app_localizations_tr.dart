@@ -1039,6 +1039,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get tvForgetSure => 'Silmek için tekrar dokunun';
 
   @override
+  String get manageGeneral => 'Genel';
+
+  @override
   String get manageLook => 'Görünüm';
 
   @override

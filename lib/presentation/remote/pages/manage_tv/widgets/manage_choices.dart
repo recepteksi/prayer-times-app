@@ -111,6 +111,9 @@ class ManageChoices {
       _s.fajrMode,
       (FajrModeEnum m) => _s.copyWith(fajrMode: m),
     ),
+  ];
+
+  List<(String, VoidCallback)> get general => <(String, VoidCallback)>[
     _row(
       strings.language(boardLanguageCopy(_s.language)),
       <(String, BoardLanguageEnum)>[

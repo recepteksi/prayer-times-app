@@ -96,6 +96,13 @@ class ManageTvBody extends StatelessWidget {
                     ],
                   ),
                   ManageSection(
+                    title: strings.manageGeneral,
+                    rows: <Widget>[
+                      for (final (String, VoidCallback) r in c.general)
+                        ManageRow(label: r.$1, onTap: r.$2),
+                    ],
+                  ),
+                  ManageSection(
                     title: strings.manageLook,
                     rows: <Widget>[
                       for (final (String, VoidCallback) r in c.look)

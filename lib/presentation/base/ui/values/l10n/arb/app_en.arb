@@ -281,6 +281,7 @@
   "tvSendFailed": "Couldn't send; check the internet connection.",
   "tvNeverHeard": "The TV hasn't reported yet; choose Refresh in a moment.",
   "tvForgetSure": "Tap again to remove",
+  "manageGeneral": "General",
   "manageLook": "Look",
   "managePrayer": "Times and place",
   "manageQuran": "Quran and sound",

@@ -1037,6 +1037,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tvForgetSure => 'Tap again to remove';
 
   @override
+  String get manageGeneral => 'General';
+
+  @override
   String get manageLook => 'Look';
 
   @override

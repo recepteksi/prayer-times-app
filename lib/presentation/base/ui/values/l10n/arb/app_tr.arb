@@ -742,6 +742,8 @@
   "tvSendFailed": "Gönderilemedi; internet bağlantısını kontrol edin.",
   "tvNeverHeard": "TV henüz bilgi göndermedi; biraz sonra Yenile'yi seçin.",
   "tvForgetSure": "Silmek için tekrar dokunun",
+  "manageGeneral": "Genel",
+  "@manageGeneral": {"description": "Phone, managing a TV: section with the language and the rest settings."},
   "manageLook": "Görünüm",
   "managePrayer": "Vakitler ve konum",
   "manageQuran": "Kur'an ve ses",

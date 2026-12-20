@@ -1784,6 +1784,12 @@ abstract class AppLocalizations {
   /// **'Silmek için tekrar dokunun'**
   String get tvForgetSure;
 
+  /// Phone, managing a TV: section with the language and the rest settings.
+  ///
+  /// In tr, this message translates to:
+  /// **'Genel'**
+  String get manageGeneral;
+
   /// No description provided for @manageLook.
   ///
   /// In tr, this message translates to:

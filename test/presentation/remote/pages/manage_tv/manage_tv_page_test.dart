@@ -126,7 +126,11 @@ void main() {
 
       final String was = boardColorsCopy(BoardColorsEnum.navyGold);
       final BoardColorsEnum next = BoardColorsEnum.values.last;
-      await tester.ensureVisible(find.text(strings.colorTheme(was)));
+      await tester.scrollUntilVisible(
+        find.text(strings.colorTheme(was)),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.text(strings.colorTheme(was)));
       await tester.pumpAndSettle();
