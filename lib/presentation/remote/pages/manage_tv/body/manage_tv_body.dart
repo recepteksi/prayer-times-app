@@ -51,7 +51,7 @@ class ManageTvBody extends StatelessWidget {
       if (patch.isNotEmpty) cubit.change(patch);
     });
     return AppScaffold(
-      title: tv == null || tv.label.isEmpty ? strings.tvUnnamed : tv.label,
+      title: tv == null || tv.title.isEmpty ? strings.tvUnnamed : tv.title,
       onRefresh: state.refreshing ? null : cubit.refresh,
       refreshTip: strings.tvRefresh,
       body: Column(
@@ -93,6 +93,13 @@ class ManageTvBody extends StatelessWidget {
                           }
                         },
                       ),
+                    ],
+                  ),
+                  ManageSection(
+                    title: strings.manageGeneral,
+                    rows: <Widget>[
+                      for (final (String, VoidCallback) r in c.general)
+                        ManageRow(label: r.$1, onTap: r.$2),
                     ],
                   ),
                   ManageSection(

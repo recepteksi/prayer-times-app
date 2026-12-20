@@ -42,7 +42,8 @@ import 'package:prayer_times_tv/domain/times/enums/fajr_rule_enum.dart';
 /// running slideshow keeps going and jumps to its announcement slide), and
 /// an empty one takes the announcement screen away, back to the default
 /// times design. [slideshow]: the TV's slideshow (`SlideshowRules`).
-/// [nightRest]: the TV rests at night (`NightRestRules`), off by default.
+/// [nightRest]: the TV rests at night, [morningRest] from an hour after
+/// sunrise to an hour before dhuhr (`NightRestRules`); both off by default.
 /// [defaults] is a TV that never chose anything: the owner's pick of
 /// 2026-11-21 (times list left, verse and hadith right), navy and gold,
 /// Pendik.
@@ -78,6 +79,7 @@ final class BoardSettingsReadModel extends BaseReadModel {
     this.announcement = CharConstants.empty,
     this.slideshow = SlideshowReadModel.off,
     this.nightRest = false,
+    this.morningRest = false,
   });
 
   static const BoardSettingsReadModel defaults = BoardSettingsReadModel(
@@ -127,6 +129,7 @@ final class BoardSettingsReadModel extends BaseReadModel {
   final String announcement;
   final SlideshowReadModel slideshow;
   final bool nightRest;
+  final bool morningRest;
 
   bool get hasPhoto => background.isNotEmpty;
 
@@ -201,6 +204,7 @@ final class BoardSettingsReadModel extends BaseReadModel {
     String? announcement,
     SlideshowReadModel? slideshow,
     bool? nightRest,
+    bool? morningRest,
   }) => BoardSettingsReadModel(
     design: design ?? this.design,
     timesDesign: timesDesign ?? this.timesDesign,
@@ -232,6 +236,7 @@ final class BoardSettingsReadModel extends BaseReadModel {
     announcement: announcement ?? this.announcement,
     slideshow: slideshow ?? this.slideshow,
     nightRest: nightRest ?? this.nightRest,
+    morningRest: morningRest ?? this.morningRest,
   );
 
   @override
@@ -266,5 +271,6 @@ final class BoardSettingsReadModel extends BaseReadModel {
     announcement,
     slideshow,
     nightRest,
+    morningRest,
   ];
 }

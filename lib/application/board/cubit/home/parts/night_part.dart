@@ -5,12 +5,13 @@ import 'package:injectable/injectable.dart';
 import 'package:prayer_times_tv/application/board/cubit/home/home_cubit.dart';
 import 'package:prayer_times_tv/domain/board/rules/night_rest_rules.dart';
 import 'package:prayer_times_tv/domain/device/interfaces/device_interface.dart';
+import 'package:prayer_times_tv/domain/settings/read_models/board_settings_read_model.dart';
 
-/// The TV's night rest on the board (`NightRestRules`). The board's minute
-/// calls [check]; inside the night, with the setting on and the remote left
+/// The TV's rest on the board (`NightRestRules`: night and mid-morning).
+/// The board's minute calls [check]; inside a rest window, with the setting on and the remote left
 /// alone for `NightRestRules.idle`, [resting] holds the wake time, the
 /// screen goes dark and Android may let the TV sleep (`DeviceInterface.rest`),
-/// with an alarm that wakes it before the dawn prayer. [used]: a key, a
+/// with an alarm that wakes it when the window ends. [used]: a key, a
 /// touch, the TV switched on by hand or the app back in front ends a rest at
 /// once and puts the next one off for that idle time. No timer of its own;
 /// while resting the board's minute does only this check, the update check
@@ -30,9 +31,16 @@ class NightPart {
   bool get isResting => resting.value != null;
 
   void check(DateTime now) {
-    final bool on = _home.state.board.device.tv && _home.settings.nightRest;
+    final BoardSettingsReadModel s = _home.settings;
+    final bool on =
+        _home.state.board.device.tv && (s.nightRest || s.morningRest);
     final DateTime? wake = on
-        ? NightRestRules.wakeAt(now, _home.state.board.schedule)
+        ? NightRestRules.wakeAt(
+            now,
+            _home.state.board.schedule,
+            night: s.nightRest,
+            morning: s.morningRest,
+          )
         : null;
     final bool due = NightRestRules.due(now, wake);
     final bool idle =

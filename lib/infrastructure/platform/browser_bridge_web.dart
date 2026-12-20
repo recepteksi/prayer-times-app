@@ -16,7 +16,9 @@ import 'package:web/web.dart' as web;
 /// URL an `<audio>` plays and seeks exactly: Google Drive gives browsers no
 /// CORS header and refuses `<audio src>`, so Drive files come through the
 /// site's proxy `/api/voice` in [_part]-byte parts, [_parallel] at a time; the
-/// last [_kept] files stay (a surah and its neighbours).
+/// last [_kept] files stay (a surah and its neighbours). [rest]: the page
+/// lets go of its screen wake lock while the board rests, so the display may
+/// sleep (`web/index.html`), and takes it again afterwards.
 abstract final class BrowserBridge {
   static const int _ok = 200;
   static const int _part = 4000000;
@@ -36,6 +38,8 @@ abstract final class BrowserBridge {
   static final Map<String, String> _blobUrls = <String, String>{};
 
   static bool online() => web.window.navigator.onLine;
+
+  static void rest({required bool on}) => _prayerRest(on.toJS);
 
   static Future<Map<String, String>> checkUpdate(int versionCode) async {
     final web.Response res = await web.window
@@ -130,3 +134,6 @@ abstract final class BrowserBridge {
     return out;
   }
 }
+
+@JS('prayerRest')
+external void _prayerRest(JSBoolean on);

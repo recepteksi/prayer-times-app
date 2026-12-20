@@ -1,5 +1,43 @@
 # History
 
+## 2026-12-20 — Rest on the web (1.20.0); original photos back (site)
+- The web board rests too (best effort): the keep-screen-on row cycles on → night → night +
+  mid-morning → mid-morning → on (a browser always holds the screen, so no off). Resting = the
+  black rest screen and `web/index.html` lets go of its screen wake lock (`window.prayerRest`), so
+  the display may sleep; no alarm exists in a browser, so it wakes by itself only if the display
+  did not sleep. A key takes the lock back.
+- Site: the first list's photos had been 404 since 1.19.0 (they left the repository, so the release
+  deploy no longer carried them; only panel photos, kept in Redis, loaded). New panel action
+  `restore` (first-list ids only, JPEG, never over a file) put the 25 published ones back from git
+  history (75 files); all 39 × 3 checked 200. Deployed site-only from v1.19.0 + this change.
+- Release check on the TV_1080p + Pixel_9 emulators: pairing, naming, General rows (a phone change
+  reached the TV's menu), reading choice (TV went to the Quran screen on Yâsîn), stop. The surah
+  rows on the phone now show only "36. Yâsîn" (the long "Sureler · …" prefix crowded the list).
+
+## 2026-12-20 — What the TV reads, chosen on the phone (1.20.0)
+- The phone's Quran section has the reading row: the TV reciter's passages, then the 114 surahs
+  (from ayah 1). A choice also puts the TV on its Quran screen. The TV checks it against its own
+  passages and the Quran's ayahs before anything is saved (`fetchedKeys`, `QuranPlayPart.remoteReading`);
+  a bad one is left alone.
+
+## 2026-12-20 — Quran start/stop from the phone (1.20.0)
+- The phone's Quran section starts with a Start / Stop the Quran row: it sends the TV's
+  last Quran screen or its last times screen (`design`, no new message kind); the sound follows the
+  screen as on the TV, and a Quran screen ends a slideshow. Volume was already there.
+
+## 2026-12-20 — TV names on the phone (1.20.0)
+- The phone's TV list has **Ad ver** on each TV: a name kept on that phone only (≤ 40 characters,
+  empty = the place again), shown as the title on the list and the manage screen, the place under it
+  (owner: to tell TVs apart). New field `name` in the phone's `tvs.json`; older files read as no name.
+  Site guide row added.
+
+## 2026-12-20 — Mid-morning rest (1.20.0)
+- A rest of its own from sunrise + 1 h to dhuhr − 1 h (owner): new key `morningRest`, off by default;
+  `nightRest` keeps its 1.19 meaning (night only; older files read `morningRest` as off). Same wake
+  alarm and idle rule; a window under an hour is skipped. The TV's "keep the screen on" row cycles
+  on → night → night + mid-morning → mid-morning → off (the settings menu has no room for a row);
+  the phone has a row each. Site guide lists the rest times.
+
 ## 2026-12-19 — Announcement, slideshow, phone remote (1.19.0)
 - **Announcement** (TV only): Ayarlar › "Duyuru yaz…" writes a notice (8 lines, 400 characters) shown
   on its own screen in large type with the clock and the next prayer.

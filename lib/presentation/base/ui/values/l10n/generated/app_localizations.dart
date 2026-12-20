@@ -1364,6 +1364,18 @@ abstract class AppLocalizations {
   /// **'Ses düzeyi: %{percent}'**
   String quranVolume(int percent);
 
+  /// Phone, managing a TV: puts the TV on its last Quran screen, which starts the recitation.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kur\'an\'ı başlat (Kur\'an ekranı)'**
+  String get quranStartOnTv;
+
+  /// No description provided for @quranStopOnTv.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kur\'an\'ı durdur (vakitlere dön)'**
+  String get quranStopOnTv;
+
   /// No description provided for @quranSpeed.
   ///
   /// In tr, this message translates to:
@@ -1724,6 +1736,24 @@ abstract class AppLocalizations {
   /// **'TV'**
   String get tvUnnamed;
 
+  /// Phone: button that names a TV on this phone, to tell TVs apart.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ad ver'**
+  String get tvName;
+
+  /// No description provided for @tvNameHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Örn. Cami alt kat'**
+  String get tvNameHint;
+
+  /// No description provided for @tvNameSave.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydet'**
+  String get tvNameSave;
+
   /// No description provided for @tvBusy.
   ///
   /// In tr, this message translates to:
@@ -1753,6 +1783,12 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Silmek için tekrar dokunun'**
   String get tvForgetSure;
+
+  /// Phone, managing a TV: section with the language and the rest settings.
+  ///
+  /// In tr, this message translates to:
+  /// **'Genel'**
+  String get manageGeneral;
 
   /// No description provided for @manageLook.
   ///
@@ -1937,7 +1973,7 @@ abstract class AppLocalizations {
   /// No description provided for @nightRestScreen.
   ///
   /// In tr, this message translates to:
-  /// **'Gece dinlenmesi · ekran {time}\'de kendiliğinden açılır.\nŞimdi açmak için kumandada bir tuşa basın.'**
+  /// **'Dinlenme · ekran {time}\'de kendiliğinden açılır.\nŞimdi açmak için kumandada bir tuşa basın.'**
   String nightRestScreen(String time);
 
   /// No description provided for @screenNightRest.
@@ -1945,6 +1981,24 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Açık, gece dinlenir'**
   String get screenNightRest;
+
+  /// No description provided for @screenBothRest.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açık, gece ve kuşlukta dinlenir'**
+  String get screenBothRest;
+
+  /// No description provided for @screenMorningRest.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açık, kuşlukta dinlenir'**
+  String get screenMorningRest;
+
+  /// TV row: the TV rests from an hour after sunrise until an hour before dhuhr.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kuşluk dinlenmesi: {state}'**
+  String morningRest(String state);
 
   /// No description provided for @tvHeard.
   ///

@@ -13,7 +13,8 @@ import android.view.WindowManager
  * The TV's night rest (owner 2026-12-19: less heat, and it must come back by itself).
  *
  * [rest]: the board stops holding the screen on and asks for the darkest backlight, so the
- * TV's own sleep timer or screensaver can take over; an alarm is set for the morning.
+ * TV's own sleep timer or screensaver can take over; an alarm is set for the end of the rest
+ * (before the dawn prayer, or an hour before the noon prayer after the mid-morning rest).
  * The alarm ([NightWakeReceiver]) wakes the screen and opens the board with [EXTRA_WAKE],
  * which alone lets the board switch the screen on (an update or a boot at night never does).
  * The alarm is inexact (no exact-alarm permission needed): at most 10 minutes late.

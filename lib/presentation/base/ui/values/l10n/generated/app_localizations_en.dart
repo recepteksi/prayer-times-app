@@ -792,6 +792,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get quranStartOnTv => 'Start the Quran (Quran screen)';
+
+  @override
+  String get quranStopOnTv => 'Stop the Quran (back to the times)';
+
+  @override
   String quranSpeed(String speed) {
     return 'Reading speed: $speed';
   }
@@ -1004,6 +1010,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tvUnnamed => 'TV';
 
   @override
+  String get tvName => 'Name';
+
+  @override
+  String get tvNameHint => 'e.g. Mosque, lower floor';
+
+  @override
+  String get tvNameSave => 'Save';
+
+  @override
   String get tvBusy => 'Sent · waiting for the TV to show it…';
 
   @override
@@ -1020,6 +1035,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tvForgetSure => 'Tap again to remove';
+
+  @override
+  String get manageGeneral => 'General';
 
   @override
   String get manageLook => 'Look';
@@ -1136,11 +1154,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String nightRestScreen(String time) {
-    return 'Night rest · the screen comes back by itself at $time.\nPress any key on the remote to bring it back now.';
+    return 'Resting · the screen comes back by itself at $time.\nPress any key on the remote to bring it back now.';
   }
 
   @override
   String get screenNightRest => 'On, rests at night';
+
+  @override
+  String get screenBothRest => 'On, rests at night and mid-morning';
+
+  @override
+  String get screenMorningRest => 'On, rests mid-morning';
+
+  @override
+  String morningRest(String state) {
+    return 'Mid-morning rest: $state';
+  }
 
   @override
   String get tvHeard => 'Got the TV\'s latest state.';

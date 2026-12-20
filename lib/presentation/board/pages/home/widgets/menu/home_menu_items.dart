@@ -15,6 +15,7 @@ import 'package:prayer_times_tv/presentation/base/ui/values/l10n/board_colors_co
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/board_font_copy.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/board_language_copy.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/fajr_mode_copy.dart';
+import 'package:prayer_times_tv/presentation/base/ui/values/l10n/rest_copy.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/screen_design_copy.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/screen_margin_copy.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/string_lists.dart';
@@ -68,11 +69,8 @@ final class HomeMenuItems {
   VoidCallback _act(DeviceActionEnum a) =>
       () => cubit.device.action(a);
 
-  String get _screenOn => !state.board.device.keepScreenOn
-      ? strings.off
-      : _s.nightRest
-      ? strings.screenNightRest
-      : strings.on;
+  String get _screenOn =>
+      restCopy(_s, held: cubit.device.isWeb || state.board.device.keepScreenOn);
 
   String get _slideshow =>
       strings.slideshowMenu(_s.slideshow.on ? strings.on : strings.off);
@@ -146,6 +144,7 @@ final class HomeMenuItems {
           strings.fullScreen(strings.onOff(value: state.status.fullScreen)),
           () => cubit.device.action(DeviceActionEnum.toggleFullScreen),
         ),
+        (strings.keepScreenOn(_screenOn), cubit.look.cycleScreenOn),
         (
           checking ? strings.checkingAppUpdate : strings.checkAppUpdate,
           () => checking ? null : cubit.updates.checkNow(),

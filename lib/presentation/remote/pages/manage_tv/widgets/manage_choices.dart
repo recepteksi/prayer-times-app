@@ -1,10 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:prayer_times_tv/application/remote/cubit/manage_tv/manage_tv_cubit.dart';
+import 'package:prayer_times_tv/core/constants/value_constants.dart';
 import 'package:prayer_times_tv/domain/background/read_models/background_option_read_model.dart';
 import 'package:prayer_times_tv/domain/place/entities/place_entity.dart';
 import 'package:prayer_times_tv/domain/place/entities/province_entity.dart';
 import 'package:prayer_times_tv/domain/quran/enums/reading_speed_enum.dart';
+import 'package:prayer_times_tv/domain/quran/interfaces/quran_session_interface.dart';
 import 'package:prayer_times_tv/domain/quran/rules/listening_rules.dart';
+import 'package:prayer_times_tv/domain/quran/rules/quran_rules.dart';
 import 'package:prayer_times_tv/domain/settings/enums/board_colors_enum.dart';
 import 'package:prayer_times_tv/domain/settings/enums/board_font_enum.dart';
 import 'package:prayer_times_tv/domain/settings/enums/board_language_enum.dart';
@@ -108,6 +111,9 @@ class ManageChoices {
       _s.fajrMode,
       (FajrModeEnum m) => _s.copyWith(fajrMode: m),
     ),
+  ];
+
+  List<(String, VoidCallback)> get general => <(String, VoidCallback)>[
     _row(
       strings.language(boardLanguageCopy(_s.language)),
       <(String, BoardLanguageEnum)>[
@@ -120,6 +126,10 @@ class ManageChoices {
     (
       strings.nightRest(strings.onOff(value: _s.nightRest)),
       () => send(_s.copyWith(nightRest: !_s.nightRest)),
+    ),
+    (
+      strings.morningRest(strings.onOff(value: _s.morningRest)),
+      () => send(_s.copyWith(morningRest: !_s.morningRest)),
     ),
   ];
 
@@ -136,7 +146,13 @@ class ManageChoices {
             ?.name(lang) ??
         reciters.firstOrNull?.name(lang) ??
         strings.tvUnnamed;
+    final bool reading = _s.design.isQuran;
     return <(String, VoidCallback)>[
+      (
+        reading ? strings.quranStopOnTv : strings.quranStartOnTv,
+        () => send(_s.withDesign(_s.lastDesign(quran: !reading))),
+      ),
+      ?_reading(lang),
       if (reciters.isNotEmpty)
         _row(
           strings.quranReciter(reciter),
@@ -165,6 +181,61 @@ class ManageChoices {
         (ReadingSpeedEnum r) => _s.copyWith(quranSpeed: r),
       ),
     ];
+  }
+
+  (String, VoidCallback)? _reading(QuranLang lang) {
+    final QuranSessionInterface? q = _cubit.quran;
+    if (q == null) return null;
+    final List<Passage> passages = QuranRules.passagesOf(
+      q.catalog,
+      _s.quranReciter,
+    );
+    final bool whole = _s.wholeQuran || passages.isEmpty;
+    final int surah = _s.quranSurah.clamp(
+      ValueConstants.one,
+      q.text.surahs.length,
+    );
+    final int current = whole
+        ? passages.length + surah - ValueConstants.one
+        : _s.quranPassage.clamp(
+            ValueConstants.zero,
+            passages.length - ValueConstants.one,
+          );
+    return _row(
+      strings.quranReading(
+        whole
+            ? strings.quranWhole(q.surahName(surah))
+            : q.passageLabel(passages[current]),
+      ),
+      <(String, int)>[
+        for (final (int i, Passage p) in passages.indexed)
+          (q.passageLabel(p), i),
+        for (final SurahInfo s in q.text.surahs)
+          (
+            '${s.number}. ${s.name(lang)}',
+            passages.length + s.number - ValueConstants.one,
+          ),
+      ],
+      current,
+      (int i) {
+        final BoardSettingsReadModel quran = _s.withDesign(
+          _s.lastDesign(quran: true),
+        );
+        if (i >= passages.length) {
+          return quran.copyWith(
+            quranPassage: -ValueConstants.one,
+            quranSurah: i - passages.length + ValueConstants.one,
+            quranAyah: ValueConstants.one,
+          );
+        }
+        final AyahRange first = passages[i].ranges.first;
+        return quran.copyWith(
+          quranPassage: i,
+          quranSurah: first.surah,
+          quranAyah: first.from,
+        );
+      },
+    );
   }
 
   (String, VoidCallback) _row<T>(

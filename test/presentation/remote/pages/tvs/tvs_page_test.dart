@@ -21,7 +21,8 @@ import '../../../../application/remote/use_cases/remote_fakes.dart';
 /// The phone's TV list on a 360×640 phone and on a 1280×720 window, against
 /// the site in memory and a TV made of its own use cases: a TV's link opened
 /// in the app asks to pair and shows the code to compare; once the TV accepts,
-/// Refresh shows it linked under its place's name; removing it (tapped twice)
+/// Refresh shows it linked under its place's name; it can be named on the
+/// phone (the place stays under the name); removing it (tapped twice)
 /// tells the TV; a pasted link that is not a TV's is refused; no internet is
 /// said plainly.
 void main() {
@@ -101,6 +102,18 @@ void main() {
       expect(find.text('PENDİK'), findsOneWidget);
       expect(find.text(strings.tvLinked), findsOneWidget);
       expect(find.text(strings.settings), findsOneWidget);
+
+      await tester.tap(find.text(strings.tvName));
+      await tester.pump();
+      await tester.enterText(find.byType(TextField).last, '  Hall 2 ');
+      await tester.ensureVisible(find.text(strings.tvNameSave));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(strings.tvNameSave));
+      await tester.pump();
+      expect(find.text('Hall 2'), findsOneWidget);
+      expect(find.text('PENDİK'), findsOneWidget, reason: 'place under it');
+      expect(phoneStore.linked.single.name, 'Hall 2');
+      expect(tester.takeException(), isNull);
 
       await tester.ensureVisible(find.text(strings.tvForget));
       await tester.pumpAndSettle();

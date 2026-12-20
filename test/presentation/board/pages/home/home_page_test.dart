@@ -14,6 +14,10 @@ import 'package:prayer_times_tv/core/constants/char_constants.dart';
 import 'package:prayer_times_tv/domain/announcement/rules/announcement_rules.dart';
 import 'package:prayer_times_tv/domain/board/rules/board_clock_rules.dart';
 import 'package:prayer_times_tv/domain/board/rules/night_rest_rules.dart';
+import 'package:prayer_times_tv/domain/device/enums/device_action_enum.dart';
+import 'package:prayer_times_tv/domain/device/interfaces/device_interface.dart';
+import 'package:prayer_times_tv/domain/device/read_models/device_location_read_model.dart';
+import 'package:prayer_times_tv/domain/device/read_models/device_status_read_model.dart';
 import 'package:prayer_times_tv/domain/quran/interfaces/quran_session_interface.dart';
 import 'package:prayer_times_tv/domain/settings/enums/board_colors_enum.dart';
 import 'package:prayer_times_tv/domain/settings/enums/board_font_enum.dart';
@@ -260,12 +264,27 @@ void main() {
       tester,
       find.text(strings.keepScreenOn(strings.screenNightRest)),
     );
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(settings().read().morningRest, isTrue, reason: 'night + morning');
+    expect(settings().read().nightRest, isTrue);
+    await click(
+      tester,
+      find.text(strings.keepScreenOn(strings.screenBothRest)),
+    );
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(settings().read().nightRest, isFalse, reason: 'morning only');
+    expect(settings().read().morningRest, isTrue);
+    await click(
+      tester,
+      find.text(strings.keepScreenOn(strings.screenMorningRest)),
+    );
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 30)),
     );
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text(strings.keepScreenOn(strings.off)), findsOneWidget);
     expect(settings().read().nightRest, isFalse, reason: 'off ends the rest');
+    expect(settings().read().morningRest, isFalse);
     expect(find.textContaining(sleepTimer()), findsNothing);
     await click(tester, find.text(strings.keepScreenOn(strings.off)));
     await tester.runAsync(
@@ -303,7 +322,10 @@ void main() {
       strings.phonesMenu,
       strings.slideshowMenu(CharConstants.empty).trim(),
       strings.screenNightRest,
+      strings.screenBothRest,
+      strings.screenMorningRest,
       strings.nightRest(CharConstants.empty).trim(),
+      strings.morningRest(CharConstants.empty).trim(),
     ]) {
       expect(
         find.textContaining(row),
@@ -779,6 +801,103 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('the web board rests too: its menu row, the wake lock let go', (
+    WidgetTester tester,
+  ) async {
+    quietAudio();
+    tester.view.physicalSize = const Size(1280, 720);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final DeviceInterface native = getIt<DeviceInterface>();
+    final _WebDevice web = _WebDevice(native);
+    getIt.allowReassignment = true;
+    getIt.registerSingleton<DeviceInterface>(web);
+    addTearDown(() => getIt.registerSingleton<DeviceInterface>(native));
+    await pumpBoard(tester, defaults);
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pump(const Duration(seconds: 1));
+    final Finder on = find.text(strings.keepScreenOn(strings.on));
+    expect(on, findsOneWidget, reason: 'the rest row on the web');
+    expect(tester.takeException(), isNull, reason: 'the menu scrolls to it');
+    for (final String next in <String>[
+      strings.screenNightRest,
+      strings.screenBothRest,
+      strings.screenMorningRest,
+      strings.on,
+    ]) {
+      final Finder row = find.textContaining(strings.keepScreenOn('').trim());
+      await tester.ensureVisible(row);
+      await tester.pump(const Duration(milliseconds: 400));
+      await click(tester, row);
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.text(strings.keepScreenOn(next)), findsOneWidget);
+    }
+    expect(
+      settings().read().nightRest || settings().read().morningRest,
+      isFalse,
+      reason: 'no "off" on the web: the browser holds the screen',
+    );
+    await click(tester, find.text(strings.keepScreenOn(strings.on)));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(settings().read().nightRest, isTrue);
+    await pumpBoard(tester, defaults.copyWith(nightRest: true));
+    final HomeCubit cubit = tester
+        .element(find.byType(HomeBody))
+        .read<HomeCubit>();
+    final DateTime now = cubit.now;
+    final DateTime night = DateTime(
+      now.year,
+      now.month,
+      now.day,
+    ).add(Duration(minutes: cubit.state.board.schedule.minutes.first - 120));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 30)),
+    );
+    cubit.night.check(night);
+    expect(cubit.night.isResting, isTrue);
+    expect(web.calls, <String>['rest'], reason: 'the wake lock let go');
+    cubit.night.used();
+    expect(web.calls, <String>['rest', 'awake']);
+    await tester.runAsync(getIt<QuranSessionInterface>().stop);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a phone chooses what the TV reads; a bad choice is left alone', (
+    WidgetTester tester,
+  ) async {
+    quietAudio();
+    tester.view.physicalSize = const Size(1280, 720);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpBoard(tester, defaults);
+    final HomeCubit cubit = tester
+        .element(find.byType(HomeBody))
+        .read<HomeCubit>();
+    await tester.runAsync(
+      () => cubit.look.applyRemote(<String, Object?>{
+        'quranPassage': -1,
+        'quranSurah': 36,
+        'quranAyah': 1,
+      }),
+    );
+    await tester.pump();
+    BoardSettingsReadModel s = settings().read();
+    expect((s.wholeQuran, s.quranSurah, s.quranAyah), (true, 36, 1));
+    expect(s.design.isQuran, isFalse, reason: 'chosen, not started');
+    await tester.runAsync(
+      () => cubit.look.applyRemote(<String, Object?>{
+        'quranPassage': -1,
+        'quranSurah': 200,
+        'quranAyah': 1,
+      }),
+    );
+    await tester.pump();
+    s = settings().read();
+    expect(s.quranSurah, 36, reason: 'no surah 200: never saved');
+    await tester.runAsync(getIt<QuranSessionInterface>().stop);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('a phone\'s new announcement comes to the front at once, '
       'also from a night rest', (WidgetTester tester) async {
     quietAudio();
@@ -1089,4 +1208,52 @@ Future<void> click(WidgetTester tester, Finder finder) async {
   await g.down(at);
   await g.up();
   await g.removePointer();
+}
+
+/// The board's device as the web version sees it: [isWeb], and the rest and
+/// wake calls kept in [calls]; the rest is the test's own device.
+final class _WebDevice implements DeviceInterface {
+  _WebDevice(this._d);
+
+  final DeviceInterface _d;
+  final List<String> calls = <String>[];
+
+  @override
+  bool get isWeb => true;
+
+  @override
+  bool get usesPointer => _d.usesPointer;
+
+  @override
+  bool get fullScreen => false;
+
+  @override
+  Future<String?> filesDir() => _d.filesDir();
+
+  @override
+  Future<DeviceStatusReadModel> status() => _d.status();
+
+  @override
+  Future<bool> isOnline() => _d.isOnline();
+
+  @override
+  Future<void> run(DeviceActionEnum action) => _d.run(action);
+
+  @override
+  void sendTexts(Map<String, String> texts) {}
+
+  @override
+  Future<void> loadFonts() async {}
+
+  @override
+  Future<DeviceLocationReadModel> location() => _d.location();
+
+  @override
+  Future<String?> takeLink() => _d.takeLink();
+
+  @override
+  Future<void> rest(Duration wakeIn) async => calls.add('rest');
+
+  @override
+  Future<void> awake() async => calls.add('awake');
 }

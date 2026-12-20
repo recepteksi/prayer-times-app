@@ -792,6 +792,12 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get quranStartOnTv => 'Kur\'an\'ı başlat (Kur\'an ekranı)';
+
+  @override
+  String get quranStopOnTv => 'Kur\'an\'ı durdur (vakitlere dön)';
+
+  @override
   String quranSpeed(String speed) {
     return 'Okuma hızı: $speed';
   }
@@ -1005,6 +1011,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get tvUnnamed => 'TV';
 
   @override
+  String get tvName => 'Ad ver';
+
+  @override
+  String get tvNameHint => 'Örn. Cami alt kat';
+
+  @override
+  String get tvNameSave => 'Kaydet';
+
+  @override
   String get tvBusy => 'Gönderildi · TV\'nin göstermesi bekleniyor…';
 
   @override
@@ -1022,6 +1037,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get tvForgetSure => 'Silmek için tekrar dokunun';
+
+  @override
+  String get manageGeneral => 'Genel';
 
   @override
   String get manageLook => 'Görünüm';
@@ -1138,11 +1156,22 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String nightRestScreen(String time) {
-    return 'Gece dinlenmesi · ekran $time\'de kendiliğinden açılır.\nŞimdi açmak için kumandada bir tuşa basın.';
+    return 'Dinlenme · ekran $time\'de kendiliğinden açılır.\nŞimdi açmak için kumandada bir tuşa basın.';
   }
 
   @override
   String get screenNightRest => 'Açık, gece dinlenir';
+
+  @override
+  String get screenBothRest => 'Açık, gece ve kuşlukta dinlenir';
+
+  @override
+  String get screenMorningRest => 'Açık, kuşlukta dinlenir';
+
+  @override
+  String morningRest(String state) {
+    return 'Kuşluk dinlenmesi: $state';
+  }
 
   @override
   String get tvHeard => 'TV\'nin son durumu alındı.';

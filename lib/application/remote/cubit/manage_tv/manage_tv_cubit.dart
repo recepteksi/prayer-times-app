@@ -10,8 +10,8 @@ import 'package:prayer_times_tv/application/background/use_cases/load_background
 import 'package:prayer_times_tv/application/place/use_cases/list_districts_use_case.dart';
 import 'package:prayer_times_tv/application/place/use_cases/list_provinces_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/change_tv_use_case.dart';
-import 'package:prayer_times_tv/application/remote/use_cases/list_tvs_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/refresh_tv_use_case.dart';
+import 'package:prayer_times_tv/application/remote/use_cases/tvs/list_tvs_use_case.dart';
 import 'package:prayer_times_tv/core/constants/char_constants.dart';
 import 'package:prayer_times_tv/core/constants/value_constants.dart';
 import 'package:prayer_times_tv/core/failure/failure.dart';

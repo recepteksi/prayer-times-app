@@ -21,14 +21,16 @@ import 'package:prayer_times_tv/domain/settings/rules/settings_rules.dart';
 /// design last used there. [cycleFajrMode]: automatic → winter → summer.
 /// [cycleLanguage]: the next language (the page sends the Android side its
 /// texts in it). [cycleScreenOn]: "keep the screen on" goes on → on with a
-/// night rest → off → on (the rest needs the screen held on to mean
+/// night rest → night and mid-morning rest → mid-morning rest → off → on
+/// (two settings of their own, one row: the phone has a row each; on the web
+/// the screen is always held, so the step after the rests is plain on; the rest needs the screen held on to mean
 /// anything; one row keeps the TV's menu within the screen). [toFront] counts
 /// the times a phone sent a new announcement to show: the board puts it on
 /// screen by its own state (the phone's copy may be old), closes
 /// its menu and any page over it and ends a night rest, so it is on
 /// screen at once. [applyRemote]: a phone's change takes the menu's steps: a new
 /// place downloads its times, a reciter or photo is fetched, the listening
-/// reaches the player.
+/// reaches the player, a chosen reading is read.
 @injectable
 class LookPart {
   LookPart();
@@ -113,11 +115,16 @@ class LookPart {
   }
 
   void cycleScreenOn() {
-    final bool held = _home.state.board.device.keepScreenOn;
-    final bool rest = held && !_s.nightRest;
-    _home.saveAndShow(_s.copyWith(nightRest: rest));
+    final bool web = _home.device.isWeb;
+    final bool held = web || _home.state.board.device.keepScreenOn;
+    final bool n = _s.nightRest;
+    final bool m = _s.morningRest;
+    final bool night = held && (!n && !m || n && !m);
+    final bool morning = held && (n && !m || n && m);
+    final bool rest = night || morning;
+    _home.saveAndShow(_s.copyWith(nightRest: night, morningRest: morning));
     if (rest) _home.night.used();
-    if (!rest) {
+    if (!rest && !web) {
       unawaited(
         _home.device.action(
           held
@@ -153,6 +160,9 @@ class LookPart {
     }
     if (to.quranReciter case final String r when r != was.quranReciter) {
       if (!_home.isClosed) await _home.play.chooseReciter(r, backToMenu: false);
+    }
+    if (patch.containsKey('quranPassage') || patch.containsKey('quranSurah')) {
+      if (!_home.isClosed) await _home.play.remoteReading(to);
     }
     if (to.background == was.background || _home.isClosed) return;
     await _home.photos.pick(await _home.photos.find(to.background));
