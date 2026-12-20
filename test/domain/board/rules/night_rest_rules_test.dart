@@ -22,8 +22,6 @@ void main() {
       );
 
   test('awake in the day and in the hour after isha', () {
-    expect(NightRestRules.wakeAt(at(9, 15), schedule(nextIndex: 2)), isNull);
-    expect(NightRestRules.wakeAt(at(12, 5), schedule(nextIndex: 2)), isNull);
     expect(NightRestRules.wakeAt(at(15, 0), schedule(nextIndex: 3)), isNull);
     expect(
       NightRestRules.wakeAt(at(20, 10), schedule(nextIndex: null)),
@@ -50,8 +48,28 @@ void main() {
 
   test('rests from sunrise + 1 h until 1 h before dhuhr', () {
     // Sunrise 08:16, dhuhr 13:05.
-    expect(NightRestRules.wakeAt(at(9, 16), schedule(nextIndex: 2)), at(12, 5));
-    expect(NightRestRules.wakeAt(at(12, 4), schedule(nextIndex: 2)), at(12, 5));
+    DateTime? wake(DateTime now, {bool night = true}) => NightRestRules.wakeAt(
+      now,
+      schedule(nextIndex: 2),
+      night: night,
+      morning: true,
+    );
+    expect(wake(at(9, 16)), at(12, 5));
+    expect(wake(at(12, 4), night: false), at(12, 5));
+    expect(wake(at(9, 15)), isNull);
+    expect(wake(at(12, 5)), isNull);
+    expect(
+      NightRestRules.wakeAt(at(10, 0), schedule(nextIndex: 2)),
+      isNull,
+      reason: 'the night rest alone keeps the morning awake',
+    );
+  });
+
+  test('the morning rest alone keeps the night awake', () {
+    expect(
+      NightRestRules.wakeAt(at(0, 5), schedule(), night: false, morning: true),
+      isNull,
+    );
   });
 
   test('no morning rest when sunrise and dhuhr are under 3 h apart', () {
@@ -65,7 +83,7 @@ void main() {
       justEnteredIndex: null,
       phase: SkyPhaseEnum.values.first,
     );
-    expect(NightRestRules.wakeAt(at(11, 20), s), isNull);
+    expect(NightRestRules.wakeAt(at(11, 20), s, morning: true), isNull);
   });
 
   test('a rest that ends within a minute is not started', () {

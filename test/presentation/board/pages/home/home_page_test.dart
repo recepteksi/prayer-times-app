@@ -260,12 +260,27 @@ void main() {
       tester,
       find.text(strings.keepScreenOn(strings.screenNightRest)),
     );
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(settings().read().morningRest, isTrue, reason: 'night + morning');
+    expect(settings().read().nightRest, isTrue);
+    await click(
+      tester,
+      find.text(strings.keepScreenOn(strings.screenBothRest)),
+    );
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(settings().read().nightRest, isFalse, reason: 'morning only');
+    expect(settings().read().morningRest, isTrue);
+    await click(
+      tester,
+      find.text(strings.keepScreenOn(strings.screenMorningRest)),
+    );
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 30)),
     );
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text(strings.keepScreenOn(strings.off)), findsOneWidget);
     expect(settings().read().nightRest, isFalse, reason: 'off ends the rest');
+    expect(settings().read().morningRest, isFalse);
     expect(find.textContaining(sleepTimer()), findsNothing);
     await click(tester, find.text(strings.keepScreenOn(strings.off)));
     await tester.runAsync(
@@ -303,7 +318,10 @@ void main() {
       strings.phonesMenu,
       strings.slideshowMenu(CharConstants.empty).trim(),
       strings.screenNightRest,
+      strings.screenBothRest,
+      strings.screenMorningRest,
       strings.nightRest(CharConstants.empty).trim(),
+      strings.morningRest(CharConstants.empty).trim(),
     ]) {
       expect(
         find.textContaining(row),
@@ -775,6 +793,42 @@ void main() {
     cubit.night.check(night.add(const Duration(days: 1)));
     await tester.pump();
     expect(find.byType(NightRestView), findsNothing, reason: 'setting off');
+    await tester.runAsync(getIt<QuranSessionInterface>().stop);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a phone chooses what the TV reads; a bad choice is left alone', (
+    WidgetTester tester,
+  ) async {
+    quietAudio();
+    tester.view.physicalSize = const Size(1280, 720);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpBoard(tester, defaults);
+    final HomeCubit cubit = tester
+        .element(find.byType(HomeBody))
+        .read<HomeCubit>();
+    await tester.runAsync(
+      () => cubit.look.applyRemote(<String, Object?>{
+        'quranPassage': -1,
+        'quranSurah': 36,
+        'quranAyah': 1,
+      }),
+    );
+    await tester.pump();
+    BoardSettingsReadModel s = settings().read();
+    expect((s.wholeQuran, s.quranSurah, s.quranAyah), (true, 36, 1));
+    expect(s.design.isQuran, isFalse, reason: 'chosen, not started');
+    await tester.runAsync(
+      () => cubit.look.applyRemote(<String, Object?>{
+        'quranPassage': -1,
+        'quranSurah': 200,
+        'quranAyah': 1,
+      }),
+    );
+    await tester.pump();
+    s = settings().read();
+    expect(s.quranSurah, 36, reason: 'no surah 200: never saved');
     await tester.runAsync(getIt<QuranSessionInterface>().stop);
     await tester.pumpWidget(const SizedBox());
   });

@@ -1,5 +1,11 @@
 # History
 
+## 2026-12-20 — What the TV reads, chosen on the phone (unreleased)
+- The phone's Quran section has the reading row: the TV reciter's passages, then the 114 surahs
+  (from ayah 1). A choice also puts the TV on its Quran screen. The TV checks it against its own
+  passages and the Quran's ayahs before anything is saved (`fetchedKeys`, `QuranPlayPart.remoteReading`);
+  a bad one is left alone.
+
 ## 2026-12-20 — Quran start/stop from the phone (unreleased)
 - The phone's Quran section starts with a Start / Stop the Quran row: it sends the TV's
   last Quran screen or its last times screen (`design`, no new message kind); the sound follows the
@@ -12,10 +18,11 @@
   Site guide row added.
 
 ## 2026-12-20 — Mid-morning rest (unreleased)
-- The rest also runs from sunrise + 1 h to dhuhr − 1 h (owner), same setting, same wake alarm and
-  idle rule; a window under an hour is skipped. Texts now say "Dinlenme" / "rests at night and
-  mid-morning" (menu row, rest screen, site guide). TVs that already have the rest on get it after
-  the update (1.19.0 shipped it one day earlier; the key keeps its name, the meaning widens).
+- A rest of its own from sunrise + 1 h to dhuhr − 1 h (owner): new key `morningRest`, off by default;
+  `nightRest` keeps its 1.19 meaning (night only; older files read `morningRest` as off). Same wake
+  alarm and idle rule; a window under an hour is skipped. The TV's "keep the screen on" row cycles
+  on → night → night + mid-morning → mid-morning → off (the settings menu has no room for a row);
+  the phone has a row each. Site guide lists the rest times.
 
 ## 2026-12-19 — Announcement, slideshow, phone remote (1.19.0)
 - **Announcement** (TV only): Ayarlar › "Duyuru yaz…" writes a notice (8 lines, 400 characters) shown

@@ -26,7 +26,8 @@ import 'package:prayer_times_tv/domain/times/enums/fajr_rule_enum.dart';
 /// 1.18 the listening: `quranVolume`, `quranSpeed`, `quranRepeat`,
 /// `quranRepeatTimes`, `quranRepeatGap`, `quranRepeatSurah`,
 /// `quranRepeatFrom`, `quranRepeatTo`, and since 1.19 `announcement` and
-/// `slideshow` (`SlideshowRules.toMap`).
+/// `slideshow` (`SlideshowRules.toMap`) and `nightRest`, since 1.20
+/// `morningRest`.
 /// [fromMap] never fails: a value that is missing, of the wrong type or no
 /// longer known falls back to [BoardSettingsReadModel.defaults] (a count or
 /// silence not offered, or a volume outside 0–1, falls back or is held to the
@@ -38,12 +39,16 @@ import 'package:prayer_times_tv/domain/times/enums/fajr_rule_enum.dart';
 /// checks, so a phone can send nothing a settings file could not hold (an
 /// announcement is cut to its limits, a photo id must be a plain id);
 /// [plain] leaves out the [fetchedKeys], which the board must fetch before
-/// they take effect (a place's times, a reciter's voice, a photo).
+/// they take effect (a place's times, a reciter's voice, a photo) or check
+/// first (a reading: the TV's passages and the Quran's ayahs).
 abstract final class SettingsMapRules {
   static const List<String> fetchedKeys = <String>[
     'place',
     'quranReciter',
     'background',
+    'quranPassage',
+    'quranSurah',
+    'quranAyah',
   ];
 
   static const List<String> phoneKeys = <String>[
@@ -55,6 +60,9 @@ abstract final class SettingsMapRules {
     'place',
     'language',
     'quranReciter',
+    'quranPassage',
+    'quranSurah',
+    'quranAyah',
     'quranMealScale',
     'quranArabicScale',
     'background',
@@ -63,6 +71,7 @@ abstract final class SettingsMapRules {
     'announcement',
     'slideshow',
     'nightRest',
+    'morningRest',
   ];
 
   static Map<String, Object?> toMap(BoardSettingsReadModel s) =>
@@ -101,6 +110,7 @@ abstract final class SettingsMapRules {
         'announcement': s.announcement,
         'slideshow': SlideshowRules.toMap(s.slideshow),
         'nightRest': s.nightRest,
+        'morningRest': s.morningRest,
       };
 
   static BoardSettingsReadModel fromMap(
@@ -180,6 +190,7 @@ abstract final class SettingsMapRules {
       announcement: announcement,
       slideshow: SlideshowRules.fromMap(v['slideshow']),
       nightRest: v['nightRest'] == true,
+      morningRest: v['morningRest'] == true,
     );
   }
 

@@ -1784,6 +1784,12 @@ abstract class AppLocalizations {
   /// **'Silmek için tekrar dokunun'**
   String get tvForgetSure;
 
+  /// Phone, managing a TV: section with the language and the rest settings.
+  ///
+  /// In tr, this message translates to:
+  /// **'Genel'**
+  String get manageGeneral;
+
   /// No description provided for @manageLook.
   ///
   /// In tr, this message translates to:
@@ -1958,10 +1964,10 @@ abstract class AppLocalizations {
   /// **'{minutes} dk'**
   String slideshowMinutesOnly(int minutes);
 
-  /// TV row: the TV rests from an hour after isha until 30 minutes before imsak, and from an hour after sunrise until an hour before dhuhr.
+  /// TV row: the TV rests from an hour after isha until 30 minutes before imsak.
   ///
   /// In tr, this message translates to:
-  /// **'Dinlenme: {state}'**
+  /// **'Gece dinlenmesi: {state}'**
   String nightRest(String state);
 
   /// No description provided for @nightRestScreen.
@@ -1973,8 +1979,26 @@ abstract class AppLocalizations {
   /// No description provided for @screenNightRest.
   ///
   /// In tr, this message translates to:
-  /// **'Açık, gece ve kuşlukta dinlenir'**
+  /// **'Açık, gece dinlenir'**
   String get screenNightRest;
+
+  /// No description provided for @screenBothRest.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açık, gece ve kuşlukta dinlenir'**
+  String get screenBothRest;
+
+  /// No description provided for @screenMorningRest.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açık, kuşlukta dinlenir'**
+  String get screenMorningRest;
+
+  /// TV row: the TV rests from an hour after sunrise until an hour before dhuhr.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kuşluk dinlenmesi: {state}'**
+  String morningRest(String state);
 
   /// No description provided for @tvHeard.
   ///

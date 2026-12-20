@@ -70,8 +70,12 @@ final class HomeMenuItems {
 
   String get _screenOn => !state.board.device.keepScreenOn
       ? strings.off
+      : _s.nightRest && _s.morningRest
+      ? strings.screenBothRest
       : _s.nightRest
       ? strings.screenNightRest
+      : _s.morningRest
+      ? strings.screenMorningRest
       : strings.on;
 
   String get _slideshow =>

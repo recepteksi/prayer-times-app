@@ -28,7 +28,8 @@ import '../../../../application/remote/use_cases/remote_fakes.dart';
 /// cases: it shows what the TV reported; a colour picked from the list is
 /// "sent" until the TV's minute applies it, then "done on the TV"; an
 /// announcement written here reaches the TV; the Quran is started (the TV's
-/// Quran screen) and stopped (back to its times screen); nothing overflows.
+/// Quran screen) and stopped (back to its times screen); what it reads is
+/// chosen here; nothing overflows.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final FakeSite site = FakeSite();
@@ -125,7 +126,11 @@ void main() {
 
       final String was = boardColorsCopy(BoardColorsEnum.navyGold);
       final BoardColorsEnum next = BoardColorsEnum.values.last;
-      await tester.ensureVisible(find.text(strings.colorTheme(was)));
+      await tester.scrollUntilVisible(
+        find.text(strings.colorTheme(was)),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.text(strings.colorTheme(was)));
       await tester.pumpAndSettle();
@@ -185,6 +190,39 @@ void main() {
       expect(inbox.patch, <String, Object?>{
         'design': defaults.timesDesign.name,
       }, reason: 'back to the times screen it showed');
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('what the TV reads is chosen here on $on', (
+      WidgetTester tester,
+    ) async {
+      await pumpPage(tester, size);
+      final Finder row = find.textContaining(strings.quranReading('').trim());
+      await tester.scrollUntilVisible(
+        row,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      final Finder yasin = find.textContaining(' · 36. ');
+      await tester.scrollUntilVisible(
+        yasin,
+        300,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(yasin);
+      await tester.pumpAndSettle();
+      final RemoteInboxReadModel inbox = await tvMinute();
+      expect(inbox.patch['quranSurah'], 36);
+      expect(inbox.patch['quranPassage'], -1, reason: 'the whole Quran');
+      expect(
+        inbox.patch['design'],
+        BoardSettingsReadModel.defaults.quranDesign.name,
+        reason: 'read at once',
+      );
       expect(tester.takeException(), isNull);
     });
 

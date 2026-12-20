@@ -3,9 +3,9 @@ import 'package:prayer_times_tv/domain/board/read_models/schedule_read_model.dar
 
 /// When a TV rests (owner 2026-12-19: less heat, yet it must come back by
 /// itself): at night from [afterIsha] past the night prayer until
-/// [beforeImsak] before the dawn prayer, and in the morning from
+/// [beforeImsak] before the dawn prayer (`night`), and in the morning from
 /// [afterSunrise] past sunrise until [beforeDhuhr] before the noon prayer
-/// (owner 2026-12-20). A window shorter than [shortest] is no rest. A key
+/// (`morning`; owner 2026-12-20, a setting of its own). A window shorter than [shortest] is no rest. A key
 /// or a touch puts the rest off until the remote has been left alone for
 /// [idle] (owner: a button press delays the sleep).
 ///
@@ -25,7 +25,12 @@ abstract final class NightRestRules {
   static const Duration idle = Duration(minutes: 10);
   static const Duration _day = Duration(days: 1);
 
-  static DateTime? wakeAt(DateTime now, ScheduleReadModel s) {
+  static DateTime? wakeAt(
+    DateTime now,
+    ScheduleReadModel s, {
+    bool night = true,
+    bool morning = false,
+  }) {
     final DateTime day = now.subtract(
       Duration(
         hours: now.hour,
@@ -37,14 +42,14 @@ abstract final class NightRestRules {
     );
     final DateTime imsak = day.add(Duration(minutes: s.minutes.first));
     final DateTime isha = day.add(Duration(minutes: s.minutes.last));
-    final DateTime morning = imsak.subtract(beforeImsak);
-    final DateTime? forenoon = _forenoonWake(now, day, s);
-    if (forenoon != null) return forenoon;
-    if (now.isBefore(morning)) {
+    final DateTime dawn = imsak.subtract(beforeImsak);
+    final DateTime? forenoon = morning ? _forenoonWake(now, day, s) : null;
+    if (forenoon != null || !night) return forenoon;
+    if (now.isBefore(dawn)) {
       final DateTime start = isha.subtract(_day).add(afterIsha);
       final bool resting =
-          !now.isBefore(start) && morning.difference(start) >= shortest;
-      return resting ? morning : null;
+          !now.isBefore(start) && dawn.difference(start) >= shortest;
+      return resting ? dawn : null;
     }
     final DateTime start = isha.add(afterIsha);
     if (now.isBefore(start)) return null;

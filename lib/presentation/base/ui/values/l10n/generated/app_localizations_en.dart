@@ -1037,6 +1037,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tvForgetSure => 'Tap again to remove';
 
   @override
+  String get manageGeneral => 'General';
+
+  @override
   String get manageLook => 'Look';
 
   @override
@@ -1146,7 +1149,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String nightRest(String state) {
-    return 'Rest: $state';
+    return 'Night rest: $state';
   }
 
   @override
@@ -1155,7 +1158,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get screenNightRest => 'On, rests at night and mid-morning';
+  String get screenNightRest => 'On, rests at night';
+
+  @override
+  String get screenBothRest => 'On, rests at night and mid-morning';
+
+  @override
+  String get screenMorningRest => 'On, rests mid-morning';
+
+  @override
+  String morningRest(String state) {
+    return 'Mid-morning rest: $state';
+  }
 
   @override
   String get tvHeard => 'Got the TV\'s latest state.';
