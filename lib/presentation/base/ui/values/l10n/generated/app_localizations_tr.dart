@@ -1133,16 +1133,16 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String nightRest(String state) {
-    return 'Gece dinlenmesi: $state';
+    return 'Dinlenme: $state';
   }
 
   @override
   String nightRestScreen(String time) {
-    return 'Gece dinlenmesi · ekran $time\'de kendiliğinden açılır.\nŞimdi açmak için kumandada bir tuşa basın.';
+    return 'Dinlenme · ekran $time\'de kendiliğinden açılır.\nŞimdi açmak için kumandada bir tuşa basın.';
   }
 
   @override
-  String get screenNightRest => 'Açık, gece dinlenir';
+  String get screenNightRest => 'Açık, gece ve kuşlukta dinlenir';
 
   @override
   String get tvHeard => 'TV\'nin son durumu alındı.';

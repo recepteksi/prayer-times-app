@@ -1131,16 +1131,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String nightRest(String state) {
-    return 'Night rest: $state';
+    return 'Rest: $state';
   }
 
   @override
   String nightRestScreen(String time) {
-    return 'Night rest · the screen comes back by itself at $time.\nPress any key on the remote to bring it back now.';
+    return 'Resting · the screen comes back by itself at $time.\nPress any key on the remote to bring it back now.';
   }
 
   @override
-  String get screenNightRest => 'On, rests at night';
+  String get screenNightRest => 'On, rests at night and mid-morning';
 
   @override
   String get tvHeard => 'Got the TV\'s latest state.';

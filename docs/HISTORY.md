@@ -1,5 +1,11 @@
 # History
 
+## 2026-12-20 — Mid-morning rest (unreleased)
+- The rest also runs from sunrise + 1 h to dhuhr − 1 h (owner), same setting, same wake alarm and
+  idle rule; a window under an hour is skipped. Texts now say "Dinlenme" / "rests at night and
+  mid-morning" (menu row, rest screen, site guide). TVs that already have the rest on get it after
+  the update (1.19.0 shipped it one day earlier; the key keeps its name, the meaning widens).
+
 ## 2026-12-19 — Announcement, slideshow, phone remote (1.19.0)
 - **Announcement** (TV only): Ayarlar › "Duyuru yaz…" writes a notice (8 lines, 400 characters) shown
   on its own screen in large type with the clock and the next prayer.

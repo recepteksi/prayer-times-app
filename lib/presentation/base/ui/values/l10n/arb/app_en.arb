@@ -305,9 +305,9 @@
   "slideshowMarked": "✓ {label}",
   "slideshowMinutes": "{minutes} min {seconds} s",
   "slideshowMinutesOnly": "{minutes} min",
-  "nightRest": "Night rest: {state}",
-  "nightRestScreen": "Night rest · the screen comes back by itself at {time}.\nPress any key on the remote to bring it back now.",
-  "screenNightRest": "On, rests at night",
+  "nightRest": "Rest: {state}",
+  "nightRestScreen": "Resting · the screen comes back by itself at {time}.\nPress any key on the remote to bring it back now.",
+  "screenNightRest": "On, rests at night and mid-morning",
   "tvHeard": "Got the TV's latest state.",
   "tvNotHeard": "Couldn't reach the TV; check the internet connection.",
   "tvAsking": "Asking the TV…"
