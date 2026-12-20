@@ -50,14 +50,20 @@
   <script>
     // Keep the TV from dimming / starting its screensaver while the board shows.
     (function () {
-      var lock = null;
+      var lock = null, resting = false;
       function keepOn() {
-        if (!navigator.wakeLock || document.visibilityState !== 'visible' || lock) return;
+        if (resting || !navigator.wakeLock || document.visibilityState !== 'visible' || lock) return;
         navigator.wakeLock.request('screen').then(function (l) {
           lock = l;
           l.addEventListener('release', function () { lock = null; });
         }).catch(function () {});
       }
+      // The board's rest (night / mid-morning): let the display sleep, take the lock back after.
+      window.prayerRest = function (on) {
+        resting = on;
+        if (on && lock) lock.release().catch(function () {});
+        if (!on) keepOn();
+      };
       document.addEventListener('visibilitychange', keepOn);
       document.addEventListener('keydown', keepOn);
       keepOn();

@@ -34,6 +34,17 @@ async function newId(id) {
 }
 
 async function run(a) {
+  if (a.action === 'restore') {
+    // The first list's own files, put back from the repository's history after they left the
+    // deploy (1.19.0). Only those ids, only JPEGs, kept for good, never over a file already there.
+    need(first.images.some((im) => im.id === a.id), 'not a photo of the first list');
+    need(SIZES.includes(a.size) && typeof a.data === 'string', 'bad file');
+    const jpeg = Buffer.from(a.data, 'base64');
+    need(jpeg.length <= MAX_FILE, 'photo file too large');
+    need(jpeg[0] === 0xff && jpeg[1] === 0xd8 && jpeg[2] === 0xff, 'not a JPEG');
+    await redis([['SET', fileKey(a.id, a.size), jpeg.toString('base64'), 'NX']], 20000);
+    return;
+  }
   if (a.action === 'file') {
     await newId(a.id);
     need(SIZES.includes(a.size) && typeof a.data === 'string', 'bad file');
@@ -99,7 +110,9 @@ module.exports = async function handler(req, res) {
   if (!enabled()) return res.status(503).json({ error: 'photo storage not connected' });
   try {
     if (req.method === 'POST') await run(req.body || {});
-    if (req.method === 'POST' && req.body.action === 'file') return res.status(200).json({ ok: true });
+    if (req.method === 'POST' && ['file', 'restore'].includes(req.body.action)) {
+      return res.status(200).json({ ok: true });
+    }
     const { live, draft } = await lists();
     return res.status(200).json({
       images: draft.images,

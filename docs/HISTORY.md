@@ -1,5 +1,16 @@
 # History
 
+## 2026-12-20 — Rest on the web; original photos back (site)
+- The web board rests too (best effort): the keep-screen-on row cycles on → night → night +
+  mid-morning → mid-morning → on (a browser always holds the screen, so no off). Resting = the
+  black rest screen and `web/index.html` lets go of its screen wake lock (`window.prayerRest`), so
+  the display may sleep; no alarm exists in a browser, so it wakes by itself only if the display
+  did not sleep. A key takes the lock back.
+- Site: the first list's photos had been 404 since 1.19.0 (they left the repository, so the release
+  deploy no longer carried them; only panel photos, kept in Redis, loaded). New panel action
+  `restore` (first-list ids only, JPEG, never over a file) put the 25 published ones back from git
+  history (75 files); all 39 × 3 checked 200. Deployed site-only from v1.19.0 + this change.
+
 ## 2026-12-20 — What the TV reads, chosen on the phone (unreleased)
 - The phone's Quran section has the reading row: the TV reciter's passages, then the 114 surahs
   (from ayah 1). A choice also puts the TV on its Quran screen. The TV checks it against its own

@@ -22,7 +22,8 @@ import 'package:prayer_times_tv/domain/settings/rules/settings_rules.dart';
 /// [cycleLanguage]: the next language (the page sends the Android side its
 /// texts in it). [cycleScreenOn]: "keep the screen on" goes on → on with a
 /// night rest → night and mid-morning rest → mid-morning rest → off → on
-/// (two settings of their own, one row: the phone has a row each; the rest needs the screen held on to mean
+/// (two settings of their own, one row: the phone has a row each; on the web
+/// the screen is always held, so the step after the rests is plain on; the rest needs the screen held on to mean
 /// anything; one row keeps the TV's menu within the screen). [toFront] counts
 /// the times a phone sent a new announcement to show: the board puts it on
 /// screen by its own state (the phone's copy may be old), closes
@@ -114,7 +115,8 @@ class LookPart {
   }
 
   void cycleScreenOn() {
-    final bool held = _home.state.board.device.keepScreenOn;
+    final bool web = _home.device.isWeb;
+    final bool held = web || _home.state.board.device.keepScreenOn;
     final bool n = _s.nightRest;
     final bool m = _s.morningRest;
     final bool night = held && (!n && !m || n && !m);
@@ -122,7 +124,7 @@ class LookPart {
     final bool rest = night || morning;
     _home.saveAndShow(_s.copyWith(nightRest: night, morningRest: morning));
     if (rest) _home.night.used();
-    if (!rest) {
+    if (!rest && !web) {
       unawaited(
         _home.device.action(
           held

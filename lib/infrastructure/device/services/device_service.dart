@@ -152,7 +152,9 @@ class DeviceService extends BaseService implements DeviceInterface {
 
   @override
   Future<void> rest(Duration wakeIn) async {
-    if (kIsWeb) return;
+    if (kIsWeb) {
+      return guardSyncOr<void>(() => BrowserBridge.rest(on: true), null);
+    }
     await guardOr<void>(
       () => _channel.invokeMethod<void>('rest', wakeIn.inMilliseconds),
       null,
@@ -161,7 +163,9 @@ class DeviceService extends BaseService implements DeviceInterface {
 
   @override
   Future<void> awake() async {
-    if (kIsWeb) return;
+    if (kIsWeb) {
+      return guardSyncOr<void>(() => BrowserBridge.rest(on: false), null);
+    }
     await guardOr<void>(() => _channel.invokeMethod<void>('awake'), null);
   }
 

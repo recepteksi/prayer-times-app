@@ -15,4 +15,6 @@ abstract final class BrowserBridge {
   static bool canPlayOpus() => false;
 
   static Future<String> audioBlobUrl(String url, {int? bytes}) async => url;
+
+  static void rest({required bool on}) {}
 }
