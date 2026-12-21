@@ -1,6 +1,6 @@
 # History
 
-## 2026-12-21 — The night rest switches the screen off (not released)
+## 2026-12-21 — The night rest switches the screen off (1.22.1)
 - Owner: the night rest did not work and the TV got hot. The rest only showed a black screen,
   let go of "keep the screen on" and dimmed the window, then waited for the TV's own sleep timer.
   Most TVs (Android's own default is "none") have no such timer or keep it at "never", and on many TVs
