@@ -371,6 +371,10 @@
   "@watchNotice": {
     "description": "Android: text of the watcher service's notification."
   },
+  "screenOffExplain": "Gece dinlenmesinde ekranın kapanmasını sağlar; böylece TV bütün gece açık ve sıcak kalmaz. Ekran sabah namazından önce kendiliğinden açılır, kumandadaki herhangi bir tuş da hemen açar.",
+  "@screenOffExplain": {
+    "description": "Android: explanation on the system screen that lets the night rest switch the screen off (device administrator, lock-screen power only)."
+  },
   "designQuranSide": "Kur'an · vakitler yanda",
   "designQuranBand": "Kur'an · vakitler altta",
   "language": "Dil: {name}",

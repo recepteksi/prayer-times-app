@@ -85,6 +85,7 @@ the QR holds an app-only code). 1.20.0 the same day: mid-morning rest, TV names,
 | `android/.../AutoStart.kt` | Auto-start prefs, open board (with 1-px overlay anchor), home-mode alias toggle |
 | `android/.../WatchService.kt` | Foreground service; listens SCREEN_ON → open board |
 | `android/.../BootReceiver.kt` | BOOT_COMPLETED / package replaced → watcher + open board |
+| `android/.../NightRest.kt`, `ScreenOffAdmin.kt` | Night rest: black screen, wake alarm, and the screen switched off (device admin, lock power only; not in the Play build) |
 | `android/.../Updater.kt` | Remote update: update.json → download → SHA-256 → PackageInstaller |
 | `android/.../PlayUpdate.kt` | Play copies: In-App Updates API check + open Play's update |
 | `ios/Runner/AppDelegate.swift` | iOS side of the `prayer_tv/platform` channel |

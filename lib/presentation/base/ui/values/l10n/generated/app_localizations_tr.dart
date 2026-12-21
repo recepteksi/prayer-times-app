@@ -438,6 +438,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get watchNotice => 'TV açıldığında vakit ekranı açılır';
 
   @override
+  String get screenOffExplain =>
+      'Gece dinlenmesinde ekranın kapanmasını sağlar; böylece TV bütün gece açık ve sıcak kalmaz. Ekran sabah namazından önce kendiliğinden açılır, kumandadaki herhangi bir tuş da hemen açar.';
+
+  @override
   String get designQuranSide => 'Kur\'an · vakitler yanda';
 
   @override

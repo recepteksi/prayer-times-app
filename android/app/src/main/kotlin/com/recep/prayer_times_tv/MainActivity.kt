@@ -85,6 +85,11 @@ class MainActivity : FlutterActivity() {
                         NightRest.rest(this, (call.arguments as? Number)?.toLong() ?: 0L)
                         result.success(null)
                     }
+                    "allowScreenOff" -> result.success(ScreenOffAdmin.ask(this))
+                    "releaseScreenOff" -> {
+                        ScreenOffAdmin.release(this)
+                        result.success(null)
+                    }
                     "awake" -> {
                         NightRest.awake(this)
                         applyKeepScreenOn()

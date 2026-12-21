@@ -82,6 +82,9 @@ void main() {
   String? link;
   // The night-rest calls the board made ('rest' with ms to the wake, 'awake').
   final List<MethodCall> nightCalls = <MethodCall>[];
+  // The rest's "may switch the screen off" requests ('allowScreenOff',
+  // 'releaseScreenOff'): a rest asks for the power, no rest gives it back.
+  final List<String> screenOffCalls = <String>[];
 
   setUpAll(() async {
     final TestDefaultBinaryMessenger messenger =
@@ -107,6 +110,10 @@ void main() {
         }
         if (call.method == 'rest' || call.method == 'awake') {
           nightCalls.add(call);
+        }
+        if (call.method == 'allowScreenOff' ||
+            call.method == 'releaseScreenOff') {
+          screenOffCalls.add(call.method);
         }
         if (call.method == 'setKeepScreenOn') {
           keepScreenOn = call.arguments == true;
@@ -252,6 +259,7 @@ void main() {
       findsOneWidget,
       reason: "the TV's own timer is shown while the screen is kept on",
     );
+    screenOffCalls.clear();
     await click(tester, find.text(strings.keepScreenOn(strings.on)));
     await tester.pump(const Duration(milliseconds: 400));
     expect(
@@ -260,6 +268,9 @@ void main() {
       reason: 'on → on with a night rest',
     );
     expect(settings().read().nightRest, isTrue);
+    expect(screenOffCalls, <String>[
+      'allowScreenOff',
+    ], reason: 'a rest asks Android to let it switch the screen off');
     await click(
       tester,
       find.text(strings.keepScreenOn(strings.screenNightRest)),
@@ -285,6 +296,11 @@ void main() {
     expect(find.text(strings.keepScreenOn(strings.off)), findsOneWidget);
     expect(settings().read().nightRest, isFalse, reason: 'off ends the rest');
     expect(settings().read().morningRest, isFalse);
+    expect(
+      screenOffCalls.last,
+      'releaseScreenOff',
+      reason: 'no rest gives the screen-off power back',
+    );
     expect(find.textContaining(sleepTimer()), findsNothing);
     await click(tester, find.text(strings.keepScreenOn(strings.off)));
     await tester.runAsync(
