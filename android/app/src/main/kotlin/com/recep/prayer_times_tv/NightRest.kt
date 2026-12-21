@@ -6,15 +6,19 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.os.PowerManager
 import android.view.WindowManager
 
 /**
  * The TV's night rest (owner 2026-12-19: less heat, and it must come back by itself).
  *
- * [rest]: the board stops holding the screen on and asks for the darkest backlight, so the
- * TV's own sleep timer or screensaver can take over; an alarm is set for the end of the rest
- * (before the dawn prayer, or an hour before the noon prayer after the mid-morning rest).
+ * [rest]: the board stops holding the screen on and asks for the darkest backlight; an alarm is
+ * set for the end of the rest (before the dawn prayer, or an hour before the noon prayer after
+ * the mid-morning rest). [LOCK_AFTER_MS] later the screen is switched off ([ScreenOffAdmin])
+ * when the owner allowed it. Without that the TV's own sleep timer had to do it, and most TVs
+ * have none: the black screen kept its backlight on all night and the TV ran hot (2026-12-21).
  * The alarm ([NightWakeReceiver]) wakes the screen and opens the board with [EXTRA_WAKE],
  * which alone lets the board switch the screen on (an update or a boot at night never does).
  * The alarm is inexact (no exact-alarm permission needed): at most 10 minutes late.
@@ -26,6 +30,11 @@ object NightRest {
     private const val WAKE_FOR_MS = 15_000L
     /** The shortest window Android allows an inexact alarm: the wake is at most this late. */
     private const val WINDOW_MS = 10 * 60_000L
+    /** Time to read "back at 05:12" on the black screen before it goes off. */
+    private const val LOCK_AFTER_MS = 8_000L
+
+    private val main = Handler(Looper.getMainLooper())
+    private var pendingOff: Runnable? = null
 
     fun rest(a: Activity, wakeInMs: Long) {
         a.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -35,9 +44,23 @@ object NightRest {
         val at = System.currentTimeMillis() + wakeInMs.coerceAtLeast(0)
         a.getSystemService(AlarmManager::class.java)
             ?.setWindow(AlarmManager.RTC_WAKEUP, at, WINDOW_MS, alarm(a))
+        cancelOff()
+        val app = a.applicationContext
+        val off = Runnable {
+            pendingOff = null
+            ScreenOffAdmin.screenOff(app)
+        }
+        pendingOff = off
+        main.postDelayed(off, LOCK_AFTER_MS)
+    }
+
+    private fun cancelOff() {
+        pendingOff?.let { main.removeCallbacks(it) }
+        pendingOff = null
     }
 
     fun awake(a: Activity) {
+        cancelOff()
         a.window.attributes = a.window.attributes.apply {
             screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
         }

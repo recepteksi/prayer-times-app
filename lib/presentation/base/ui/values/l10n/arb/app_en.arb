@@ -117,6 +117,7 @@
   "homeChooser": "Home screen",
   "watchChannel": "Open by itself",
   "watchNotice": "The prayer-times screen opens when the TV turns on",
+  "screenOffExplain": "Lets the night rest switch the TV's screen off, so the TV does not stay lit and warm all night. The screen comes back on by itself before the dawn prayer, and any key on the remote brings it back sooner.",
   "designQuranSide": "Quran · times at the side",
   "designQuranBand": "Quran · times below",
   "language": "Language: {name}",

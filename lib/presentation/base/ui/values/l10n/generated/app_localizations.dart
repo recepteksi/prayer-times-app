@@ -797,6 +797,12 @@ abstract class AppLocalizations {
   /// **'TV açıldığında vakit ekranı açılır'**
   String get watchNotice;
 
+  /// Android: explanation on the system screen that lets the night rest switch the screen off (device administrator, lock-screen power only).
+  ///
+  /// In tr, this message translates to:
+  /// **'Gece dinlenmesinde ekranın kapanmasını sağlar; böylece TV bütün gece açık ve sıcak kalmaz. Ekran sabah namazından önce kendiliğinden açılır, kumandadaki herhangi bir tuş da hemen açar.'**
+  String get screenOffExplain;
+
   /// No description provided for @designQuranSide.
   ///
   /// In tr, this message translates to:
