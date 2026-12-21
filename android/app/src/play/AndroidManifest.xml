@@ -1,7 +1,12 @@
 <!-- Google Play build only (see build.gradle.kts): Play updates the app, so the
-     self-update permissions of the USB/Drive build are removed. -->
+     self-update permissions of the USB/Drive build are removed. The night rest's
+     device-admin receiver (ScreenOffAdmin.kt) is left out too: Play reviews device
+     administrators on their own; a Play copy rests with a black screen as before. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" tools:node="remove" />
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" tools:node="remove" />
+    <application>
+        <receiver android:name="com.recep.prayer_times_tv.ScreenOffAdmin" tools:node="remove" />
+    </application>
 </manifest>

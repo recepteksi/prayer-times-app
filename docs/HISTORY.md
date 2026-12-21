@@ -1,5 +1,25 @@
 # History
 
+## 2026-12-21 — The night rest switches the screen off (1.22.1)
+- Owner: the night rest did not work and the TV got hot. The rest only showed a black screen,
+  let go of "keep the screen on" and dimmed the window, then waited for the TV's own sleep timer.
+  Most TVs (Android's own default is "none") have no such timer or keep it at "never", and on many TVs
+  a window's brightness does not reach the backlight, so the screen stayed lit all night.
+- Now choosing a rest in the "keep the screen on" row opens Android's "Activate device admin
+  app?" screen once, with one power only: lock the screen (`ScreenOffAdmin.kt`,
+  `res/xml/screen_off_admin.xml`). With it, 8 seconds into a rest the board switches the screen
+  off (`DevicePolicyManager.lockNow`); the morning alarm, a key or switching the TV on brings it
+  back as before. Choosing "off" (no rest) gives the power back, so the app uninstalls normally.
+  Declined or unavailable: the rest is the black screen it was.
+- The morning wake declares `TURN_SCREEN_ON`: from Android 14 a wake lock may switch the screen on
+  only with it.
+- Not in the Google Play build (its manifest removes the receiver): Play reviews device
+  administrators on their own; a Play copy rests as before.
+- Scan for heat and growing memory found nothing else that runs at night or grows without a
+  limit: one timer, every cache capped, controllers, streams and listeners disposed (details in
+  the pull request). Not built for Android here (no Android SDK in the cloud); needs a check on
+  the real TV.
+
 ## 2026-12-20 — TVs back on Google Play; one scanner for every platform (1.21.1)
 - Play Console refused 1.21.0 for 3,142 devices (every TV): Google's code scanner locks its
   helper screen to portrait, so Play took a portrait screen as required. The manifest now says

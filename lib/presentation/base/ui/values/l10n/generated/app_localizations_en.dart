@@ -438,6 +438,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The prayer-times screen opens when the TV turns on';
 
   @override
+  String get screenOffExplain =>
+      'Lets the night rest switch the TV\'s screen off, so the TV does not stay lit and warm all night. The screen comes back on by itself before the dawn prayer, and any key on the remote brings it back sooner.';
+
+  @override
   String get designQuranSide => 'Quran · times at the side';
 
   @override

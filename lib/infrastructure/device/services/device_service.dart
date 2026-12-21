@@ -153,6 +153,8 @@ class DeviceService extends BaseService implements DeviceInterface {
       DeviceActionEnum.openSettings => ('openSettings', null),
       DeviceActionEnum.openInstallSettings => ('openInstallSettings', null),
       DeviceActionEnum.toggleFullScreen => ('toggleFullScreen', null),
+      DeviceActionEnum.screenOffAllow => ('allowScreenOff', null),
+      DeviceActionEnum.screenOffRelease => ('releaseScreenOff', null),
     };
     await guardOr<void>(() => _channel.invokeMethod<void>(method, arg), null);
   }
