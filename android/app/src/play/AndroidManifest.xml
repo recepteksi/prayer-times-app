@@ -6,6 +6,8 @@
     xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" tools:node="remove" />
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" tools:node="remove" />
+    <!-- Play allows it only for alarm and calendar apps; a Play copy keeps the inexact wake. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" tools:node="remove" />
     <application>
         <receiver android:name="com.recep.prayer_times_tv.ScreenOffAdmin" tools:node="remove" />
     </application>

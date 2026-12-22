@@ -1,5 +1,18 @@
 # History
 
+## 2026-12-22 — The TV wakes by itself after the rest (1.22.2)
+- Owner: after the first night with the screen really off (1.22.1) the TV did not come back by
+  itself. The morning alarm's receiver started the board a few hundred milliseconds later and
+  returned; with the screen off the CPU slept again before the launch. It now holds the CPU for
+  15 seconds (`NightWakeReceiver`).
+- The morning wake is an alarm clock (`setAlarmClock`: on time, also while the TV is idle) where
+  exact alarms are allowed (`USE_EXACT_ALARM`, granted at install on Android 13+; removed in the
+  Play build), else the old inexact alarm (≤ 10 minutes late).
+- A key at night no longer cancels the morning alarm, so the TV switched on and off by hand
+  still wakes; only choosing "no rest" cancels it. The window's "switch the screen on" request
+  ends a minute after a morning wake.
+- Not built for Android here (no Android SDK in the cloud); needs a night on the real TV.
+
 ## 2026-12-21 — The night rest switches the screen off (1.22.1)
 - Owner: the night rest did not work and the TV got hot. The rest only showed a black screen,
   let go of "keep the screen on" and dimmed the window, then waited for the TV's own sleep timer.
