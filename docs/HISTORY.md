@@ -1,6 +1,6 @@
 # History
 
-## 2026-12-22 — The TV wakes by itself after the rest (not released)
+## 2026-12-22 — The TV wakes by itself after the rest (1.22.2)
 - Owner: after the first night with the screen really off (1.22.1) the TV did not come back by
   itself. The morning alarm's receiver started the board a few hundred milliseconds later and
   returned; with the screen off the CPU slept again before the launch. It now holds the CPU for
