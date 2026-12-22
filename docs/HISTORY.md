@@ -8,7 +8,12 @@
   in the reader `sehitoglu`, who also gained a complete surah 3; `bicer` needs the originals.
 - Alafasy: the timings from quran.com drifted in nine surahs (7, 14, 24, 35, 37, 57, 69, 78, 82), so
   the highlight was up to an ayah off, and 82 was listed 18 s too short. Aligned again
-  (`patch_qdc.py`, `SPANS`) in `index.json`; the sound did not change.
+  (`patch_qdc.py`, `SPANS`) in `index.json`; the sound did not change. The same in four surahs of
+  Minshawi (4, 6, 13, 37).
+- Husary's surahs 6 and 26 had lost 3 seconds of sound in five places: the source changes between
+  mono and stereo there, and ffmpeg restarted the loudness filter. Built again (`build_audio.py`
+  `encode`); `check_holes.py` finds such holes in all files in two seconds. `ogg_opus_mp4` now fills
+  holes with silence, so the web app keeps its place in the old files too.
 - Corrected voice files go to Drive as new files: installed apps keep the old ones and old timings.
 
 ## 2026-12-22 — The right ayah in Safari (web, not released)

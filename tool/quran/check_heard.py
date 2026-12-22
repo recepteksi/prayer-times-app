@@ -89,8 +89,9 @@ def main():
         keys = [(name, stamp, c['s'], x[0], x[1], part) for x in rows]
         if all(k in heard for k in keys):
             return [(k, None) for k in keys]
-        raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-ac', '1', '-ar', str(RATE), '-f', 's16le', '-'],
-                             capture_output=True, check=True).stdout
+        # A hole in the file becomes silence, so that sample numbers are the player's seconds.
+        raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-af', 'aresample=async=1:first_pts=0', '-ac', '1',
+                              '-ar', str(RATE), '-f', 's16le', '-'], capture_output=True, check=True).stdout
         x = np.frombuffer(raw, dtype=np.int16)
         ms = RATE // 1000
         out = []
