@@ -21,8 +21,9 @@ import 'package:prayer_times_tv/infrastructure/platform/file_store_interface.dar
 /// APK, others are downloaded and kept as `diyanet_<id>_<year>.json`.
 ///
 /// The board asks for the same one or two days every minute, so [forDate]
-/// keeps the last few ([_cacheSize]). A corrupt stored file is skipped and
-/// unreadable storage leaves the bundled data working. [cleanUp] keeps the
+/// keeps the last few ([_cacheSize]). A corrupt stored file is skipped,
+/// unreadable storage leaves the bundled data working, and a table that a full
+/// storage refuses is used until the app closes. [cleanUp] keeps the
 /// TV's small storage small: this place's years before last year go (the
 /// newest table always stays, it is the reference for estimates); other
 /// places lose past years and all but the [TimesRules.keepOtherPlaces] most
@@ -170,7 +171,7 @@ class TimesRepository extends BaseRepository
     final List<Map<String, Object>> days = fetched.right;
     final String json = _store(next, days);
     await load(next);
-    if (_files == null) _ingest(json);
+    _ingest(json);
     return Right<Failure, int>(days.length);
   }
 
@@ -276,7 +277,10 @@ class TimesRepository extends BaseRepository
       ValueConstants.zero,
       _yearLength,
     );
-    _files?.write('diyanet_${p.diyanetId}_$year.json', json);
+    guardSyncOr<void>(
+      () => _files?.write('diyanet_${p.diyanetId}_$year.json', json),
+      null,
+    );
     return json;
   }
 }

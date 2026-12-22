@@ -41,6 +41,9 @@ class ScreenOffAdmin : DeviceAdminReceiver() {
             false
         }
 
+        /** A rest could switch the screen off, but nobody allowed it on this TV yet. */
+        fun missing(c: Context): Boolean = available(c) && !active(c)
+
         /** Android's "Activate device admin app?" screen; nothing when already active or unavailable. */
         fun ask(a: Activity): Boolean {
             if (!available(a) || active(a)) return false

@@ -361,6 +361,9 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get restScreenOff => 'Dinlenirken ekran kapansın: izin verin';
+
+  @override
   String tvSleepTimer(int minutes) {
     return 'TV kendini $minutes dk sonra kapatıyor · TV ayarlarından kapatın';
   }

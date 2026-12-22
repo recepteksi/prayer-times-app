@@ -92,6 +92,13 @@ void main() {
     expect(NightRestRules.due(at(6, 10), null), isFalse);
   });
 
+  test('left alone for ten minutes, also after the clock was set back', () {
+    expect(NightRestRules.leftAlone(at(2, 0), null), isTrue);
+    expect(NightRestRules.leftAlone(at(2, 9), at(2, 0)), isFalse);
+    expect(NightRestRules.leftAlone(at(2, 10), at(2, 0)), isTrue);
+    expect(NightRestRules.leftAlone(at(2, 0), at(2, 0, days: 1)), isTrue);
+  });
+
   test('a board clock in UTC form wakes at its own wall time', () {
     final DateTime utcDay = DateTime.utc(2026, 12, 20);
     final ScheduleReadModel s = ScheduleReadModel(

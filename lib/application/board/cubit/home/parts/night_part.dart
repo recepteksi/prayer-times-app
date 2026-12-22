@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:prayer_times_tv/application/board/cubit/home/home_cubit.dart';
+import 'package:prayer_times_tv/core/constants/value_constants.dart';
 import 'package:prayer_times_tv/domain/board/rules/night_rest_rules.dart';
 import 'package:prayer_times_tv/domain/device/interfaces/device_interface.dart';
 import 'package:prayer_times_tv/domain/settings/read_models/board_settings_read_model.dart';
@@ -13,7 +14,10 @@ import 'package:prayer_times_tv/domain/settings/read_models/board_settings_read_
 /// screen goes dark and Android may let the TV sleep (`DeviceInterface.rest`),
 /// with an alarm that wakes it when the window ends. [used]: a key, a
 /// touch, the TV switched on by hand or the app back in front ends a rest at
-/// once and puts the next one off for that idle time. No timer of its own;
+/// once and puts the next one off for that idle time; back in front it is
+/// given the time ([used] `at`), as the board's clock stands still while the TV
+/// sleeps ([usedAt]). A rest
+/// closes the menu and any page over the board. No timer of its own;
 /// while resting the board's minute does only this check, the update check
 /// and the phone remote's mailbox (a paired phone can still end the rest),
 /// and Quran audio is stopped.
@@ -27,6 +31,8 @@ class NightPart {
   DateTime? _usedAt;
 
   void attach(HomeCubit home) => _home = home;
+
+  DateTime? get usedAt => _usedAt;
 
   bool get isResting => resting.value != null;
 
@@ -43,10 +49,11 @@ class NightPart {
           )
         : null;
     final bool due = NightRestRules.due(now, wake);
-    final bool idle =
-        _usedAt == null || now.difference(_usedAt!) >= NightRestRules.idle;
+    final bool idle = NightRestRules.leftAlone(now, _usedAt);
     if (due && idle && !isResting) {
       resting.value = wake;
+      _home.closeMenu();
+      _home.look.toFront.value += ValueConstants.one;
       unawaited(_home.quran?.stop());
       unawaited(_device.rest(wake!.difference(now)));
     } else if (!due && isResting) {
@@ -54,8 +61,8 @@ class NightPart {
     }
   }
 
-  void used() {
-    _usedAt = _home.now;
+  void used({DateTime? at}) {
+    _usedAt = at ?? _home.now;
     if (isResting) _end();
   }
 

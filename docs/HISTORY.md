@@ -1,5 +1,48 @@
 # History
 
+## 2026-12-23 — Sleep and wake gone through with Android's documentation (not released)
+- Owner: "sleeping and waking up doesn't work rightly". Read against developer.android.com and the
+  Android 14 source; faults found and fixed (docs/regressions.md has each one):
+  a TV switched on by hand at night went off again within a minute; the alarm was late before
+  Android 13 and lost at a restart; the wake did nothing with auto start off; it covered an app
+  in use; the screen went off after Home was pressed; keys on other pages did not count.
+- The wake now has three ways (alarm clock, an alarm Doze lets through, a timer with the CPU held)
+  and asks for the screen twice more while it stays dark. A lock screen without a PIN is dismissed.
+- TVs that had a rest on before 1.22.1 were never asked for the "switch the screen off" permission:
+  the menu shows a row for it while it is missing.
+- New: the native rest/wake code has tests that run on the computer (Robolectric).
+- Corrected voice files are linked (`sehitoglu` 3, 5, 6, 9; `husary` 6, 26); devices with the old
+  files fetch them again. Smaller fixes: a full storage no longer stops a place change, the web
+  voice proxy never caches Drive's error page, deleting a voice while it downloads shows no error,
+  the web page's wake lock cannot arrive after a rest began.
+- Two changes made at once on the phone remote both reach the TV.
+- Not tried on a real TV. An app cannot wake a TV whose firmware cuts the power or drops alarms.
+
+## 2026-12-22 — Every ayah of every reader listened to (not released)
+- New check `tool/quran/check_heard.py`: transcribes the start of each ayah and compares it with the
+  text. The old check (`check_module.py`) only looked at lengths and order and had passed all this.
+- Two Turkish hatims lacked 5:82 and 9:93, one also 3:92 (an opening or closing formula played under
+  their text); one juz file (6:111-165) was noise in mono because its channels are opposites. Fixed
+  in the reader `sehitoglu`, who also gained a complete surah 3; `bicer` needs the originals.
+- Alafasy: the timings from quran.com drifted in nine surahs (7, 14, 24, 35, 37, 57, 69, 78, 82), so
+  the highlight was up to an ayah off, and 82 was listed 18 s too short. Aligned again
+  (`patch_qdc.py`, `SPANS`) in `index.json`; the sound did not change. The same in four surahs of
+  Minshawi (4, 6, 13, 37).
+- Husary's surahs 6 and 26 had lost 3 seconds of sound in five places: the source changes between
+  mono and stereo there, and ffmpeg restarted the loudness filter. Built again (`build_audio.py`
+  `encode`); `check_holes.py` finds such holes in all files in two seconds. `ogg_opus_mp4` now fills
+  holes with silence, so the web app keeps its place in the old files too.
+- Corrected voice files go to Drive as new files: installed apps keep the old ones and old timings.
+
+## 2026-12-22 — The right ayah in Safari (web, not released)
+- A user's iPad video: Hicr 36 on the screen, ayah 33 heard. Safari (every browser on an iPhone or
+  iPad) jumps to the wrong second in Ogg Opus files; all eight readers were affected when a reading
+  started, resumed or stepped inside a surah. The apps, Chrome and the TV were not.
+- The web app repackages the voice as MP4 in memory on Apple's engine, without re-encoding, with our
+  new library `ogg_opus_mp4` (`../quran_sync/ogg_opus_mp4`). No voice file changed. Checked with the
+  real web app in WebKit by locating the recorded sound in the file: Hicr 36 at 413.95 s (timing
+  414.02; before 389.0), Bakara 255 at 6408.8 s, Yâsîn 40 at 489.3 s. Not tried on a real iPad.
+
 ## 2026-12-22 — The TV wakes by itself after the rest (1.22.2)
 - Owner: after the first night with the screen really off (1.22.1) the TV did not come back by
   itself. The morning alarm's receiver started the board a few hundred milliseconds later and

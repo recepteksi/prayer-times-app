@@ -321,3 +321,11 @@ rule is official or verified, current packages first, and our own library (publi
 model from Play services (`gradle.properties`), so the app grows +1.5 MB, not 3–10 MB. The first
 try, Google's native code scanner (+0.4 MB), only worked on Android and iPhone, and its
 portrait-locked screen dropped every TV on Play (1.21.0).
+
+## Own library for Safari's Opus positions (2026-12-22)
+`ogg_opus_mp4` turns our Ogg Opus voices into MP4 in the browser's memory. The one package that
+repackages Opus (`ogg_caf_converter`) does not support the web, and hosting a second copy of every
+voice (2.5 GB) would double the uploads. Only Apple's engine gets the MP4: other browsers seek in
+Ogg exactly and are spared the second copy in memory. The library lives in the `quran-sync`
+repository, as `meals` does, so CI needs no further checkout; once it is on pub.dev the apps can
+use the published version.

@@ -3,6 +3,8 @@
 # (md5 differs from tool/quran/cache/modules/<reciter>_drive.json; run drive_voices.sh
 # first). Ids and links stay. New files can't be made here: the service account has no
 # storage of its own, so the owner uploads those. Stops at the first error.
+# Only for files whose timings stay the same: installed apps hold the old timings. When an ayah
+# moved (Mâide 82, 2026-12-22) the owner uploads the file anew, beside the old one.
 #   tool/quran/drive_replace.sh bicer
 set -euo pipefail
 cd "${0:A:h}/../.."

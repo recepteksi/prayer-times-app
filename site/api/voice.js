@@ -4,7 +4,8 @@
 // the app joins the parts and plays the whole surah from memory (exact seeking).
 //   /api/voice?id=<drive file id>&part=<0-based>
 // Only the voice files listed in _voice_ids.json (written by tool/quran/build_audio.py).
-// Parts never change: cached at Vercel's CDN, so Drive sees each part about once.
+// Parts never change: cached at Vercel's CDN, so Drive sees each part about once. Drive answers
+// a part with 206; a 200 is a page of its own ("too many downloads"), which must not be cached.
 const IDS = new Set(require('./_voice_ids.json'));
 const PART = 4000000;
 
@@ -22,7 +23,7 @@ module.exports = async function handler(req, res) {
       redirect: 'follow',
       signal: AbortSignal.timeout(25000),
     });
-    if (r.status !== 206 && r.status !== 200) {
+    if (r.status !== 206) {
       res.status(502).setHeader('Cache-Control', 'no-store').send('upstream ' + r.status);
       return;
     }

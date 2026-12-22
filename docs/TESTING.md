@@ -5,7 +5,10 @@
 flutter analyze && dart run tool/check_structure.dart && dart run tool/generate_project_map.dart \
   && flutter test && (cd ../quran_sync && flutter test)
 ```
-Site API tests: `node --test tool/site_tests/remote_test.js` (pass the file, not the folder).
+Site API tests: `node --test tool/site_tests/remote_test.js tool/site_tests/voice_test.js` (pass the
+files, not the folder).
+Android rest and wake (`NightRest.kt`), no emulator needed; after a `flutter build apk` or `flutter run`:
+`cd android && JAVA_HOME=/opt/homebrew/opt/openjdk@17 ./gradlew :app:testDebugUnitTest`.
 Tests find words through `strings.<key>`, never typed text; `check_structure` refuses a
 `find.text('…')` whose text is an app text (`tool/structure/test_rules.dart`). Data such as a place
 or surah name may be typed.

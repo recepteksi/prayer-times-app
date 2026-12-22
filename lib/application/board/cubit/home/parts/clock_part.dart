@@ -20,6 +20,7 @@ import 'package:prayer_times_tv/domain/device/interfaces/device_interface.dart';
 /// lifecycle change) asks the internet for the time (`NetworkTimeRules`) and
 /// adds the difference to every reading. The Quran player may need the next
 /// tick sooner ([quranWait], [soon]); [stop] while another app is in front.
+/// [read]: the time right now, also while the timer is stopped.
 @injectable
 class ClockPart {
   ClockPart(this._networkTime, this._device);
@@ -77,6 +78,8 @@ class ClockPart {
     _tick();
   }
 
+  DateTime read() => BoardClockRules.turkey(_deviceNow());
+
   DateTime _deviceNow() => DateTime.now().add(_offset);
 
   void _arm() {
@@ -101,7 +104,7 @@ class ClockPart {
   void _step() {
     quranWait = _home.quran?.player.tick();
     final DateTime prev = clock.value;
-    final DateTime now = BoardClockRules.turkey(_deviceNow());
+    final DateTime now = read();
     if (now.second == prev.second &&
         now.minute == prev.minute &&
         now.difference(prev).inSeconds.abs() < _sameSecondGap) {

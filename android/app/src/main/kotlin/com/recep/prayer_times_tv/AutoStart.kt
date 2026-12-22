@@ -87,8 +87,9 @@ object AutoStart {
         }
     }
 
+    /** [wake]: the end of a rest, which the owner chose apart from the auto start. */
     fun openBoard(c: Context, wake: Boolean = false) {
-        if (!enabled(c)) return
+        if (if (wake) !isTv(c) else !enabled(c)) return
         val app = c.applicationContext
         val launch = {
             try {

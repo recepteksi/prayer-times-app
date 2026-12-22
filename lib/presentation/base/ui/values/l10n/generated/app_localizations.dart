@@ -677,6 +677,12 @@ abstract class AppLocalizations {
   /// **'Ekran açık kalsın: {state}'**
   String keepScreenOn(String state);
 
+  /// TV settings row, only while a rest is on and Android has not yet allowed the app to switch the screen off; OK opens Android's own permission screen.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dinlenirken ekran kapansın: izin verin'**
+  String get restScreenOff;
+
   /// The TV's own power timer overrides the app; OK opens the TV settings.
   ///
   /// In tr, this message translates to:

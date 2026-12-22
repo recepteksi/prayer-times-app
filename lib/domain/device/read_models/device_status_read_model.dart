@@ -16,7 +16,8 @@ import 'package:prayer_times_tv/domain/update/enums/app_store_enum.dart';
 /// copy came from (Google Play / App Store: the menu offers the store's
 /// update), the installed [version] and [lowRam] (Android says it is a
 /// low-memory device or it has under 2 GB: the board keeps a small image
-/// cache, as on a 1 GB TV). [unknown]
+/// cache, as on a 1 GB TV). [screenOffMissing]: a rest could switch the screen
+/// off, but nobody allowed it on this TV yet. [unknown]
 /// holds until the TV answers.
 final class DeviceStatusReadModel extends BaseReadModel {
   const DeviceStatusReadModel({
@@ -32,6 +33,7 @@ final class DeviceStatusReadModel extends BaseReadModel {
     this.canLocate = false,
     this.store = AppStoreEnum.none,
     this.lowRam = false,
+    this.screenOffMissing = false,
   });
 
   static const DeviceStatusReadModel unknown = DeviceStatusReadModel(
@@ -54,6 +56,7 @@ final class DeviceStatusReadModel extends BaseReadModel {
   final bool canLocate;
   final AppStoreEnum store;
   final bool lowRam;
+  final bool screenOffMissing;
 
   @override
   List<Object?> get props => <Object?>[
@@ -69,5 +72,6 @@ final class DeviceStatusReadModel extends BaseReadModel {
     canLocate,
     store,
     lowRam,
+    screenOffMissing,
   ];
 }
