@@ -88,6 +88,7 @@ class MainActivity : FlutterActivity() {
                     "allowScreenOff" -> result.success(ScreenOffAdmin.ask(this))
                     "releaseScreenOff" -> {
                         ScreenOffAdmin.release(this)
+                        NightRest.cancelWake(this)
                         result.success(null)
                     }
                     "awake" -> {

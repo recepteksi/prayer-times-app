@@ -7,6 +7,9 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- Android 14+: a wake lock may switch the screen on (the morning wake) only with this. -->
     <uses-permission android:name="android.permission.TURN_SCREEN_ON" />
+    <!-- Night rest: the morning wake as an alarm clock, on time also when the TV is idle
+         (NightRest.kt). Android 13+ grants it at install; not in the Play build. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <!-- Lets the boot receiver bring the app to front on Android 10+ if the user grants it. -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
