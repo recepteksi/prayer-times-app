@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:js_interop';
 
 import 'package:flutter/services.dart';
+import 'package:ogg_opus_mp4/ogg_opus_mp4.dart';
 import 'package:prayer_times_tv/core/constants/char_constants.dart';
 import 'package:prayer_times_tv/core/constants/value_constants.dart';
 import 'package:web/web.dart' as web;
@@ -16,7 +17,10 @@ import 'package:web/web.dart' as web;
 /// URL an `<audio>` plays and seeks exactly: Google Drive gives browsers no
 /// CORS header and refuses `<audio src>`, so Drive files come through the
 /// site's proxy `/api/voice` in [_part]-byte parts, [_parallel] at a time; the
-/// last [_kept] files stay (a surah and its neighbours). [rest]: the page
+/// last [_kept] files stay (a surah and its neighbours). Safari jumps to the
+/// wrong second in an Ogg file (Hicr 36 played ayah 33, 2026-12-21), so for
+/// Apple's engine (every iPhone and iPad browser) the same sound is
+/// repackaged as MP4, whose table it follows exactly. [rest]: the page
 /// lets go of its screen wake lock while the board rests, so the display may
 /// sleep (`web/index.html`), and takes it again afterwards.
 abstract final class BrowserBridge {
@@ -24,6 +28,7 @@ abstract final class BrowserBridge {
   static const int _part = 4000000;
   static const int _parallel = 4;
   static const int _kept = 3;
+  static const String _appleVendor = 'Apple';
   static const Duration _reloadDelay = Duration(seconds: 3);
   static const Duration _updateTimeout = Duration(seconds: 20);
   static const Duration _fontTimeout = Duration(seconds: 15);
@@ -93,6 +98,18 @@ abstract final class BrowserBridge {
           .canPlayType('audio/ogg; codecs=opus')
           .isNotEmpty;
 
+  static bool _appleEngine() =>
+      web.window.navigator.vendor.startsWith(_appleVendor);
+
+  static Future<web.Blob> _asMp4(web.Blob ogg) async {
+    final Uint8List bytes = (await ogg.arrayBuffer().toDart).toDart
+        .asUint8List();
+    return web.Blob(
+      <JSUint8Array>[oggOpusToMp4(bytes).toJS].toJS,
+      web.BlobPropertyBag(type: 'audio/mp4'),
+    );
+  }
+
   static Future<String> audioBlobUrl(String url, {int? bytes}) async {
     final String? hit = _blobUrls.remove(url);
     if (hit != null) return _blobUrls[url] = hit;
@@ -126,7 +143,9 @@ abstract final class BrowserBridge {
     if (bytes != null && typed.size != bytes) {
       throw StateError('got ${typed.size} of $bytes bytes');
     }
-    final String out = web.URL.createObjectURL(typed);
+    final String out = web.URL.createObjectURL(
+      mp3 || !_appleEngine() ? typed : await _asMp4(typed),
+    );
     _blobUrls[url] = out;
     while (_blobUrls.length > _kept) {
       web.URL.revokeObjectURL(_blobUrls.remove(_blobUrls.keys.first)!);

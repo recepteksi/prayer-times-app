@@ -1,5 +1,14 @@
 # History
 
+## 2026-12-22 — The right ayah in Safari (web, not released)
+- A user's iPad video: Hicr 36 on the screen, ayah 33 heard. Safari (every browser on an iPhone or
+  iPad) jumps to the wrong second in Ogg Opus files; all eight readers were affected when a reading
+  started, resumed or stepped inside a surah. The apps, Chrome and the TV were not.
+- The web app repackages the voice as MP4 in memory on Apple's engine, without re-encoding, with our
+  new library `ogg_opus_mp4` (`../quran_sync/ogg_opus_mp4`). No voice file changed. Checked with the
+  real web app in WebKit by locating the recorded sound in the file: Hicr 36 at 413.95 s (timing
+  414.02; before 389.0), Bakara 255 at 6408.8 s, Yâsîn 40 at 489.3 s. Not tried on a real iPad.
+
 ## 2026-12-22 — The TV wakes by itself after the rest (1.22.2)
 - Owner: after the first night with the screen really off (1.22.1) the TV did not come back by
   itself. The morning alarm's receiver started the board a few hundred milliseconds later and

@@ -660,6 +660,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "9.6.4"
+  ogg_opus_mp4:
+    dependency: "direct main"
+    description:
+      path: "../quran_sync/ogg_opus_mp4"
+      relative: true
+    source: path
+    version: "0.1.0"
   package_config:
     dependency: transitive
     description:

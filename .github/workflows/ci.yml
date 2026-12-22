@@ -63,7 +63,7 @@ jobs:
         working-directory: app
     steps:
       # quran_sync comes from pub.dev; its repo is checked out beside the app only for the
-      # unpublished offline meals (pubspec: quran_meals, path ../quran_sync/meals).
+      # offline meals and ogg_opus_mp4 (pubspec: paths into ../quran_sync).
       - uses: actions/checkout@v5
         with:
           path: app
@@ -94,3 +94,5 @@ jobs:
           git diff --exit-code -- PROJECT-MAP.md || { echo "::error::Run tool/generate_project_map.dart and commit PROJECT-MAP.md"; exit 1; }
       - name: Tests
         run: flutter test
+      - name: Tests that need a browser
+        run: flutter test --platform chrome test/infrastructure/platform/browser_bridge_web_test.dart
