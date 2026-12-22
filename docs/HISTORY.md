@@ -1,6 +1,11 @@
 # History
 
-## 2026-12-23 — Sleep and wake gone through with Android's documentation (not released)
+## 2026-12-23 — Official times for a place chosen in late December (not released)
+- Diyanet's yearly table already shows 2027 before New Year. A place chosen in those days showed
+  estimates and a request for Wi-Fi until 1 January; its last December days now come from the
+  30-day table on the same page.
+
+## 2026-12-23 — Sleep and wake gone through with Android's documentation (1.22.3)
 - Owner: "sleeping and waking up doesn't work rightly". Read against developer.android.com and the
   Android 14 source; faults found and fixed (docs/regressions.md has each one):
   a TV switched on by hand at night went off again within a minute; the alarm was late before
