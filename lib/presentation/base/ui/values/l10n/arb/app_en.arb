@@ -97,6 +97,7 @@
   "autoStart": "Open when the TV turns on: {state}",
   "grantAutoStart": "Allow opening by itself",
   "keepScreenOn": "Keep the screen on: {state}",
+  "restScreenOff": "Screen off while resting: allow it",
   "tvSleepTimer": "The TV turns itself off after {minutes} min · turn it off in TV settings",
   "otherApps": "Other apps (TV home screen)",
   "dateSettings": "Date and time settings",

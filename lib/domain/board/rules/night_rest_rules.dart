@@ -15,7 +15,9 @@ import 'package:prayer_times_tv/domain/board/read_models/schedule_read_model.dar
 /// Midnight is taken from `now` itself, so a board clock kept in UTC form
 /// (Turkey's wall time) is never mixed with the device's local time.
 /// [due]: a rest is worth starting, its wake more than a minute away (a wake
-/// this close is left to run out).
+/// this close is left to run out). [leftAlone]: nobody used the board for
+/// [idle]; a last use in the future (the TV's clock was set back) counts by its
+/// distance too, so it cannot keep the TV awake for days.
 abstract final class NightRestRules {
   static const Duration afterIsha = Duration(hours: 1);
   static const Duration beforeImsak = Duration(minutes: 30);
@@ -74,6 +76,9 @@ abstract final class NightRestRules {
     final bool inside = !now.isBefore(start) && now.isBefore(wake);
     return inside && wake.difference(start) >= shortest ? wake : null;
   }
+
+  static bool leftAlone(DateTime now, DateTime? usedAt) =>
+      usedAt == null || now.difference(usedAt).abs() >= idle;
 
   static bool due(DateTime now, DateTime? wake) =>
       wake != null &&

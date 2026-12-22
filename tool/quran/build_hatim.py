@@ -8,7 +8,7 @@ tool/quran/segment.py, then each surah becomes one Opus file plus word timings, 
   tool/quran/cache/modules/<id>.json     the module (complete, checked surahs only)
     tool/quran/.venv/bin/python tool/quran/build_hatim.py collak [topcuoglu …]
 """
-import json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
+import json, os, re, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import build_altikulac as A  # noqa: E402  (pcm, encode)
@@ -79,6 +79,28 @@ def download(rid):
     return sorted((p, n) for n, p in out.items())
 
 
+def one_voice(path):
+    """The recording itself, or its left channel (a FLAC beside src/) when left and right
+    are opposites: mixed to one channel they cancel and only noise is left (cüz 8 of
+    Şehitoğlu, 6:111-165, heard 2026-12-22). Judged by three samples of a minute."""
+    import numpy as np
+    left = os.path.join(os.path.dirname(os.path.dirname(path)), os.path.basename(path)[:-4] + '.left.flac')
+    if os.path.exists(left):
+        return left
+    probe = ['ffprobe', '-v', 'error', '-select_streams', 'a', '-show_entries', 'stream=channels', '-of', 'csv=p=0', path]
+    if not subprocess.run(probe, capture_output=True, text=True, check=True).stdout.startswith('2'):
+        return path
+    for at in (60, 600, 1200):
+        raw = subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(at), '-t', '60', '-i', path, '-ar', '8000', '-f', 's16le', '-'],
+                             capture_output=True, check=True).stdout
+        x = np.frombuffer(raw, dtype=np.int16).astype(np.float32).reshape(-1, 2)
+        if len(x) and np.sqrt((x.mean(1) ** 2).mean()) < 0.5 * np.sqrt((x[:, 0] ** 2).mean()):
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', path, '-af', 'pan=mono|c0=c0', left], check=True)
+            print(f'{path}: channels cancel out, left one used', flush=True)
+            return left
+    return path
+
+
 def units_of(rid, n, juz):
     if SETS[rid]['layout'] == 'surah':
         return B.with_basmala([(n, a) for a in range(1, COUNTS[n] + 1)])
@@ -89,7 +111,8 @@ def segmented(rid, path, units):
     """Ayah rows of one file (cached); squeezed ayahs aligned again with their neighbours."""
     cache = os.path.join(HERE, 'cache', rid, os.path.basename(path) + '.json')
     if os.path.exists(cache):
-        return json.load(open(cache))
+        rows = json.load(open(cache))
+        return B.recut(path, rows, units, os.path.join(HERE, 'cache', rid, 'region.wav'))
     try:
         rows = segment.segment(path, units, log=lambda *a: None)
     except (RuntimeError, ValueError) as e:  # build tool: a file that does not align is reported, not fatal
@@ -121,7 +144,7 @@ def build(rid):
     os.makedirs(online, exist_ok=True)
     juz = B.juz_units() if cfg['layout'] == 'juz' else None
     found = {}  # (s, a) → (path, start, end, words)
-    for path, n in download(rid):
+    for path, n in ((one_voice(p), n) for p, n in download(rid)):
         for (s, a), st, en, ws, _ in segmented(rid, path, units_of(rid, n, juz)):
             found.setdefault((s, a), (path, st, en, ws))
     clips, dropped, pcms = [], {}, {}

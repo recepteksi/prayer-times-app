@@ -133,6 +133,7 @@ class HomeCubit extends Cubit<HomeState> {
     emitStatus(state.status.copyWith(controlsShown: _controlsUntil != null));
     unawaited(photos.showKept());
     ticker.start();
+    night.used();
     await refreshBoard();
     unawaited(device.refresh());
     unawaited(times.maybeSync());
@@ -145,7 +146,7 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   void foreground() {
-    night.used();
+    night.used(at: ticker.read());
     unawaited(play.send(QuranControlEnum.resume));
     syncClock();
     unawaited(device.refresh());

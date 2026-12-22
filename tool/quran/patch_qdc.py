@@ -133,6 +133,43 @@ def fix_regions(rid):
     json.dump(p, open(path, 'w'))
 
 
+# --- Third pass: stretches where quran.com's boundaries drift away from the voice although the
+# words look normal (heard with check_heard.py, 2026-12-22: Sâffât's highlight was an ayah early).
+# reader → [(surah, first ayah, last ayah)], the outer bounds heard to be right.
+SPANS = {
+    'alafasy': [(7, 157, 161), (14, 16, 20), (24, 44, 48), (35, 1, 4), (37, 57, 182), (57, 8, 11),
+                (69, 15, 19), (78, 3, 40), (82, 4, 19)],
+    'minshawi': [(4, 68, 72), (4, 165, 173), (6, 67, 72), (13, 2, 35), (37, 150, 154)],
+}
+
+
+def fix_spans(rid):
+    """Aligns SPANS and writes them to the patches and to the app's index.json (the sound
+    stays the same, so no build or upload is needed)."""
+    path = os.path.join(PATCHES, f'{rid}.json')
+    index_path = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'assets', 'quran_audio', 'index.json')
+    p, index = json.load(open(path)), json.load(open(index_path))
+    clips = {c['s']: c for r in index['reciters'] if r['id'] == rid for c in r['clips']}
+    for s, lo, hi in SPANS.get(rid, []):
+        rows = clips[s]['ayahs']
+        bounds = {x[0]: list(x[1:3]) for x in rows}
+        if hi == COUNTS[s]:  # to the real end of the sound: 82 was listed 18 s too short
+            mp3 = f"{CACHE}/audio/{KNOWN[rid]['qdc']}/{s}.mp3"
+            bounds[hi][1] = 1000 * float(subprocess.run(
+                ['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', mp3],
+                capture_output=True, text=True, check=True).stdout)
+        new = region(KNOWN[rid]['qdc'], s, lo, hi, bounds)
+        moved = max(abs(new[a][0] - rows[a - 1][1]) for a in new)
+        for a, v in new.items():
+            p.setdefault(str(s), {})[str(a)] = v
+            rows[a - 1] = [a, *v]
+        print(f'{rid} {s}:{lo}-{hi}: starts moved by up to {moved / 1000:.1f} s, '
+              f'odd: {[a for a, v in new.items() if odd(v)]}', flush=True)
+    json.dump(p, open(path, 'w'))
+    json.dump(index, open(index_path, 'w'), ensure_ascii=False, separators=(',', ':'))
+
+
 if __name__ == '__main__' and os.environ.get('FIX_REGIONS'):
     for r in sys.argv[1:]:
         fix_regions(r)
+        fix_spans(r)

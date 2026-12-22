@@ -54,6 +54,7 @@
       function keepOn() {
         if (resting || !navigator.wakeLock || document.visibilityState !== 'visible' || lock) return;
         navigator.wakeLock.request('screen').then(function (l) {
+          if (resting) { l.release().catch(function () {}); return; }
           lock = l;
           l.addEventListener('release', function () { lock = null; });
         }).catch(function () {});

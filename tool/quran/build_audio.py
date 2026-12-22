@@ -86,6 +86,21 @@ def clean_ayahs(ts):
     return out
 
 
+def encode(mp3, dest, kbps, piece=()):
+    """[mp3] (or a [piece] of it: -ss, -to) as mono Opus, louder and even (TV speakers are
+    weak): -14 LUFS, peaks capped at -1 dBTP. Decoded by its own process first: where a file
+    changes between mono and stereo, ffmpeg restarts its filters and loudnorm loses the
+    three seconds it holds (surahs 6 and 26 of husary, found 2026-12-22)."""
+    raw = subprocess.Popen(['ffmpeg', '-v', 'error', *piece, '-i', mp3, '-ac', '1', '-ar', '48000', '-f', 's16le', '-'],
+                           stdout=subprocess.PIPE)
+    subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-f', 's16le', '-ar', '48000', '-ac', '1', '-i', '-',
+                    '-af', 'loudnorm=I=-14:TP=-1:LRA=11', '-ar', '48000', '-c:a', 'libopus', '-b:a', f'{kbps}k',
+                    '-application', 'audio', '-vbr', 'constrained', dest], stdin=raw.stdout, check=True)
+    raw.stdout.close()
+    if raw.wait():
+        raise RuntimeError(f'{mp3} could not be decoded')
+
+
 def clip_entry(rid, rec_id, s, a, b, kbps, stream=False):
     af = timings(rid, s)
     ts = {int(t['verse_key'].split(':')[1]): t for t in af['timestamps']}
@@ -112,11 +127,7 @@ def clip_entry(rid, rec_id, s, a, b, kbps, stream=False):
     dest = os.path.join(OUT, name)
     if not os.path.exists(dest):
         os.makedirs(os.path.dirname(dest), exist_ok=True)
-        subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-ss', f'{start / 1000:.3f}',
-                        '-to', f'{(end + 400) / 1000:.3f}', '-i', mp3, '-ac', '1',
-                        # Louder and even (TV speakers are weak): -14 LUFS, peaks capped at -1 dBTP.
-                        '-af', 'loudnorm=I=-14:TP=-1:LRA=11', '-ar', '48000', '-c:a', 'libopus',
-                        '-b:a', f'{kbps}k', '-application', 'audio', '-vbr', 'constrained', dest + '.tmp.opus'], check=True)
+        encode(mp3, dest + '.tmp.opus', kbps, ['-ss', f'{start / 1000:.3f}', '-to', f'{(end + 400) / 1000:.3f}'])
         os.replace(dest + '.tmp.opus', dest)
     return {'s': s, 'from': a, 'to': b, 'file': name, 'url': af['audio_url'], 'offset': start,
             'basmalaEnd': bend, 'ayahs': ayahs}
@@ -150,9 +161,7 @@ def online_copy(rec_id, qdc, s):
     dest = os.path.join(ONLINE, rec_id, f'{s:03d}.opus')
     if not os.path.exists(dest):
         os.makedirs(os.path.dirname(dest), exist_ok=True)
-        subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', f'{CACHE}/audio/{qdc}/{s}.mp3', '-ac', '1',
-                        '-af', 'loudnorm=I=-14:TP=-1:LRA=11', '-ar', '48000', '-c:a', 'libopus', '-b:a', '24k',
-                        '-application', 'audio', '-vbr', 'constrained', dest + '.tmp.opus'], check=True)
+        encode(f'{CACHE}/audio/{qdc}/{s}.mp3', dest + '.tmp.opus', 24)
         os.replace(dest + '.tmp.opus', dest)
     return dest
 

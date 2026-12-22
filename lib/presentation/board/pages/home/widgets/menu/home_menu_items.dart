@@ -172,6 +172,8 @@ final class HomeMenuItems {
                   : DeviceActionEnum.keepScreenOnOn,
             ),
           ),
+        if (d.tv && d.screenOffMissing && (_s.nightRest || _s.morningRest))
+          (strings.restScreenOff, _act(DeviceActionEnum.screenOffAllow)),
         if (d.tv && d.keepScreenOn && d.tvSleep > Duration.zero)
           (
             strings.tvSleepTimer(d.tvSleep.inMinutes),

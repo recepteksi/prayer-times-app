@@ -76,6 +76,7 @@ class DeviceService extends BaseService implements DeviceInterface {
       ),
       selfUpdate: m['selfUpdate'] != false,
       lowRam: m['lowRam'] == true,
+      screenOffMissing: m['screenOffMissing'] == true,
       tv: m['tv'] != false,
       canLocate: m['canLocate'] == true,
       store: AppStoreEnum.values.asNameMap()[m['store']] ?? AppStoreEnum.none,

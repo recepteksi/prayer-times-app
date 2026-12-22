@@ -43,14 +43,50 @@ FILL = {('ismail bi*er a*rlar', '*casiye*27-37*'): {
     (45, 36): (520.0, 598.0), (45, 37): (598.0, 622.5)}}
 
 
+# Where the Turkish hatims start a cüz one ayah away from quran.com's juz (heard at the start
+# of Şehitoğlu's 30 files, 2026-12-22). Cut at quran.com's places, 3:92, 5:82 and 9:93 were
+# looked for in the wrong file: the eûzü and basmala of the next cüz played under their text.
+TURKISH_STARTS = {4: (3, 92), 7: (5, 83), 11: (9, 94)}
+
+
 def juz_units():
-    """cüz → [(surah, ayah)] in order, from the quran.com text cache."""
+    """cüz → [(surah, ayah)] in order: quran.com's text cache, with TURKISH_STARTS."""
     out = {}
     for f in glob.glob(os.path.join(HERE, 'cache', 'text', '*.json')):
         for v in json.load(open(f))['verses']:
             s, a = map(int, v['verse_key'].split(':'))
             out.setdefault(v['juz_number'], []).append((s, a))
+    for j, start in TURKISH_STARTS.items():
+        both = out[j - 1] + out[j]
+        out[j - 1], out[j] = [u for u in both if u < start], [u for u in both if u >= start]
     return {j: sorted(set(u)) for j, u in out.items()}
+
+
+EDGE = 3  # known ayahs aligned again together with the new ones at a file's edge
+
+
+def recut(path, rows, units, clip):
+    """Cached rows of a file whose first or last ayahs changed since (TURKISH_STARTS):
+    ayahs it no longer holds are dropped, new ones aligned with their neighbours."""
+    want = [tuple(u) for u in units]
+    rows = [r for r in rows if tuple(r[0]) in want]
+    have = [tuple(r[0]) for r in rows]
+    if not have or have == want:
+        return rows
+    head, tail = want.index(have[0]), len(want) - 1 - want.index(have[-1])
+    for new, front in ((want[:head], True), (want[len(want) - tail:], False)):
+        if not new:
+            continue
+        near = rows[:EDGE] if front else rows[-EDGE:]
+        st, en = (0, near[-1][2]) if front else (near[0][1], None)
+        cut = ['-ss', str(st / 1000)] + ([] if en is None else ['-t', str((en - st) / 1000)])
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', path, *cut, '-ac', '1', '-ar', '16000', clip], check=True)
+        near_units = [tuple(r[0]) for r in near]
+        found = segment.segment(clip, new + near_units if front else near_units + new, log=lambda *a: None)
+        found = [[list(u), a + st, b + st, [[x + st, y + st] for x, y in ws], sc] for u, a, b, ws, sc in found]
+        rows = found + rows[EDGE:] if front else rows[:-EDGE] + found
+        print(f'{os.path.basename(path)}: {new} found at its {"start" if front else "end"}', flush=True)
+    return rows
 
 
 def with_basmala(units):
@@ -82,7 +118,8 @@ def segmented(path, units, loose=False):
     os.makedirs(CACHE, exist_ok=True)
     cache = os.path.join(CACHE, re.sub(r'\W+', '_', os.path.basename(path)) + ('.loose' if loose else '') + '.json')
     if os.path.exists(cache):
-        return json.load(open(cache))
+        rows = json.load(open(cache))
+        return rows if loose else recut(path, rows, units, os.path.join(CACHE, 'region.wav'))
     rows = segment.segment(path, units, log=lambda *a: None, loose=loose)
     json.dump(rows, open(cache, 'w'))
     print(f'{ID}: {os.path.basename(path)}: {len(rows)} units', flush=True)

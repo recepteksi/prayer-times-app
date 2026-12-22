@@ -121,7 +121,11 @@ void main() {
   group('pairing', () {
     test('scan, accept on the TV with matching codes, then linked', () async {
       final String? link = await tv.open(now: _t0);
-      expect(link, startsWith('v1.'), reason: 'the app\'s code, no web address');
+      expect(
+        link,
+        startsWith('v1.'),
+        reason: 'the app\'s code, no web address',
+      );
       expect(await phone.link(link!), LinkResultEnum.sent);
       expect(phone.tv.status, LinkedTvStatusEnum.waiting);
 
@@ -321,6 +325,23 @@ void main() {
         expect(tv.kept.phones.single.seq, 2);
       },
     );
+
+    // 2026-12-23: both read the same number before either was sent, so the TV
+    // took the second for a copy of the first and dropped it.
+    test('two changes made at the same moment both arrive', () async {
+      await paired();
+      final String id = phone.tv.tvId;
+      expect(
+        await Future.wait(<Future<bool>>[
+          phone.change(id, <String, Object?>{'font': 'a'}),
+          phone.change(id, <String, Object?>{'margin': 'm'}),
+        ]),
+        <bool>[true, true],
+      );
+      final RemoteInboxReadModel inbox = await tv.minute(_at(2));
+      expect(inbox.patch, <String, Object?>{'font': 'a', 'margin': 'm'});
+      expect(phone.tv.pending.keys, <String>['font', 'margin']);
+    });
 
     test('a message played back again is ignored', () async {
       await paired();

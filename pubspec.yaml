@@ -18,6 +18,9 @@ dependencies:
   # The Turkish and English meals for offline reading (kept out of the published package).
   quran_meals:
     path: ../quran_sync/meals
+  # Safari seeks exactly in our Opus voices only when they are repackaged as MP4.
+  ogg_opus_mp4:
+    path: ../quran_sync/ogg_opus_mp4
   flutter_bloc: ^9.1.2
   get_it: ^9.3.0
   injectable: ^3.0.0
