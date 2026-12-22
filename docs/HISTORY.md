@@ -1,5 +1,16 @@
 # History
 
+## 2026-12-22 — Every ayah of every reader listened to (not released)
+- New check `tool/quran/check_heard.py`: transcribes the start of each ayah and compares it with the
+  text. The old check (`check_module.py`) only looked at lengths and order and had passed all this.
+- Two Turkish hatims lacked 5:82 and 9:93, one also 3:92 (an opening or closing formula played under
+  their text); one juz file (6:111-165) was noise in mono because its channels are opposites. Fixed
+  in the reader `sehitoglu`, who also gained a complete surah 3; `bicer` needs the originals.
+- Alafasy: the timings from quran.com drifted in nine surahs (7, 14, 24, 35, 37, 57, 69, 78, 82), so
+  the highlight was up to an ayah off, and 82 was listed 18 s too short. Aligned again
+  (`patch_qdc.py`, `SPANS`) in `index.json`; the sound did not change.
+- Corrected voice files go to Drive as new files: installed apps keep the old ones and old timings.
+
 ## 2026-12-22 — The right ayah in Safari (web, not released)
 - A user's iPad video: Hicr 36 on the screen, ayah 33 heard. Safari (every browser on an iPhone or
   iPad) jumps to the wrong second in Ogg Opus files; all eight readers were affected when a reading
