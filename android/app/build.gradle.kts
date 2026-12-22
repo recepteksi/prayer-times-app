@@ -51,6 +51,10 @@ android {
         buildConfig = true
     }
 
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
+
     if (playStore) {
         sourceSets.getByName("release").manifest.srcFile("src/play/AndroidManifest.xml")
     }
@@ -76,6 +80,9 @@ android {
 dependencies {
     // Google Play In-App Updates (PlayUpdate.kt): a Play copy asks Play for a newer version.
     implementation("com.google.android.play:app-update:2.1.0")
+    // Tests of the rest and wake on the computer (src/test; docs/TESTING.md); not in the app.
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.18.1")
 }
 
 kotlin {

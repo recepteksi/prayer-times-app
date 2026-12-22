@@ -15,7 +15,10 @@ import 'package:quran_sync/quran_sync.dart';
 /// no timer of its own (the board's single timer repaints).
 ///
 /// On start, the folders of reciters no longer offered are deleted (their
-/// files only take space: Afâsî, removed 2026-12-05). [fileName] is
+/// files only take space: Afâsî, removed 2026-12-05), and so is a file whose
+/// size is not the one of the recording offered now: a corrected recording
+/// comes with new timings, and the old file would play beside them.
+/// [fileName] is
 /// `002.opus` or an aşr passage's own name, the extension taken from the link
 /// when it has one (Drive links end in `/download?id=…` and hold Opus files).
 /// Progress is published at most once per [_progressStep] bytes.
@@ -29,9 +32,22 @@ class VoiceDownloadService extends BaseService
       if (!offered.contains(id)) _files!.deleteAll(id);
     }
     for (final Reciter r in _catalog.reciters) {
-      _present[r.id] = _files?.list(r.id) ?? <String>{};
+      _present[r.id] = _kept(r);
     }
     _publish();
+  }
+
+  Set<String> _kept(Reciter r) {
+    final Map<String, int> files = _files?.list(r.id) ?? const <String, int>{};
+    final Set<String> kept = files.keys.toSet();
+    for (final Clip c in r.downloads) {
+      final String name = fileName(c);
+      final int? size = files[name];
+      if (size == null || c.bytes == null || size == c.bytes) continue;
+      kept.remove(name);
+      guardSyncOr<void>(() => _files?.delete(r.id, name), null);
+    }
+    return kept;
   }
 
   static const int _progressStep = 1 << 20;
@@ -123,7 +139,7 @@ class VoiceDownloadService extends BaseService
     }
     _busy = null;
     _publish(
-      error: failure == null
+      error: failure == null || _stop
           ? null
           : MapEntry<String, String>(reciterId, failure.messageKey),
     );

@@ -10,6 +10,7 @@ import 'package:prayer_times_tv/domain/times/enums/times_source_enum.dart';
 import 'package:prayer_times_tv/domain/times/read_models/day_times_read_model.dart';
 import 'package:prayer_times_tv/infrastructure/config/app_storage.dart';
 import 'package:prayer_times_tv/infrastructure/network/diyanet_client.dart';
+import 'package:prayer_times_tv/infrastructure/platform/file_store_interface.dart';
 import 'package:prayer_times_tv/infrastructure/platform/platform_file_store.dart';
 import 'package:prayer_times_tv/infrastructure/times/repositories/times_repository.dart';
 
@@ -22,6 +23,24 @@ class _FakeDiyanet extends DiyanetClient {
   @override
   Future<List<Map<String, Object>>> fetchYearlyTable(PlaceEntity place) async =>
       days ?? (throw const SocketException('offline'));
+}
+
+class _FullStorage implements FileStoreInterface {
+  @override
+  Iterable<String> names() => const <String>[];
+
+  @override
+  String? read(String name) => null;
+
+  @override
+  void write(String name, String text) =>
+      throw const FileSystemException('No space left on device');
+
+  @override
+  void delete(String name) {}
+
+  @override
+  DateTime modified(String name) => DateTime(2026);
 }
 
 List<Map<String, Object>> _pendikPage() => DiyanetClient.parseYearlyTable(
@@ -165,6 +184,28 @@ void main() {
     expect(later.forDate(DateTime.utc(2026, 11, 20)).minutes.first, 380);
     expect((await later.switchTo(kartal)).right, 0);
     expect(later.forDate(DateTime.utc(2026, 11, 20)).minutes.first, 381);
+  });
+
+  // 2026-12-23: the write threw through the place picker, so a TV with a full
+  // storage could not change its place although the table had arrived.
+  test('a full storage does not stop a new place or a new year', () async {
+    final TimesRepository repo = TimesRepository(
+      AppStorage(files: _FullStorage()),
+      _FakeDiyanet(_pendikPage()),
+    );
+    const PlaceEntity kartal = PlaceEntity(
+      diyanetId: 9538,
+      district: 'KARTAL',
+      province: 'İSTANBUL',
+    );
+    await repo.load(PlaceRules.home);
+    expect((await repo.switchTo(kartal)).right, 365);
+    expect(repo.place, kartal);
+    expect(
+      repo.forDate(DateTime.utc(2026, 11, 20)).source,
+      TimesSourceEnum.diyanet,
+    );
+    expect((await repo.download()).right, 365);
   });
 
   test('clean-up keeps the storage small', () {

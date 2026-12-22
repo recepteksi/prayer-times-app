@@ -8,7 +8,7 @@ import android.os.Looper
 import android.os.PowerManager
 
 /**
- * The morning alarm of [NightRest]: wake the screen, bring the board back.
+ * The morning alarm of [NightRest]: wake the screen, bring the board back ([NightRest.wake]).
  *
  * The CPU is held awake ([HOLD_MS]) while the board's launches run: they are spread over a few
  * seconds ([AutoStart.openBoard]), and with the screen off nothing else kept the TV awake once
@@ -23,8 +23,7 @@ class NightWakeReceiver : BroadcastReceiver() {
                 ?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "prayer_tv:wake")
                 ?.acquire(HOLD_MS)
         } catch (_: Exception) {}
-        NightRest.wakeScreen(c)
-        AutoStart.openBoard(c, wake = true)
+        NightRest.wake(c)
         Handler(Looper.getMainLooper()).postDelayed({ pending.finish() }, FINISH_MS)
     }
 

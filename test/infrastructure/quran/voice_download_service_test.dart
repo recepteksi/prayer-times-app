@@ -118,9 +118,38 @@ void main() {
       await files.download(Uri.parse('https://x/1.opus'), 'b', '001.opus');
       VoiceDownloadService(catalog(), files);
       expect(files.reciters(), isNot(contains('alafasy')));
-      expect(files.list('b'), {'001.opus'}, reason: 'offered voices stay');
+      expect(files.list('b').keys, {'001.opus'}, reason: 'offered voices stay');
     },
   );
+
+  // 2026-12-23: corrected recordings came with new timings, but a TV that had
+  // the old file kept playing it, so the highlight and the voice disagreed.
+  test(
+    'a downloaded recording that was corrected since is fetched again',
+    () async {
+      final files = _FakeFiles()
+        ..keep('b', '001.opus', 10)
+        ..keep('b', '002.opus', 9);
+      final cat = catalog();
+      final m = VoiceDownloadService(cat, files);
+      final b = cat.reciter('b')!;
+      expect(m.localFile(b, b.clipFor(const AyahRange(1, 1, 1))!), isNotNull);
+      expect(m.localFile(b, b.clipFor(const AyahRange(2, 1, 1))!), isNull);
+      expect(files.list('b').keys, {'001.opus'});
+      await m.download('b', first: 1);
+      expect(files.order.first, '002.opus');
+      expect(m.stateOf('b').complete, isTrue);
+    },
+  );
+
+  test('a voice deleted while it downloads shows no error', () async {
+    final files = _FakeFiles()..failOn = '001.opus';
+    final m = VoiceDownloadService(catalog(), files);
+    files.during = () async => m.delete('b');
+    await m.download('b', first: 1);
+    expect(m.stateOf('b').error, isNull);
+    expect(m.stateOf('b').onDevice, 0);
+  });
 
   test('download fetches every surah once, from the one being read, and resumes after a failure', () async {
     final files = _FakeFiles()..failOn = '004.opus';
@@ -176,9 +205,15 @@ class _FakeFiles implements VoiceFilesInterface {
   final order = <String>[];
   String? failOn;
   final discarded = <String>[];
+  Future<void> Function()? during;
+
+  void keep(String reciter, String name, int bytes) =>
+      (_files[reciter] ??= {})[name] = bytes;
 
   @override
-  Set<String> list(String reciter) => {...?_files[reciter]?.keys};
+  Map<String, int> list(String reciter) => {...?_files[reciter]};
+  @override
+  void delete(String reciter, String name) => _files[reciter]?.remove(name);
   @override
   Set<String> reciters() => _files.keys.toSet();
   @override
@@ -194,6 +229,7 @@ class _FakeFiles implements VoiceFilesInterface {
     int? expectedBytes,
     void Function(int, int?)? progress,
   }) async {
+    await during?.call();
     if (name == failOn) throw StateError('no internet');
     order.add(name);
     progress?.call(10, 10);

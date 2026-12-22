@@ -817,6 +817,71 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  // 2026-12-23: the board compared with the clock from before the TV slept, took
+  // the remote as left alone for hours and switched the TV off again at once.
+  testWidgets('a TV switched on by hand at night stays on', (
+    WidgetTester tester,
+  ) async {
+    quietAudio();
+    tester.view.physicalSize = const Size(1280, 720);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpBoard(tester, defaults.copyWith(nightRest: true));
+    final HomeCubit cubit = tester
+        .element(find.byType(HomeBody))
+        .read<HomeCubit>();
+    final DateTime now = cubit.ticker.read();
+    cubit.background();
+    cubit.clock.value = now.subtract(const Duration(hours: 3));
+    cubit.foreground();
+    expect(
+      cubit.night.usedAt!.difference(now).inMinutes,
+      0,
+      reason: 'switched on now, not when the board last ran',
+    );
+    await tester.runAsync(getIt<QuranSessionInterface>().stop);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a key on another page puts the rest off too; a rest leaves it', (
+    WidgetTester tester,
+  ) async {
+    quietAudio();
+    tester.view.physicalSize = const Size(1280, 720);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpBoard(tester, defaults.copyWith(nightRest: true));
+    final BuildContext board = tester.element(find.byType(HomeBody));
+    final HomeCubit cubit = board.read<HomeCubit>();
+    final DateTime now = cubit.now;
+    final DateTime night = DateTime(
+      now.year,
+      now.month,
+      now.day,
+    ).add(Duration(minutes: cubit.state.board.schedule.minutes.first - 120));
+    unawaited(
+      Navigator.of(board).push(
+        MaterialPageRoute<void>(
+          builder: (_) => const Material(child: Text('another page')),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    cubit.clock.value = night;
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    cubit.night.check(night.add(const Duration(minutes: 5)));
+    expect(cubit.night.isResting, isFalse, reason: 'the remote is in use');
+    cubit.night.check(night.add(const Duration(minutes: 11)));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(NightRestView), findsOneWidget);
+    expect(find.text('another page'), findsNothing);
+    cubit.night.used();
+    await tester.runAsync(getIt<QuranSessionInterface>().stop);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('the web board rests too: its menu row, the wake lock let go', (
     WidgetTester tester,
   ) async {
@@ -931,7 +996,6 @@ void main() {
       now.day,
     ).add(Duration(minutes: cubit.state.board.schedule.minutes.first - 120));
     cubit.night.check(night);
-    cubit.clock.value = night;
     expect(cubit.night.isResting, isTrue, reason: 'resting before');
     const Key page = Key('a page over the board');
     unawaited(

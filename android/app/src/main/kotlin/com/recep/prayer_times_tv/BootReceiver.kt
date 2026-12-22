@@ -10,6 +10,7 @@ class BootReceiver : BroadcastReceiver() {
         // A remote update replaced the app while the board was showing: bring it back.
         val selfUpdated = intent.action == Intent.ACTION_MY_PACKAGE_REPLACED && Updater.takeUpdatingFlag(context)
         if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) Updater.deleteDownloads(context)
+        if (intent.action != Intent.ACTION_MY_PACKAGE_REPLACED) NightRest.restore(context)
         if (!AutoStart.enabled(context)) return
         AutoStart.startWatcher(context)
         if (intent.action != Intent.ACTION_MY_PACKAGE_REPLACED || selfUpdated) AutoStart.openBoard(context)

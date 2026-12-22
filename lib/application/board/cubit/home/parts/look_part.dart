@@ -32,7 +32,8 @@ import 'package:prayer_times_tv/domain/settings/rules/settings_rules.dart';
 /// its menu and any page over it and ends a night rest, so it is on
 /// screen at once. [applyRemote]: a phone's change takes the menu's steps: a new
 /// place downloads its times, a reciter or photo is fetched, the listening
-/// reaches the player, a chosen reading is read.
+/// reaches the player, a chosen reading is read; the last rest switched off
+/// also takes back the morning alarm.
 @injectable
 class LookPart {
   LookPart();
@@ -162,6 +163,10 @@ class LookPart {
       _home.night.used();
       _home.closeMenu();
       toFront.value++;
+    }
+    final bool rested = was.nightRest || was.morningRest;
+    if (rested && !to.nightRest && !to.morningRest) {
+      unawaited(_home.device.action(DeviceActionEnum.screenOffRelease));
     }
     _home.quran?.applyListening();
     if (to.language != was.language) unawaited(_home.refreshBoard());

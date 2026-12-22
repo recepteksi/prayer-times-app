@@ -283,6 +283,8 @@
       }
     }
   },
+  "restScreenOff": "Dinlenirken ekran kapansın: izin verin",
+  "@restScreenOff": {"description": "TV settings row, only while a rest is on and Android has not yet allowed the app to switch the screen off; OK opens Android's own permission screen."},
   "tvSleepTimer": "TV kendini {minutes} dk sonra kapatıyor · TV ayarlarından kapatın",
   "@tvSleepTimer": {
     "description": "The TV's own power timer overrides the app; OK opens the TV settings.",

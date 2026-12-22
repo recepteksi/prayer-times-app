@@ -15,17 +15,24 @@ import 'package:prayer_times_tv/domain/remote/rules/remote_rules.dart';
 /// TV reports it done. It goes straight to the TV when the TV said where it
 /// listens on this network, else (or when that fails) through the site.
 /// False when the TV is not linked or the site cannot be
-/// reached (nothing is kept).
+/// reached (nothing is kept). One change at a time, in the order they were
+/// made ([_sending]): the TV drops a number it has already seen.
 @injectable
 final class ChangeTvUseCase {
-  const ChangeTvUseCase(this._store, this._cipher, this._mailbox, this._lan);
+  ChangeTvUseCase(this._store, this._cipher, this._mailbox, this._lan);
 
   final RemoteStoreInterface _store;
   final RemoteCipherInterface _cipher;
   final RemoteMailboxInterface _mailbox;
   final RemoteLanInterface _lan;
+  Future<bool> _sending = Future<bool>.value(true);
 
-  Future<bool> call(String tvId, Map<String, Object?> patch) async {
+  Future<bool> call(String tvId, Map<String, Object?> patch) {
+    final Future<bool> before = _sending;
+    return _sending = before.then((_) => _send(tvId, patch));
+  }
+
+  Future<bool> _send(String tvId, Map<String, Object?> patch) async {
     final LinkedTvReadModel? tv = _store
         .tvs()
         .where((LinkedTvReadModel t) => t.tvId == tvId)

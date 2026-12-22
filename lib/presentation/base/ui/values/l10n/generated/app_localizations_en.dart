@@ -360,6 +360,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get restScreenOff => 'Screen off while resting: allow it';
+
+  @override
   String tvSleepTimer(int minutes) {
     return 'The TV turns itself off after $minutes min · turn it off in TV settings';
   }

@@ -31,6 +31,24 @@ class MainActivity : FlutterActivity() {
         AutoStart.startWatcher(this)
     }
 
+    /** The board is what the TV shows right now. */
+    private var inFront = false
+
+    override fun onResume() {
+        super.onResume()
+        inFront = true
+    }
+
+    override fun onPause() {
+        inFront = false
+        super.onPause()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        NightRest.left(this)
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         keepLink(intent)
@@ -74,6 +92,7 @@ class MainActivity : FlutterActivity() {
                             "appId" to packageName,
                             "canInstall" to canInstall(),
                             "lowRam" to lowRam(),
+                            "screenOffMissing" to (AutoStart.isTv(this) && ScreenOffAdmin.missing(this)),
                         )
                     )
                     "setKeepScreenOn" -> {
@@ -82,7 +101,7 @@ class MainActivity : FlutterActivity() {
                         result.success(null)
                     }
                     "rest" -> {
-                        NightRest.rest(this, (call.arguments as? Number)?.toLong() ?: 0L)
+                        NightRest.rest(this, (call.arguments as? Number)?.toLong() ?: 0L) { inFront }
                         result.success(null)
                     }
                     "allowScreenOff" -> result.success(ScreenOffAdmin.ask(this))
@@ -161,11 +180,6 @@ class MainActivity : FlutterActivity() {
     }
 
     /**
-     * The TV's own "turn off after no remote use" timer in ms, 0 if none.
-     * Android 11+ applies it even while an app keeps the screen on, so the
-     * menu points the owner to the TV's settings when it is set.
-     */
-    /**
      * May this copy install APKs (the Drive self-update)? The Google Play build drops the
      * REQUEST_INSTALL_PACKAGES permission, and then Android throws instead of answering
      * false: the whole "status" failed and every Play phone was taken for a TV (1.10.3).
@@ -183,6 +197,11 @@ class MainActivity : FlutterActivity() {
         return am.isLowRamDevice || info.totalMem < 2L * 1024 * 1024 * 1024
     }
 
+    /**
+     * The TV's own "turn off after no remote use" timer in ms, 0 if none.
+     * Android 11+ applies it even while an app keeps the screen on, so the
+     * menu points the owner to the TV's settings when it is set.
+     */
     private fun tvSleepMs(): Long = try {
         val res = Resources.getSystem()
         val id = res.getIdentifier("config_attentiveTimeout", "integer", "android")

@@ -1,5 +1,23 @@
 # History
 
+## 2026-12-23 — Sleep and wake gone through with Android's documentation (not released)
+- Owner: "sleeping and waking up doesn't work rightly". Read against developer.android.com and the
+  Android 14 source; faults found and fixed (docs/regressions.md has each one):
+  a TV switched on by hand at night went off again within a minute; the alarm was late before
+  Android 13 and lost at a restart; the wake did nothing with auto start off; it covered an app
+  in use; the screen went off after Home was pressed; keys on other pages did not count.
+- The wake now has three ways (alarm clock, an alarm Doze lets through, a timer with the CPU held)
+  and asks for the screen twice more while it stays dark. A lock screen without a PIN is dismissed.
+- TVs that had a rest on before 1.22.1 were never asked for the "switch the screen off" permission:
+  the menu shows a row for it while it is missing.
+- New: the native rest/wake code has tests that run on the computer (Robolectric).
+- Corrected voice files are linked (`sehitoglu` 3, 5, 6, 9; `husary` 6, 26); devices with the old
+  files fetch them again. Smaller fixes: a full storage no longer stops a place change, the web
+  voice proxy never caches Drive's error page, deleting a voice while it downloads shows no error,
+  the web page's wake lock cannot arrive after a rest began.
+- Two changes made at once on the phone remote both reach the TV.
+- Not tried on a real TV. An app cannot wake a TV whose firmware cuts the power or drops alarms.
+
 ## 2026-12-22 — Every ayah of every reader listened to (not released)
 - New check `tool/quran/check_heard.py`: transcribes the start of each ayah and compares it with the
   text. The old check (`check_module.py`) only looked at lengths and order and had passed all this.
