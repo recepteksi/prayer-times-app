@@ -59,6 +59,52 @@ void main() {
     expect(jsonEncode(days), jsonEncode(bundled));
   });
 
+  // Diyanet's yearly table is already next year's in late December: a place
+  // chosen then had no official times until New Year, and the board kept asking
+  // for Wi-Fi (2026-12-23).
+  test('a place chosen in late December has official times today', () async {
+    String row(DateTime d, String month) =>
+        '<tr><td>${d.day.toString().padLeft(2, '0')} $month ${d.year} Cuma</td>'
+        '<td>14 Recep 1448</td><td>06:46</td><td>08:18</td><td>13:07</td>'
+        '<td>15:25</td><td>17:46</td><td>19:13</td></tr>';
+    final String page = <String>[
+      '<caption id="table-caption-monthly"></caption>',
+      for (int d = 23; d <= 31; d++) row(DateTime(2026, 12, d), 'Aralık'),
+      for (int d = 1; d <= 22; d++) row(DateTime(2027, 1, d), 'Ocak'),
+      '</table><caption id="table-caption-yearly"></caption>',
+      for (int i = 0; i < 365; i++) row(DateTime.utc(2027, 1, 1 + i), 'Ay'),
+      '</table>',
+    ].join();
+    final List<Map<String, Object>> days = DiyanetClient.parseDays(page);
+    expect(days.length, 9 + 365);
+
+    final Directory dir = Directory.systemTemp.createTempSync('december');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final AppStorage storage = AppStorage(files: PlatformFileStore(dir.path));
+    const PlaceEntity place = PlaceEntity(
+      diyanetId: 17865,
+      district: 'AVCILAR',
+      province: 'İSTANBUL',
+    );
+    final DateTime today = DateTime.utc(2026, 12, 23);
+    await TimesRepository(storage, _FakeDiyanet(days)).switchTo(place);
+    expect(File('${dir.path}/diyanet_17865_2027.json').existsSync(), isTrue);
+
+    final TimesRepository later = TimesRepository(storage, _FakeDiyanet());
+    await later.load(place);
+    expect(later.forDate(today).source, TimesSourceEnum.diyanet);
+    expect(later.officialDaysLeft(today, max: 8), 8);
+    expect(later.needsDownload(today), isFalse);
+  });
+
+  test('a page of any other time of the year gives its year only', () {
+    final String html = File('test/diyanet_sample.html').readAsStringSync();
+    expect(
+      jsonEncode(DiyanetClient.parseDays(html)),
+      jsonEncode(DiyanetClient.parseYearlyTable(html)),
+    );
+  });
+
   test('official day and next-year estimate', () async {
     final TimesRepository repo = TimesRepository(
       const AppStorage(),
