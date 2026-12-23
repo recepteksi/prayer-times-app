@@ -1781,12 +1781,6 @@ abstract class AppLocalizations {
   /// **'Gönderildi · TV\'nin göstermesi bekleniyor…'**
   String get tvBusy;
 
-  /// No description provided for @tvLastHeard.
-  ///
-  /// In tr, this message translates to:
-  /// **'TV\'den son bilgi: {time}'**
-  String tvLastHeard(String time);
-
   /// No description provided for @tvSendFailed.
   ///
   /// In tr, this message translates to:
@@ -2038,6 +2032,42 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'TV\'ye soruluyor…'**
   String get tvAsking;
+
+  /// Phone, managing a TV: the TV's board answered in the last minutes.
+  ///
+  /// In tr, this message translates to:
+  /// **'● Çevrimiçi'**
+  String get tvOnline;
+
+  /// No description provided for @tvOffline.
+  ///
+  /// In tr, this message translates to:
+  /// **'○ Çevrimdışı'**
+  String get tvOffline;
+
+  /// No description provided for @tvOfflineSince.
+  ///
+  /// In tr, this message translates to:
+  /// **'○ Çevrimdışı · son görülme: {time}'**
+  String tvOfflineSince(String time);
+
+  /// No description provided for @tvOfflineWhy.
+  ///
+  /// In tr, this message translates to:
+  /// **'TV kapalı ya da dinleniyor, TV\'de başka bir uygulama açık ya da internet yok. Gönderdikleriniz TV geri gelince uygulanır.'**
+  String get tvOfflineWhy;
+
+  /// No description provided for @tvChecking.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çevrimiçi mi diye bakılıyor…'**
+  String get tvChecking;
+
+  /// No description provided for @tvNotChecked.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çevrimiçi olup olmadığına bakılamadı.'**
+  String get tvNotChecked;
 }
 
 class _AppLocalizationsDelegate

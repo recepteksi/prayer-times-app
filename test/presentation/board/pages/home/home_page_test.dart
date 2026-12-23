@@ -853,6 +853,9 @@ void main() {
     await pumpBoard(tester, defaults.copyWith(nightRest: true));
     final BuildContext board = tester.element(find.byType(HomeBody));
     final HomeCubit cubit = board.read<HomeCubit>();
+    // The board's own second would bring the real time of day back and, by
+    // day, end the rest this test began (it passed only at night, 2026-12-23).
+    cubit.ticker.stop();
     final DateTime now = cubit.now;
     final DateTime night = DateTime(
       now.year,

@@ -9,16 +9,19 @@ import 'package:prayer_times_tv/presentation/base/ui/values/l10n/strings.dart';
 import 'package:prayer_times_tv/presentation/base/ui/widgets/buttons/app_button.dart';
 import 'package:prayer_times_tv/presentation/base/ui/widgets/text/app_text.dart';
 import 'package:prayer_times_tv/presentation/remote/pages/tvs/widgets/tv_name_field.dart';
+import 'package:prayer_times_tv/presentation/remote/pages/tvs/widgets/tv_presence_line.dart';
 
 /// One TV on the phone: its name on this phone, else its place (or "TV"),
 /// the place under a name, its status (waiting with the
-/// code the TV shows, linked, removed by the TV), a button that opens a linked
+/// code the TV shows, linked, removed by the TV), whether a linked one is
+/// online ([busy]: being asked), a button that opens a linked
 /// TV, one that opens a box to name it (owner 2026-12-20: to tell TVs
 /// apart), and one that removes it from the phone, asked twice so a slip does
 /// not.
 class TvTile extends StatefulWidget {
   const TvTile({
     required this.tv,
+    required this.busy,
     required this.onOpen,
     required this.onForget,
     required this.onRename,
@@ -26,6 +29,7 @@ class TvTile extends StatefulWidget {
   });
 
   final LinkedTvReadModel tv;
+  final bool busy;
   final VoidCallback onOpen;
   final VoidCallback onForget;
   final ValueChanged<String> onRename;
@@ -82,6 +86,8 @@ class _TvTileState extends State<TvTile> {
                   fontSize: AppSizes.textBody,
                 ),
               ),
+              if (tv.status == LinkedTvStatusEnum.linked)
+                TvPresenceLine(tv: tv, busy: widget.busy),
               if (_naming) ...<Widget>[
                 const SizedBox(height: AppSpacing.l),
                 TvNameField(

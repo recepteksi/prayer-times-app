@@ -7,7 +7,9 @@
 //   send     {tv, msg: {p, k, b}}  a phone leaves a sealed message (k: join|set|leave) for a TV
 //   take     {tv, token}           the TV reads and removes its messages, oldest first → {messages}
 //   publish  {tv, token, states}   the TV leaves one sealed state per phone id
-//   state    {tv, phone}           a phone reads the TV's state sealed for it → {state}
+//   state    {tv, phone}           a phone reads the TV's state sealed for it → {state, seen}
+//                                  seen: seconds since the TV last took its messages (-1: never),
+//                                  only for a phone the TV left a state for
 // Errors: {error: <code>} (bad_request, unknown_tv, wrong_token, too_many, storage_off, …).
 //
 // Upstash Redis (free plan: 500k commands a month): a TV with phones takes once a minute, one
@@ -15,6 +17,7 @@
 //   rm:<tv>:tok           sha-256 of the TV's token
 //   rm:<tv>:in            sealed messages for the TV (at most MAX_IN)
 //   rm:<tv>:out:<phone>   the TV's sealed state for one phone
+//   rm:<tv>:seen          when the TV last took its messages (ms): is it online?
 //   rm:ip:<hash>:<min>    sends from one address this minute (no raw IP is kept)
 const crypto = require('crypto');
 const { redis, enabled } = require('./_log');
@@ -31,12 +34,13 @@ const BODY = /^[A-Za-z0-9_-]+$/;
 const KINDS = ['join', 'set', 'leave'];
 
 // Pops up to ARGV[2] messages when ARGV[1] is the token's hash; -1 for a wrong token, -2 for an
-// unknown TV. Keeps the TV's keys alive while it is in use.
+// unknown TV. Keeps the TV's keys alive while it is in use and notes when it asked (ARGV[4]).
 const TAKE_SCRIPT = `
 local tok = redis.call('GET', KEYS[1])
 if not tok then return -2 end
 if tok ~= ARGV[1] then return -1 end
 redis.call('EXPIRE', KEYS[1], ARGV[3])
+redis.call('SET', KEYS[3], ARGV[4], 'EX', ARGV[3])
 return redis.call('RPOP', KEYS[2], ARGV[2]) or {}`;
 
 class Refused extends Error {
@@ -90,7 +94,8 @@ const actions = {
   async take(req, a) {
     need(TOKEN.test(a.token || ''), 'bad_request');
     const [got] = await redis([
-      ['EVAL', TAKE_SCRIPT, 2, `rm:${a.tv}:tok`, `rm:${a.tv}:in`, hash(a.token), TAKE, KEEP],
+      ['EVAL', TAKE_SCRIPT, 3, `rm:${a.tv}:tok`, `rm:${a.tv}:in`, `rm:${a.tv}:seen`,
+        hash(a.token), TAKE, KEEP, Date.now()],
     ]);
     need(got !== -2, 'unknown_tv', 404);
     need(got !== -1, 'wrong_token', 403);
@@ -117,8 +122,9 @@ const actions = {
 
   async state(req, a) {
     need(ID.test(a.phone || ''), 'bad_request');
-    const [state] = await redis([['GET', `rm:${a.tv}:out:${a.phone}`]]);
-    return { state: state || null };
+    const [[state, at]] = await redis([['MGET', `rm:${a.tv}:out:${a.phone}`, `rm:${a.tv}:seen`]]);
+    if (!state) return { state: null };
+    return { state, seen: at ? Math.max(0, Math.round((Date.now() - Number(at)) / 1000)) : -1 };
   },
 };
 

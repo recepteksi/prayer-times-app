@@ -90,6 +90,7 @@ class TvsBody extends StatelessWidget {
           for (final LinkedTvReadModel tv in state.tvs)
             TvTile(
               tv: tv,
+              busy: state.busy,
               onOpen: () async {
                 await ManageTvPage.open(context, tv.tvId);
                 await cubit.refresh();

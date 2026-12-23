@@ -23,7 +23,8 @@ import '../../../../application/remote/use_cases/remote_fakes.dart';
 /// the site in memory and a TV made of its own use cases: a TV's link opened
 /// in the app asks to pair and shows the code to compare; once the TV accepts,
 /// Refresh shows it linked under its place's name; it can be named on the
-/// phone (the place stays under the name); removing it (tapped twice)
+/// phone (the place stays under the name); it says whether the TV is online,
+/// asked again when the app comes back; removing it (tapped twice)
 /// tells the TV; a pasted link that is not a TV's is refused; no internet is
 /// said plainly.
 void main() {
@@ -45,7 +46,9 @@ void main() {
   });
 
   setUp(() {
-    site.online = true;
+    site
+      ..online = true
+      ..seenAgo = Duration.zero;
     phoneStore.linked = const [];
   });
 
@@ -107,6 +110,28 @@ void main() {
       await tester.pump();
       expect(find.text('PENDİK'), findsOneWidget);
       expect(find.text(strings.tvLinked), findsOneWidget);
+      expect(find.text(strings.tvOnline), findsOneWidget);
+
+      site.seenAgo = const Duration(hours: 9);
+      <AppLifecycleState>[
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ].forEach(tester.binding.handleAppLifecycleStateChanged);
+      await tester.pump();
+      await tester.pump();
+      expect(
+        find.textContaining(strings.tvOffline),
+        findsOneWidget,
+        reason: 'back in the app: asked again',
+      );
+      site.online = false;
+      await tester.tap(find.byTooltip(strings.tvRefresh));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text(strings.tvNotChecked), findsOneWidget);
+      site.online = true;
       expect(find.text(strings.settings), findsOneWidget);
 
       await tester.ensureVisible(find.text(strings.tvName));

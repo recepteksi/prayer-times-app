@@ -68,6 +68,8 @@ void main() {
         lan: '192.168.1.20:47800',
         name: 'Cami alt kat',
         checkedAt: _at,
+        seenAt: _at.subtract(const Duration(minutes: 1)),
+        askedAt: _at,
       ),
       const LinkedTvReadModel(
         tvId: 'two',

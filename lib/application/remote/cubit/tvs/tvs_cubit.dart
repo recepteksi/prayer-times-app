@@ -17,8 +17,8 @@ import 'package:prayer_times_tv/domain/remote/rules/remote_rules.dart';
 
 part 'tvs_state.dart';
 
-/// The phone's list of TVs. [refresh] asks every TV for its last report
-/// (on opening, and from the screen's button); [link] adds a TV from its
+/// The phone's list of TVs. [refresh] asks for every TV's last report and
+/// whether it is online (on opening, back in the app, and from the screen's button); [link] adds a TV from its
 /// pairing code (read with the camera inside the app, opened from an older
 /// TV's site link, or pasted); [forget] takes one
 /// off the phone; [rename] names one on this phone. While a TV still has to accept this phone, its answer is
@@ -57,6 +57,7 @@ class TvsCubit extends Cubit<TvsState> {
         await _refresh(tv.tvId, now: now);
       }
       if (isClosed) return;
+      _show();
     }
     _show(busy: false);
     _watch();

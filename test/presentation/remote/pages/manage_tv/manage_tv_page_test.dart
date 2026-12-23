@@ -18,6 +18,7 @@ import 'package:prayer_times_tv/domain/settings/read_models/board_settings_read_
 import 'package:prayer_times_tv/domain/settings/rules/settings_map_rules.dart';
 import 'package:prayer_times_tv/infrastructure/remote/services/remote_cipher_service.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/board_colors_copy.dart';
+import 'package:prayer_times_tv/presentation/base/ui/values/l10n/date_copy.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/strings.dart';
 import 'package:prayer_times_tv/presentation/remote/pages/manage_tv/manage_tv_page.dart';
 
@@ -75,6 +76,9 @@ void main() {
   }
 
   setUp(() async {
+    site
+      ..online = true
+      ..seenAgo = Duration.zero;
     phoneStore.linked = const [];
     tvStore = FakeStore();
     tvSettings = SettingsMapRules.toMap(BoardSettingsReadModel.defaults);
@@ -118,10 +122,7 @@ void main() {
       await pumpPage(tester, size);
       expect(find.text('PENDİK'), findsOneWidget, reason: 'the TV by name');
       expect(find.text(strings.manageDone), findsOneWidget);
-      expect(
-        find.textContaining(strings.tvLastHeard('').trim()),
-        findsOneWidget,
-      );
+      expect(find.text(strings.tvOnline), findsOneWidget);
       expect(tester.takeException(), isNull, reason: 'the screen fits');
 
       final String was = boardColorsCopy(BoardColorsEnum.navyGold);
@@ -158,6 +159,32 @@ void main() {
         find.text(strings.colorTheme(boardColorsCopy(next))),
         findsOneWidget,
       );
+    });
+
+    // The phone wrote "Last heard from the TV" with the current time whenever the
+    // site answered, though the TV had been off for days (2026-12-23).
+    testWidgets('a TV that is off is shown offline, since when, on $on', (
+      WidgetTester tester,
+    ) async {
+      site.seenAgo = const Duration(days: 3);
+      await pumpPage(tester, size);
+      final DateTime seen = phoneStore.linked.single.seenAt!.toLocal();
+      expect(DateTime.now().difference(seen).inDays, 3);
+      expect(
+        find.text(strings.tvOfflineSince(DateCopy.moment(seen))),
+        findsOneWidget,
+      );
+      expect(find.text(strings.tvOfflineWhy), findsOneWidget);
+      expect(tester.takeException(), isNull, reason: 'the screen fits');
+
+      await refresh(tester);
+      expect(find.text(strings.tvOffline), findsOneWidget, reason: 'the note');
+      expect(find.text(strings.tvHeard), findsNothing);
+
+      site.seenAgo = const Duration(seconds: 20);
+      await refresh(tester);
+      expect(find.text(strings.tvOnline), findsOneWidget, reason: 'it is back');
+      expect(find.text(strings.tvOfflineWhy), findsNothing);
     });
 
     testWidgets('the Quran is started and stopped from here on $on', (

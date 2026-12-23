@@ -17,6 +17,7 @@ function fakeRedis() {
       case 'EXPIRE': return 1;
       case 'EXISTS': return kv.has(a[0]) ? 1 : 0;
       case 'GET': return kv.get(a[0]) ?? null;
+      case 'MGET': return a.map((k) => kv.get(k) ?? null);
       case 'SET': {
         if (a.includes('NX') && kv.has(a[0])) return null;
         kv.set(a[0], a[1]);
@@ -25,10 +26,11 @@ function fakeRedis() {
       case 'LPUSH': { const l = lists.get(a[0]) || []; l.unshift(a[1]); lists.set(a[0], l); return l.length; }
       case 'LTRIM': { const l = lists.get(a[0]) || []; lists.set(a[0], l.slice(a[1], a[2] + 1)); return 'OK'; }
       case 'EVAL': {
-        const [, , tokKey, inKey, tokHash, count] = a;
+        const [, , tokKey, inKey, seenKey, tokHash, count, , now] = a;
         const tok = kv.get(tokKey);
         if (!tok) return -2;
         if (tok !== tokHash) return -1;
+        kv.set(seenKey, String(now));
         const l = lists.get(inKey) || [];
         const popped = [];
         while (popped.length < count && l.length) popped.push(l.pop());
@@ -165,6 +167,22 @@ test('the TV leaves one state per phone; each phone reads its own', async () => 
   assert.equal((await call({ action: 'state', tv: TV, phone: PHONE })).body.state, 'forPhoneP');
   assert.equal((await call({ action: 'state', tv: TV, phone: id('Q') })).body.state, 'forPhoneQ');
   assert.equal((await call({ action: 'state', tv: TV, phone: id('R') })).body.state, null);
+});
+
+test('a phone hears when its TV last asked for messages', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
+  const { call } = load();
+  const ask = async (phone = PHONE) => (await call({ action: 'state', tv: TV, phone })).body;
+  await call({ action: 'register', tv: TV, token: token('a') });
+  await call({ action: 'publish', tv: TV, token: token('a'), states: { [PHONE]: 'x' } });
+  assert.equal((await ask()).seen, -1, 'never took anything');
+  await call({ action: 'take', tv: TV, token: token('a') });
+  assert.equal((await ask()).seen, 0);
+  t.mock.timers.tick(90_000);
+  assert.equal((await ask()).seen, 90);
+  await call({ action: 'take', tv: TV, token: token('b') });
+  assert.equal((await ask()).seen, 90, 'nobody else can make a TV look online');
+  assert.deepEqual(await ask(id('R')), { state: null }, 'a stranger learns nothing');
 });
 
 test('only the TV can publish, and only sealed-looking states', async () => {
