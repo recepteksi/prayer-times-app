@@ -18,7 +18,9 @@ import 'package:prayer_times_tv/infrastructure/network/diyanet_client.dart';
 import 'package:prayer_times_tv/infrastructure/platform/file_store_interface.dart';
 
 /// Diyanet's yearly tables for the chosen place: Pendik's is bundled in the
-/// APK, others are downloaded and kept as `diyanet_<id>_<year>.json`.
+/// APK, others are downloaded and kept as `diyanet_<id>_<year>.json` (the year
+/// of the last day: one fetched in late December begins with the old year's
+/// last days).
 ///
 /// The board asks for the same one or two days every minute, so [forDate]
 /// keeps the last few ([_cacheSize]). A corrupt stored file is skipped,
@@ -273,7 +275,7 @@ class TimesRepository extends BaseRepository
 
   String _store(PlaceEntity p, List<Map<String, Object>> days) {
     final String json = DiyanetClient.tableJson(p, days);
-    final String year = days.first['d']!.toString().substring(
+    final String year = days.last['d']!.toString().substring(
       ValueConstants.zero,
       _yearLength,
     );

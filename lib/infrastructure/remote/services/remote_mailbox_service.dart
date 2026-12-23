@@ -5,6 +5,7 @@ import 'package:prayer_times_tv/core/base/base_service.dart';
 import 'package:prayer_times_tv/domain/remote/interfaces/remote_mailbox_interface.dart';
 import 'package:prayer_times_tv/domain/remote/read_models/remote_envelope_read_model.dart';
 import 'package:prayer_times_tv/domain/remote/read_models/remote_link_read_model.dart';
+import 'package:prayer_times_tv/domain/remote/read_models/remote_report_read_model.dart';
 import 'package:prayer_times_tv/domain/remote/rules/remote_lan_rules.dart';
 import 'package:prayer_times_tv/domain/remote/rules/remote_rules.dart';
 import 'package:prayer_times_tv/infrastructure/platform/platform_http.dart';
@@ -63,16 +64,21 @@ class RemoteMailboxService extends BaseService
       });
 
   @override
-  Future<String?> state(String tvId, String phoneId) => guardOr(
-    () async =>
-        (await _post(<String, Object?>{
-              'action': 'state',
-              'tv': tvId,
-              'phone': phoneId,
-            }))['state']
-            as String?,
-    null,
-  );
+  Future<RemoteReportReadModel?> state(String tvId, String phoneId) =>
+      guardOr(() async {
+        final Map<String, Object?> got = await _post(<String, Object?>{
+          'action': 'state',
+          'tv': tvId,
+          'phone': phoneId,
+        });
+        return RemoteReportReadModel(
+          sealed: got['state'] as String?,
+          seenAgo: switch (got['seen']) {
+            final int seconds => Duration(seconds: seconds),
+            _ => null,
+          },
+        );
+      }, null);
 
   Future<bool> _ok(Map<String, Object?> body) => guardOr(() async {
     await _post(body);

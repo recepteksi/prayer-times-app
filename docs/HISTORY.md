@@ -1,6 +1,34 @@
 # History
 
-## 2026-12-23 — Sleep and wake gone through with Android's documentation (not released)
+## 2026-12-23 — Read against the documentation of Android 7 to 17 (1.23.0)
+- Owner: "make it work in all Android versions, read the docs". The "Behavior changes" pages of
+  Android 12 to 17 were gone through; two faults found, both also in 1.22.3 (docs/regressions.md):
+  Back on Android 16 and 17 TVs, and the TV's screensaver over a resting board.
+- Tried on emulators of Android 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 and 17 (phone images made to look
+  like a TV where there is no TV image): start, opening after standby twice and after a restart. No
+  crash of the app.
+- A TV without device administrators (Google's Android 16 TV image) lets no ordinary app switch the
+  screen off. There the rest is a dark picture, or the TV's own timeout where no screensaver would
+  come. An accessibility service could do it, but Google Play Protect blocks apps from USB or a
+  browser that ask for one, so it is not used. "Modify system settings" has no page on TVs.
+- For later: made for Android 17, the app must ask for the local network (the phone remote on Wi-Fi).
+
+## 2026-12-23 — Is the TV online? On the phone remote (1.23.0)
+- Owner: "I can see if TV is online from remote control on my phone". The TV list and a TV's screen
+  say online, or offline with when it was last seen; asked on opening, on Refresh and when the app
+  comes back to the front.
+- No new work for the TV: it already asks the site for messages once a minute, and
+  `site/api/remote.js` now notes when (`rm:<tv>:seen`). So it works with TVs that are not updated,
+  but **the site must be deployed before the app**; until then the phone says it could not check.
+- Online = seen in the last 2.5 minutes. A TV that is off, asleep, or shows another app is offline
+  (the board does not run then). Only a phone the TV left a report for is told.
+
+## 2026-12-23 — Official times for a place chosen in late December (1.23.0)
+- Diyanet's yearly table already shows 2027 before New Year. A place chosen in those days showed
+  estimates and a request for Wi-Fi until 1 January; its last December days now come from the
+  30-day table on the same page.
+
+## 2026-12-23 — Sleep and wake gone through with Android's documentation (1.22.3)
 - Owner: "sleeping and waking up doesn't work rightly". Read against developer.android.com and the
   Android 14 source; faults found and fixed (docs/regressions.md has each one):
   a TV switched on by hand at night went off again within a minute; the alarm was late before

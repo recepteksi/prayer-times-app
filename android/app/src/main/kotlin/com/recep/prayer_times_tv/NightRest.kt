@@ -62,9 +62,13 @@ object NightRest {
     private var cpu: PowerManager.WakeLock? = null
 
     fun rest(a: Activity, wakeInMs: Long, inFront: () -> Boolean) {
-        a.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        brightness(a, WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_OFF)
         val app = a.applicationContext
+        val keepOn = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+        // A screen that cannot be switched off must not show a screensaver instead; [awake]'s
+        // caller puts the flag back to the setting.
+        if (!ScreenOffAdmin.active(app) && Screensaver.starts(app)) a.window.addFlags(keepOn)
+        else a.window.clearFlags(keepOn)
+        brightness(a, WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_OFF)
         val wait = wakeInMs.coerceAtLeast(0)
         val at = System.currentTimeMillis() + wait
         setResting(app, true)

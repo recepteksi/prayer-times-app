@@ -281,7 +281,6 @@
   "tvNameHint": "e.g. Mosque, lower floor",
   "tvNameSave": "Save",
   "tvBusy": "Sent · waiting for the TV to show it…",
-  "tvLastHeard": "Last heard from the TV: {time}",
   "tvSendFailed": "Couldn't send; check the internet connection.",
   "tvNeverHeard": "The TV hasn't reported yet; choose Refresh in a moment.",
   "tvForgetSure": "Tap again to remove",
@@ -323,5 +322,11 @@
   "morningRest": "Mid-morning rest: {state}",
   "tvHeard": "Got the TV's latest state.",
   "tvNotHeard": "Couldn't reach the TV; check the internet connection.",
-  "tvAsking": "Asking the TV…"
+  "tvAsking": "Asking the TV…",
+  "tvOnline": "● Online",
+  "tvOffline": "○ Offline",
+  "tvOfflineSince": "○ Offline · last seen: {time}",
+  "tvOfflineWhy": "The TV is off or resting, another app is open on it, or it has no internet. What you send is shown when it is back.",
+  "tvChecking": "Checking whether it is online…",
+  "tvNotChecked": "Couldn't check whether it is online."
 }

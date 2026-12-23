@@ -4,6 +4,7 @@ import 'package:prayer_times_tv/domain/remote/interfaces/remote_store_interface.
 import 'package:prayer_times_tv/domain/remote/read_models/linked_tv_read_model.dart';
 import 'package:prayer_times_tv/domain/remote/read_models/remote_envelope_read_model.dart';
 import 'package:prayer_times_tv/domain/remote/read_models/remote_link_read_model.dart';
+import 'package:prayer_times_tv/domain/remote/read_models/remote_report_read_model.dart';
 import 'package:prayer_times_tv/domain/remote/read_models/remote_tv_read_model.dart';
 import 'package:prayer_times_tv/domain/remote/rules/remote_rules.dart';
 
@@ -18,6 +19,9 @@ final class FakeSite implements RemoteMailboxInterface {
   final Map<String, String> states = <String, String>{};
   final List<String> log = <String>[];
   bool online = true;
+
+  /// How long ago the TV last took its messages, as the site would tell.
+  Duration? seenAgo = Duration.zero;
   int takes = 0;
 
   /// The local network the TVs and phones of this test share.
@@ -65,8 +69,14 @@ final class FakeSite implements RemoteMailboxInterface {
   }
 
   @override
-  Future<String?> state(String tvId, String phoneId) async =>
-      online ? states['$tvId/$phoneId'] : null;
+  Future<RemoteReportReadModel?> state(String tvId, String phoneId) async {
+    if (!online) return null;
+    final String? sealed = states['$tvId/$phoneId'];
+    return RemoteReportReadModel(
+      sealed: sealed,
+      seenAgo: sealed == null ? null : seenAgo,
+    );
+  }
 }
 
 /// One device's private storage, in memory.
