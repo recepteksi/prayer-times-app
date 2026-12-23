@@ -1036,11 +1036,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tvBusy => 'Sent · waiting for the TV to show it…';
 
   @override
-  String tvLastHeard(String time) {
-    return 'Last heard from the TV: $time';
-  }
-
-  @override
   String get tvSendFailed => 'Couldn\'t send; check the internet connection.';
 
   @override
@@ -1194,4 +1189,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tvAsking => 'Asking the TV…';
+
+  @override
+  String get tvOnline => '● Online';
+
+  @override
+  String get tvOffline => '○ Offline';
+
+  @override
+  String tvOfflineSince(String time) {
+    return '○ Offline · last seen: $time';
+  }
+
+  @override
+  String get tvOfflineWhy =>
+      'The TV is off or resting, another app is open on it, or it has no internet. What you send is shown when it is back.';
+
+  @override
+  String get tvChecking => 'Checking whether it is online…';
+
+  @override
+  String get tvNotChecked => 'Couldn\'t check whether it is online.';
 }

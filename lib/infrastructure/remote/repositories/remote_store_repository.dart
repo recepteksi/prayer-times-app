@@ -83,6 +83,8 @@ class RemoteStoreRepository extends BaseRepository
             'lan': t.lan,
             'name': t.name,
             'checkedAt': t.checkedAt?.toIso8601String(),
+            'seenAt': t.seenAt?.toIso8601String(),
+            'askedAt': t.askedAt?.toIso8601String(),
           },
       ]),
     ),
@@ -182,6 +184,8 @@ class RemoteStoreRepository extends BaseRepository
         },
         name: json['name'] as String? ?? CharConstants.empty,
         checkedAt: _date(json['checkedAt']),
+        seenAt: _date(json['seenAt']),
+        askedAt: _date(json['askedAt']),
       ),
     _ => null,
   };

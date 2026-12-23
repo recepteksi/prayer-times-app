@@ -1037,11 +1037,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get tvBusy => 'Gönderildi · TV\'nin göstermesi bekleniyor…';
 
   @override
-  String tvLastHeard(String time) {
-    return 'TV\'den son bilgi: $time';
-  }
-
-  @override
   String get tvSendFailed =>
       'Gönderilemedi; internet bağlantısını kontrol edin.';
 
@@ -1196,4 +1191,25 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get tvAsking => 'TV\'ye soruluyor…';
+
+  @override
+  String get tvOnline => '● Çevrimiçi';
+
+  @override
+  String get tvOffline => '○ Çevrimdışı';
+
+  @override
+  String tvOfflineSince(String time) {
+    return '○ Çevrimdışı · son görülme: $time';
+  }
+
+  @override
+  String get tvOfflineWhy =>
+      'TV kapalı ya da dinleniyor, TV\'de başka bir uygulama açık ya da internet yok. Gönderdikleriniz TV geri gelince uygulanır.';
+
+  @override
+  String get tvChecking => 'Çevrimiçi mi diye bakılıyor…';
+
+  @override
+  String get tvNotChecked => 'Çevrimiçi olup olmadığına bakılamadı.';
 }

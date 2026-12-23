@@ -745,8 +745,6 @@
   "tvNameHint": "Örn. Cami alt kat",
   "tvNameSave": "Kaydet",
   "tvBusy": "Gönderildi · TV'nin göstermesi bekleniyor…",
-  "tvLastHeard": "TV'den son bilgi: {time}",
-  "@tvLastHeard": {"placeholders": {"time": {"type": "String"}}},
   "tvSendFailed": "Gönderilemedi; internet bağlantısını kontrol edin.",
   "tvNeverHeard": "TV henüz bilgi göndermedi; biraz sonra Yenile'yi seçin.",
   "tvForgetSure": "Silmek için tekrar dokunun",
@@ -801,5 +799,13 @@
   "@morningRest": {"description": "TV row: the TV rests from an hour after sunrise until an hour before dhuhr.", "placeholders": {"state": {"type": "String"}}},
   "tvHeard": "TV'nin son durumu alındı.",
   "tvNotHeard": "TV'ye ulaşılamadı; internet bağlantısını kontrol edin.",
-  "tvAsking": "TV'ye soruluyor…"
+  "tvAsking": "TV'ye soruluyor…",
+  "tvOnline": "● Çevrimiçi",
+  "@tvOnline": {"description": "Phone, managing a TV: the TV's board answered in the last minutes."},
+  "tvOffline": "○ Çevrimdışı",
+  "tvOfflineSince": "○ Çevrimdışı · son görülme: {time}",
+  "@tvOfflineSince": {"placeholders": {"time": {"type": "String"}}},
+  "tvOfflineWhy": "TV kapalı ya da dinleniyor, TV'de başka bir uygulama açık ya da internet yok. Gönderdikleriniz TV geri gelince uygulanır.",
+  "tvChecking": "Çevrimiçi mi diye bakılıyor…",
+  "tvNotChecked": "Çevrimiçi olup olmadığına bakılamadı."
 }

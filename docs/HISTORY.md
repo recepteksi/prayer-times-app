@@ -1,5 +1,15 @@
 # History
 
+## 2026-12-23 — Is the TV online? On the phone remote (not released)
+- Owner: "I can see if TV is online from remote control on my phone". The TV list and a TV's screen
+  say online, or offline with when it was last seen; asked on opening, on Refresh and when the app
+  comes back to the front.
+- No new work for the TV: it already asks the site for messages once a minute, and
+  `site/api/remote.js` now notes when (`rm:<tv>:seen`). So it works with TVs that are not updated,
+  but **the site must be deployed before the app**; until then the phone says it could not check.
+- Online = seen in the last 2.5 minutes. A TV that is off, asleep, or shows another app is offline
+  (the board does not run then). Only a phone the TV left a report for is told.
+
 ## 2026-12-23 — Official times for a place chosen in late December (not released)
 - Diyanet's yearly table already shows 2027 before New Year. A place chosen in those days showed
   estimates and a request for Wi-Fi until 1 January; its last December days now come from the
