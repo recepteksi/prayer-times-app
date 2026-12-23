@@ -3,7 +3,10 @@
 ## 2026-12-23 — Read against the documentation of Android 7 to 17 (1.23.0)
 - Owner: "make it work in all Android versions, read the docs". The "Behavior changes" pages of
   Android 12 to 17 were gone through; two faults found, both also in 1.22.3 (docs/regressions.md):
-  Back on Android 16 TVs, and the TV's screensaver over a resting board.
+  Back on Android 16 and 17 TVs, and the TV's screensaver over a resting board.
+- Tried on emulators of Android 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 and 17 (phone images made to look
+  like a TV where there is no TV image): start, opening after standby twice and after a restart. No
+  crash of the app.
 - A TV without device administrators (Google's Android 16 TV image) lets no ordinary app switch the
   screen off. There the rest is a dark picture, or the TV's own timeout where no screensaver would
   come. An accessibility service could do it, but Google Play Protect blocks apps from USB or a
