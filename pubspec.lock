@@ -30,7 +30,7 @@ packages:
     description:
       path: "."
       ref: HEAD
-      resolved-ref: b6df0e57c4e64b56e82b80d1ab56bc452908df8c
+      resolved-ref: "8afbc660b13f48a7d895d52de310f10b88442766"
       url: "https://github.com/recepteksi/app_host.git"
     source: git
     version: "0.1.0"
@@ -689,7 +689,7 @@ packages:
     description:
       path: "."
       ref: HEAD
-      resolved-ref: aa5b5f28ab96ba4e6345f2a4abe5fe4b6ef1fcba
+      resolved-ref: "32d498b94b8c0b36a2e3670317ff2cbfae7233c3"
       url: "https://github.com/recepteksi/open_on_wake.git"
     source: git
     version: "0.1.0"
@@ -896,7 +896,7 @@ packages:
     description:
       path: "."
       ref: HEAD
-      resolved-ref: ab5e43af8adfb4605827f5eb6a5080488a79aad0
+      resolved-ref: "62d8f082bc1f5be89ffa577334bad6ac5248d12f"
       url: "https://github.com/recepteksi/rough_location.git"
     source: git
     version: "0.1.0"
@@ -921,7 +921,7 @@ packages:
     description:
       path: "."
       ref: HEAD
-      resolved-ref: "2cd1f975350f0c7b3e83886c0c7f75949bba895c"
+      resolved-ref: "5e22bf08ce308c30f8bdbba69597068876ea2c9d"
       url: "https://github.com/recepteksi/screen_rest.git"
     source: git
     version: "0.1.0"
@@ -930,7 +930,7 @@ packages:
     description:
       path: "."
       ref: HEAD
-      resolved-ref: "359b37e88f835293a2e7ec95d5269797494eb621"
+      resolved-ref: "5694458e0d254ba1f6094c74db0830abe5fdffed"
       url: "https://github.com/recepteksi/self_update.git"
     source: git
     version: "0.1.0"

@@ -209,10 +209,7 @@ class _HomeBodyState extends State<HomeBody> with WidgetsBindingObserver {
     );
     return PopScope(
       canPop: !web && touch && menu == null,
-      onPopInvokedWithResult: (_, _) {
-        if (menu == null) return;
-        touch ? _keys.back(menu.menu) : cubit.closeMenu();
-      },
+      onPopInvokedWithResult: (_, _) => _keys.popped(touch: touch),
       child: Listener(
         onPointerDown: (PointerDownEvent e) {
           if (e.kind == PointerDeviceKind.touch && !_fingerSeen) {

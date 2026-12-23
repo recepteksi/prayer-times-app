@@ -12,6 +12,7 @@ import 'package:prayer_times_tv/application/di/injection.dart';
 import 'package:prayer_times_tv/application/times/use_cases/load_times_use_case.dart';
 import 'package:prayer_times_tv/core/constants/char_constants.dart';
 import 'package:prayer_times_tv/domain/announcement/rules/announcement_rules.dart';
+import 'package:prayer_times_tv/domain/board/enums/board_menu_enum.dart';
 import 'package:prayer_times_tv/domain/board/rules/board_clock_rules.dart';
 import 'package:prayer_times_tv/domain/board/rules/night_rest_rules.dart';
 import 'package:prayer_times_tv/domain/device/enums/device_action_enum.dart';
@@ -862,6 +863,68 @@ void main() {
     await tester.runAsync(getIt<QuranSessionInterface>().stop);
     await tester.pumpWidget(const SizedBox());
   });
+
+  // 2026-12-23: an Android 16 TV sends Back as a key and as "go back", Android
+  // 17 only as "go back" (measured): one press closed the whole picker, and a
+  // resting TV would have stayed dark.
+  for (final bool keyToo in <bool>[true, false]) {
+    testWidgets('Back on an Android ${keyToo ? 16 : 17} TV: one step in the '
+        'picker, ends a rest', (WidgetTester tester) async {
+      quietAudio();
+      tester.view.physicalSize = const Size(1280, 720);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pumpBoard(tester, defaults.copyWith(nightRest: true));
+      final HomeCubit cubit = tester
+          .element(find.byType(HomeBody))
+          .read<HomeCubit>();
+      cubit.ticker.stop();
+      Future<void> settle() async {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 30)),
+        );
+        await tester.pump(const Duration(seconds: 1));
+      }
+
+      Future<void> back() async {
+        const LogicalKeyboardKey key = LogicalKeyboardKey.goBack;
+        const PhysicalKeyboardKey at = PhysicalKeyboardKey.escape;
+        if (keyToo) await tester.sendKeyDownEvent(key, physicalKey: at);
+        await tester.binding.handlePopRoute();
+        if (keyToo) await tester.sendKeyUpEvent(key, physicalKey: at);
+        await settle();
+      }
+
+      cubit.showMenu(BoardMenuEnum.place);
+      await settle();
+      await settle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.select);
+      await settle();
+      await settle();
+      expect(find.text('Pendik'), findsOneWidget, reason: 'the districts');
+      await back();
+      expect(find.text('Pendik'), findsNothing);
+      expect(find.text('İstanbul'), findsOneWidget, reason: 'the provinces');
+      await back();
+      expect((cubit.state as HomeMenuState).menu, BoardMenuEnum.settings);
+      await back();
+      expect(cubit.state, isNot(isA<HomeMenuState>()));
+
+      final DateTime now = cubit.now;
+      final DateTime night = DateTime(
+        now.year,
+        now.month,
+        now.day,
+      ).add(Duration(minutes: cubit.state.board.schedule.minutes.first - 120));
+      cubit.clock.value = night;
+      cubit.night.check(night.add(NightRestRules.idle));
+      expect(cubit.night.isResting, isTrue);
+      await back();
+      expect(cubit.night.isResting, isFalse, reason: 'Back is a key too');
+      await tester.runAsync(getIt<QuranSessionInterface>().stop);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
 
   // 2026-12-23: the board compared with the clock from before the TV slept, took
   // the remote as left alone for hours and switched the TV off again at once.
