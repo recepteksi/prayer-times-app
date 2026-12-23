@@ -12,6 +12,7 @@ import 'package:prayer_times_tv/application/di/injection.dart';
 import 'package:prayer_times_tv/application/times/use_cases/load_times_use_case.dart';
 import 'package:prayer_times_tv/core/constants/char_constants.dart';
 import 'package:prayer_times_tv/domain/announcement/rules/announcement_rules.dart';
+import 'package:prayer_times_tv/domain/board/enums/board_menu_enum.dart';
 import 'package:prayer_times_tv/domain/board/rules/board_clock_rules.dart';
 import 'package:prayer_times_tv/domain/board/rules/night_rest_rules.dart';
 import 'package:prayer_times_tv/domain/device/enums/device_action_enum.dart';
@@ -813,6 +814,62 @@ void main() {
     cubit.night.check(night.add(const Duration(days: 1)));
     await tester.pump();
     expect(find.byType(NightRestView), findsNothing, reason: 'setting off');
+    await tester.runAsync(getIt<QuranSessionInterface>().stop);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  // 2026-12-23: Android 16 sends no Back key any more, only "go back" (seen on
+  // an Android 16 TV): the picker closed whole and a resting TV stayed dark.
+  testWidgets('Back on an Android 16 TV: one step in the picker, ends a rest', (
+    WidgetTester tester,
+  ) async {
+    quietAudio();
+    tester.view.physicalSize = const Size(1280, 720);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpBoard(tester, defaults.copyWith(nightRest: true));
+    final HomeCubit cubit = tester
+        .element(find.byType(HomeBody))
+        .read<HomeCubit>();
+    cubit.ticker.stop();
+    Future<void> settle() async {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 30)),
+      );
+      await tester.pump(const Duration(seconds: 1));
+    }
+
+    Future<void> back() async {
+      await tester.binding.handlePopRoute();
+      await settle();
+    }
+
+    cubit.showMenu(BoardMenuEnum.place);
+    await settle();
+    await settle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await settle();
+    await settle();
+    expect(find.text('Pendik'), findsOneWidget, reason: 'the districts');
+    await back();
+    expect(find.text('Pendik'), findsNothing);
+    expect(find.text('İstanbul'), findsOneWidget, reason: 'the provinces');
+    await back();
+    expect((cubit.state as HomeMenuState).menu, BoardMenuEnum.settings);
+    await back();
+    expect(cubit.state, isNot(isA<HomeMenuState>()));
+
+    final DateTime now = cubit.now;
+    final DateTime night = DateTime(
+      now.year,
+      now.month,
+      now.day,
+    ).add(Duration(minutes: cubit.state.board.schedule.minutes.first - 120));
+    cubit.clock.value = night;
+    cubit.night.check(night.add(NightRestRules.idle));
+    expect(cubit.night.isResting, isTrue);
+    await back();
+    expect(cubit.night.isResting, isFalse, reason: 'Back is a key too');
     await tester.runAsync(getIt<QuranSessionInterface>().stop);
     await tester.pumpWidget(const SizedBox());
   });
