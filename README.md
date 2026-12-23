@@ -121,7 +121,7 @@ then ships to the mosque TVs (Drive), Google Play, App Store Connect and the web
    lazily (up to ~30 min, or at a normal shutdown): wait ~30 min before the unplug test.
 
 ### Auto-start (TVs only; the TV stays a normal TV)
-- Cold boot: `BootReceiver`. Wake from standby: `WatchService`, a foreground service that only
+- Plugin `open_on_wake`. Cold boot: a boot receiver. Wake from standby: a foreground service that only
   listens for "screen on" (no timers). Both need the overlay permission on Android 10+.
 - Home still goes to the TV's own launcher; other apps work normally.
 - Backup if the firmware blocks both: menu → home-screen mode (enables a HOME activity alias).

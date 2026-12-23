@@ -23,6 +23,7 @@ import 'package:prayer_times_tv/presentation/base/ui/values/l10n/strings.dart';
 import 'package:prayer_times_tv/presentation/remote/pages/manage_tv/manage_tv_page.dart';
 
 import '../../../../application/remote/use_cases/remote_fakes.dart';
+import '../../../../infrastructure/device/services/fake_device.dart';
 
 /// The phone's manage screen for a paired TV, on a 360×640 phone and a
 /// 1280×720 window, against the site in memory and a TV made of its own use
@@ -40,11 +41,7 @@ void main() {
   late Map<String, Object?> tvSettings;
 
   setUpAll(() async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-          const MethodChannel('prayer_tv/platform'),
-          (MethodCall call) async => null,
-        );
+    fakeDevice((MethodCall call) async => null);
     await configureDependencies();
     getIt.allowReassignment = true;
     getIt.registerSingleton<RemoteMailboxInterface>(site);

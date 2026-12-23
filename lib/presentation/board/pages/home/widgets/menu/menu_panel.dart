@@ -18,7 +18,9 @@ import 'package:prayer_times_tv/presentation/board/pages/home/widgets/menu/menu_
 /// is read, the last action's message, and its rows in [columns] columns,
 /// filled column by column. Each row holds its node of [nodes] (the page
 /// moves the focus by hand). On an upright canvas ([portrait]) the panel is
-/// narrower and the pickers have fewer columns.
+/// narrower and the pickers have fewer columns. A menu with more rows than the
+/// screen has room for is scaled down as a whole ([FittedBox]), so its last
+/// rows are never off the screen; a picker pages its own list.
 class MenuPanel extends StatelessWidget {
   const MenuPanel({
     required this.state,
@@ -57,32 +59,36 @@ class MenuPanel extends StatelessWidget {
   };
 
   @override
-  Widget build(BuildContext context) => Positioned.fill(
-    child: ColoredBox(
-      color: AppPalette.scrim,
-      child: Center(
-        child: Container(
-          width: _width,
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.panelSide,
-            vertical: AppSpacing.panelTop,
-          ),
-          decoration: BoxDecoration(
-            color: AppPalette.tinted(AppPalette.panel),
-            borderRadius: BorderRadius.circular(AppRadii.panel),
-            border: Border.all(
-              color: AppPalette.white.withValues(alpha: AppOpacity.panelBorder),
-            ),
-          ),
-          child: _content(),
+  Widget build(BuildContext context) {
+    final Widget? picker = MenuPicker.of(state, cubit, portrait: portrait);
+    final Widget panel = Container(
+      width: _width,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.panelSide,
+        vertical: AppSpacing.panelTop,
+      ),
+      decoration: BoxDecoration(
+        color: AppPalette.tinted(AppPalette.panel),
+        borderRadius: BorderRadius.circular(AppRadii.panel),
+        border: Border.all(
+          color: AppPalette.white.withValues(alpha: AppOpacity.panelBorder),
         ),
       ),
-    ),
-  );
+      child: picker ?? _rows(),
+    );
+    return Positioned.fill(
+      child: ColoredBox(
+        color: AppPalette.scrim,
+        child: Center(
+          child: picker == null
+              ? FittedBox(fit: BoxFit.scaleDown, child: panel)
+              : panel,
+        ),
+      ),
+    );
+  }
 
-  Widget _content() {
-    final Widget? picker = MenuPicker.of(state, cubit, portrait: portrait);
-    if (picker != null) return picker;
+  Widget _rows() {
     final int perColumn =
         (items.rows.length + columns - ValueConstants.one) ~/ columns;
     return Column(

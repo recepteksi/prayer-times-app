@@ -29,6 +29,8 @@ import 'package:prayer_times_tv/domain/settings/read_models/board_settings_read_
 import 'package:prayer_times_tv/domain/settings/read_models/slide_read_model.dart';
 import 'package:prayer_times_tv/domain/settings/read_models/slideshow_read_model.dart';
 import 'package:prayer_times_tv/domain/settings/rules/slideshow_rules.dart';
+import 'package:prayer_times_tv/domain/update/enums/app_store_enum.dart';
+import 'package:prayer_times_tv/presentation/base/ui/values/l10n/app_store_copy.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/quran/quran_title_copy.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/strings.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/use_board_language.dart';
@@ -45,6 +47,8 @@ import 'package:prayer_times_tv/presentation/board/pages/home/widgets/phone/phon
 import 'package:prayer_times_tv/presentation/prayer_times_app.dart';
 import 'package:prayer_times_tv/presentation/remote/pages/tvs/tvs_page.dart';
 import 'package:quran_sync/quran_sync.dart';
+
+import '../../../../infrastructure/device/services/fake_device.dart';
 
 /// The board page on the TV's 1280×720 canvas: every design in every colour
 /// theme, language and font lays out without overflow; the menus fit; the
@@ -70,7 +74,7 @@ void main() {
     await loader.load();
   }
 
-  // False = a Google Play copy: Play updates it, the menu offers no update check.
+  // False = a Google Play copy: the check asks Play, which has a newer version.
   late bool selfUpdate;
   // False = a phone or tablet: an ordinary mobile app without the TV rows.
   late bool tv;
@@ -78,6 +82,8 @@ void main() {
   int locationCalls = 0;
   // The device has a location service (asks once at start, offers the row).
   bool canLocate = false;
+  // Nobody allowed the rest to switch this TV's screen off yet.
+  bool screenOffMissing = false;
   // A TV's pairing link waiting on the platform side (its QR opened the app).
   String? link;
   // The night-rest calls the board made ('rest' with ms to the wake, 'awake').
@@ -96,42 +102,43 @@ void main() {
     bool keepScreenOn = true;
     selfUpdate = true;
     tv = true;
-    messenger.setMockMethodCallHandler(
-      const MethodChannel('prayer_tv/platform'),
-      (MethodCall call) async {
-        if (call.method == 'location') {
-          locationCalls++;
-          return <String, Object?>{'result': 'denied'};
-        }
-        if (call.method == 'takeLink') {
-          final String? taken = link;
-          link = null;
-          return taken;
-        }
-        if (call.method == 'rest' || call.method == 'awake') {
-          nightCalls.add(call);
-        }
-        if (call.method == 'allowScreenOff' ||
-            call.method == 'releaseScreenOff') {
-          screenOffCalls.add(call.method);
-        }
-        if (call.method == 'setKeepScreenOn') {
-          keepScreenOn = call.arguments == true;
-        }
-        return call.method == 'status'
-            ? <String, Object?>{
-                'autoStart': true,
-                'canOpen': false,
-                'homeMode': false,
-                'keepScreenOn': keepScreenOn,
-                'tvSleepMs': 10 * Duration.millisecondsPerMinute,
-                'selfUpdate': selfUpdate,
-                'tv': tv,
-                'canLocate': canLocate,
-              }
-            : null;
-      },
-    );
+    fakeDevice((MethodCall call) async {
+      if (call.method == 'location') {
+        locationCalls++;
+        return <String, Object?>{'result': 'denied'};
+      }
+      if (call.method == 'takeLink') {
+        final String? taken = link;
+        link = null;
+        return taken;
+      }
+      if (call.method == 'checkUpdate' && !selfUpdate) {
+        return <String, String>{'result': 'inStore', 'version': '9.9.9'};
+      }
+      if (call.method == 'rest' || call.method == 'awake') {
+        nightCalls.add(call);
+      }
+      if (call.method == 'allowScreenOff' ||
+          call.method == 'releaseScreenOff') {
+        screenOffCalls.add(call.method);
+      }
+      if (call.method == 'setKeepScreenOn') {
+        keepScreenOn = call.arguments == true;
+      }
+      return call.method == 'status'
+          ? <String, Object?>{
+              'autoStart': true,
+              'canOpen': false,
+              'homeMode': false,
+              'keepScreenOn': keepScreenOn,
+              'tvSleepMs': 10 * Duration.millisecondsPerMinute,
+              'selfUpdate': selfUpdate,
+              'tv': tv,
+              'canLocate': canLocate,
+              'screenOffMissing': screenOffMissing,
+            }
+          : null;
+    });
     const String fonts =
         'web/fonts'; // the repo's own copy (CI has no Flutter font cache)
     await loadFont('Roboto', <String>[
@@ -189,6 +196,38 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
     }
   }
+
+  // 2026-12-23: with an update waiting and a permission missing the settings
+  // ran past the bottom of the TV; the last rows could not be seen.
+  testWidgets('the fullest settings menu of a TV fits and stays readable', (
+    WidgetTester tester,
+  ) async {
+    quietAudio();
+    tester.view.physicalSize = const Size(1280, 720);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    selfUpdate = false;
+    screenOffMissing = true;
+    addTearDown(() {
+      selfUpdate = true;
+      screenOffMissing = false;
+    });
+    await pumpBoard(tester, defaults.copyWith(nightRest: true));
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pump(const Duration(seconds: 1));
+    await click(tester, find.text(strings.checkAppUpdate));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 30)),
+    );
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(tester.takeException(), isNull);
+    expect(find.text(strings.restScreenOff), findsOneWidget);
+    final Finder last = find.text(strings.close);
+    expect(tester.getRect(last).bottom, lessThan(712));
+    final double scale =
+        tester.getRect(last).height / tester.getSize(last).height;
+    expect(scale, inInclusiveRange(0.85, 1), reason: 'readable from afar');
+  });
 
   testWidgets('every design × theme × language × font renders, menus fit', (
     WidgetTester tester,
@@ -374,9 +413,16 @@ void main() {
     await pumpBoard(tester, defaults);
     await tester.sendKeyEvent(LogicalKeyboardKey.select);
     await tester.pump(const Duration(seconds: 1));
+    await click(tester, find.text(strings.checkAppUpdate));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 30)),
+    );
+    await tester.pump(const Duration(milliseconds: 400));
     expect(
-      find.text(strings.checkAppUpdate),
-      findsNothing,
+      find.text(
+        strings.updateFromStore('9.9.9', appStoreCopy(AppStoreEnum.play)),
+      ),
+      findsOneWidget,
       reason: 'a Google Play copy is updated by Play only',
     );
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);

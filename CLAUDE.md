@@ -6,7 +6,7 @@ merge — Claude writes them in its reply).
 Flow as in `../quran-app`: `main` = releases, `dev` = working branch, both protected
 (`.github/rulesets/protect-main-dev.json`, `.githooks/pre-commit`); work on
 `feat|fix|refactor|chore/<name>` from `dev`, pull request into `dev` (squash). CI (`ci.yml`)
-checks out `quran-sync` beside the app. Never commit the signing key, `key.properties`, the
+checks out `quran-sync` beside the app (`../flutter-libs`, used since 2026-12-23, has no repository yet: CI cannot build until it has). Never commit the signing key, `key.properties`, the
 Drive service-account key, `tool/quran/cache/` (13 GB) or `tool/quran/.venv/` (.gitignore).
 
 Read this first. Details: `docs/ARCHITECTURE.md` (rules), `docs/regressions.md` (mistakes not to
@@ -82,15 +82,9 @@ the QR holds an app-only code). 1.20.0 the same day: mid-morning rest, TV names,
 | `site/photos.html`, `site/api/{photos,backgrounds,_photos}.js` | Background photo panel `/photos?key=<LOG_KEY>` (add, edit, publish without a deploy; stored in the same Redis) and the list + photos the apps read |
 | `tool/deploy_site_only.sh` | Site-only deploy that keeps the live release files; never `vercel deploy` straight from `site/` |
 | `tool/check_structure.dart` | Architecture checker (layers, names, no bare numbers/strings, docs, tests mirror lib) — must be clean |
-| `android/.../AutoStart.kt` | Auto-start prefs, open board (with 1-px overlay anchor), home-mode alias toggle |
-| `android/.../WatchService.kt` | Foreground service; listens SCREEN_ON → open board |
-| `android/.../BootReceiver.kt` | BOOT_COMPLETED / package replaced → watcher + open board |
-| `android/.../NightRest.kt`, `ScreenOffAdmin.kt` | Night rest: black screen, wake alarm, and the screen switched off (device admin, lock power only; not in the Play build) |
-| `android/.../Updater.kt` | Remote update: update.json → download → SHA-256 → PackageInstaller |
-| `android/.../PlayUpdate.kt` | Play copies: In-App Updates API check + open Play's update |
-| `ios/Runner/AppDelegate.swift` | iOS side of the `prayer_tv/platform` channel |
-| `macos/Runner/MainFlutterWindow.swift` | macOS side of the same channel |
-| `android/.../MainActivity.kt` | MethodChannel `prayer_tv/platform` (status, isOnline, settings intents…) |
+| `../flutter-libs/` | **All native code (Kotlin, Swift)**, as local plugins shared with the Quran app: `open_on_wake` (boot, standby wake, home mode), `screen_rest` (night rest), `self_update` (Drive APK, Play), `rough_location`, `app_host` (version, TV or phone, screen on, links). The app has none of its own |
+| `android/.../ScreenOffAdmin.kt` | One empty class: its name holds the "switch the screen off" permission TVs already gave; never rename it |
+| `android/app/src/main/AndroidManifest.xml` | The plugins' settings (`meta-data`): on by default on TVs, and the names of the app's older settings (keep them) |
 | `assets/data/times_9545.json` | Diyanet 2026 Pendik table (bundled default; `tool/bundle_times.dart`) |
 | `assets/data/places.json` | 81 provinces, 869 Diyanet districts with ids (fetched 2026-11-23) |
 | `assets/data/daily.json` | 365 days: verse (Turkish + Tanzil Arabic), hadith, prayer + refs |

@@ -1,7 +1,7 @@
 import 'dart:convert';
 
+import 'package:app_host/app_host.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:injectable/injectable.dart';
 import 'package:prayer_times_tv/core/base/base_service.dart';
 import 'package:prayer_times_tv/core/constants/char_constants.dart';
@@ -12,16 +12,17 @@ import 'package:prayer_times_tv/domain/update/interfaces/update_interface.dart';
 import 'package:prayer_times_tv/domain/update/read_models/update_check_read_model.dart';
 import 'package:prayer_times_tv/domain/update/rules/update_rules.dart';
 import 'package:prayer_times_tv/infrastructure/platform/browser_bridge.dart';
-import 'package:prayer_times_tv/infrastructure/platform/platform_channel.dart';
 import 'package:prayer_times_tv/infrastructure/platform/platform_http.dart';
+import 'package:prayer_times_tv/infrastructure/platform/web_version.dart';
 import 'package:prayer_times_tv/infrastructure/update/services/app_store_lookup_service.dart';
+import 'package:self_update/self_update.dart';
 
 /// The app update, one check for every kind of copy:
-/// - USB / Drive APK: the Updater (Updater.kt) reads [manifestUrl],
+/// - USB / Drive APK: `self_update` reads [manifestUrl],
 ///   downloads, verifies (SHA-256) and installs the APK it names.
-/// - Google Play copy: never self-updated (Play policy); Updater.kt reads
-///   update.json only for the morning-prayer rule and asks Play's In-App
-///   Updates API (PlayUpdate.kt) for a newer version → `inStore`.
+/// - Google Play copy: never self-updated (Play policy); `self_update`
+///   reads update.json only for the morning-prayer rule and asks Play's
+///   In-App Updates API for a newer version → `inStore`.
 /// - iPhone / iPad / Mac (App Store): never self-updated (Apple's rules); update.json
 ///   is read here for the morning-prayer rule and Apple's lookup
 ///   ([AppStoreLookupService]) gives the newest version → `inStore`.
@@ -36,7 +37,7 @@ import 'package:prayer_times_tv/infrastructure/update/services/app_store_lookup_
 /// Empty turns remote update off in a build.
 @LazySingleton(as: UpdateInterface)
 class UpdateService extends BaseService implements UpdateInterface {
-  UpdateService(this._channel, this._appStore);
+  UpdateService(this._appStore);
 
   static const String manifestUrl = String.fromEnvironment(
     'UPDATE_URL',
@@ -45,9 +46,9 @@ class UpdateService extends BaseService implements UpdateInterface {
 
   static const String _defaultCountry = 'tr';
   static const String _userAgent = 'PrayerTimes';
+  static const String _fajrKey = 'fajrRule';
   static const Duration _timeout = Duration(seconds: 15);
 
-  final MethodChannel _channel;
   final AppStoreLookupService _appStore;
   String _storePage = CharConstants.empty;
 
@@ -69,48 +70,68 @@ class UpdateService extends BaseService implements UpdateInterface {
       return const UpdateCheckReadModel(result: UpdateResultEnum.notConfigured);
     }
     return guardOr(
-      () => _ask(force: force),
+      () => kIsWeb ? _askSite() : _askDrive(force: force),
       const UpdateCheckReadModel(result: UpdateResultEnum.error),
     );
   }
 
-  Future<UpdateCheckReadModel> _ask({required bool force}) async {
-    final Map<String, String>? r = kIsWeb
-        ? await BrowserBridge.checkUpdate(PlatformChannel.webVersionCode)
-        : await _channel.invokeMapMethod<String, String>(
-            'checkUpdate',
-            <String, Object>{'url': manifestUrl, 'force': force},
-          );
-    final String raw = r?['result'] ?? CharConstants.empty;
+  Future<UpdateCheckReadModel> _askDrive({required bool force}) async {
+    final UpdateAnswer a = await SelfUpdate.check(
+      Uri.parse(manifestUrl),
+      force: force,
+      userAgent: _userAgent,
+    );
+    return UpdateCheckReadModel(
+      result: switch (a.result) {
+        UpdateResult.none => UpdateResultEnum.none,
+        UpdateResult.installing => UpdateResultEnum.installing,
+        UpdateResult.needsPermission => UpdateResultEnum.needsPermission,
+        UpdateResult.blocked => UpdateResultEnum.blocked,
+        UpdateResult.inStore => UpdateResultEnum.inStore,
+        UpdateResult.error ||
+        UpdateResult.unsupported => UpdateResultEnum.error,
+      },
+      version: a.version,
+      why: a.why,
+      fajrRule: _fajrOf(a.manifest),
+      store: a.result == UpdateResult.inStore
+          ? AppStoreEnum.play
+          : AppStoreEnum.none,
+    );
+  }
+
+  FajrRuleEnum? _fajrOf(Map<String, Object?> manifest) {
+    final Object? rule = manifest[_fajrKey];
+    return rule is String ? FajrRuleEnum.fromRemote(rule) : null;
+  }
+
+  Future<UpdateCheckReadModel> _askSite() async {
+    final Map<String, String> r = await BrowserBridge.checkUpdate(
+      WebVersion.code,
+    );
+    final String raw = r['result'] ?? CharConstants.empty;
     return UpdateCheckReadModel(
       result: switch (raw) {
         'none' => UpdateResultEnum.none,
         'installing' => UpdateResultEnum.installing,
-        'needsPermission' => UpdateResultEnum.needsPermission,
-        'blocked' => UpdateResultEnum.blocked,
-        'inStore' => UpdateResultEnum.inStore,
         _ => UpdateResultEnum.error,
       },
-      version: r?['version'] ?? CharConstants.empty,
-      why: r?['why'] ?? UpdateRules.errorReason(raw),
-      fajrRule: FajrRuleEnum.fromRemote(r?['fajrRule']),
-      store: AppStoreEnum.values.asNameMap()[r?['store']] ?? AppStoreEnum.none,
+      version: r['version'] ?? CharConstants.empty,
+      why: r['why'] ?? UpdateRules.errorReason(raw),
+      fajrRule: FajrRuleEnum.fromRemote(r[_fajrKey]),
     );
   }
 
   Future<UpdateCheckReadModel> _askAppStore() async {
-    final Map<String, Object?>? me = await _channel
-        .invokeMapMethod<String, Object?>('status');
-    final String current = me?['version'] as String? ?? CharConstants.empty;
-    final String bundleId = me?['appId'] as String? ?? CharConstants.empty;
+    final HostInfo me = await AppHost.info();
     final FajrRuleEnum? fajr = await _fajrRule();
     final ({String version, String url})? newest = await _appStore.newest(
-      bundleId,
+      me.id,
       PlatformDispatcher.instance.locale.countryCode?.toLowerCase() ??
           _defaultCountry,
       mac: _mac,
     );
-    if (newest == null || !UpdateRules.isNewer(newest.version, current)) {
+    if (newest == null || !UpdateRules.isNewer(newest.version, me.version)) {
       return UpdateCheckReadModel(
         result: newest == null ? UpdateResultEnum.error : UpdateResultEnum.none,
         fajrRule: fajr,
@@ -134,18 +155,14 @@ class UpdateService extends BaseService implements UpdateInterface {
         timeout: _timeout,
       ),
     );
-    return m is Map<String, Object?>
-        ? FajrRuleEnum.fromRemote(m['fajrRule'] as String?)
-        : null;
+    return m is Map<String, Object?> ? _fajrOf(m) : null;
   }, null);
 
   @override
   Future<bool> openStore() => guardOr(
-    () async =>
-        await _channel.invokeMethod<bool>('openStore', <String, String>{
-          'url': _storePage,
-        }) ??
-        false,
+    () => _apple
+        ? AppHost.openUrl(Uri.parse(_storePage))
+        : SelfUpdate.openStore(),
     false,
   );
 }

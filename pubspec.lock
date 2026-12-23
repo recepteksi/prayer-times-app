@@ -25,6 +25,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.0.3"
+  app_host:
+    dependency: "direct main"
+    description:
+      path: "../flutter-libs/app_host"
+      relative: true
+    source: path
+    version: "0.1.0"
   archive:
     dependency: transitive
     description:
@@ -667,6 +674,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  open_on_wake:
+    dependency: "direct main"
+    description:
+      path: "../flutter-libs/open_on_wake"
+      relative: true
+    source: path
+    version: "0.1.0"
   package_config:
     dependency: transitive
     description:
@@ -850,6 +864,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.1.1"
+  rough_location:
+    dependency: "direct main"
+    description:
+      path: "../flutter-libs/rough_location"
+      relative: true
+    source: path
+    version: "0.1.0"
   rxdart:
     dependency: transitive
     description:
@@ -866,6 +887,20 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.0.7"
+  screen_rest:
+    dependency: "direct main"
+    description:
+      path: "../flutter-libs/screen_rest"
+      relative: true
+    source: path
+    version: "0.1.0"
+  self_update:
+    dependency: "direct main"
+    description:
+      path: "../flutter-libs/self_update"
+      relative: true
+    source: path
+    version: "0.1.0"
   shelf:
     dependency: transitive
     description:

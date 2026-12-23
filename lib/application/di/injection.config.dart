@@ -10,7 +10,6 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
-import 'package:flutter/services.dart' as _i281;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:prayer_times_tv/application/announcement/use_cases/save_announcement_use_case.dart'
@@ -220,7 +219,10 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i593.LookPart>(() => _i593.LookPart());
     gh.factory<_i725.MenuPart>(() => _i725.MenuPart());
     gh.factory<_i195.SlideshowPart>(() => _i195.SlideshowPart());
-    gh.factory<_i281.MethodChannel>(() => platformModule.channel);
+    await gh.lazySingletonAsync<_i907.AppStorage>(
+      () => platformModule.storage(),
+      preResolve: true,
+    );
     gh.lazySingleton<_i858.DiyanetClient>(() => _i858.DiyanetClient());
     gh.lazySingleton<_i620.AppStoreLookupService>(
       () => const _i620.AppStoreLookupService(),
@@ -231,20 +233,17 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i395.PlacesRepositoryInterface>(
       () => _i936.PlacesRepository(gh<_i858.DiyanetClient>()),
     );
-    await gh.lazySingletonAsync<_i907.AppStorage>(
-      () => platformModule.storage(gh<_i281.MethodChannel>()),
-      preResolve: true,
-    );
+    gh.lazySingleton<_i378.DeviceInterface>(() => _i71.DeviceService());
     gh.lazySingleton<_i253.DailyRepositoryInterface>(
       () => _i527.DailyRepository(),
     );
     gh.lazySingleton<_i389.RemoteCipherInterface>(
       () => _i69.RemoteCipherService(),
     );
-    gh.lazySingleton<_i339.RemoteLanInterface>(() => _i484.RemoteLanService());
-    gh.lazySingleton<_i378.DeviceInterface>(
-      () => _i71.DeviceService(gh<_i281.MethodChannel>()),
+    gh.lazySingleton<_i805.UpdateInterface>(
+      () => _i970.UpdateService(gh<_i620.AppStoreLookupService>()),
     );
+    gh.lazySingleton<_i339.RemoteLanInterface>(() => _i484.RemoteLanService());
     gh.lazySingleton<_i123.TelemetryInterface>(() => _i94.TelemetryService());
     gh.lazySingleton<_i952.NetworkTimeInterface>(
       () => _i967.NetworkTimeService(),
@@ -276,6 +275,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i690.ReadRemoteMessageUseCase>(
       () => _i690.ReadRemoteMessageUseCase(gh<_i389.RemoteCipherInterface>()),
     );
+    gh.factory<_i938.OpenStoreUpdateUseCase>(
+      () => _i938.OpenStoreUpdateUseCase(gh<_i805.UpdateInterface>()),
+    );
     gh.factory<_i362.LocatePlaceUseCase>(
       () => _i362.LocatePlaceUseCase(
         gh<_i378.DeviceInterface>(),
@@ -296,12 +298,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i988.ListenLanUseCase>(
       () => _i988.ListenLanUseCase(gh<_i339.RemoteLanInterface>()),
-    );
-    gh.lazySingleton<_i805.UpdateInterface>(
-      () => _i970.UpdateService(
-        gh<_i281.MethodChannel>(),
-        gh<_i620.AppStoreLookupService>(),
-      ),
     );
     gh.lazySingleton<_i360.SettingsRepositoryInterface>(
       () => _i448.SettingsRepository(gh<_i907.AppStorage>()),
@@ -449,9 +445,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i123.TelemetryInterface>(),
         gh<_i360.SettingsRepositoryInterface>(),
       ),
-    );
-    gh.factory<_i938.OpenStoreUpdateUseCase>(
-      () => _i938.OpenStoreUpdateUseCase(gh<_i805.UpdateInterface>()),
     );
     gh.factory<_i665.UpdatePart>(
       () => _i665.UpdatePart(

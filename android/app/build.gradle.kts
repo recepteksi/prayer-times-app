@@ -15,8 +15,8 @@ val keyProps = Properties().apply {
 }
 
 // Google Play build: `flutter build appbundle --dart-define=STORE=play`. Play forbids an app
-// updating itself, so that build drops the install permissions (src/play/AndroidManifest.xml)
-// and BuildConfig.SELF_UPDATE turns the Drive updater off; Play does the updates.
+// updating itself, so that build drops the install permissions (src/play/AndroidManifest.xml);
+// without them self_update only asks Play for a newer version.
 val playStore = (project.findProperty("dart-defines") as String?).orEmpty()
     .split(",").filter { it.isNotEmpty() }
     .any { String(Base64.getDecoder().decode(it)) == "STORE=play" }
@@ -44,15 +44,6 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        buildConfigField("boolean", "SELF_UPDATE", (!playStore).toString())
-    }
-
-    buildFeatures {
-        buildConfig = true
-    }
-
-    testOptions {
-        unitTests.isIncludeAndroidResources = true
     }
 
     if (playStore) {
@@ -75,14 +66,6 @@ android {
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
-}
-
-dependencies {
-    // Google Play In-App Updates (PlayUpdate.kt): a Play copy asks Play for a newer version.
-    implementation("com.google.android.play:app-update:2.1.0")
-    // Tests of the rest and wake on the computer (src/test; docs/TESTING.md); not in the app.
-    testImplementation("junit:junit:4.13.2")
-    testImplementation("org.robolectric:robolectric:4.18.1")
 }
 
 kotlin {

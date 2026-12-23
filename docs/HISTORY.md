@@ -1,5 +1,13 @@
 # History
 
+## 2026-12-23 — All native code in plugins (not released, not tried on a device)
+- Owner: "I want every native code to get in libs". About 1,500 lines of Kotlin and Swift left the
+  app for `../flutter-libs` (docs/DECISIONS.md, last entry). What a TV or phone shows is unchanged.
+- Fixed on the way: after a wake that could not open the board its picture could stay dark; the
+  settings menu of a TV with an update waiting ran past the bottom of the screen; updates never
+  follow an address that is not https, the first one included.
+- Before a release, on a real TV: update from 1.22.3, then standby, unplugging and a night rest.
+
 ## 2026-12-23 — Is the TV online? On the phone remote (not released)
 - Owner: "I can see if TV is online from remote control on my phone". The TV list and a TV's screen
   say online, or offline with when it was last seen; asked on opening, on Refresh and when the app

@@ -1,29 +1,51 @@
+import 'package:app_host/app_host.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:injectable/injectable.dart';
+import 'package:open_on_wake/open_on_wake.dart';
 import 'package:prayer_times_tv/core/base/base_service.dart';
-import 'package:prayer_times_tv/core/constants/value_constants.dart';
+import 'package:prayer_times_tv/core/constants/char_constants.dart';
 import 'package:prayer_times_tv/domain/device/enums/device_action_enum.dart';
 import 'package:prayer_times_tv/domain/device/enums/location_result_enum.dart';
 import 'package:prayer_times_tv/domain/device/interfaces/device_interface.dart';
 import 'package:prayer_times_tv/domain/device/read_models/device_location_read_model.dart';
 import 'package:prayer_times_tv/domain/device/read_models/device_status_read_model.dart';
+import 'package:prayer_times_tv/domain/remote/rules/remote_rules.dart';
 import 'package:prayer_times_tv/domain/update/enums/app_store_enum.dart';
 import 'package:prayer_times_tv/infrastructure/platform/browser_bridge.dart';
-import 'package:prayer_times_tv/infrastructure/platform/platform_channel.dart';
+import 'package:prayer_times_tv/infrastructure/platform/web_version.dart';
+import 'package:rough_location/rough_location.dart';
+import 'package:screen_rest/screen_rest.dart';
+import 'package:self_update/self_update.dart';
 
-/// The Android side over the method channel (MainActivity.kt), or the browser.
+/// The device through our plugins (`app_host`, `open_on_wake`, `screen_rest`,
+/// `self_update`, `rough_location`), or the browser.
 ///
 /// A TV that does not answer is taken as the defaults and "online": the board
-/// must never wait on it. Computers and desktop/TV browsers ([usesPointer])
-/// have a mouse, so they get the corner button and the control bar at start;
-/// a browser on a phone or tablet is used by touch (Flutter web reads the OS
-/// from the user agent), so it gets the phone layout.
+/// must never wait on it. The plugins are asked together, so the board knows
+/// soon what it runs on, and apart, so one that fails cannot make a phone look
+/// like a TV (1.10.3). Computers and desktop/TV browsers ([usesPointer]) have a
+/// mouse, so they get the corner button and the control bar at start; a browser
+/// on a phone or tablet is used by touch (Flutter web reads the OS from the
+/// user agent), so it gets the phone layout.
+///
+/// [rest] is for Android only: `screen_rest` could switch a Mac's display off
+/// too, and a Mac is not the board's to darken. The screen goes off
+/// [_screenOffAfter] later: time to read "back at 05:12" on the black.
 @LazySingleton(as: DeviceInterface)
 class DeviceService extends BaseService implements DeviceInterface {
-  DeviceService(this._channel);
+  static const String _watchNotice = 'watchNotice';
+  static const String _watchChannel = 'watchChannel';
+  static const String _homeChooser = 'homeChooser';
+  static const String _screenOffExplain = 'screenOffExplain';
 
-  final MethodChannel _channel;
+  static const Duration _screenOffAfter = Duration(seconds: 8);
+
+  Map<String, String> _texts = const <String, String>{};
+
+  String _text(String key) => _texts[key] ?? CharConstants.empty;
+
+  bool get _android =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
   @override
   bool get isWeb => kIsWeb;
@@ -43,8 +65,7 @@ class DeviceService extends BaseService implements DeviceInterface {
   bool get fullScreen => kIsWeb && BrowserBridge.fullScreen();
 
   @override
-  Future<String?> filesDir() =>
-      guardOr(() => _channel.invokeMethod<String>('filesDir'), null);
+  Future<String?> filesDir() => guardOr(AppHost.filesDir, null);
 
   @override
   Future<DeviceStatusReadModel> status() async {
@@ -54,70 +75,82 @@ class DeviceService extends BaseService implements DeviceInterface {
         canOpen: true,
         homeMode: false,
         canInstall: true,
-        version: PlatformChannel.webVersionName,
+        version: WebVersion.name,
       );
     }
     return guardOr(_askStatus, DeviceStatusReadModel.unknown);
   }
 
   Future<DeviceStatusReadModel> _askStatus() async {
-    final Map<String, Object?>? m = await _channel
-        .invokeMapMethod<String, Object?>('status');
-    if (m == null) return DeviceStatusReadModel.unknown;
+    final (
+      HostInfo host,
+      OpenOnWakeStatus? start,
+      bool homeMode,
+      ({bool byApp, bool canInstall})? update,
+      bool screenOffMissing,
+      bool canLocate,
+    ) = await (
+      guardOr(AppHost.info, const HostInfo()),
+      guardOr<OpenOnWakeStatus?>(OpenOnWake.status, null),
+      guardOr(HomeMode.enabled, false),
+      guardOr<({bool byApp, bool canInstall})?>(SelfUpdate.status, null),
+      guardOr(_screenOffMissing, false),
+      guardOr(RoughLocation.available, false),
+    ).wait;
+    if (host.id.isEmpty) return DeviceStatusReadModel.unknown;
     return DeviceStatusReadModel(
-      autoStart: m['autoStart'] != false,
-      canOpen: m['canOpen'] != false,
-      homeMode: m['homeMode'] == true,
-      canInstall: m['canInstall'] != false,
-      version: m['version'] as String? ?? DeviceStatusReadModel.unknown.version,
-      keepScreenOn: m['keepScreenOn'] != false,
-      tvSleep: Duration(
-        milliseconds: (m['tvSleepMs'] as num?)?.toInt() ?? ValueConstants.zero,
-      ),
-      selfUpdate: m['selfUpdate'] != false,
-      lowRam: m['lowRam'] == true,
-      screenOffMissing: m['screenOffMissing'] == true,
-      tv: m['tv'] != false,
-      canLocate: m['canLocate'] == true,
-      store: AppStoreEnum.values.asNameMap()[m['store']] ?? AppStoreEnum.none,
+      autoStart: host.isTv && (start?.enabled ?? true),
+      canOpen: start == null || !start.supported || start.allowed,
+      homeMode: homeMode,
+      canInstall: update?.canInstall ?? false,
+      version: host.version,
+      keepScreenOn: host.keepsScreenOn,
+      tvSleep: host.sleepsAfter,
+      selfUpdate: update?.byApp ?? false,
+      lowRam: host.lowRam,
+      screenOffMissing: host.isTv && screenOffMissing,
+      tv: host.isTv,
+      canLocate: canLocate,
+      store: !_android
+          ? AppStoreEnum.apple
+          : update?.byApp ?? true
+          ? AppStoreEnum.none
+          : AppStoreEnum.play,
     );
   }
+
+  Future<bool> _screenOffMissing() async =>
+      (await ScreenRest.support()).screenOff == RestAbility.needsPermission;
 
   @override
-  Future<DeviceLocationReadModel> location() async {
-    if (kIsWeb) return DeviceLocationReadModel.unavailable;
-    return guardOr(_askLocation, DeviceLocationReadModel.unavailable);
-  }
+  Future<DeviceLocationReadModel> location() =>
+      guardOr(_askLocation, DeviceLocationReadModel.unavailable);
 
   Future<DeviceLocationReadModel> _askLocation() async {
-    final Map<String, Object?>? m = await _channel
-        .invokeMapMethod<String, Object?>('location');
-    final LocationResultEnum result = LocationResultEnum.values.firstWhere(
-      (LocationResultEnum r) => r.name == m?['result'],
-      orElse: () => LocationResultEnum.unavailable,
-    );
-    final num? latitude = m?['lat'] as num?;
-    final num? longitude = m?['lon'] as num?;
-    if (result != LocationResultEnum.found ||
-        latitude == null ||
-        longitude == null) {
+    final LocationAnswer here = await RoughLocation.find();
+    final double? latitude = here.latitude;
+    final double? longitude = here.longitude;
+    if (latitude == null || longitude == null) {
       return DeviceLocationReadModel(
-        result: result == LocationResultEnum.found
-            ? LocationResultEnum.unavailable
-            : result,
+        result: switch (here.result) {
+          LocationResult.denied => LocationResultEnum.denied,
+          LocationResult.off => LocationResultEnum.off,
+          LocationResult.found ||
+          LocationResult.unavailable => LocationResultEnum.unavailable,
+        },
       );
     }
     return DeviceLocationReadModel(
-      result: result,
-      latitude: latitude.toDouble(),
-      longitude: longitude.toDouble(),
+      result: LocationResultEnum.found,
+      latitude: latitude,
+      longitude: longitude,
     );
   }
 
   @override
   Future<String?> takeLink() async {
-    if (kIsWeb) return null;
-    return guardOr(() => _channel.invokeMethod<String>('takeLink'), null);
+    final String? link = await guardOr(AppHost.takeLink, null);
+    return link != null && link.startsWith(RemoteRules.appLink) ? link : null;
   }
 
   @override
@@ -130,34 +163,48 @@ class DeviceService extends BaseService implements DeviceInterface {
   @override
   Future<bool> isOnline() async {
     if (kIsWeb) return BrowserBridge.online();
-    return guardOr(
-      () async => await _channel.invokeMethod<bool>('isOnline') ?? true,
-      true,
-    );
+    return guardOr(AppHost.isOnline, true);
   }
 
   @override
-  Future<void> run(DeviceActionEnum action) async {
-    if (action == DeviceActionEnum.toggleFullScreen) {
-      return guardSyncOr<void>(BrowserBridge.toggleFullScreen, null);
-    }
-    final (String method, Object? arg) = switch (action) {
-      DeviceActionEnum.autoStartOn => ('setAutoStart', true),
-      DeviceActionEnum.autoStartOff => ('setAutoStart', false),
-      DeviceActionEnum.keepScreenOnOn => ('setKeepScreenOn', true),
-      DeviceActionEnum.keepScreenOnOff => ('setKeepScreenOn', false),
-      DeviceActionEnum.homeModeOn => ('setHomeMode', true),
-      DeviceActionEnum.homeModeOff => ('setHomeMode', false),
-      DeviceActionEnum.openOverlaySettings => ('openOverlaySettings', null),
-      DeviceActionEnum.openOtherApps => ('openOtherApps', null),
-      DeviceActionEnum.openDateSettings => ('openDateSettings', null),
-      DeviceActionEnum.openSettings => ('openSettings', null),
-      DeviceActionEnum.openInstallSettings => ('openInstallSettings', null),
-      DeviceActionEnum.toggleFullScreen => ('toggleFullScreen', null),
-      DeviceActionEnum.screenOffAllow => ('allowScreenOff', null),
-      DeviceActionEnum.screenOffRelease => ('releaseScreenOff', null),
-    };
-    await guardOr<void>(() => _channel.invokeMethod<void>(method, arg), null);
+  Future<void> run(DeviceActionEnum action) =>
+      guardOr<void>(() => _act(action), null);
+
+  Future<void> _act(DeviceActionEnum action) => switch (action) {
+    DeviceActionEnum.autoStartOn => OpenOnWake.enable(
+      text: _text(_watchNotice),
+      channelName: _text(_watchChannel),
+    ),
+    DeviceActionEnum.autoStartOff => OpenOnWake.disable(),
+    DeviceActionEnum.keepScreenOnOn => AppHost.keepScreenOn(on: true),
+    DeviceActionEnum.keepScreenOnOff => AppHost.keepScreenOn(on: false),
+    DeviceActionEnum.homeModeOn => HomeMode.set(
+      enabled: true,
+      chooserTitle: _text(_homeChooser),
+    ),
+    DeviceActionEnum.homeModeOff => HomeMode.set(
+      enabled: false,
+      chooserTitle: _text(_homeChooser),
+    ),
+    DeviceActionEnum.openOverlaySettings => OpenOnWake.requestPermission(),
+    DeviceActionEnum.openOtherApps => HomeMode.leave(
+      chooserTitle: _text(_homeChooser),
+    ),
+    DeviceActionEnum.openDateSettings => AppHost.openSettings(date: true),
+    DeviceActionEnum.openSettings => AppHost.openSettings(),
+    DeviceActionEnum.openInstallSettings => SelfUpdate.requestPermission(),
+    DeviceActionEnum.toggleFullScreen => Future<void>.sync(
+      BrowserBridge.toggleFullScreen,
+    ),
+    DeviceActionEnum.screenOffAllow => ScreenRest.requestScreenOff(
+      explanation: _text(_screenOffExplain),
+    ),
+    DeviceActionEnum.screenOffRelease => _releaseScreenOff(),
+  };
+
+  Future<void> _releaseScreenOff() async {
+    await ScreenRest.cancel();
+    await ScreenRest.releaseScreenOff();
   }
 
   @override
@@ -165,8 +212,9 @@ class DeviceService extends BaseService implements DeviceInterface {
     if (kIsWeb) {
       return guardSyncOr<void>(() => BrowserBridge.rest(on: true), null);
     }
+    if (!_android || wakeIn <= _screenOffAfter) return;
     await guardOr<void>(
-      () => _channel.invokeMethod<void>('rest', wakeIn.inMilliseconds),
+      () => ScreenRest.rest(wakeIn, screenOffAfter: _screenOffAfter),
       null,
     );
   }
@@ -176,13 +224,19 @@ class DeviceService extends BaseService implements DeviceInterface {
     if (kIsWeb) {
       return guardSyncOr<void>(() => BrowserBridge.rest(on: false), null);
     }
-    await guardOr<void>(() => _channel.invokeMethod<void>('awake'), null);
+    if (_android) await guardOr<void>(ScreenRest.interrupt, null);
   }
 
   @override
   void sendTexts(Map<String, String> texts) {
-    if (kIsWeb) return;
-    guardOr<void>(() => _channel.invokeMethod<void>('setTexts', texts), null);
+    _texts = texts;
+    guardOr<void>(
+      () => OpenOnWake.describe(
+        text: _text(_watchNotice),
+        channelName: _text(_watchChannel),
+      ),
+      null,
+    );
   }
 
   @override

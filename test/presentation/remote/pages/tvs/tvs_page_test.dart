@@ -18,6 +18,7 @@ import 'package:prayer_times_tv/presentation/remote/pages/scan/scan_page.dart';
 import 'package:prayer_times_tv/presentation/remote/pages/tvs/tvs_page.dart';
 
 import '../../../../application/remote/use_cases/remote_fakes.dart';
+import '../../../../infrastructure/device/services/fake_device.dart';
 
 /// The phone's TV list on a 360×640 phone and on a 1280×720 window, against
 /// the site in memory and a TV made of its own use cases: a TV's link opened
@@ -34,11 +35,7 @@ void main() {
   final RemoteCipherService cipher = RemoteCipherService();
 
   setUpAll(() async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-          const MethodChannel('prayer_tv/platform'),
-          (MethodCall call) async => null,
-        );
+    fakeDevice((MethodCall call) async => null);
     await configureDependencies();
     getIt.allowReassignment = true;
     getIt.registerSingleton<RemoteMailboxInterface>(site);

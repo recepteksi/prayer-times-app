@@ -19,6 +19,8 @@ import 'package:prayer_times_tv/presentation/board/pages/home/body/home_body.dar
 import 'package:prayer_times_tv/presentation/prayer_times_app.dart';
 import 'package:quran_sync/quran_sync.dart';
 
+import '../../../../infrastructure/device/services/fake_device.dart';
+
 /// Not a check: writes a PNG of every design and the menu to `SHOTS_DIR`
 /// (`SHOTS_PHONE=1`: a 430×932 phone, or `SHOTS_SIZE=360x640`, reported as a touch phone — not a TV —
 /// so the phone layout shows, plus the settings sheet opened by its icon,
@@ -55,14 +57,12 @@ void main() {
       }
     }
     if (filesDir != null && !phone) {
-      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        const MethodChannel('prayer_tv/platform'),
+      fakeDevice(
         (MethodCall call) async => call.method == 'filesDir' ? filesDir : null,
       );
     }
     if (phone) {
-      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        const MethodChannel('prayer_tv/platform'),
+      fakeDevice(
         (MethodCall call) async => switch (call.method) {
           'status' => <String, Object?>{'tv': false, 'version': '1.9.3'},
           'isOnline' => false,

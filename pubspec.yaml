@@ -21,6 +21,17 @@ dependencies:
   # Safari seeks exactly in our Opus voices only when they are repackaged as MP4.
   ogg_opus_mp4:
     path: ../quran_sync/ogg_opus_mp4
+  # Everything that talks to Android, iOS and macOS (docs/ARCHITECTURE.md, "Native code").
+  app_host:
+    path: ../flutter-libs/app_host
+  open_on_wake:
+    path: ../flutter-libs/open_on_wake
+  rough_location:
+    path: ../flutter-libs/rough_location
+  screen_rest:
+    path: ../flutter-libs/screen_rest
+  self_update:
+    path: ../flutter-libs/self_update
   flutter_bloc: ^9.1.2
   get_it: ^9.3.0
   injectable: ^3.0.0

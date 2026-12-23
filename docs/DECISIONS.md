@@ -329,3 +329,14 @@ voice (2.5 GB) would double the uploads. Only Apple's engine gets the MP4: other
 Ogg exactly and are spared the second copy in memory. The library lives in the `quran-sync`
 repository, as `meals` does, so CI needs no further checkout; once it is on pub.dev the apps can
 use the published version.
+
+## All native code in our own plugins (2026-12-23)
+Owner: "I want every native code to get in libs". Kotlin and Swift moved from both apps to
+`../flutter-libs` (see `docs/ARCHITECTURE.md`, "Native code"). What must not break on installed copies:
+- Older choices (auto start, screen on, "I am updating") stay in the app's own preferences; the
+  plugins read them by name from the manifest (`meta-data … IMPORT`, `AFTER_UPDATE`), natively,
+  because right after an update no Dart code has run yet.
+- Android ties the screen-off permission to a receiver's class name, so an empty
+  `com.recep.prayer_times_tv.ScreenOffAdmin` stays.
+- `BuildConfig.SELF_UPDATE` is gone: a build without the install permission is Play's to update.
+- Resting stays Android only, although `screen_rest` can also switch a Mac's display off.
