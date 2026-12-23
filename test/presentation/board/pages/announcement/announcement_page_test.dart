@@ -10,6 +10,8 @@ import 'package:prayer_times_tv/domain/settings/read_models/board_settings_read_
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/strings.dart';
 import 'package:prayer_times_tv/presentation/board/pages/announcement/announcement_page.dart';
 
+import '../../../../infrastructure/device/services/fake_device.dart';
+
 /// The TV's announcement editor on the 1280×720 TV canvas and, scaled, on a
 /// 360×640 phone: it fits, the remote reaches the buttons from the text box,
 /// saving keeps the text and goes back, phones get a QR code and a code. The
@@ -27,11 +29,7 @@ void main() {
       );
     }
     await roboto.load();
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-          const MethodChannel('prayer_tv/platform'),
-          (MethodCall call) async => null,
-        );
+    fakeDevice((MethodCall call) async => null);
     await configureDependencies();
   });
 

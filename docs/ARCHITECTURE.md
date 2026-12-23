@@ -39,6 +39,12 @@ announcement.
 - Failures are values (`Either<Failure, T>`), not exceptions, across layers.
 - **`catch` only in `lib/core/base/`** (also no `.catchError`). See Error handling.
 
+## Native code
+The app has no Kotlin or Swift of its own (owner 2026-12-23): it is in plugins of ours on GitHub
+(`recepteksi/<name>`, working copies in `../flutter-libs`),
+each with its own tests, shared with the Quran app. Only `DeviceService`, `UpdateService` and
+`PlatformModule` call them. New native work goes into a plugin, not into the app.
+
 ## Error handling
 One class catches errors: `BaseGuard` (`lib/core/base/base_guard.dart`), mixed into
 `BaseRepository` and `BaseService` (and the DI modules). Repositories and services write only

@@ -33,6 +33,7 @@ abstract final class RemoteRules {
   static const String pairPath = '/pair';
   static const String appScheme = 'prayertimes';
   static const String appHost = 'pair';
+  static const String appLink = '$appScheme://$appHost/';
   static const Duration pairFor = Duration(minutes: 10);
   static const Duration checkEvery = Duration(minutes: 1);
   static const Duration pairingCheck = Duration(seconds: 5);
@@ -63,11 +64,10 @@ abstract final class RemoteRules {
   static RemoteLinkReadModel? parse(String text) {
     final String t = text.trim();
     final int hash = t.lastIndexOf('#');
-    const String appStart = '$appScheme://$appHost/';
     final String part = hash >= 0
         ? t.substring(hash + 1)
-        : t.startsWith(appStart)
-        ? t.substring(appStart.length)
+        : t.startsWith(appLink)
+        ? t.substring(appLink.length)
         : t;
     final List<String> bits = part.split(CharConstants.dot);
     if (bits.length != 4 || bits[0] != version) return null;

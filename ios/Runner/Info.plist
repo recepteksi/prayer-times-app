@@ -2,10 +2,14 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>AppHostKeepScreenOn</key>
+	<true/>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Finds the district this phone is in, to show its prayer times.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Reads the pairing code shown on your TV, so this phone can manage it.</string>
 	<key>NSLocalNetworkUsageDescription</key>

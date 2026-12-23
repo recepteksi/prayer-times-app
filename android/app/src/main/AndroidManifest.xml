@@ -2,32 +2,18 @@
 
     <!-- Only used to fetch the yearly Diyanet table when Wi-Fi happens to be available. -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <!-- Night rest: the morning alarm wakes the TV's screen (NightRest.kt). -->
-    <uses-permission android:name="android.permission.WAKE_LOCK" />
-    <!-- Android 14+: a wake lock may switch the screen on (the morning wake) only with this. -->
-    <uses-permission android:name="android.permission.TURN_SCREEN_ON" />
     <!-- Night rest: the morning wake as an alarm clock, on time also when the TV is idle
-         (NightRest.kt). Android 13+ grants it at install; not in the Play build. -->
+         (screen_rest). Android 13+ grants it at install; not in the Play build. -->
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <!-- The same on Android 12, which does not know the permission above; granted at install. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
-    <!-- Lets the boot receiver bring the app to front on Android 10+ if the user grants it. -->
-    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <!-- WatchService: hears the TV waking from standby and reopens the board. -->
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <!-- Remote update: the app installs its own newer version (same signing key only). -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Android 12+: later self-updates install without the "Update?" dialog. -->
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
 
-    <!-- Phones: "use my location" picks the nearest Diyanet district. Approximate is enough;
-         the position never leaves the device. -->
-    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-    <uses-feature android:name="android.hardware.location" android:required="false" />
-    <uses-feature android:name="android.hardware.location.network" android:required="false" />
+    <!-- What the plugins need comes with them: boot, foreground service, "display over other
+         apps", wake lock, approximate location. -->
 
     <!-- Runs on TVs and on ordinary Android devices alike. -->
     <uses-feature android:name="android.software.leanback" android:required="false" />
@@ -98,47 +84,25 @@
             </intent-filter>
         </activity-alias>
 
-        <service
-            android:name=".WatchService"
-            android:exported="false"
-            android:foregroundServiceType="specialUse">
-            <property
-                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Reopens the prayer-times board when the TV wakes from standby" />
-        </service>
-
-        <receiver
-            android:name=".BootReceiver"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.BOOT_COMPLETED"/>
-                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED"/>
-                <action android:name="android.intent.action.QUICKBOOT_POWERON"/>
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
-            </intent-filter>
-        </receiver>
-
-        <receiver
-            android:name=".InstallResultReceiver"
-            android:exported="false" />
-
-        <receiver
-            android:name=".NightWakeReceiver"
-            android:exported="false" />
-
-        <!-- Night rest: switches the screen off for real once the owner allows it
-             (ScreenOffAdmin.kt; only the "lock the screen" power). Not in the Play build. -->
-        <receiver
-            android:name=".ScreenOffAdmin"
-            android:exported="true"
-            android:permission="android.permission.BIND_DEVICE_ADMIN">
-            <meta-data
-                android:name="android.app.device_admin"
-                android:resource="@xml/screen_off_admin" />
-            <intent-filter>
-                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
-            </intent-filter>
-        </receiver>
+        <!-- open_on_wake: on by default on a TV, never on a phone. IMPORT and AFTER_UPDATE with
+             "prayer_tv" are what the app kept itself up to 1.22: do not remove them, or a TV
+             whose auto start was switched off would open by itself again. -->
+        <meta-data
+            android:name="dev.recepteksi.open_on_wake.DEFAULT"
+            android:value="tv" />
+        <meta-data
+            android:name="dev.recepteksi.open_on_wake.IMPORT"
+            android:value="prayer_tv/autoStart" />
+        <meta-data
+            android:name="dev.recepteksi.open_on_wake.AFTER_UPDATE"
+            android:value="self_update/updating,prayer_tv/updating" />
+        <!-- app_host: the board keeps a TV's screen on; IMPORT as above. -->
+        <meta-data
+            android:name="dev.recepteksi.app_host.KEEP_SCREEN_ON"
+            android:value="tv" />
+        <meta-data
+            android:name="dev.recepteksi.app_host.KEEP_SCREEN_ON.IMPORT"
+            android:value="prayer_tv/keepScreenOn" />
 
         <!-- Google Play services fetches the barcode model (mobile_scanner, unbundled) at install
              time, so the first "Scan the TV's code" does not have to wait for it. -->

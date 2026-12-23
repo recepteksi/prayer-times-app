@@ -7,7 +7,7 @@ Since v1.5.0 the app can update itself over Wi-Fi. No GitHub, no store.
   default baked in). Empty = remote update off.
 - The board checks **every 12 h** (first time 3 min after start), only when online and never within
   15 min of a prayer time. Menu → "Uygulama güncellemesini denetle" checks at once.
-- `android/.../Updater.kt` reads `update.json`:
+- The plugin `self_update` (`../flutter-libs`) reads `update.json`:
   `{"versionCode": 10, "versionName": "1.5.1", "apk": "https://…", "sha256": "…"}`.
   If `versionCode` is newer: download → SHA-256 check → package name + version check → Android
   `PackageInstaller`. Android itself refuses an APK not signed with our key.
@@ -18,7 +18,7 @@ Since v1.5.0 the app can update itself over Wi-Fi. No GitHub, no store.
   because the USB installer is still the installer of record. From then on the app is its own installer
   and updates are **silent** (`UPDATE_PACKAGES_WITHOUT_USER_ACTION`, Android 12+). Tested on the
   Android TV 14 emulator 2026-11-27: v10→v11 dialog, v11→v12 silent, board reopened after each.
-- After a self-update `BootReceiver` (MY_PACKAGE_REPLACED + the "updating" flag) reopens the board.
+- After a self-update `open_on_wake` (MY_PACKAGE_REPLACED + the "updating" flag) reopens the board.
   That needs the overlay ("otomatik açılma") permission or home mode, same as auto-start.
 
 ## Store copies (Google Play, App Store)

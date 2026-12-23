@@ -12,6 +12,8 @@ import 'package:prayer_times_tv/domain/settings/read_models/slideshow_read_model
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/strings.dart';
 import 'package:prayer_times_tv/presentation/board/pages/slideshow/slideshow_page.dart';
 
+import '../../../../infrastructure/device/services/fake_device.dart';
+
 /// The slideshow editor on the 1280×720 TV and on a 360×640 phone: it fits,
 /// the switch has the focus first, screens are added, a duration chosen, the
 /// order changed, and saving keeps it in the settings; a paired phone gets
@@ -29,11 +31,7 @@ void main() {
       );
     }
     await roboto.load();
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-          const MethodChannel('prayer_tv/platform'),
-          (MethodCall call) async => null,
-        );
+    fakeDevice((MethodCall call) async => null);
     await configureDependencies();
   });
 

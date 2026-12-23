@@ -7,8 +7,9 @@ flutter analyze && dart run tool/check_structure.dart && dart run tool/generate_
 ```
 Site API tests: `node --test tool/site_tests/remote_test.js tool/site_tests/voice_test.js` (pass the
 files, not the folder).
-Android rest and wake (`NightRest.kt`), no emulator needed; after a `flutter build apk` or `flutter run`:
-`cd android && JAVA_HOME=/opt/homebrew/opt/openjdk@17 ./gradlew :app:testDebugUnitTest`.
+Native code (rest and wake, opening by itself, updates…) is tested in `../flutter-libs/<name>`, no emulator needed; after a `flutter build apk` in its `example`:
+`cd example/android && JAVA_HOME=/opt/homebrew/opt/openjdk@17 ./gradlew :<name>:testDebugUnitTest`.
+Page tests get their device from `test/infrastructure/device/services/fake_device.dart`.
 Tests find words through `strings.<key>`, never typed text; `check_structure` refuses a
 `find.text('…')` whose text is an app text (`tool/structure/test_rules.dart`). Data such as a place
 or surah name may be typed.

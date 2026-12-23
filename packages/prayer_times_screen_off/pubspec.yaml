@@ -1,0 +1,24 @@
+name: prayer_times_screen_off
+description: Prayer Times only. The receiver name under which its TVs allowed the night rest to switch the screen off.
+version: 0.1.0
+publish_to: none # belongs to one app, never to be published
+
+environment:
+  sdk: ^3.6.0
+  flutter: '>=3.27.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  screen_rest:
+    git: https://github.com/recepteksi/screen_rest.git
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: com.recep.prayer_times_screen_off
+        ffiPlugin: true # no Dart side and no plugin class to register

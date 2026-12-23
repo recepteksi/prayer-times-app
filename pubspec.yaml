@@ -21,6 +21,19 @@ dependencies:
   # Safari seeks exactly in our Opus voices only when they are repackaged as MP4.
   ogg_opus_mp4:
     path: ../quran_sync/ogg_opus_mp4
+  # Everything that talks to Android, iOS and macOS (docs/ARCHITECTURE.md, "Native code").
+  app_host:
+    git: https://github.com/recepteksi/app_host.git
+  open_on_wake:
+    git: https://github.com/recepteksi/open_on_wake.git
+  prayer_times_screen_off:
+    path: packages/prayer_times_screen_off
+  rough_location:
+    git: https://github.com/recepteksi/rough_location.git
+  screen_rest:
+    git: https://github.com/recepteksi/screen_rest.git
+  self_update:
+    git: https://github.com/recepteksi/self_update.git
   flutter_bloc: ^9.1.2
   get_it: ^9.3.0
   injectable: ^3.0.0

@@ -25,6 +25,15 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.0.3"
+  app_host:
+    dependency: "direct main"
+    description:
+      path: "."
+      ref: HEAD
+      resolved-ref: "8afbc660b13f48a7d895d52de310f10b88442766"
+      url: "https://github.com/recepteksi/app_host.git"
+    source: git
+    version: "0.1.0"
   archive:
     dependency: transitive
     description:
@@ -233,6 +242,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.1.14"
+  dbus:
+    dependency: transitive
+    description:
+      name: dbus
+      sha256: a48d5da28e89bd02196e80d81ed8d7954923d00a0f4a68cc20b575038f023383
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.7.15"
   diff_match_patch:
     dependency: transitive
     description:
@@ -667,6 +684,15 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  open_on_wake:
+    dependency: "direct main"
+    description:
+      path: "."
+      ref: HEAD
+      resolved-ref: "32d498b94b8c0b36a2e3670317ff2cbfae7233c3"
+      url: "https://github.com/recepteksi/open_on_wake.git"
+    source: git
+    version: "0.1.0"
   package_config:
     dependency: transitive
     description:
@@ -731,6 +757,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.3.0"
+  petitparser:
+    dependency: transitive
+    description:
+      name: petitparser
+      sha256: e26319313eacfffd9bd6050936e8f737348774320a1413df686c5568abfa14f8
+      url: "https://pub.dev"
+    source: hosted
+    version: "7.3.0"
   pinenacl:
     dependency: "direct main"
     description:
@@ -771,6 +805,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "6.5.4"
+  prayer_times_screen_off:
+    dependency: "direct main"
+    description:
+      path: "packages/prayer_times_screen_off"
+      relative: true
+    source: path
+    version: "0.1.0"
   process:
     dependency: transitive
     description:
@@ -850,6 +891,15 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.1.1"
+  rough_location:
+    dependency: "direct main"
+    description:
+      path: "."
+      ref: HEAD
+      resolved-ref: "62d8f082bc1f5be89ffa577334bad6ac5248d12f"
+      url: "https://github.com/recepteksi/rough_location.git"
+    source: git
+    version: "0.1.0"
   rxdart:
     dependency: transitive
     description:
@@ -866,6 +916,24 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.0.7"
+  screen_rest:
+    dependency: "direct main"
+    description:
+      path: "."
+      ref: HEAD
+      resolved-ref: "5e22bf08ce308c30f8bdbba69597068876ea2c9d"
+      url: "https://github.com/recepteksi/screen_rest.git"
+    source: git
+    version: "0.1.0"
+  self_update:
+    dependency: "direct main"
+    description:
+      path: "."
+      ref: HEAD
+      resolved-ref: "5694458e0d254ba1f6094c74db0830abe5fdffed"
+      url: "https://github.com/recepteksi/self_update.git"
+    source: git
+    version: "0.1.0"
   shelf:
     dependency: transitive
     description:
@@ -1119,6 +1187,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.1.0"
+  xml:
+    dependency: transitive
+    description:
+      name: xml
+      sha256: e50aca797a31e0cc84de6fad87088c28adc6ea9f0cc41528c4218024e2253f59
+      url: "https://pub.dev"
+    source: hosted
+    version: "7.2.0"
   xxh3:
     dependency: transitive
     description:

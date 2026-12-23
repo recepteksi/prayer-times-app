@@ -15,6 +15,7 @@ import 'package:prayer_times_tv/presentation/remote/pages/phones/phones_page.dar
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../../../application/remote/use_cases/remote_fakes.dart';
+import '../../../../infrastructure/device/services/fake_device.dart';
 
 /// The TV's phone screen on the 1280×720 TV canvas and, scaled, on a 360×640
 /// phone, against the site in memory: it shows a QR while online and says
@@ -27,11 +28,7 @@ void main() {
   final FakeStore tvStore = FakeStore();
 
   setUpAll(() async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-          const MethodChannel('prayer_tv/platform'),
-          (MethodCall call) async => null,
-        );
+    fakeDevice((MethodCall call) async => null);
     await configureDependencies();
     getIt.allowReassignment = true;
     getIt.registerSingleton<RemoteMailboxInterface>(site);

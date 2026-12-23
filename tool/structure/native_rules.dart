@@ -1,7 +1,8 @@
 import 'dart:io';
 
 /// The native wiring a TV build cannot lose: the signing key (updates install
-/// only over the same key), the Android pieces that open the board by itself,
+/// only over the same key), the settings of the plugins that open the board by
+/// itself, with the names a TV's older choices are kept under,
 /// and "no screen orientation or camera required" (else Google Play drops
 /// every TV).
 /// The key files exist only on the owner's Mac; CI (`CI` set) skips that check.
@@ -29,16 +30,20 @@ List<String> _manifest() {
       'camera.any',
       'camera.autofocus',
     ])
-      if (!RegExp(
-        'android.hardware.$feature"\\s+android:required="false"',
-      ).hasMatch(text))
+      if (!RegExp('android.hardware.$feature"\\s+android:required="false"')
+          .hasMatch(text))
         '${file.path}  must say android.hardware.$feature is not required — '
             'Google Play drops every TV for a feature a TV lacks',
     for (final String needed in <String>[
-      'android.intent.action.BOOT_COMPLETED',
       'android.permission.REQUEST_INSTALL_PACKAGES',
+      'dev.recepteksi.open_on_wake.DEFAULT',
+      'prayer_tv/autoStart',
+      'prayer_tv/updating',
+      'dev.recepteksi.app_host.KEEP_SCREEN_ON',
+      'prayer_tv/keepScreenOn',
     ])
       if (!text.contains(needed))
-        '${file.path}  lost $needed — the board must open by itself and update itself',
+        '${file.path}  lost $needed — the board must open by itself, stay lit and update '
+            'itself, and keep what a TV chose before 1.23',
   ];
 }
