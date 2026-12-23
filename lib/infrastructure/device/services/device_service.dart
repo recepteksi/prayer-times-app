@@ -29,7 +29,8 @@ import 'package:self_update/self_update.dart';
 /// user agent), so it gets the phone layout.
 ///
 /// [rest] is for Android only: `screen_rest` could switch a Mac's display off
-/// too, and a Mac is not the board's to darken. The screen goes off
+/// too, and a Mac is not the board's to darken. So is the position: the plugin
+/// could ask on iPhones and Macs too, which the app has not offered so far. The screen goes off
 /// [_screenOffAfter] later: time to read "back at 05:12" on the black.
 @LazySingleton(as: DeviceInterface)
 class DeviceService extends BaseService implements DeviceInterface {
@@ -95,7 +96,7 @@ class DeviceService extends BaseService implements DeviceInterface {
       guardOr(HomeMode.enabled, false),
       guardOr<({bool byApp, bool canInstall})?>(SelfUpdate.status, null),
       guardOr(_screenOffMissing, false),
-      guardOr(RoughLocation.available, false),
+      guardOr(_canLocate, false),
     ).wait;
     if (host.id.isEmpty) return DeviceStatusReadModel.unknown;
     return DeviceStatusReadModel(
@@ -118,6 +119,9 @@ class DeviceService extends BaseService implements DeviceInterface {
           : AppStoreEnum.play,
     );
   }
+
+  Future<bool> _canLocate() async =>
+      _android && await RoughLocation.available();
 
   Future<bool> _screenOffMissing() async =>
       (await ScreenRest.support()).screenOff == RestAbility.needsPermission;

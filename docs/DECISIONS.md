@@ -337,6 +337,6 @@ Owner: "I want every native code to get in libs". Kotlin and Swift moved from bo
   plugins read them by name from the manifest (`meta-data … IMPORT`, `AFTER_UPDATE`), natively,
   because right after an update no Dart code has run yet.
 - Android ties the screen-off permission to a receiver's class name, so an empty
-  `com.recep.prayer_times_tv.ScreenOffAdmin` stays.
+  `com.recep.prayer_times_tv.ScreenOffAdmin` stays, in its own plugin `prayer_times_screen_off`.
 - `BuildConfig.SELF_UPDATE` is gone: a build without the install permission is Play's to update.
 - Resting stays Android only, although `screen_rest` can also switch a Mac's display off.

@@ -104,20 +104,6 @@
             android:name="dev.recepteksi.app_host.KEEP_SCREEN_ON.IMPORT"
             android:value="prayer_tv/keepScreenOn" />
 
-        <!-- Night rest: switches the screen off for real once the owner allows it
-             (ScreenOffAdmin.kt; only the "lock the screen" power). Not in the Play build. -->
-        <receiver
-            android:name=".ScreenOffAdmin"
-            android:exported="true"
-            android:permission="android.permission.BIND_DEVICE_ADMIN">
-            <meta-data
-                android:name="android.app.device_admin"
-                android:resource="@xml/screen_off_admin" />
-            <intent-filter>
-                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
-            </intent-filter>
-        </receiver>
-
         <!-- Google Play services fetches the barcode model (mobile_scanner, unbundled) at install
              time, so the first "Scan the TV's code" does not have to wait for it. -->
         <meta-data

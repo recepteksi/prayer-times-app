@@ -6,6 +6,9 @@
 - Fixed on the way: after a wake that could not open the board its picture could stay dark; the
   settings menu of a TV with an update waiting ran past the bottom of the screen; updates never
   follow an address that is not https, the first one included.
+- The plugins work on Android, iOS, macOS, Windows, Linux and web where the system allows it
+  (`../flutter-libs/README.md`; which to publish: `PUBLISHING.md` there). The app still offers "use my
+  location" on Android only; Apple wants the reason text in Info.plist all the same.
 - Before a release, on a real TV: update from 1.22.3, then standby, unplugging and a night rest.
 
 ## 2026-12-23 — Is the TV online? On the phone remote (not released)

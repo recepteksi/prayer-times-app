@@ -1,6 +1,6 @@
 <!-- Google Play build only (see build.gradle.kts): Play updates the app, so the
      self-update permissions of the USB/Drive build are removed. The night rest's
-     device-admin receiver (ScreenOffAdmin.kt) is left out too: Play reviews device
+     device-admin receiver (plugin prayer_times_screen_off) is left out too: Play reviews device
      administrators on their own; a Play copy rests with a black screen as before. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">

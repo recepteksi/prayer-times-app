@@ -26,6 +26,8 @@ dependencies:
     path: ../flutter-libs/app_host
   open_on_wake:
     path: ../flutter-libs/open_on_wake
+  prayer_times_screen_off:
+    path: ../flutter-libs/prayer_times_screen_off
   rough_location:
     path: ../flutter-libs/rough_location
   screen_rest:

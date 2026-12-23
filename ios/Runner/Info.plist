@@ -8,6 +8,8 @@
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Finds the district this phone is in, to show its prayer times.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Reads the pairing code shown on your TV, so this phone can manage it.</string>
 	<key>NSLocalNetworkUsageDescription</key>
