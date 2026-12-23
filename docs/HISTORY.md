@@ -1,5 +1,11 @@
 # History
 
+## 2026-12-23 — Released 1.23.0; packages on pub.dev
+- 1.23.0 (build 51) to Drive, the site, Google Play's internal track and App Store Connect. Not tried on a
+  real TV before the release.
+- `app_host`, `self_update`, `screen_rest` and `open_on_wake` 0.1.0 are on pub.dev. This release does not use them
+  yet (pull request #66, after a real TV has run 1.23.0). `rough_location` waits: pub.dev limits new packages.
+
 ## 2026-12-23 — Read against the documentation of Android 7 to 17 (1.23.0)
 - Owner: "make it work in all Android versions, read the docs". The "Behavior changes" pages of
   Android 12 to 17 were gone through; two faults found, both also in 1.22.3 (docs/regressions.md):

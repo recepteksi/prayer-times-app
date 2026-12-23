@@ -1,8 +1,7 @@
 # Prayer Times (TV, phone, tablet, Mac, web) — context for Claude
 
-**Git (2026-12-10): repo `recepteksi/prayer-times-app` (public, open source, charity). Claude runs
-local git (branch, add, commit); the owner runs every remote command** (push, pull, fetch, PR,
-merge — Claude writes them in its reply).
+**Git: repo `recepteksi/prayer-times-app` (public, open source, charity). Since 2026-12-22 Claude also pushes,
+opens pull requests and merges into `dev`, by the `github-safety` skill. A release (`dev` into `main`) needs the owner's go.**
 Flow as in `../quran-app`: `main` = releases, `dev` = working branch, both protected
 (`.github/rulesets/protect-main-dev.json`, `.githooks/pre-commit`); work on
 `feat|fix|refactor|chore/<name>` from `dev`, pull request into `dev` (squash). CI (`ci.yml`)
@@ -52,7 +51,7 @@ Installed as an APK from USB; later versions arrive by **remote update** (docs/U
 11. A release needs new `distribution/whatsnew` texts (tr + en, ≤ 500 characters) and a `docs/HISTORY.md` entry.
 
 ## Status
-Released: 1.22.3 (2026-12-23: sleep and wake corrected, voices corrected). 1.21.0 (2026-12-20: the phone reads the TV's pairing QR with a camera inside the app;
+Released: 1.23.0 (2026-12-23: is the TV online, official late-December times, Back on Android 16/17, no screensaver over a rest). 1.22.3 the same day: sleep and wake corrected, voices corrected. 1.21.0 (2026-12-20: the phone reads the TV's pairing QR with a camera inside the app;
 the QR holds an app-only code). 1.20.0 the same day: mid-morning rest, TV names, Quran from the phone. What each version brought, and the older status notes: `docs/HISTORY.md`. Quran voices, default reader and OTA: "Open items" below.
 
 ## Map
