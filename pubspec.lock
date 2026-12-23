@@ -804,7 +804,7 @@ packages:
   prayer_times_screen_off:
     dependency: "direct main"
     description:
-      path: "../flutter-libs/prayer_times_screen_off"
+      path: "packages/prayer_times_screen_off"
       relative: true
     source: path
     version: "0.1.0"

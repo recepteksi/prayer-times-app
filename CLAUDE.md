@@ -83,7 +83,7 @@ the QR holds an app-only code). 1.20.0 the same day: mid-morning rest, TV names,
 | `tool/deploy_site_only.sh` | Site-only deploy that keeps the live release files; never `vercel deploy` straight from `site/` |
 | `tool/check_structure.dart` | Architecture checker (layers, names, no bare numbers/strings, docs, tests mirror lib) — must be clean |
 | `../flutter-libs/` | **All native code (Kotlin, Swift)**, as local plugins shared with the Quran app: `open_on_wake` (boot, standby wake, home mode), `screen_rest` (night rest), `self_update` (Drive APK, Play), `rough_location`, `app_host` (version, TV or phone, screen on, links). The app has none of its own |
-| `../flutter-libs/prayer_times_screen_off` | This app only: one empty class whose name holds the "switch the screen off" permission TVs already gave; never rename it |
+| `packages/prayer_times_screen_off/` | This app only: one empty class whose name holds the "switch the screen off" permission TVs already gave; never rename it |
 | `android/app/src/main/AndroidManifest.xml` | The plugins' settings (`meta-data`): on by default on TVs, and the names of the app's older settings (keep them) |
 | `assets/data/times_9545.json` | Diyanet 2026 Pendik table (bundled default; `tool/bundle_times.dart`) |
 | `assets/data/places.json` | 81 provinces, 869 Diyanet districts with ids (fetched 2026-11-23) |
