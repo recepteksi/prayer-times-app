@@ -921,7 +921,7 @@ packages:
     description:
       path: "."
       ref: HEAD
-      resolved-ref: "284311abe1c1ad5f6095626fb528c0c072079b01"
+      resolved-ref: "2cd1f975350f0c7b3e83886c0c7f75949bba895c"
       url: "https://github.com/recepteksi/screen_rest.git"
     source: git
     version: "0.1.0"
@@ -930,7 +930,7 @@ packages:
     description:
       path: "."
       ref: HEAD
-      resolved-ref: "0ae7eb932065b663baeca46881201e17e0f8b0f9"
+      resolved-ref: "359b37e88f835293a2e7ec95d5269797494eb621"
       url: "https://github.com/recepteksi/self_update.git"
     source: git
     version: "0.1.0"
