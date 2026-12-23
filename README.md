@@ -17,10 +17,20 @@ The TV look never changes because of the phone layouts: the app picks the view f
 Works offline: the times, the daily texts and part of the Quran audio are bundled; data is
 downloaded when there is a connection and stored on the device.
 
-**Charity project, open source**: free, no ads, no tracking, no money earned. Use the code for
-anything good (MIT). The Quran screen uses the shared package
+**Charity project, open source**: free, no ads, no accounts, no money earned. The app counts its use
+anonymously (a random installation number, version, chosen place and look; see the
+[privacy page](https://prayer-times-tv.vercel.app/privacy)). Use the code for anything good (MIT). The Quran screen uses the shared package
 [quran-sync](https://github.com/recepteksi/quran-sync); its sister app is
 [quran-app](https://github.com/recepteksi/quran-app).
+
+## What it does
+- **Board**: official Diyanet times, countdown, verse, hadith and prayer of the day, in 7 designs.
+- **Quran**: word-by-word highlighting while a reader recites, with the Turkish or English meal.
+- **From the phone**: pair a phone with a TV by QR code, then change the TV's settings, write an
+  announcement or see whether the TV is online. Messages are end-to-end encrypted.
+- **Announcement and slideshow**: a text for the congregation, and the screens turning by themselves.
+- **Rest**: at night and in the mid-morning a TV can switch its screen off and come back by itself.
+- **Backgrounds**: a drawn sky that follows the hour, or photos (users can send theirs).
 
 ## Quick start
 ```bash
@@ -133,7 +143,24 @@ then ships to the mosque TVs (Drive), Google Play, App Store Connect and the web
   TV emulator; designs are static (no blur, shadows or animation) for cheap 1 GB TVs.
 - Online only when data is running out and a network exists; a small corner notice instead of
   pop-ups (calculated times, data ending soon, missing permission).
-- The screen stays on while the board is shown (a menu setting). Clock is Turkey time (UTC+3).
+- The screen stays on while the board is shown (a menu setting), except in a rest. The rest needs
+  Android's permission to switch the screen off, asked for once; without it, and on TVs that do not
+  offer it, the picture is dark instead. Clock is Turkey time (UTC+3).
+- Android 7 and later. 1.23.0 was tried on emulators of Android 7 to 17: start, opening after standby
+  and after a restart.
+
+## Our packages
+Native and reusable parts live in public packages anyone can use, with nothing of the apps in them:
+
+| Package | What it does |
+|---|---|
+| [`open_on_wake`](https://pub.dev/packages/open_on_wake) | Opens an app when the TV, box or computer is switched on |
+| [`screen_rest`](https://pub.dev/packages/screen_rest) | Screen really off for a while, back on at a set time |
+| [`self_update`](https://pub.dev/packages/self_update) | Updates an app installed from an APK, from your own server |
+| [`app_host`](https://pub.dev/packages/app_host) | Version, TV or phone, online, screen on, links |
+| [`rough_location`](https://github.com/recepteksi/rough_location) | The approximate position, once, without Play services |
+
+This app moves onto them in a coming version; until then its own Android code does the same work.
 
 ## Data and credits
 Prayer times: Diyanet (Presidency of Religious Affairs, Turkey). Quran text and meals: quran.com /
