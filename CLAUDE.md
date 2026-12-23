@@ -6,7 +6,7 @@ merge — Claude writes them in its reply).
 Flow as in `../quran-app`: `main` = releases, `dev` = working branch, both protected
 (`.github/rulesets/protect-main-dev.json`, `.githooks/pre-commit`); work on
 `feat|fix|refactor|chore/<name>` from `dev`, pull request into `dev` (squash). CI (`ci.yml`)
-checks out `quran-sync` beside the app (`../flutter-libs`, used since 2026-12-23, has no repository yet: CI cannot build until it has). Never commit the signing key, `key.properties`, the
+checks out `quran-sync` beside the app; our plugins come from GitHub, at the commit in `pubspec.lock` (newer: `flutter pub upgrade <name>`). Never commit the signing key, `key.properties`, the
 Drive service-account key, `tool/quran/cache/` (13 GB) or `tool/quran/.venv/` (.gitignore).
 
 Read this first. Details: `docs/ARCHITECTURE.md` (rules), `docs/regressions.md` (mistakes not to
@@ -82,7 +82,7 @@ the QR holds an app-only code). 1.20.0 the same day: mid-morning rest, TV names,
 | `site/photos.html`, `site/api/{photos,backgrounds,_photos}.js` | Background photo panel `/photos?key=<LOG_KEY>` (add, edit, publish without a deploy; stored in the same Redis) and the list + photos the apps read |
 | `tool/deploy_site_only.sh` | Site-only deploy that keeps the live release files; never `vercel deploy` straight from `site/` |
 | `tool/check_structure.dart` | Architecture checker (layers, names, no bare numbers/strings, docs, tests mirror lib) — must be clean |
-| `../flutter-libs/` | **All native code (Kotlin, Swift)**, as local plugins shared with the Quran app: `open_on_wake` (boot, standby wake, home mode), `screen_rest` (night rest), `self_update` (Drive APK, Play), `rough_location`, `app_host` (version, TV or phone, screen on, links). The app has none of its own |
+| `github.com/recepteksi/<name>` | **All native code (Kotlin, Swift)**, as public plugins shared with the Quran app (working copies in `../flutter-libs/`; nothing of the apps in them): `open_on_wake` (boot, standby wake, home mode), `screen_rest` (night rest), `self_update` (Drive APK, Play), `rough_location`, `app_host` (version, TV or phone, screen on, links). The app has none of its own |
 | `packages/prayer_times_screen_off/` | This app only: one empty class whose name holds the "switch the screen off" permission TVs already gave; never rename it |
 | `android/app/src/main/AndroidManifest.xml` | The plugins' settings (`meta-data`): on by default on TVs, and the names of the app's older settings (keep them) |
 | `assets/data/times_9545.json` | Diyanet 2026 Pendik table (bundled default; `tool/bundle_times.dart`) |

@@ -40,7 +40,8 @@ announcement.
 - **`catch` only in `lib/core/base/`** (also no `.catchError`). See Error handling.
 
 ## Native code
-The app has no Kotlin or Swift of its own (owner 2026-12-23): it is in plugins in `../flutter-libs`,
+The app has no Kotlin or Swift of its own (owner 2026-12-23): it is in plugins of ours on GitHub
+(`recepteksi/<name>`, working copies in `../flutter-libs`),
 each with its own tests, shared with the Quran app. Only `DeviceService`, `UpdateService` and
 `PlatformModule` call them. New native work goes into a plugin, not into the app.
 

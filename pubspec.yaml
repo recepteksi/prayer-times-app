@@ -23,17 +23,17 @@ dependencies:
     path: ../quran_sync/ogg_opus_mp4
   # Everything that talks to Android, iOS and macOS (docs/ARCHITECTURE.md, "Native code").
   app_host:
-    path: ../flutter-libs/app_host
+    git: https://github.com/recepteksi/app_host.git
   open_on_wake:
-    path: ../flutter-libs/open_on_wake
+    git: https://github.com/recepteksi/open_on_wake.git
   prayer_times_screen_off:
     path: packages/prayer_times_screen_off
   rough_location:
-    path: ../flutter-libs/rough_location
+    git: https://github.com/recepteksi/rough_location.git
   screen_rest:
-    path: ../flutter-libs/screen_rest
+    git: https://github.com/recepteksi/screen_rest.git
   self_update:
-    path: ../flutter-libs/self_update
+    git: https://github.com/recepteksi/self_update.git
   flutter_bloc: ^9.1.2
   get_it: ^9.3.0
   injectable: ^3.0.0
@@ -43,11 +43,6 @@ dependencies:
   qr_flutter: ^4.1.0
   pinenacl: ^0.6.0
   mobile_scanner: ^7.5.1
-
-# self_update wants it from its own repository, which does not exist yet.
-dependency_overrides:
-  app_host:
-    path: ../flutter-libs/app_host
 
 dev_dependencies:
   flutter_test:

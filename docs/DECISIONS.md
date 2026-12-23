@@ -332,7 +332,10 @@ use the published version.
 
 ## All native code in our own plugins (2026-12-23)
 Owner: "I want every native code to get in libs". Kotlin and Swift moved from both apps to
-`../flutter-libs` (see `docs/ARCHITECTURE.md`, "Native code"). What must not break on installed copies:
+`../flutter-libs` (see `docs/ARCHITECTURE.md`, "Native code"). Each has its own public repository;
+`pubspec.lock` holds the commit, so a release changes only when we upgrade. To try a local change,
+put a `pubspec_overrides.yaml` with the path beside the pubspec (not in git).
+What must not break on installed copies:
 - Older choices (auto start, screen on, "I am updating") stay in the app's own preferences; the
   plugins read them by name from the manifest (`meta-data … IMPORT`, `AFTER_UPDATE`), natively,
   because right after an update no Dart code has run yet.

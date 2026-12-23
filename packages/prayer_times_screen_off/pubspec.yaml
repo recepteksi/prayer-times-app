@@ -11,7 +11,7 @@ dependencies:
   flutter:
     sdk: flutter
   screen_rest:
-    path: ../../../flutter-libs/screen_rest
+    git: https://github.com/recepteksi/screen_rest.git
 
 dev_dependencies:
   flutter_lints: ^6.0.0
