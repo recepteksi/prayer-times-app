@@ -1,5 +1,22 @@
 # History
 
+## 2026-12-23 — All native code in plugins (not released, tried on TV emulators only)
+- Owner: "I want every native code to get in libs". About 1,500 lines of Kotlin and Swift left the
+  app for `../flutter-libs` (docs/DECISIONS.md, last entry). What a TV or phone shows is unchanged.
+- Fixed on the way: after a wake that could not open the board its picture could stay dark; the
+  settings menu of a TV with an update waiting ran past the bottom of the screen; updates never
+  follow an address that is not https, the first one included.
+- The plugins work on Android, iOS, macOS, Windows, Linux and web where the system allows it
+  (`../flutter-libs/README.md`; which to publish: `PUBLISHING.md` there). The app still offers "use my
+  location" on Android only; Apple wants the reason text in Info.plist all the same.
+- Tried on the TV emulators (Android 14 and 16): update from 1.22.3 with its settings and permission
+  kept, self-update and reopening, standby, restart, night rest and wake (also with a wrong TV clock),
+  "use my location", home mode, the TV's settings pages, the pairing link. Found and fixed: the rest
+  plugin failed at start (docs/regressions.md).
+- Home mode cannot take the Home key where Google's launcher is (it has a system-only priority). The
+  Android 16 TV image has no device admin: the rest there is a dark picture, not a dark screen.
+- Before a release, on a real TV: update from 1.22.3, then standby, unplugging and a night rest.
+
 ## 2026-12-23 — Is the TV online? On the phone remote (1.23.0)
 - Owner: "I can see if TV is online from remote control on my phone". The TV list and a TV's screen
   say online, or offline with when it was last seen; asked on opening, on Refresh and when the app
