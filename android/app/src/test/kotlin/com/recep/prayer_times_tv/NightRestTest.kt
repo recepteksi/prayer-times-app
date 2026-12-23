@@ -9,6 +9,7 @@ import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.PowerManager
+import android.provider.Settings
 import android.view.WindowManager
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -85,6 +86,44 @@ class NightRestTest {
             board.window.attributes.screenBrightness,
         )
         assertFalse(switchedOff())
+        pass(9_000)
+        assertTrue(switchedOff())
+    }
+
+    private fun keepsOn() =
+        board.window.attributes.flags and WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON != 0
+
+    private fun screensaver(on: Boolean) {
+        val value = if (on) 1 else 0
+        Settings.Secure.putInt(app.contentResolver, "screensaver_enabled", value)
+        Settings.Secure.putInt(app.contentResolver, "screensaver_activate_on_sleep", value)
+    }
+
+    // Seen on an Android 16 TV, 2026-12-23: its photos came over the dark picture and ended the rest.
+    @Test
+    fun `where the screen cannot be switched off no screensaver lights it up`() {
+        app.getSystemService(DevicePolicyManager::class.java)
+            .removeActiveAdmin(ComponentName(app, ScreenOffAdmin::class.java))
+        screensaver(true)
+        rest()
+        assertTrue("held on, so no screensaver starts", keepsOn())
+        assertEquals(0f, board.window.attributes.screenBrightness)
+    }
+
+    @Test
+    fun `without a screensaver the TV may go to sleep by itself`() {
+        app.getSystemService(DevicePolicyManager::class.java)
+            .removeActiveAdmin(ComponentName(app, ScreenOffAdmin::class.java))
+        screensaver(false)
+        rest()
+        assertFalse(keepsOn())
+    }
+
+    @Test
+    fun `a screensaver does not matter where the screen is switched off`() {
+        screensaver(true)
+        rest()
+        assertFalse(keepsOn())
         pass(9_000)
         assertTrue(switchedOff())
     }

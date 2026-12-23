@@ -14,7 +14,10 @@ import 'package:prayer_times_tv/presentation/board/pages/home/widgets/menu/home_
 /// move by hand ([_moveInMenu], [_moveAcross]) — the default directional
 /// traversal lost the focus on the real TV — and [restoreFocus] puts the
 /// focus back where it came from when a sub-menu or picker closes. [back]:
-/// one menu level up (at the top the menu closes).
+/// one menu level up (at the top the menu closes). [popped]: one press of a
+/// remote's Back is a key up to Android 14, the key and "go back" on 16, only
+/// "go back" on 17. Alone it goes the way of the key, so whatever has the focus
+/// answers it as before; beside the key it is not counted again.
 class HomeKeys {
   HomeKeys({
     required this.cubit,
@@ -91,6 +94,27 @@ class HomeKeys {
       return KeyEventResult.handled;
     }
     return KeyEventResult.ignored;
+  }
+
+  void popped({required bool touch}) {
+    final HomeCubit c = cubit();
+    final bool resting = c.night.isResting;
+    c.night.used();
+    if (resting) return;
+    final HomeState s = state();
+    if (s is! HomeMenuState) return;
+    if (touch) return back(s.menu);
+    if (HardwareKeyboard.instance.logicalKeysPressed.any(_isBack)) return;
+    const KeyEvent key = KeyDownEvent(
+      physicalKey: PhysicalKeyboardKey.browserBack,
+      logicalKey: LogicalKeyboardKey.goBack,
+      timeStamp: Duration.zero,
+    );
+    for (FocusNode? n = primaryFocus; n != null; n = n.parent) {
+      final KeyEventResult? answer = n.onKeyEvent?.call(n, key);
+      if (answer == KeyEventResult.handled) return;
+    }
+    c.closeMenu();
   }
 
   void back(BoardMenuEnum menu) {
