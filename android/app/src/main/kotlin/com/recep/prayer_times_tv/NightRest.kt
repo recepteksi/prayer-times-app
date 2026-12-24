@@ -228,6 +228,9 @@ object NightRest {
 
     private fun prefs(c: Context) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
+    /** The app itself darkens this TV now. */
+    fun resting(c: Context): Boolean = prefs(c).getBoolean(KEY_RESTING, false)
+
     private fun setResting(c: Context, on: Boolean) =
         prefs(c).edit().putBoolean(KEY_RESTING, on).apply()
 
