@@ -1,5 +1,17 @@
 # History
 
+## 2026-12-24 — Why a TV's screen went dark (not released yet)
+- Owner: the PEAQ turns black after a few hours. PEAQ says its TVs switch themselves off after 2, 4 or 6 hours
+  without the remote, on by default (https://www.peaq-online.com/service); no app can stop that. The
+  log could not tell: it knew neither the TV nor its screen.
+- `ScreenLog.kt` notes the last 8 times the screen went off: when, minutes since the TV was last used, and
+  whether the app's rest, the board or another app was on it. It goes out with the daily ping, with
+  the TV's model and Android's own timer; `/logs` shows it per TV. The same number every time (240)
+  = the TV's own timer.
+- Owner: only "if it doesn't require any Play Store form". So only copies that update themselves
+  (`Updater.selfUpdate`) note or send it; a Google Play copy, a phone, iOS, macOS and the web send what they
+  did before. The site's privacy page says so. **Deploy the site before the app.**
+
 ## 2026-12-23 — Released 1.23.0; packages on pub.dev
 - 1.23.0 (build 51) to Drive, the site, Google Play's internal track and App Store Connect. Not tried on a
   real TV before the release.
