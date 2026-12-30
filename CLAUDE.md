@@ -51,7 +51,7 @@ Installed as an APK from USB; later versions arrive by **remote update** (docs/U
 11. A release needs new `distribution/whatsnew` texts (tr + en, ≤ 500 characters) and a `docs/HISTORY.md` entry.
 
 ## Status
-Released: 1.23.0 (2026-12-23: is the TV online, official late-December times, Back on Android 16/17, no screensaver over a rest). 1.22.3 the same day: sleep and wake corrected, voices corrected. 1.21.0 (2026-12-20: the phone reads the TV's pairing QR with a camera inside the app;
+Released: 1.24.0 (2026-12-30: weather slide, word highlight without gaps). 1.23.0 (2026-12-23: is the TV online, official late-December times, Back on Android 16/17, no screensaver over a rest). 1.22.3 the same day: sleep and wake corrected, voices corrected. 1.21.0 (2026-12-20: the phone reads the TV's pairing QR with a camera inside the app;
 the QR holds an app-only code). 1.20.0 the same day: mid-morning rest, TV names, Quran from the phone. What each version brought, and the older status notes: `docs/HISTORY.md`. Quran voices, default reader and OTA: "Open items" below.
 
 ## Map
