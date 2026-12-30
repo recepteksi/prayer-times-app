@@ -9,17 +9,21 @@ import 'package:prayer_times_tv/domain/settings/read_models/board_settings_read_
 import 'package:prayer_times_tv/domain/times/interfaces/times_repository_interface.dart';
 import 'package:prayer_times_tv/domain/times/read_models/day_times_read_model.dart';
 import 'package:prayer_times_tv/domain/times/rules/times_rules.dart';
+import 'package:prayer_times_tv/domain/weather/interfaces/weather_repository_interface.dart';
+import 'package:prayer_times_tv/domain/weather/rules/weather_rules.dart';
 
 /// Builds the minute's board for `now`: today's times, their schedule, the
-/// morning prayer by the rule in effect, and how much official data is left.
+/// morning prayer by the rule in effect, and how much official data is left
+/// and the forecast on the device, if it is still fit to show.
 /// The `device` status and the `daily` entry come from the caller, which
 /// fetches them less often.
 @injectable
 final class ReadBoardUseCase {
-  const ReadBoardUseCase(this._times, this._settings);
+  const ReadBoardUseCase(this._times, this._settings, this._weather);
 
   final TimesRepositoryInterface _times;
   final SettingsRepositoryInterface _settings;
+  final WeatherRepositoryInterface _weather;
 
   BoardReadModel call({
     required DateTime now,
@@ -45,6 +49,7 @@ final class ReadBoardUseCase {
       needsDownload: _times.needsDownload(now),
       daily: daily,
       device: device,
+      weather: WeatherRules.at(_weather.read(_times.place), now),
     );
   }
 }

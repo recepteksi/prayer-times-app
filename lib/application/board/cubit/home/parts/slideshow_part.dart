@@ -39,7 +39,11 @@ class SlideshowPart {
   List<SlideReadModel> _slides(BoardSettingsReadModel s) =>
       !_home.state.board.device.tv || s.design.isQuran
       ? const <SlideReadModel>[]
-      : SlideshowRules.playable(s.slideshow, announcement: s.hasAnnouncement);
+      : SlideshowRules.playable(
+          s.slideshow,
+          announcement: s.hasAnnouncement,
+          weather: _home.state.board.weather != null,
+        );
 
   bool tick(DateTime prev, DateTime at) {
     final BoardSettingsReadModel s = _home.settings;

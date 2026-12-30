@@ -129,7 +129,8 @@ abstract final class SettingsMapRules {
         key,
         fallback,
       );
-      return saved == ScreenDesignEnum.announcement && announcement.isEmpty
+      return saved.slideOnly ||
+              saved == ScreenDesignEnum.announcement && announcement.isEmpty
           ? fallback
           : saved;
     }

@@ -13,7 +13,7 @@ import 'package:prayer_times_tv/presentation/board/pages/home/widgets/menu/home_
 import 'package:quran_sync/quran_sync.dart';
 
 /// What the board's designs draw, made from the Cubit's state: times,
-/// place, daily texts, the announcement and, with the Quran, its text, player
+/// place, daily texts, the announcement, the forecast and, with the Quran, its text, player
 /// and reader; `header` is false on touch and in the desktop app (they show
 /// their own bars). The Quran line offers the reader's download (with its
 /// size) when the voice is not on the device yet.
@@ -30,6 +30,7 @@ abstract final class HomeBoardModel {
       daily: state.board.daily,
       fajrPrayer: state.board.fajrPrayer,
       announcement: s.announcement,
+      weather: state.board.weather,
       quran: q == null
           ? null
           : QuranBoard(

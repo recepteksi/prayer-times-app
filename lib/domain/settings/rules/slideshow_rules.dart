@@ -7,7 +7,8 @@ import 'package:prayer_times_tv/domain/settings/read_models/slideshow_read_model
 /// only while there is one; never a Quran screen: no sound by itself).
 /// [seconds]: the durations offered (owner: chosen, never typed), at most
 /// [maxSlides] slides. [playable]: the slides that can show now (an
-/// announcement slide waits for a text). [total]: one round. [at]: the slide
+/// announcement slide waits for a text, a weather slide for a forecast).
+/// [hasWeather]: the show is on and has a weather slide. [total]: one round. [at]: the slide
 /// on screen `elapsed` after the show began — no state and no timer of its
 /// own: the board's one-second tick asks it. [toMap] / [fromMap]: its JSON
 /// (`{on, slides: [{d, s}]}`); [fromMap] never fails, it drops what it does
@@ -29,14 +30,23 @@ abstract final class SlideshowRules {
   static List<SlideReadModel> playable(
     SlideshowReadModel show, {
     required bool announcement,
+    required bool weather,
   }) {
     if (!show.on) return const <SlideReadModel>[];
     final List<ScreenDesignEnum> ok = designs(announcement: announcement);
     return <SlideReadModel>[
       for (final SlideReadModel s in show.slides)
-        if (ok.contains(s.design)) s,
+        if (ok.contains(s.design) &&
+            (weather || s.design != ScreenDesignEnum.weather))
+          s,
     ];
   }
+
+  static bool hasWeather(SlideshowReadModel show) =>
+      show.on &&
+      show.slides.any(
+        (SlideReadModel s) => s.design == ScreenDesignEnum.weather,
+      );
 
   static SlideshowReadModel withAnnouncement(SlideshowReadModel show) {
     final bool has = show.slides.any(

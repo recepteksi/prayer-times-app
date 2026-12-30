@@ -2068,6 +2068,108 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Çevrimiçi olup olmadığına bakılamadı.'**
   String get tvNotChecked;
+
+  /// No description provided for @designWeather.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hava durumu'**
+  String get designWeather;
+
+  /// No description provided for @slideshowNeedsForecast.
+  ///
+  /// In tr, this message translates to:
+  /// **'İnternet gerekir; güncel hava tahmini yokken atlanır.'**
+  String get slideshowNeedsForecast;
+
+  /// No description provided for @weatherNone.
+  ///
+  /// In tr, this message translates to:
+  /// **'TV internete bağlanınca hava tahmini burada görünür.'**
+  String get weatherNone;
+
+  /// No description provided for @weatherToday.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün'**
+  String get weatherToday;
+
+  /// No description provided for @weatherHigh.
+  ///
+  /// In tr, this message translates to:
+  /// **'En yüksek {degrees}°'**
+  String weatherHigh(int degrees);
+
+  /// No description provided for @weatherLow.
+  ///
+  /// In tr, this message translates to:
+  /// **'En düşük {degrees}°'**
+  String weatherLow(int degrees);
+
+  /// No description provided for @weatherRain.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yağış ihtimali %{percent}'**
+  String weatherRain(int percent);
+
+  /// No description provided for @weatherRainShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'%{percent}'**
+  String weatherRainShort(int percent);
+
+  /// No description provided for @weatherSource.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hava durumu verileri: Open-Meteo.com'**
+  String get weatherSource;
+
+  /// No description provided for @skyClear.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açık'**
+  String get skyClear;
+
+  /// No description provided for @skyPartly.
+  ///
+  /// In tr, this message translates to:
+  /// **'Parçalı bulutlu'**
+  String get skyPartly;
+
+  /// No description provided for @skyCloudy.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bulutlu'**
+  String get skyCloudy;
+
+  /// No description provided for @skyFog.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sisli'**
+  String get skyFog;
+
+  /// No description provided for @skyDrizzle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çisenti'**
+  String get skyDrizzle;
+
+  /// No description provided for @skyRain.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yağmurlu'**
+  String get skyRain;
+
+  /// No description provided for @skySnow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Karlı'**
+  String get skySnow;
+
+  /// No description provided for @skyStorm.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gök gürültülü'**
+  String get skyStorm;
 }
 
 class _AppLocalizationsDelegate

@@ -10,20 +10,26 @@ import 'package:prayer_times_tv/application/board/cubit/home/home_cubit.dart';
 import 'package:prayer_times_tv/application/di/injection.dart';
 import 'package:prayer_times_tv/application/times/use_cases/load_times_use_case.dart';
 import 'package:prayer_times_tv/core/constants/char_constants.dart';
+import 'package:prayer_times_tv/domain/board/rules/board_clock_rules.dart';
+import 'package:prayer_times_tv/domain/place/rules/place_rules.dart';
 import 'package:prayer_times_tv/domain/quran/interfaces/quran_session_interface.dart';
 import 'package:prayer_times_tv/domain/settings/enums/screen_design_enum.dart';
 import 'package:prayer_times_tv/domain/settings/interfaces/settings_repository_interface.dart';
 import 'package:prayer_times_tv/domain/settings/read_models/board_settings_read_model.dart';
+import 'package:prayer_times_tv/domain/weather/interfaces/weather_repository_interface.dart';
+import 'package:prayer_times_tv/infrastructure/network/open_meteo_client.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/strings.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/body/home_body.dart';
 import 'package:prayer_times_tv/presentation/prayer_times_app.dart';
 import 'package:quran_sync/quran_sync.dart';
 
+import '../../../../helpers/fake_forecast.dart';
+
 /// Not a check: writes a PNG of every design and the menu to `SHOTS_DIR`
 /// (`SHOTS_PHONE=1`: a 430×932 phone, or `SHOTS_SIZE=360x640`, reported as a touch phone — not a TV —
 /// so the phone layout shows, plus the settings sheet opened by its icon,
 /// the place picker in it, and the board after a tap outside) for a
-/// visual review (the announcement screen with a sample notice, and on the
+/// visual review (the announcement and weather screens with samples, and on the
 /// TV the settings menu and the announcement editor). `SHOTS_PHOTO=<folder with test-l.jpg and test-p.jpg>`
 /// shows that photo as the background (it is copied into a temporary app
 /// folder, as if it had been downloaded).
@@ -98,6 +104,13 @@ void main() {
           ))
           .load();
       await configureDependencies();
+      getIt
+        ..unregister<OpenMeteoClient>()
+        ..registerSingleton<OpenMeteoClient>(FakeForecast());
+      await getIt<WeatherRepositoryInterface>().download(
+        PlaceRules.home,
+        now: BoardClockRules.turkey(DateTime.now()),
+      );
       await getIt<LoadTimesUseCase>()(now: DateTime.now());
     });
     final List<double> given = <double>[
