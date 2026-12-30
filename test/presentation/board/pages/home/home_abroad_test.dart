@@ -186,6 +186,11 @@ void main() {
     await choose('A');
     await choose('Amerika Birleşik Devletleri');
     await choose('New York');
+    expect(
+      find.text(strings.chooseCity('New York')),
+      findsOneWidget,
+      reason: 'a short list asks for no letter',
+    );
     await choose('New York');
 
     expect(cubit.state.board.place.label, 'New York / US');

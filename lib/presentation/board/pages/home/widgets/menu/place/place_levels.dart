@@ -113,30 +113,34 @@ class PlaceLevels {
     String ask,
     Future<List<(String, VoidCallback, bool)>> Function() load, {
     int kept = ValueConstants.zero,
-  }) => PlaceLevel(
-    title: letters ? ask : title,
-    load: () async {
-      final List<(String, VoidCallback, bool)> all = await load();
-      if (!letters || all.length <= _long) return all;
-      final Map<String, List<(String, VoidCallback, bool)>> groups =
-          <String, List<(String, VoidCallback, bool)>>{};
-      for (final (String, VoidCallback, bool) cell in all.skip(kept)) {
-        (groups[_letter(cell.$1)] ??= <(String, VoidCallback, bool)>[]).add(
-          cell,
-        );
-      }
-      return <(String, VoidCallback, bool)>[
-        ...all.take(kept),
-        for (final MapEntry<String, List<(String, VoidCallback, bool)>> g
-            in groups.entries)
-          (
-            g.key,
-            () => open(PlaceLevel(title: title, load: () async => g.value)),
-            g.value.any(((String, VoidCallback, bool) c) => c.$3),
-          ),
-      ];
-    },
-  );
+  }) {
+    late final PlaceLevel level;
+    return level = PlaceLevel(
+      title: title,
+      load: () async {
+        final List<(String, VoidCallback, bool)> all = await load();
+        if (!letters || all.length <= _long) return all;
+        level.title = ask;
+        final Map<String, List<(String, VoidCallback, bool)>> groups =
+            <String, List<(String, VoidCallback, bool)>>{};
+        for (final (String, VoidCallback, bool) cell in all.skip(kept)) {
+          (groups[_letter(cell.$1)] ??= <(String, VoidCallback, bool)>[]).add(
+            cell,
+          );
+        }
+        return <(String, VoidCallback, bool)>[
+          ...all.take(kept),
+          for (final MapEntry<String, List<(String, VoidCallback, bool)>> g
+              in groups.entries)
+            (
+              g.key,
+              () => open(PlaceLevel(title: title, load: () async => g.value)),
+              g.value.any(((String, VoidCallback, bool) c) => c.$3),
+            ),
+        ];
+      },
+    );
+  }
 
   static String _letter(String name) =>
       name.substring(ValueConstants.zero, ValueConstants.one);

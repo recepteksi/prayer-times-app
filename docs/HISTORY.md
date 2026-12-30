@@ -11,6 +11,7 @@
   older TV would show Berlin's times on Türkiye's clock.
 - Found on the way: the board asked "is the phone mailbox due?" with its wall clock, so in Türkiye the step ran every
   second instead of once a minute (the site itself was not asked more often), and in America it never would have.
+- Also found: on an Android 14 TV one press of Back went two lists back in the location picker (`HomeKeys.popped`).
 - Tried on emulators: TV (Berlin by remote keys, weather, restart offline), phone (Aalsmeer by touch). Not on a real TV,
   not from a really paired phone, and no night of a clock change was lived through (tests only).
 - 140 of Diyanet's places are left out (their time zone could not be told), 561 have no coordinates: no weather
