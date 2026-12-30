@@ -30,6 +30,7 @@ dependencies:
   qr_flutter: ^4.1.0
   pinenacl: ^0.6.0
   mobile_scanner: ^7.5.1
+  timezone: ^0.11.2
 
 dev_dependencies:
   flutter_test:
@@ -46,6 +47,8 @@ flutter:
   uses-material-design: true
   assets:
     - assets/data/
+    # Time zones of places outside Türkiye (67 KB).
+    - packages/timezone/data/latest_10y.tzf
     # Recitations (tool/quran/build_audio.py); the web build drops the audio files.
     - assets/quran_audio/
   # Board fonts the owner can pick in the menu (Roboto is Android's own / the

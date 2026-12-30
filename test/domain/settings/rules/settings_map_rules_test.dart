@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:prayer_times_tv/domain/announcement/rules/announcement_rules.dart';
 import 'package:prayer_times_tv/domain/place/entities/place_entity.dart';
@@ -95,6 +97,33 @@ void main() {
       expect(next.language, BoardLanguageEnum.en);
       expect(next.quranVolume, 0.5);
       expect(next.place.diyanetId, 9904);
+    });
+
+    test('may move the TV abroad; the place keeps its clock and position', () {
+      const PlaceEntity berlin = PlaceEntity(
+        diyanetId: 11002,
+        district: 'Berlin',
+        province: 'Berlin',
+        country: 'DE',
+        zone: 'Europe/Berlin',
+        latitude: 52.524,
+        longitude: 13.411,
+      );
+      final Map<String, Object?> sent = SettingsMapRules.toMap(
+        _s.copyWith(place: berlin),
+      );
+      final PlaceEntity got = SettingsMapRules.merge(_s, <String, Object?>{
+        'place': jsonDecode(jsonEncode(sent['place'])),
+      }).place;
+      expect(got.label, 'Berlin / DE');
+      expect(got.zone, 'Europe/Berlin');
+      expect(got.latitude, 52.524);
+      expect(got.longitude, 13.411);
+      expect(SettingsMapRules.toMap(_s)['place'], <String, Object>{
+        'id': 9545,
+        'district': 'PENDİK',
+        'province': 'İSTANBUL',
+      }, reason: 'a Turkish place is saved as it always was');
     });
 
     test('cannot touch the install id or the fajr rule', () {

@@ -13,7 +13,7 @@ repeat), `docs/HISTORY.md` (what was done), `docs/DECISIONS.md` (why), `docs/TES
 
 ## Purpose
 Offline prayer-times board, **one code base for Android TV, Android phones/tablets, iPhone/iPad, macOS and the web** (owner 2026-12-10: "not just a TV app anymore"; product name **Prayer Times**, store names "Namaz Vakti" / "Namaz Vakti Pano"; package/bundle ids keep `prayer_times_tv` — stores and installed copies depend on them). Started for a **mosque TV** (PEAQ 32A7000, Android, 32" HD, bought at MediaMarkt
-2026-11-20, 14-day return). Shows Diyanet times for a chosen district (default **Pendik / İstanbul**, changeable in the menu), a countdown to the next prayer,
+2026-11-20, 14-day return). Shows Diyanet times for a chosen district or a city abroad, on that place's clock (default **Pendik / İstanbul**, changeable in the menu), a countdown to the next prayer,
 six tiles plus a **"Farza duruş"** (sabah) pill between "İmsak" and "Güneş", date/Hijri date, **verse + hadith (+ dua) of the day**, in **7 selectable screen designs** and **6 colour themes**.
 Installed as an APK from USB; later versions arrive by **remote update** (docs/UPDATES.md). Display only — **no sound**.
 
@@ -51,7 +51,7 @@ Installed as an APK from USB; later versions arrive by **remote update** (docs/U
 11. A release needs new `distribution/whatsnew` texts (tr + en, ≤ 500 characters) and a `docs/HISTORY.md` entry.
 
 ## Status
-Released: 1.24.0 (2026-12-30: weather slide, word highlight without gaps). 1.23.0 (2026-12-23: is the TV online, official late-December times, Back on Android 16/17, no screensaver over a rest). 1.22.3 the same day: sleep and wake corrected, voices corrected. 1.21.0 (2026-12-20: the phone reads the TV's pairing QR with a camera inside the app;
+Released: 1.25.0 (2026-12-30: prayer times in 202 other countries, on the city's own clock). 1.24.0 (2026-12-30: weather slide, word highlight without gaps). 1.23.0 (2026-12-23: is the TV online, official late-December times, Back on Android 16/17, no screensaver over a rest). 1.22.3 the same day: sleep and wake corrected, voices corrected. 1.21.0 (2026-12-20: the phone reads the TV's pairing QR with a camera inside the app;
 the QR holds an app-only code). 1.20.0 the same day: mid-morning rest, TV names, Quran from the phone. What each version brought, and the older status notes: `docs/HISTORY.md`. Quran voices, default reader and OTA: "Open items" below.
 
 ## Map
@@ -92,6 +92,7 @@ the QR holds an app-only code). 1.20.0 the same day: mid-morning rest, TV names,
 | `android/.../MainActivity.kt` | MethodChannel `prayer_tv/platform` (status, isOnline, settings intents…) |
 | `assets/data/times_9545.json` | Diyanet 2026 Pendik table (bundled default; `tool/bundle_times.dart`) |
 | `assets/data/places.json` | 81 provinces, 869 Diyanet districts with ids (fetched 2026-11-23) |
+| `assets/data/world_places.json` | Diyanet's 7,537 cities in 202 other countries with time zone and position (`tool/places/fetch_world.py`, `build_world.py`; fetched 2026-12-30) |
 | `assets/data/daily.json` | 365 days: verse (Turkish + Tanzil Arabic), hadith, prayer + refs |
 | `test/` | Mirrors `lib/`: infrastructure tests + the real home page on 1280×720 (`home_page_test.dart`), shots (`home_shots_test.dart`, `SHOTS_DIR`) |
 | `tool/calibrate.dart` | Fits calc offsets vs official table |

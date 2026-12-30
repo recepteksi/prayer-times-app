@@ -402,6 +402,25 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get chooseCountry => 'Konum: ülke seçin';
+
+  @override
+  String get otherCountriesHint => 'Başka bir ülke: listenin en başında.';
+
+  @override
+  String get otherCountries => 'Diğer ülkeler…';
+
+  @override
+  String chooseCity(String area) {
+    return '$area: şehir seçin';
+  }
+
+  @override
+  String chooseLetter(String area) {
+    return '$area: ilk harfi seçin';
+  }
+
+  @override
   String get chooseProvince => 'Konum: il seçin';
 
   @override
@@ -685,7 +704,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get locationOutside =>
-      'Konumunuza yakın bir Diyanet ilçesi yok. İl ve ilçeyi menüden seçin.';
+      'Konumunuza yakın bir Diyanet yerleşimi yok. Şehri menüden seçin.';
 
   @override
   String get updatePermissionNoticeTouch =>

@@ -3,6 +3,7 @@ import 'package:injectable/injectable.dart';
 import 'package:prayer_times_tv/application/board/cubit/home/home_cubit.dart';
 import 'package:prayer_times_tv/application/device/use_cases/check_online_use_case.dart';
 import 'package:prayer_times_tv/application/place/use_cases/change_place_use_case.dart';
+import 'package:prayer_times_tv/application/place/use_cases/list_countries_use_case.dart';
 import 'package:prayer_times_tv/application/place/use_cases/list_districts_use_case.dart';
 import 'package:prayer_times_tv/application/place/use_cases/list_provinces_use_case.dart';
 import 'package:prayer_times_tv/application/place/use_cases/locate_place_use_case.dart';
@@ -12,6 +13,7 @@ import 'package:prayer_times_tv/core/failure/failure.dart';
 import 'package:prayer_times_tv/domain/board/enums/board_menu_enum.dart';
 import 'package:prayer_times_tv/domain/board/enums/board_message_enum.dart';
 import 'package:prayer_times_tv/domain/board/read_models/board_message_read_model.dart';
+import 'package:prayer_times_tv/domain/place/entities/country_entity.dart';
 import 'package:prayer_times_tv/domain/place/entities/place_entity.dart';
 import 'package:prayer_times_tv/domain/place/entities/province_entity.dart';
 
@@ -28,6 +30,7 @@ class TimesPart {
     this._syncTimes,
     this._changePlace,
     this._locatePlace,
+    this._listCountries,
     this._listProvinces,
     this._listDistricts,
     this._online,
@@ -40,6 +43,7 @@ class TimesPart {
   final SyncTimesUseCase _syncTimes;
   final ChangePlaceUseCase _changePlace;
   final LocatePlaceUseCase _locatePlace;
+  final ListCountriesUseCase _listCountries;
   final ListProvincesUseCase _listProvinces;
   final ListDistrictsUseCase _listDistricts;
   final CheckOnlineUseCase _online;
@@ -94,7 +98,11 @@ class TimesPart {
     _home.emitBoard();
   }
 
-  Future<Either<Failure, List<ProvinceEntity>>> provinces() => _listProvinces();
+  Future<List<CountryEntity>> countries() => _listCountries();
+
+  Future<Either<Failure, List<ProvinceEntity>>> provinces(
+    CountryEntity country,
+  ) => _listProvinces(country);
 
   Future<Either<Failure, List<PlaceEntity>>> districts(
     ProvinceEntity province,
@@ -117,6 +125,7 @@ class TimesPart {
     if (_home.isClosed) return;
     if (result.isRight) {
       _nextSyncAt = DateTime.fromMillisecondsSinceEpoch(ValueConstants.zero);
+      _home.syncClock();
     }
     _home.emitStatus(_home.state.status.copyWith(syncing: false));
     _home.emitBoard(settings: _home.settings);

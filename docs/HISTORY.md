@@ -1,5 +1,22 @@
 # History
 
+## 2026-12-30 — Places outside Türkiye (1.25.0)
+- Owner: "add other countries to our app for prayer times, it can be used in anywhere". 202 countries, 7,537
+  cities with Diyanet's own yearly tables. Menu → Konum: a board in Türkiye still opens on the provinces, with
+  "Diğer ülkeler…" first in the list; a TV asks for the first letter of a long list. Also "use my
+  location" and a paired phone.
+- The board shows the city's own clock, daylight saving included. The countdown and the wake after a
+  rest are right on the night the clocks change; an isha after midnight (Anchorage) stays the next prayer.
+- A phone offers other countries only for a TV that reports it knows them (`SettingsMapRules.abroadKey`): an
+  older TV would show Berlin's times on Türkiye's clock.
+- Found on the way: the board asked "is the phone mailbox due?" with its wall clock, so in Türkiye the step ran every
+  second instead of once a minute (the site itself was not asked more often), and in America it never would have.
+- Also found: on an Android 14 TV one press of Back went two lists back in the location picker (`HomeKeys.popped`).
+- Tried on emulators: TV (Berlin by remote keys, weather, restart offline), phone (Aalsmeer by touch). Not on a real TV,
+  not from a really paired phone, and no night of a clock change was lived through (tests only).
+- 140 of Diyanet's places are left out (their time zone could not be told), 561 have no coordinates: no weather
+  there, and no check of the table's clock.
+
 ## 2026-12-30 — 1.24.0: the two entries below, and quran_sync 0.4.2
 - User's video from the Quran app: at 200 % the highlight went out between two words and a two-page ayah
   jumped to its first page. Fixed in `quran_sync` 0.4.2, so the Quran screen here has it too.

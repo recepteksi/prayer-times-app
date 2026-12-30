@@ -16,7 +16,7 @@ import 'package:prayer_times_tv/domain/settings/read_models/board_settings_read_
 /// touch, the TV switched on by hand or the app back in front ends a rest at
 /// once and puts the next one off for that idle time; back in front it is
 /// given the time ([used] `at`), as the board's clock stands still while the TV
-/// sleeps ([usedAt]). A rest
+/// sleeps ([usedAt]); it moves along when the clock jumps ([clockJumped]). A rest
 /// closes the menu and any page over the board. No timer of its own;
 /// while resting the board's minute does only this check, the update check
 /// and the phone remote's mailbox (a paired phone can still end the rest),
@@ -55,7 +55,7 @@ class NightPart {
       _home.closeMenu();
       _home.look.toFront.value += ValueConstants.one;
       unawaited(_home.quran?.stop());
-      unawaited(_device.rest(wake!.difference(now)));
+      unawaited(_device.rest(_home.ticker.elapsed(now, wake!)));
     } else if (!due && isResting) {
       _end();
     }
@@ -65,6 +65,8 @@ class NightPart {
     _usedAt = at ?? _home.now;
     if (isResting) _end();
   }
+
+  void clockJumped(Duration by) => _usedAt = _usedAt?.add(by);
 
   void _end() {
     resting.value = null;

@@ -7,7 +7,7 @@ import 'package:prayer_times_tv/domain/quran/interfaces/quran_session_interface.
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/strings.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/menu/background_picker.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/menu/choice_picker.dart';
-import 'package:prayer_times_tv/presentation/board/pages/home/widgets/menu/place_picker.dart';
+import 'package:prayer_times_tv/presentation/board/pages/home/widgets/menu/place/place_picker.dart';
 import 'package:quran_sync/quran_sync.dart';
 
 /// The picker of the open menu, shared by the TV panel and the phone sheet:
@@ -107,6 +107,7 @@ abstract final class MenuPicker {
     }
     if (state.menu == BoardMenuEnum.place) {
       return PlacePicker(
+        countries: cubit.times.countries,
         provinces: cubit.times.provinces,
         districts: cubit.times.districts,
         current: state.board.place,

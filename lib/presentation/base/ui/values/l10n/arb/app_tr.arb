@@ -326,6 +326,25 @@
       }
     }
   },
+  "chooseCountry": "Konum: ülke seçin",
+  "otherCountriesHint": "Başka bir ülke: listenin en başında.",
+  "otherCountries": "Diğer ülkeler…",
+  "chooseCity": "{area}: şehir seçin",
+  "@chooseCity": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "chooseLetter": "{area}: ilk harfi seçin",
+  "@chooseLetter": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
   "chooseProvince": "Konum: il seçin",
   "chooseDistrict": "{province}: ilçe seçin",
   "@chooseDistrict": {
@@ -573,7 +592,7 @@
   "locationDenied": "Konum izni verilmedi. İl ve ilçeyi menüden seçebilirsiniz.",
   "locationOff": "Konum kapalı. Telefonun ayarlarından açın ya da ilçeyi menüden seçin.",
   "locationFailed": "Konum alınamadı. İl ve ilçeyi menüden seçebilirsiniz.",
-  "locationOutside": "Konumunuza yakın bir Diyanet ilçesi yok. İl ve ilçeyi menüden seçin.",
+  "locationOutside": "Konumunuza yakın bir Diyanet yerleşimi yok. Şehri menüden seçin.",
   "updatePermissionNoticeTouch": "Yeni sürüm var · yükleme izni için Ayarlar",
   "quranNoAudioTouch": "Bu bölümün sesi yok: internete bağlanın ya da sesi indirin (Kur'an menüsü → Sesler)",
   "quranTapForSoundTouch": "Sesi başlatmak için ekrana dokunun",

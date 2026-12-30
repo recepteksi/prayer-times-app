@@ -111,7 +111,7 @@ void main() {
         PlaceRules.home,
         now: BoardClockRules.turkey(DateTime.now()),
       );
-      await getIt<LoadTimesUseCase>()(now: DateTime.now());
+      await getIt<LoadTimesUseCase>()(instant: DateTime.now());
     });
     final List<double> given = <double>[
       for (final String side

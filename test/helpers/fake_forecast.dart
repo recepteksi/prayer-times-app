@@ -11,6 +11,7 @@ final class FakeForecast implements OpenMeteoClient {
   Future<String> fetch({
     required double latitude,
     required double longitude,
+    required String zone,
   }) async {
     calls++;
     final DateTime now = BoardClockRules.turkey(DateTime.now());

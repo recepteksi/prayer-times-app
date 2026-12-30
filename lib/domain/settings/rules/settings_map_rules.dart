@@ -20,7 +20,8 @@ import 'package:prayer_times_tv/domain/times/enums/fajr_rule_enum.dart';
 ///
 /// The keys are the ones every TV in the field already has: `design`,
 /// `designTimes`, `designQuran`, `colors`, `font`, `margin`, `fajrMode`,
-/// `fajrRemote`, `place` (`{id, district, province}`), `language`,
+/// `fajrRemote`, `place` (`{id, district, province}`, outside Türkiye also
+/// `country`, `zone`, `lat`, `lon`), `language`,
 /// `quranReciter`, `quranPassage`, `quranSurah`, `quranAyah`, `installId`,
 /// `locationAsked`, `quranMealScale`, `quranArabicScale`, `background`, since
 /// 1.18 the listening: `quranVolume`, `quranSpeed`, `quranRepeat`,
@@ -40,8 +41,12 @@ import 'package:prayer_times_tv/domain/times/enums/fajr_rule_enum.dart';
 /// announcement is cut to its limits, a photo id must be a plain id);
 /// [plain] leaves out the [fetchedKeys], which the board must fetch before
 /// they take effect (a place's times, a reciter's voice, a photo) or check
-/// first (a reading: the TV's passages and the Quran's ayahs).
+/// first (a reading: the TV's passages and the Quran's ayahs). [abroadKey] is
+/// in a TV's report only: it knows places outside Türkiye (since 1.25); an
+/// older TV would show their times on Türkiye's clock.
 abstract final class SettingsMapRules {
+  static const String abroadKey = 'abroad';
+
   static const List<String> fetchedKeys = <String>[
     'place',
     'quranReciter',
@@ -88,6 +93,12 @@ abstract final class SettingsMapRules {
           'id': s.place.diyanetId,
           'district': s.place.district,
           'province': s.place.province,
+          if (s.place.abroad) ...<String, Object>{
+            'country': s.place.country,
+            'zone': s.place.zone,
+            'lat': ?s.place.latitude,
+            'lon': ?s.place.longitude,
+          },
         },
         'language': s.language.name,
         'quranReciter': s.quranReciter,
@@ -221,10 +232,28 @@ abstract final class SettingsMapRules {
       'id': final int id,
       'district': final String district,
       'province': final String province,
+      'country': final String country,
+      'zone': final String zone,
+    } =>
+      PlaceEntity(
+        diyanetId: id,
+        district: district,
+        province: province,
+        country: country,
+        zone: zone,
+        latitude: _double(json['lat']),
+        longitude: _double(json['lon']),
+      ),
+    {
+      'id': final int id,
+      'district': final String district,
+      'province': final String province,
     } =>
       PlaceEntity(diyanetId: id, district: district, province: province),
     _ => null,
   };
+
+  static double? _double(Object? v) => v is num ? v.toDouble() : null;
 
   static String _text(Object? v, String fallback) => v is String ? v : fallback;
 

@@ -1,15 +1,15 @@
 import 'dart:math' as math;
 
+import 'package:prayer_times_tv/domain/place/entities/country_entity.dart';
 import 'package:prayer_times_tv/domain/place/entities/place_entity.dart';
 
 /// What a place is called and which one the board starts with.
 ///
 /// [home] is the owner's mosque, Pendik / İstanbul, whose table ships in the
-/// APK. [title] turns Diyanet's "AFYONKARAHİSAR" into "Afyonkarahisar" with
+/// APK; [turkey] is its country, first in the list. [title] turns Diyanet's "AFYONKARAHİSAR" into "Afyonkarahisar" with
 /// Turkish dotted and dotless i. [nearest] picks the district whose town is
 /// closest to a position (great-circle distance), or null when even that is
-/// farther than [nearestLimitKm] (abroad: Diyanet's Turkish list does not
-/// apply).
+/// farther than [nearestLimitKm].
 abstract final class PlaceRules {
   static const double nearestLimitKm = 80;
   static const double _earthDiameterKm = 12742;
@@ -19,6 +19,13 @@ abstract final class PlaceRules {
     diyanetId: 9545,
     district: 'PENDİK',
     province: 'İSTANBUL',
+  );
+
+  static const CountryEntity turkey = CountryEntity(
+    diyanetId: 2,
+    code: 'TR',
+    name: 'Türkiye',
+    nameEn: 'Türkiye',
   );
 
   static String title(String name) {

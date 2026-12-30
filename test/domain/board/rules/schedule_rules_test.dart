@@ -26,6 +26,30 @@ void main() {
     expect(at(1159).justEnteredIndex, isNull);
   });
 
+  // Anchorage, 21 June 2027: isha at 00:30, imsak at 03:36.
+  test('after midnight the isha of the evening before is still to come', () {
+    DayTimesReadModel june(int d) => DayTimesReadModel(
+      date: DateTime.utc(2027, 6, d),
+      minutes: const <int>[216, 276, 846, 1130, 1416, 1470],
+      source: TimesSourceEnum.values.first,
+    );
+    ScheduleReadModel at(int d, int minute) => ScheduleRules.compute(
+      DateTime.utc(2027, 6, d).add(Duration(minutes: minute)),
+      june(d),
+      june(d + 1).at(0),
+      yesterday: june(d - 1),
+    );
+    final DateTime isha = DateTime.utc(2027, 6, 22, 0, 30);
+    expect(at(21, 1430).nextIndex, 5);
+    expect(at(21, 1430).next, isha);
+    expect(at(22, 10).currentIndex, 4);
+    expect(at(22, 10).nextIndex, 5);
+    expect(at(22, 10).next, isha);
+    expect(at(22, 30).justEnteredIndex, 5);
+    expect(at(22, 40).nextIndex, 0);
+    expect(at(22, 40).next, june(22).at(0));
+  });
+
   test('sunrise is not announced as a prayer time', () {
     expect(at(494).justEnteredIndex, isNull);
   });

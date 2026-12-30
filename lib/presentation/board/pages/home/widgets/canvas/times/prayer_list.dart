@@ -48,8 +48,7 @@ class PrayerList extends StatelessWidget {
   Widget _row(int i) {
     final state = board.schedule.stateOf(i);
     final current = state == TileStateEnum.current;
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 600),
+    return Container(
       height: rowHeight,
       margin: EdgeInsets.only(
         bottom: i == 0 && board.fajrPrayer != null ? fajrGap : _gap,

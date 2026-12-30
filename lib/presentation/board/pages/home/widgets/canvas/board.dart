@@ -17,7 +17,7 @@ import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/rea
 /// [count]: Number of official times shown (six).
 /// [nameAt]: Name of row `i` ("Cuma" on Fridays).
 /// [timeAt]: "HH:MM" of row `i`.
-/// [next]: The next time, and its name.
+/// [next]: The next time, for counting down to it (on a night when the clocks change, an hour off the wall time), and its name.
 /// [justEntered]: The prayer time that began under ten minutes ago, by name.
 /// [announcement]: The TV's announcement text (the announcement design).
 /// [weather]: The forecast (the weather slide); null = none to show.
@@ -57,7 +57,7 @@ class Board {
 
   String timeAt(int i) => DateCopy.hhmm(schedule.minutes[i]);
 
-  DateTime get next => schedule.next;
+  DateTime get next => schedule.next.subtract(schedule.clockChange);
 
   String get nextName => nameAt(schedule.nextNameIndex);
 

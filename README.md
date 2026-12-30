@@ -92,14 +92,15 @@ of up to three ayahs comes verbatim from Tanzil (CC BY 3.0).
 
 ## How the times work
 1. **Bundled:** Diyanet's official 2026 table for Pendik, İstanbul (`assets/data/times_9545.json`);
-   `assets/data/places.json` lists 81 provinces and their Diyanet districts.
+   `assets/data/places.json` lists 81 provinces and their Diyanet districts,
+   `assets/data/world_places.json` 7,500 cities in 202 other countries with their time zones.
 2. **Downloaded:** when online and stored data runs out within 45 days, the app fetches the
-   chosen district's yearly table from Diyanet and stores it on the device.
+   chosen place's yearly table from Diyanet and stores it on the device.
 3. **Calculated:** for dates without Diyanet data, it uses the official time of the same calendar
    day of the nearest stored year, shifted by the astronomical difference
    (`lib/domain/times/rules/prayer_calc_rules.dart`). Within 2 min for next year (tested).
 
-Devices with a location service can pick the nearest district once at start.
+Devices with a location service can pick the nearest place once at start.
 
 ## Build
 ```bash
