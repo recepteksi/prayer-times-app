@@ -60,7 +60,7 @@ class ManageChoices {
       strings.screenDesign(screenDesignCopy(_s.design)),
       <(String, ScreenDesignEnum)>[
         for (final ScreenDesignEnum d in ScreenDesignEnum.values)
-          (screenDesignCopy(d), d),
+          if (!d.slideOnly) (screenDesignCopy(d), d),
       ],
       _s.design,
       _s.withDesign,

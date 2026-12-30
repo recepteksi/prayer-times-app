@@ -28,7 +28,8 @@ anonymously (a random installation number, version, chosen place and look; see t
 - **Quran**: word-by-word highlighting while a reader recites, with the Turkish or English meal.
 - **From the phone**: pair a phone with a TV by QR code, then change the TV's settings, write an
   announcement or see whether the TV is online. Messages are end-to-end encrypted.
-- **Announcement and slideshow**: a text for the congregation, and the screens turning by themselves.
+- **Announcement and slideshow**: a text for the congregation, and the screens turning by themselves, with the weather
+  if you like (data: [Open-Meteo](https://open-meteo.com)).
 - **Rest**: at night and in the mid-morning a TV can switch its screen off and come back by itself.
 - **Backgrounds**: a drawn sky that follows the hour, or photos (users can send theirs).
 

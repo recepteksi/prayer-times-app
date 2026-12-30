@@ -1,5 +1,14 @@
 # History
 
+## 2026-12-30 — Weather as a slide (not released yet)
+- Owner: "a new screen for weather user can add to slides to show today's and close days". `weather` is a
+  screen the slideshow offers (TV and phone editor): today large, the next five days, the source's name.
+- Only a slide (`ScreenDesignEnum.slideOnly`): ◂ ▸ and the chosen screen never reach it, because it needs
+  the internet. Without a forecast from the last 24 hours the show skips it.
+- Asked for once an hour, only on a TV whose running show has the slide, never during a rest. Source and
+  why: docs/DECISIONS.md "Weather".
+- A phone with this version can add the slide to a TV with an older one; that TV drops it. Update the TV first.
+
 ## 2026-12-24 — Why a TV's screen went dark (not released yet)
 - Owner: the PEAQ turns black after a few hours. PEAQ says its TVs switch themselves off after 2, 4 or 6 hours
   without the remote, on by default (https://www.peaq-online.com/service); no app can stop that. The

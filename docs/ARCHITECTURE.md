@@ -23,7 +23,7 @@ core  ←  domain  ←  application  ←  infrastructure
   `dart run build_runner build` after adding an `@injectable` class).
 
 Features: board, times, place, daily, settings, quran, device, update, telemetry, background,
-announcement.
+announcement, remote, weather.
 
 ## Rules (checked)
 - Layer imports as above; presentation reaches services only through use cases and the cubit.

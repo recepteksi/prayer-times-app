@@ -15,7 +15,8 @@ import 'package:prayer_times_tv/presentation/board/pages/slideshow/widgets/slide
 
 /// The selected slide: its screen, the offered durations (the chosen one
 /// marked ✓), move up / down and remove. Nothing selected: a hint. An
-/// announcement slide without a text says it waits for one.
+/// announcement slide without a text says it waits for one, a weather slide
+/// that it needs the internet.
 class SlideDetail extends StatelessWidget {
   const SlideDetail({required this.state, required this.size, super.key});
 
@@ -48,6 +49,8 @@ class SlideDetail extends StatelessWidget {
         if (slide.design == ScreenDesignEnum.announcement &&
             !state.announcement)
           SlideLabel(strings.slideshowNeedsText, quiet: true),
+        if (slide.design == ScreenDesignEnum.weather)
+          SlideLabel(strings.slideshowNeedsForecast, quiet: true),
         SlideLabel(strings.slideshowDuration),
         Wrap(
           spacing: AppSpacing.xs,

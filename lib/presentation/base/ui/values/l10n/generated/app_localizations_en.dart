@@ -1210,4 +1210,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tvNotChecked => 'Couldn\'t check whether it is online.';
+
+  @override
+  String get designWeather => 'Weather';
+
+  @override
+  String get slideshowNeedsForecast =>
+      'Needs the internet; skipped while there is no current forecast.';
+
+  @override
+  String get weatherNone => 'The forecast appears here once the TV is online.';
+
+  @override
+  String get weatherToday => 'Today';
+
+  @override
+  String weatherHigh(int degrees) {
+    return 'High $degrees°';
+  }
+
+  @override
+  String weatherLow(int degrees) {
+    return 'Low $degrees°';
+  }
+
+  @override
+  String weatherRain(int percent) {
+    return 'Chance of rain $percent%';
+  }
+
+  @override
+  String weatherRainShort(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get weatherSource => 'Weather data by Open-Meteo.com';
+
+  @override
+  String get skyClear => 'Clear';
+
+  @override
+  String get skyPartly => 'Partly cloudy';
+
+  @override
+  String get skyCloudy => 'Cloudy';
+
+  @override
+  String get skyFog => 'Fog';
+
+  @override
+  String get skyDrizzle => 'Drizzle';
+
+  @override
+  String get skyRain => 'Rain';
+
+  @override
+  String get skySnow => 'Snow';
+
+  @override
+  String get skyStorm => 'Thunderstorm';
 }

@@ -53,6 +53,8 @@ import 'package:prayer_times_tv/application/board/cubit/home/parts/times_part.da
     as _i969;
 import 'package:prayer_times_tv/application/board/cubit/home/parts/update_part.dart'
     as _i665;
+import 'package:prayer_times_tv/application/board/cubit/home/parts/weather_part.dart'
+    as _i179;
 import 'package:prayer_times_tv/application/board/cubit/slideshow/slideshow_cubit.dart'
     as _i954;
 import 'package:prayer_times_tv/application/board/use_cases/read_board_use_case.dart'
@@ -143,6 +145,8 @@ import 'package:prayer_times_tv/application/update/use_cases/check_app_update_us
     as _i982;
 import 'package:prayer_times_tv/application/update/use_cases/open_store_update_use_case.dart'
     as _i938;
+import 'package:prayer_times_tv/application/weather/use_cases/sync_weather_use_case.dart'
+    as _i238;
 import 'package:prayer_times_tv/domain/background/interfaces/background_repository_interface.dart'
     as _i460;
 import 'package:prayer_times_tv/domain/board/interfaces/network_time_interface.dart'
@@ -171,6 +175,8 @@ import 'package:prayer_times_tv/domain/times/interfaces/times_repository_interfa
     as _i494;
 import 'package:prayer_times_tv/domain/update/interfaces/update_interface.dart'
     as _i805;
+import 'package:prayer_times_tv/domain/weather/interfaces/weather_repository_interface.dart'
+    as _i52;
 import 'package:prayer_times_tv/infrastructure/background/repositories/background_repository.dart'
     as _i873;
 import 'package:prayer_times_tv/infrastructure/board/services/network_time_service.dart'
@@ -187,6 +193,8 @@ import 'package:prayer_times_tv/infrastructure/device/services/device_service.da
     as _i71;
 import 'package:prayer_times_tv/infrastructure/network/diyanet_client.dart'
     as _i858;
+import 'package:prayer_times_tv/infrastructure/network/open_meteo_client.dart'
+    as _i774;
 import 'package:prayer_times_tv/infrastructure/place/repositories/places_repository.dart'
     as _i936;
 import 'package:prayer_times_tv/infrastructure/remote/repositories/remote_store_repository.dart'
@@ -207,6 +215,8 @@ import 'package:prayer_times_tv/infrastructure/update/services/app_store_lookup_
     as _i620;
 import 'package:prayer_times_tv/infrastructure/update/services/update_service.dart'
     as _i970;
+import 'package:prayer_times_tv/infrastructure/weather/repositories/weather_repository.dart'
+    as _i554;
 
 extension GetItInjectableX on _i174.GetIt {
   // initializes the registration of main-scope dependencies inside of GetIt
@@ -222,6 +232,7 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i195.SlideshowPart>(() => _i195.SlideshowPart());
     gh.factory<_i281.MethodChannel>(() => platformModule.channel);
     gh.lazySingleton<_i858.DiyanetClient>(() => _i858.DiyanetClient());
+    gh.lazySingleton<_i774.OpenMeteoClient>(() => _i774.OpenMeteoClient());
     gh.lazySingleton<_i620.AppStoreLookupService>(
       () => const _i620.AppStoreLookupService(),
     );
@@ -306,16 +317,17 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i360.SettingsRepositoryInterface>(
       () => _i448.SettingsRepository(gh<_i907.AppStorage>()),
     );
-    gh.factory<_i141.ReadBoardUseCase>(
-      () => _i141.ReadBoardUseCase(
-        gh<_i494.TimesRepositoryInterface>(),
-        gh<_i360.SettingsRepositoryInterface>(),
-      ),
-    );
     gh.factory<_i478.ChangePlaceUseCase>(
       () => _i478.ChangePlaceUseCase(
         gh<_i494.TimesRepositoryInterface>(),
         gh<_i360.SettingsRepositoryInterface>(),
+      ),
+    );
+    gh.lazySingleton<_i52.WeatherRepositoryInterface>(
+      () => _i554.WeatherRepository(
+        gh<_i907.AppStorage>(),
+        gh<_i395.PlacesRepositoryInterface>(),
+        gh<_i774.OpenMeteoClient>(),
       ),
     );
     gh.lazySingleton<_i152.RemoteStoreInterface>(
@@ -450,6 +462,13 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i360.SettingsRepositoryInterface>(),
       ),
     );
+    gh.factory<_i141.ReadBoardUseCase>(
+      () => _i141.ReadBoardUseCase(
+        gh<_i494.TimesRepositoryInterface>(),
+        gh<_i360.SettingsRepositoryInterface>(),
+        gh<_i52.WeatherRepositoryInterface>(),
+      ),
+    );
     gh.factory<_i938.OpenStoreUpdateUseCase>(
       () => _i938.OpenStoreUpdateUseCase(gh<_i805.UpdateInterface>()),
     );
@@ -477,6 +496,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i253.DailyRepositoryInterface>(),
         gh<_i360.SettingsRepositoryInterface>(),
       ),
+    );
+    gh.factory<_i238.SyncWeatherUseCase>(
+      () => _i238.SyncWeatherUseCase(gh<_i52.WeatherRepositoryInterface>()),
     );
     gh.factory<_i62.SaveAnnouncementUseCase>(
       () =>
@@ -531,6 +553,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i992.SyncQuranUseCase>(
       () => _i992.SyncQuranUseCase(gh<_i380.QuranSessionInterface>()),
     );
+    gh.factory<_i179.WeatherPart>(
+      () => _i179.WeatherPart(gh<_i238.SyncWeatherUseCase>()),
+    );
     gh.factory<_i520.ControlQuranUseCase>(
       () => _i520.ControlQuranUseCase(
         gh<_i380.QuranSessionInterface>(),
@@ -569,18 +594,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i378.DeviceInterface>(),
       ),
     );
-    gh.factory<_i138.ManageTvCubit>(
-      () => _i138.ManageTvCubit(
-        gh<_i999.ListTvsUseCase>(),
-        gh<_i731.RefreshTvUseCase>(),
-        gh<_i312.ChangeTvUseCase>(),
-        gh<_i271.ListProvincesUseCase>(),
-        gh<_i497.ListDistrictsUseCase>(),
-        gh<_i423.ListBackgroundsUseCase>(),
-        gh<_i192.LoadBackgroundPreviewUseCase>(),
-        gh<_i380.QuranSessionInterface>(),
-      ),
-    );
     gh.factory<_i645.HomeCubit>(
       () => _i645.HomeCubit(
         gh<_i141.ReadBoardUseCase>(),
@@ -599,6 +612,19 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i716.DevicePart>(),
         gh<_i195.SlideshowPart>(),
         gh<_i48.NightPart>(),
+        gh<_i179.WeatherPart>(),
+      ),
+    );
+    gh.factory<_i138.ManageTvCubit>(
+      () => _i138.ManageTvCubit(
+        gh<_i999.ListTvsUseCase>(),
+        gh<_i731.RefreshTvUseCase>(),
+        gh<_i312.ChangeTvUseCase>(),
+        gh<_i271.ListProvincesUseCase>(),
+        gh<_i497.ListDistrictsUseCase>(),
+        gh<_i423.ListBackgroundsUseCase>(),
+        gh<_i192.LoadBackgroundPreviewUseCase>(),
+        gh<_i380.QuranSessionInterface>(),
       ),
     );
     gh.factory<_i954.SlideshowCubit>(
