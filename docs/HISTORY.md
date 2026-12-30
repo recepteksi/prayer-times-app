@@ -1,6 +1,11 @@
 # History
 
-## 2026-12-30 — Weather as a slide (not released yet)
+## 2026-12-30 — 1.24.0: the two entries below, and quran_sync 0.4.2
+- User's video from the Quran app: at 200 % the highlight went out between two words and a two-page ayah
+  jumped to its first page. Fixed in `quran_sync` 0.4.2, so the Quran screen here has it too.
+- The weather slide was tried on the Android 14 TV emulator, not on a real TV or from a paired phone.
+
+## 2026-12-30 — Weather as a slide (1.24.0)
 - Owner: "a new screen for weather user can add to slides to show today's and close days". `weather` is a
   screen the slideshow offers (TV and phone editor): today large, the next five days, the source's name.
 - Only a slide (`ScreenDesignEnum.slideOnly`): ◂ ▸ and the chosen screen never reach it, because it needs
@@ -9,7 +14,7 @@
   why: docs/DECISIONS.md "Weather".
 - A phone with this version can add the slide to a TV with an older one; that TV drops it. Update the TV first.
 
-## 2026-12-24 — Why a TV's screen went dark (not released yet)
+## 2026-12-24 — Why a TV's screen went dark (1.24.0)
 - Owner: the PEAQ turns black after a few hours. PEAQ says its TVs switch themselves off after 2, 4 or 6 hours
   without the remote, on by default (https://www.peaq-online.com/service); no app can stop that. The
   log could not tell: it knew neither the TV nor its screen.
