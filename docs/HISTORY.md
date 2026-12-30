@@ -1,6 +1,6 @@
 # History
 
-## 2026-12-30 — Places outside Türkiye (next version)
+## 2026-12-30 — Places outside Türkiye (1.25.0)
 - Owner: "add other countries to our app for prayer times, it can be used in anywhere". 202 countries, 7,537
   cities with Diyanet's own yearly tables. Menu → Konum: a board in Türkiye still opens on the provinces, with
   "Diğer ülkeler…" first in the list; a TV asks for the first letter of a long list. Also "use my
