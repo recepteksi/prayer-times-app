@@ -166,7 +166,7 @@ void main() {
     getIt
       ..unregister<OpenMeteoClient>()
       ..registerSingleton<OpenMeteoClient>(forecast);
-    await getIt<LoadTimesUseCase>()(now: DateTime.utc(2026, 11, 27, 10));
+    await getIt<LoadTimesUseCase>()(instant: DateTime.utc(2026, 11, 27, 7));
   });
 
   SettingsRepositoryInterface settings() =>

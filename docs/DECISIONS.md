@@ -24,7 +24,8 @@
 - Pure formula misses Diyanet's seasonal maghrib/isha offsets (±2 min); the **same-day delta**
   method (official time of same date in a stored year + calc difference) stays ≤2 min next year,
   ≤3 min ten years out. Calc params: fajr 18°, isha 17°, Shafi asr, offsets [0,-7,5,4,7,0].
-- Time is always **Turkey UTC+3** computed from UTC (TV time zone may be wrong).
+- Time is always the **chosen place's** clock computed from UTC (TV time zone may be wrong): UTC+3 in Türkiye, the
+  city's time zone elsewhere ("Places outside Türkiye" below).
 - Network politeness: no polling of Diyanet; one request when needed, then 30 min / 24 h backoff.
 
 ## Performance
@@ -339,3 +340,15 @@ use the published version.
   the slide. **Ads or subscriptions in the app would need its paid plan.**
 - Each TV asks for itself; only the chosen town's position is sent, never the device's.
 - The source is one file (`infrastructure/network/open_meteo_client.dart`) and the parser beside it.
+
+## Places outside Türkiye: Diyanet's list, bundled (2026-12-30)
+- The times are Diyanet's own tables, as in Türkiye (owner). Its list has neither time zones nor positions, so
+  the app bundles it with both from GeoNames (`tool/places/`, 297 KB, about 120 KB in the APK). Asking a
+  geocoding service at run time would add a service, fail offline and could pick the wrong town.
+- Daylight saving comes from the `timezone` package's ten-year file (67 KB), read only for a place abroad. That
+  file leaves out zones that are another name of one it has; the tool maps them, `world_places_test.dart` checks.
+  **It ends in about five years and laws change: update the package now and then.**
+- **Diyanet writes a few tables on the wrong clock** (of 60 cities checked: Gyumri 2 hours, Alamos 1). `TimesRules.onClock`
+  moves a day by whole hours only when its length fits the city's position; otherwise the table is
+  shown as published.
+- Kept as published: the hours of far northern summers and winters, which are Diyanet's own ruling.

@@ -743,6 +743,36 @@ abstract class AppLocalizations {
   /// **'Konum: {place}'**
   String location(String place);
 
+  /// No description provided for @chooseCountry.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konum: ülke seçin'**
+  String get chooseCountry;
+
+  /// No description provided for @otherCountriesHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başka bir ülke: listenin en başında.'**
+  String get otherCountriesHint;
+
+  /// No description provided for @otherCountries.
+  ///
+  /// In tr, this message translates to:
+  /// **'Diğer ülkeler…'**
+  String get otherCountries;
+
+  /// No description provided for @chooseCity.
+  ///
+  /// In tr, this message translates to:
+  /// **'{area}: şehir seçin'**
+  String chooseCity(String area);
+
+  /// No description provided for @chooseLetter.
+  ///
+  /// In tr, this message translates to:
+  /// **'{area}: ilk harfi seçin'**
+  String chooseLetter(String area);
+
   /// No description provided for @chooseProvince.
   ///
   /// In tr, this message translates to:
@@ -1190,7 +1220,7 @@ abstract class AppLocalizations {
   /// No description provided for @locationOutside.
   ///
   /// In tr, this message translates to:
-  /// **'Konumunuza yakın bir Diyanet ilçesi yok. İl ve ilçeyi menüden seçin.'**
+  /// **'Konumunuza yakın bir Diyanet yerleşimi yok. Şehri menüden seçin.'**
   String get locationOutside;
 
   /// No description provided for @updatePermissionNoticeTouch.

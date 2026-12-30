@@ -25,6 +25,7 @@ class WeatherRepository extends BaseRepository
     : _files = storage.files;
 
   static const String _file = 'weather.json';
+  static const String _turkey = 'Europe/Istanbul';
 
   final FileStoreInterface? _files;
   final PlacesRepositoryInterface _places;
@@ -54,14 +55,20 @@ class WeatherRepository extends BaseRepository
   @override
   Future<bool> download(PlaceEntity place, {required DateTime now}) =>
       guardOr(() async {
-        final PlaceEntity? town = (await _places.located())
-            .where((PlaceEntity p) => p == place)
-            .firstOrNull;
+        final PlaceEntity? town = place.latitude != null
+            ? place
+            : (await _places.located())
+                  .where((PlaceEntity p) => p == place)
+                  .firstOrNull;
         final double? latitude = town?.latitude;
         final double? longitude = town?.longitude;
         if (latitude == null || longitude == null) return false;
         final Object? data = jsonDecode(
-          await _client.fetch(latitude: latitude, longitude: longitude),
+          await _client.fetch(
+            latitude: latitude,
+            longitude: longitude,
+            zone: place.abroad ? place.zone : _turkey,
+          ),
         );
         _kept = _parse(data, now);
         _placeId = place.id;

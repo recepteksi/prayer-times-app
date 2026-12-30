@@ -59,6 +59,8 @@ import 'package:prayer_times_tv/application/board/cubit/slideshow/slideshow_cubi
     as _i954;
 import 'package:prayer_times_tv/application/board/use_cases/read_board_use_case.dart'
     as _i141;
+import 'package:prayer_times_tv/application/board/use_cases/read_clock_use_case.dart'
+    as _i506;
 import 'package:prayer_times_tv/application/board/use_cases/read_network_time_use_case.dart'
     as _i303;
 import 'package:prayer_times_tv/application/daily/use_cases/get_daily_entry_use_case.dart'
@@ -75,6 +77,8 @@ import 'package:prayer_times_tv/application/device/use_cases/send_device_texts_u
     as _i763;
 import 'package:prayer_times_tv/application/place/use_cases/change_place_use_case.dart'
     as _i478;
+import 'package:prayer_times_tv/application/place/use_cases/list_countries_use_case.dart'
+    as _i694;
 import 'package:prayer_times_tv/application/place/use_cases/list_districts_use_case.dart'
     as _i497;
 import 'package:prayer_times_tv/application/place/use_cases/list_provinces_use_case.dart'
@@ -157,6 +161,8 @@ import 'package:prayer_times_tv/domain/device/interfaces/device_interface.dart'
     as _i378;
 import 'package:prayer_times_tv/domain/place/interfaces/places_repository_interface.dart'
     as _i395;
+import 'package:prayer_times_tv/domain/place/interfaces/zones_interface.dart'
+    as _i761;
 import 'package:prayer_times_tv/domain/quran/interfaces/quran_session_interface.dart'
     as _i380;
 import 'package:prayer_times_tv/domain/remote/interfaces/remote_cipher_interface.dart'
@@ -197,6 +203,8 @@ import 'package:prayer_times_tv/infrastructure/network/open_meteo_client.dart'
     as _i774;
 import 'package:prayer_times_tv/infrastructure/place/repositories/places_repository.dart'
     as _i936;
+import 'package:prayer_times_tv/infrastructure/place/services/zones_service.dart'
+    as _i664;
 import 'package:prayer_times_tv/infrastructure/remote/repositories/remote_store_repository.dart'
     as _i838;
 import 'package:prayer_times_tv/infrastructure/remote/services/remote_cipher_service.dart'
@@ -260,6 +268,10 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i952.NetworkTimeInterface>(
       () => _i967.NetworkTimeService(),
     );
+    gh.lazySingleton<_i761.ZonesInterface>(() => _i664.ZonesService());
+    gh.factory<_i694.ListCountriesUseCase>(
+      () => _i694.ListCountriesUseCase(gh<_i395.PlacesRepositoryInterface>()),
+    );
     gh.factory<_i497.ListDistrictsUseCase>(
       () => _i497.ListDistrictsUseCase(gh<_i395.PlacesRepositoryInterface>()),
     );
@@ -287,26 +299,18 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i690.ReadRemoteMessageUseCase>(
       () => _i690.ReadRemoteMessageUseCase(gh<_i389.RemoteCipherInterface>()),
     );
+    gh.lazySingleton<_i460.BackgroundRepositoryInterface>(
+      () => _i873.BackgroundRepository(gh<_i907.AppStorage>()),
+    );
+    gh.lazySingleton<_i988.ListenLanUseCase>(
+      () => _i988.ListenLanUseCase(gh<_i339.RemoteLanInterface>()),
+    );
     gh.factory<_i362.LocatePlaceUseCase>(
       () => _i362.LocatePlaceUseCase(
         gh<_i378.DeviceInterface>(),
         gh<_i395.PlacesRepositoryInterface>(),
+        gh<_i761.ZonesInterface>(),
       ),
-    );
-    gh.lazySingleton<_i494.TimesRepositoryInterface>(
-      () => _i127.TimesRepository(
-        gh<_i907.AppStorage>(),
-        gh<_i858.DiyanetClient>(),
-      ),
-    );
-    gh.lazySingleton<_i460.BackgroundRepositoryInterface>(
-      () => _i873.BackgroundRepository(gh<_i907.AppStorage>()),
-    );
-    gh.factory<_i697.SyncTimesUseCase>(
-      () => _i697.SyncTimesUseCase(gh<_i494.TimesRepositoryInterface>()),
-    );
-    gh.lazySingleton<_i988.ListenLanUseCase>(
-      () => _i988.ListenLanUseCase(gh<_i339.RemoteLanInterface>()),
     );
     gh.lazySingleton<_i805.UpdateInterface>(
       () => _i970.UpdateService(
@@ -316,12 +320,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i360.SettingsRepositoryInterface>(
       () => _i448.SettingsRepository(gh<_i907.AppStorage>()),
-    );
-    gh.factory<_i478.ChangePlaceUseCase>(
-      () => _i478.ChangePlaceUseCase(
-        gh<_i494.TimesRepositoryInterface>(),
-        gh<_i360.SettingsRepositoryInterface>(),
-      ),
     );
     gh.lazySingleton<_i52.WeatherRepositoryInterface>(
       () => _i554.WeatherRepository(
@@ -370,16 +368,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i378.DeviceInterface>(),
       ),
       preResolve: true,
-    );
-    gh.factory<_i969.TimesPart>(
-      () => _i969.TimesPart(
-        gh<_i697.SyncTimesUseCase>(),
-        gh<_i478.ChangePlaceUseCase>(),
-        gh<_i362.LocatePlaceUseCase>(),
-        gh<_i271.ListProvincesUseCase>(),
-        gh<_i497.ListDistrictsUseCase>(),
-        gh<_i352.CheckOnlineUseCase>(),
-      ),
     );
     gh.factory<_i410.DownloadBackgroundsUseCase>(
       () => _i410.DownloadBackgroundsUseCase(
@@ -450,10 +438,24 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i988.ListenLanUseCase>(),
       ),
     );
+    gh.lazySingleton<_i494.TimesRepositoryInterface>(
+      () => _i127.TimesRepository(
+        gh<_i907.AppStorage>(),
+        gh<_i858.DiyanetClient>(),
+        gh<_i761.ZonesInterface>(),
+      ),
+    );
     gh.factory<_i652.GetDailyEntryUseCase>(
       () => _i652.GetDailyEntryUseCase(
         gh<_i253.DailyRepositoryInterface>(),
         gh<_i380.QuranSessionInterface>(),
+      ),
+    );
+    gh.factory<_i478.ChangePlaceUseCase>(
+      () => _i478.ChangePlaceUseCase(
+        gh<_i494.TimesRepositoryInterface>(),
+        gh<_i360.SettingsRepositoryInterface>(),
+        gh<_i761.ZonesInterface>(),
       ),
     );
     gh.lazySingleton<_i454.SendPingUseCase>(
@@ -462,11 +464,10 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i360.SettingsRepositoryInterface>(),
       ),
     );
-    gh.factory<_i141.ReadBoardUseCase>(
-      () => _i141.ReadBoardUseCase(
-        gh<_i494.TimesRepositoryInterface>(),
+    gh.factory<_i506.ReadClockUseCase>(
+      () => _i506.ReadClockUseCase(
         gh<_i360.SettingsRepositoryInterface>(),
-        gh<_i52.WeatherRepositoryInterface>(),
+        gh<_i761.ZonesInterface>(),
       ),
     );
     gh.factory<_i938.OpenStoreUpdateUseCase>(
@@ -479,6 +480,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i352.CheckOnlineUseCase>(),
       ),
     );
+    gh.factory<_i697.SyncTimesUseCase>(
+      () => _i697.SyncTimesUseCase(gh<_i494.TimesRepositoryInterface>()),
+    );
     gh.factory<_i989.PhotosPart>(
       () => _i989.PhotosPart(
         gh<_i423.ListBackgroundsUseCase>(),
@@ -490,11 +494,11 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i343.UpdateBackgroundsUseCase>(),
       ),
     );
-    gh.factory<_i1001.LoadTimesUseCase>(
-      () => _i1001.LoadTimesUseCase(
-        gh<_i494.TimesRepositoryInterface>(),
-        gh<_i253.DailyRepositoryInterface>(),
-        gh<_i360.SettingsRepositoryInterface>(),
+    gh.factory<_i874.ClockPart>(
+      () => _i874.ClockPart(
+        gh<_i303.ReadNetworkTimeUseCase>(),
+        gh<_i378.DeviceInterface>(),
+        gh<_i506.ReadClockUseCase>(),
       ),
     );
     gh.factory<_i238.SyncWeatherUseCase>(
@@ -528,10 +532,24 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i381.RenameTvUseCase>(
       () => _i381.RenameTvUseCase(gh<_i152.RemoteStoreInterface>()),
     );
-    gh.factory<_i874.ClockPart>(
-      () => _i874.ClockPart(
-        gh<_i303.ReadNetworkTimeUseCase>(),
-        gh<_i378.DeviceInterface>(),
+    gh.factory<_i1001.LoadTimesUseCase>(
+      () => _i1001.LoadTimesUseCase(
+        gh<_i494.TimesRepositoryInterface>(),
+        gh<_i253.DailyRepositoryInterface>(),
+        gh<_i360.SettingsRepositoryInterface>(),
+        gh<_i761.ZonesInterface>(),
+        gh<_i506.ReadClockUseCase>(),
+      ),
+    );
+    gh.factory<_i969.TimesPart>(
+      () => _i969.TimesPart(
+        gh<_i697.SyncTimesUseCase>(),
+        gh<_i478.ChangePlaceUseCase>(),
+        gh<_i362.LocatePlaceUseCase>(),
+        gh<_i694.ListCountriesUseCase>(),
+        gh<_i271.ListProvincesUseCase>(),
+        gh<_i497.ListDistrictsUseCase>(),
+        gh<_i352.CheckOnlineUseCase>(),
       ),
     );
     gh.factory<_i820.ExchangeRemoteUseCase>(
@@ -566,6 +584,27 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i491.CycleQuranOptionUseCase(
         gh<_i380.QuranSessionInterface>(),
         gh<_i360.SettingsRepositoryInterface>(),
+      ),
+    );
+    gh.factory<_i141.ReadBoardUseCase>(
+      () => _i141.ReadBoardUseCase(
+        gh<_i494.TimesRepositoryInterface>(),
+        gh<_i360.SettingsRepositoryInterface>(),
+        gh<_i52.WeatherRepositoryInterface>(),
+        gh<_i506.ReadClockUseCase>(),
+      ),
+    );
+    gh.factory<_i138.ManageTvCubit>(
+      () => _i138.ManageTvCubit(
+        gh<_i999.ListTvsUseCase>(),
+        gh<_i731.RefreshTvUseCase>(),
+        gh<_i312.ChangeTvUseCase>(),
+        gh<_i694.ListCountriesUseCase>(),
+        gh<_i271.ListProvincesUseCase>(),
+        gh<_i497.ListDistrictsUseCase>(),
+        gh<_i423.ListBackgroundsUseCase>(),
+        gh<_i192.LoadBackgroundPreviewUseCase>(),
+        gh<_i380.QuranSessionInterface>(),
       ),
     );
     gh.factory<_i0.AnnouncementCubit>(
@@ -613,18 +652,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i195.SlideshowPart>(),
         gh<_i48.NightPart>(),
         gh<_i179.WeatherPart>(),
-      ),
-    );
-    gh.factory<_i138.ManageTvCubit>(
-      () => _i138.ManageTvCubit(
-        gh<_i999.ListTvsUseCase>(),
-        gh<_i731.RefreshTvUseCase>(),
-        gh<_i312.ChangeTvUseCase>(),
-        gh<_i271.ListProvincesUseCase>(),
-        gh<_i497.ListDistrictsUseCase>(),
-        gh<_i423.ListBackgroundsUseCase>(),
-        gh<_i192.LoadBackgroundPreviewUseCase>(),
-        gh<_i380.QuranSessionInterface>(),
       ),
     );
     gh.factory<_i954.SlideshowCubit>(

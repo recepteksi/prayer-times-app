@@ -1,6 +1,8 @@
 import 'package:injectable/injectable.dart';
+import 'package:prayer_times_tv/application/board/use_cases/read_clock_use_case.dart';
 import 'package:prayer_times_tv/core/constants/value_constants.dart';
 import 'package:prayer_times_tv/domain/board/read_models/board_read_model.dart';
+import 'package:prayer_times_tv/domain/board/read_models/schedule_read_model.dart';
 import 'package:prayer_times_tv/domain/board/rules/schedule_rules.dart';
 import 'package:prayer_times_tv/domain/daily/read_models/daily_entry_read_model.dart';
 import 'package:prayer_times_tv/domain/device/read_models/device_status_read_model.dart';
@@ -19,11 +21,17 @@ import 'package:prayer_times_tv/domain/weather/rules/weather_rules.dart';
 /// fetches them less often.
 @injectable
 final class ReadBoardUseCase {
-  const ReadBoardUseCase(this._times, this._settings, this._weather);
+  const ReadBoardUseCase(
+    this._times,
+    this._settings,
+    this._weather,
+    this._clock,
+  );
 
   final TimesRepositoryInterface _times;
   final SettingsRepositoryInterface _settings;
   final WeatherRepositoryInterface _weather;
+  final ReadClockUseCase _clock;
 
   BoardReadModel call({
     required DateTime now,
@@ -35,11 +43,19 @@ final class ReadBoardUseCase {
     final DateTime tomorrowImsak = _times
         .forDate(today.date.add(const Duration(days: ValueConstants.one)))
         .at(ValueConstants.zero);
+    final ScheduleReadModel schedule = ScheduleRules.compute(
+      now,
+      today,
+      tomorrowImsak,
+      yesterday: _times.forDate(
+        today.date.subtract(const Duration(days: ValueConstants.one)),
+      ),
+    );
     return BoardReadModel(
       settings: settings,
       place: _times.place,
       today: today,
-      schedule: ScheduleRules.compute(now, today, tomorrowImsak),
+      schedule: schedule.withClockChange(_clock.change(now, schedule.next)),
       fajrPrayer: settings.fajrRule.minutes(today.minutes),
       officialDaysLeft: _times.officialDaysLeft(
         now,

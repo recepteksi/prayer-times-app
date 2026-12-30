@@ -10,6 +10,7 @@ import 'package:prayer_times_tv/domain/times/enums/times_source_enum.dart';
 import 'package:prayer_times_tv/domain/times/read_models/day_times_read_model.dart';
 import 'package:prayer_times_tv/infrastructure/config/app_storage.dart';
 import 'package:prayer_times_tv/infrastructure/network/diyanet_client.dart';
+import 'package:prayer_times_tv/infrastructure/place/services/zones_service.dart';
 import 'package:prayer_times_tv/infrastructure/platform/file_store_interface.dart';
 import 'package:prayer_times_tv/infrastructure/platform/platform_file_store.dart';
 import 'package:prayer_times_tv/infrastructure/times/repositories/times_repository.dart';
@@ -87,10 +88,18 @@ void main() {
       province: 'İSTANBUL',
     );
     final DateTime today = DateTime.utc(2026, 12, 23);
-    await TimesRepository(storage, _FakeDiyanet(days)).switchTo(place);
+    await TimesRepository(
+      storage,
+      _FakeDiyanet(days),
+      ZonesService(),
+    ).switchTo(place);
     expect(File('${dir.path}/diyanet_17865_2027.json').existsSync(), isTrue);
 
-    final TimesRepository later = TimesRepository(storage, _FakeDiyanet());
+    final TimesRepository later = TimesRepository(
+      storage,
+      _FakeDiyanet(),
+      ZonesService(),
+    );
     await later.load(place);
     expect(later.forDate(today).source, TimesSourceEnum.diyanet);
     expect(later.officialDaysLeft(today, max: 8), 8);
@@ -109,6 +118,7 @@ void main() {
     final TimesRepository repo = TimesRepository(
       const AppStorage(),
       _FakeDiyanet(),
+      ZonesService(),
     );
     await repo.load(PlaceRules.home);
     final DayTimesReadModel d = repo.forDate(DateTime.utc(2026, 11, 20));
@@ -139,6 +149,7 @@ void main() {
     final TimesRepository repo = TimesRepository(
       const AppStorage(),
       _FakeDiyanet(),
+      ZonesService(),
     );
     await repo.load(PlaceRules.home);
     for (final DateTime day in <DateTime>[
@@ -171,6 +182,7 @@ void main() {
     final TimesRepository other = TimesRepository(
       const AppStorage(),
       _FakeDiyanet(),
+      ZonesService(),
     );
     await other.load(
       const PlaceEntity(
@@ -204,7 +216,11 @@ void main() {
         },
     ];
 
-    final TimesRepository repo = TimesRepository(storage, _FakeDiyanet());
+    final TimesRepository repo = TimesRepository(
+      storage,
+      _FakeDiyanet(),
+      ZonesService(),
+    );
     await repo.load(PlaceRules.home);
     final Either<Failure, int> refused = await repo.switchTo(kartal);
     expect(refused.isLeft, isTrue);
@@ -214,13 +230,18 @@ void main() {
     final TimesRepository online = TimesRepository(
       storage,
       _FakeDiyanet(kartalDays),
+      ZonesService(),
     );
     await online.load(PlaceRules.home);
     expect((await online.switchTo(kartal)).right, 365);
     expect(online.place, kartal);
     expect(online.forDate(DateTime.utc(2026, 11, 20)).minutes.first, 381);
 
-    final TimesRepository later = TimesRepository(storage, _FakeDiyanet());
+    final TimesRepository later = TimesRepository(
+      storage,
+      _FakeDiyanet(),
+      ZonesService(),
+    );
     await later.load(kartal);
     expect(
       later.forDate(DateTime.utc(2026, 11, 20)).source,
@@ -238,6 +259,7 @@ void main() {
     final TimesRepository repo = TimesRepository(
       AppStorage(files: _FullStorage()),
       _FakeDiyanet(_pendikPage()),
+      ZonesService(),
     );
     const PlaceEntity kartal = PlaceEntity(
       diyanetId: 9538,
@@ -272,6 +294,7 @@ void main() {
     final TimesRepository repo = TimesRepository(
       AppStorage(files: PlatformFileStore.open(dir.path)),
       _FakeDiyanet(),
+      ZonesService(),
     );
     expect(repo.cleanUp(DateTime.utc(2026, 11, 27)), 4);
     expect(

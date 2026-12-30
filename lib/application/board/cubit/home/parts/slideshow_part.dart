@@ -16,7 +16,7 @@ import 'package:prayer_times_tv/domain/settings/rules/slideshow_rules.dart';
 /// An open menu holds the slide (its time does not run). [step]: ◂ ▸ go to the
 /// previous or next slide, which then gets its full time. A new announcement
 /// text jumps to the announcement slide at once (owner: "show on screen"
-/// means now).
+/// means now). [clockJumped] keeps the slide when the board's clock jumps.
 @injectable
 class SlideshowPart {
   SlideshowPart();
@@ -72,6 +72,8 @@ class SlideshowPart {
     _shown = next;
     return true;
   }
+
+  void clockJumped(Duration by) => _since = _since?.add(by);
 
   bool step(int by) {
     final List<SlideReadModel> slides = _slides(_home.settings);

@@ -8,10 +8,12 @@ import 'package:prayer_times_tv/core/constants/failure_message_key.dart';
 import 'package:prayer_times_tv/core/constants/value_constants.dart';
 import 'package:prayer_times_tv/core/failure/failure.dart';
 import 'package:prayer_times_tv/domain/place/entities/place_entity.dart';
+import 'package:prayer_times_tv/domain/place/interfaces/zones_interface.dart';
 import 'package:prayer_times_tv/domain/place/rules/place_rules.dart';
 import 'package:prayer_times_tv/domain/times/enums/times_source_enum.dart';
 import 'package:prayer_times_tv/domain/times/interfaces/times_repository_interface.dart';
 import 'package:prayer_times_tv/domain/times/read_models/day_times_read_model.dart';
+import 'package:prayer_times_tv/domain/times/rules/place_times_rules.dart';
 import 'package:prayer_times_tv/domain/times/rules/times_rules.dart';
 import 'package:prayer_times_tv/infrastructure/config/app_storage.dart';
 import 'package:prayer_times_tv/infrastructure/network/diyanet_client.dart';
@@ -33,19 +35,22 @@ import 'package:prayer_times_tv/infrastructure/platform/file_store_interface.dar
 @LazySingleton(as: TimesRepositoryInterface)
 class TimesRepository extends BaseRepository
     implements TimesRepositoryInterface {
-  TimesRepository(AppStorage storage, this._client) : _files = storage.files;
+  TimesRepository(AppStorage storage, this._client, this._zones)
+    : _files = storage.files;
 
   static const int _cacheSize = 8;
   static const int _minutesPerHour = 60;
   static const int _yearLength = 4;
 
   final DiyanetClient _client;
+  final ZonesInterface _zones;
   final FileStoreInterface? _files;
   final Map<String, List<int>> _minutes = <String, List<int>>{};
   final Map<String, String> _hijri = <String, String>{};
   final Set<int> _years = <int>{};
   final Map<String, DayTimesReadModel> _cache = <String, DayTimesReadModel>{};
   PlaceEntity _place = PlaceRules.home;
+  late PlaceTimesRules _rules = PlaceTimesRules(_place, _zones.offset);
 
   @override
   PlaceEntity get place => _place;
@@ -60,6 +65,7 @@ class TimesRepository extends BaseRepository
   @override
   Future<void> load(PlaceEntity place) async {
     _place = place;
+    _rules = PlaceTimesRules(place, _zones.offset);
     _minutes.clear();
     _hijri.clear();
     _years.clear();
@@ -90,10 +96,10 @@ class TimesRepository extends BaseRepository
     for (final Object? d in data['days']! as List<Object?>) {
       final Map<Object?, Object?> day = d! as Map<Object?, Object?>;
       final String key = day['d']! as String;
-      _minutes[key] = <int>[
+      _minutes[key] = _rules.table(DateTime.parse('${key}T00:00:00Z'), <int>[
         for (final Object? t in day['t']! as List<Object?>)
           _toMinutes(t! as String),
-      ];
+      ]);
       _hijri[key] = day['h']! as String;
       _years.add(int.parse(key.substring(ValueConstants.zero, _yearLength)));
     }
@@ -141,7 +147,7 @@ class TimesRepository extends BaseRepository
           )
         : DayTimesReadModel(
             date: d,
-            minutes: TimesRules.estimate(
+            minutes: _rules.estimate(
               d,
               _years,
               (DateTime day) => _minutes[TimesRules.dayKey(day)],

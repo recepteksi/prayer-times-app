@@ -7,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 import 'package:prayer_times_tv/application/background/use_cases/list_backgrounds_use_case.dart';
 import 'package:prayer_times_tv/application/background/use_cases/load_background_preview_use_case.dart';
+import 'package:prayer_times_tv/application/place/use_cases/list_countries_use_case.dart';
 import 'package:prayer_times_tv/application/place/use_cases/list_districts_use_case.dart';
 import 'package:prayer_times_tv/application/place/use_cases/list_provinces_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/change_tv_use_case.dart';
@@ -16,11 +17,14 @@ import 'package:prayer_times_tv/core/constants/char_constants.dart';
 import 'package:prayer_times_tv/core/constants/value_constants.dart';
 import 'package:prayer_times_tv/core/failure/failure.dart';
 import 'package:prayer_times_tv/domain/background/read_models/background_option_read_model.dart';
+import 'package:prayer_times_tv/domain/place/entities/country_entity.dart';
 import 'package:prayer_times_tv/domain/place/entities/place_entity.dart';
 import 'package:prayer_times_tv/domain/place/entities/province_entity.dart';
+import 'package:prayer_times_tv/domain/place/rules/place_rules.dart';
 import 'package:prayer_times_tv/domain/quran/interfaces/quran_session_interface.dart';
 import 'package:prayer_times_tv/domain/remote/read_models/linked_tv_read_model.dart';
 import 'package:prayer_times_tv/domain/remote/rules/remote_rules.dart';
+import 'package:prayer_times_tv/domain/settings/rules/settings_map_rules.dart';
 
 part 'manage_tv_state.dart';
 
@@ -30,7 +34,8 @@ part 'manage_tv_state.dart';
 /// and then follows it: the TV's report is asked for every
 /// `RemoteRules.followEvery` until it says done (at most
 /// `RemoteRules.followFor`; this screen's only timer, gone with it). The pickers read the
-/// phone's own lists, the same as the TV's: [provinces] and [districts],
+/// phone's own lists, the same as the TV's: [countries] (Türkiye alone when
+/// the TV's version knows no other), [provinces] and [districts],
 /// [backgrounds] (the site's photos) with their [preview]s, and [quran]'s reciters (null: no Quran
 /// on this device).
 @injectable
@@ -39,6 +44,7 @@ class ManageTvCubit extends Cubit<ManageTvState> {
     this._list,
     this._refresh,
     this._change,
+    this._countries,
     this._provinces,
     this._districts,
     this._backgrounds,
@@ -50,6 +56,7 @@ class ManageTvCubit extends Cubit<ManageTvState> {
   final ListTvsUseCase _list;
   final RefreshTvUseCase _refresh;
   final ChangeTvUseCase _change;
+  final ListCountriesUseCase _countries;
   final ListProvincesUseCase _provinces;
   final ListDistrictsUseCase _districts;
   final ListBackgroundsUseCase _backgrounds;
@@ -109,7 +116,14 @@ class ManageTvCubit extends Cubit<ManageTvState> {
     return super.close();
   }
 
-  Future<Either<Failure, List<ProvinceEntity>>> provinces() => _provinces();
+  Future<List<CountryEntity>> countries() async =>
+      _kept()?.settings[SettingsMapRules.abroadKey] == true
+      ? _countries()
+      : const <CountryEntity>[PlaceRules.turkey];
+
+  Future<Either<Failure, List<ProvinceEntity>>> provinces(
+    CountryEntity country,
+  ) => _provinces(country);
 
   Future<Either<Failure, List<PlaceEntity>>> districts(
     ProvinceEntity province,

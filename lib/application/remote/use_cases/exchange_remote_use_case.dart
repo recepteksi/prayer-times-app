@@ -31,7 +31,10 @@ final class ExchangeRemoteUseCase {
     if (inbox.hasPatch) await apply(inbox.patch);
     final BoardSettingsReadModel settings = shows();
     await _publish(
-      settings: SettingsMapRules.toMap(settings),
+      settings: <String, Object?>{
+        ...SettingsMapRules.toMap(settings),
+        SettingsMapRules.abroadKey: true,
+      },
       label: settings.place.label,
       lan: _lan.address,
       now: at,

@@ -401,6 +401,25 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get chooseCountry => 'Location: choose a country';
+
+  @override
+  String get otherCountriesHint => 'Another country: at the top of the list.';
+
+  @override
+  String get otherCountries => 'Other countries…';
+
+  @override
+  String chooseCity(String area) {
+    return '$area: choose a city';
+  }
+
+  @override
+  String chooseLetter(String area) {
+    return '$area: choose the first letter';
+  }
+
+  @override
   String get chooseProvince => 'Location: choose a province';
 
   @override
@@ -685,7 +704,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get locationOutside =>
-      'No Diyanet district is near your location. Choose the province and district in the menu.';
+      'No Diyanet place is near your location. Choose the city in the menu.';
 
   @override
   String get updatePermissionNoticeTouch =>
