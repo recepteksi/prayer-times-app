@@ -3,7 +3,6 @@ import 'package:prayer_times_tv/application/remote/cubit/manage_tv/manage_tv_cub
 import 'package:prayer_times_tv/core/constants/value_constants.dart';
 import 'package:prayer_times_tv/domain/background/read_models/background_option_read_model.dart';
 import 'package:prayer_times_tv/domain/place/entities/place_entity.dart';
-import 'package:prayer_times_tv/domain/place/entities/province_entity.dart';
 import 'package:prayer_times_tv/domain/quran/enums/reading_speed_enum.dart';
 import 'package:prayer_times_tv/domain/quran/interfaces/quran_session_interface.dart';
 import 'package:prayer_times_tv/domain/quran/rules/listening_rules.dart';
@@ -26,12 +25,13 @@ import 'package:prayer_times_tv/presentation/base/ui/values/l10n/string_lists.da
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/strings.dart';
 import 'package:prayer_times_tv/presentation/remote/pages/manage_tv/widgets/choice_sheet.dart';
 import 'package:prayer_times_tv/presentation/remote/pages/manage_tv/widgets/photo_sheet.dart';
+import 'package:prayer_times_tv/presentation/remote/pages/manage_tv/widgets/place_sheets.dart';
 import 'package:quran_sync/quran_sync.dart';
 
 /// The rows of the manage screen and what each one asks: every row is its
 /// text (the TV's current value) and a tap that opens the choices, then hands
-/// the TV's settings with the choice made to [send]. Place asks the province,
-/// then the district; lists that need the internet show nothing without it.
+/// the TV's settings with the choice made to [send]. Place asks list
+/// by list (`PlaceSheets`); lists that need the internet show nothing without it.
 class ManageChoices {
   ManageChoices(this._context, this._cubit, this._s, this.send);
 
@@ -246,28 +246,8 @@ class ManageChoices {
   ) => (label, () => _ask<T>(label, choices, current, apply));
 
   Future<void> _place() async {
-    final List<ProvinceEntity> provinces = (await _cubit.provinces()).fold(
-      (_) => const <ProvinceEntity>[],
-      (List<ProvinceEntity> all) => all,
-    );
-    if (!_context.mounted) return;
-    final ProvinceEntity? province = await ChoiceSheet.pick<ProvinceEntity>(
-      _context,
-      title: strings.location(_s.place.label),
-      choices: <(String, ProvinceEntity)>[
-        for (final ProvinceEntity p in provinces) (p.name, p),
-      ],
-    );
-    if (province == null) return;
-    final List<PlaceEntity> places = (await _cubit.districts(province))
-        .fold((_) => const <PlaceEntity>[], (List<PlaceEntity> all) => all);
-    if (!_context.mounted) return;
-    await _ask<PlaceEntity>(
-      province.name,
-      <(String, PlaceEntity)>[for (final PlaceEntity p in places) (p.label, p)],
-      _s.place,
-      (PlaceEntity p) => _s.copyWith(place: p),
-    );
+    final PlaceEntity? to = await PlaceSheets.pick(_context, _cubit, _s.place);
+    if (to != null && to != _s.place) send(_s.copyWith(place: to));
   }
 
   Future<void> _background() async {

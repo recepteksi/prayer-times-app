@@ -166,7 +166,7 @@ void main() {
     getIt
       ..unregister<OpenMeteoClient>()
       ..registerSingleton<OpenMeteoClient>(forecast);
-    await getIt<LoadTimesUseCase>()(now: DateTime.utc(2026, 11, 27, 10));
+    await getIt<LoadTimesUseCase>()(instant: DateTime.utc(2026, 11, 27, 7));
   });
 
   SettingsRepositoryInterface settings() =>
@@ -832,8 +832,10 @@ void main() {
   // 2026-12-23: an Android 16 TV sends Back as a key and as "go back", Android
   // 17 only as "go back" (measured): one press closed the whole picker, and a
   // resting TV would have stayed dark.
-  for (final bool keyToo in <bool>[true, false]) {
-    testWidgets('Back on an Android ${keyToo ? 16 : 17} TV: one step in the '
+  // 2026-12-30: on Android 14 the "go back" came after the key was up again, so
+  // it counted as a second press: two lists back at once.
+  for (final int android in <int>[14, 16, 17]) {
+    testWidgets('Back on an Android $android TV: one step in the '
         'picker, ends a rest', (WidgetTester tester) async {
       quietAudio();
       tester.view.physicalSize = const Size(1280, 720);
@@ -854,9 +856,10 @@ void main() {
       Future<void> back() async {
         const LogicalKeyboardKey key = LogicalKeyboardKey.goBack;
         const PhysicalKeyboardKey at = PhysicalKeyboardKey.escape;
-        if (keyToo) await tester.sendKeyDownEvent(key, physicalKey: at);
+        if (android < 17) await tester.sendKeyDownEvent(key, physicalKey: at);
+        if (android == 14) await tester.sendKeyUpEvent(key, physicalKey: at);
         await tester.binding.handlePopRoute();
-        if (keyToo) await tester.sendKeyUpEvent(key, physicalKey: at);
+        if (android == 16) await tester.sendKeyUpEvent(key, physicalKey: at);
         await settle();
       }
 

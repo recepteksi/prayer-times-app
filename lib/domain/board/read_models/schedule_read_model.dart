@@ -8,7 +8,8 @@ import 'package:prayer_times_tv/domain/board/enums/tile_state_enum.dart';
 /// period now (null before imsak); [nextIndex] the next time today (null after
 /// isha, when [next] is tomorrow's imsak); [nextNameIndex] names [next];
 /// [justEnteredIndex] is a prayer time that began under ten minutes ago
-/// (never sunrise); [phase] is the sky. [stateOf] is how row `i` is
+/// (never sunrise); [phase] is the sky. [clockChange] is how much the clocks
+/// jump between now and [next] (daylight saving). [stateOf] is how row `i` is
 /// highlighted.
 final class ScheduleReadModel extends BaseReadModel {
   const ScheduleReadModel({
@@ -19,6 +20,7 @@ final class ScheduleReadModel extends BaseReadModel {
     required this.nextNameIndex,
     required this.justEnteredIndex,
     required this.phase,
+    this.clockChange = Duration.zero,
   });
 
   final List<int> minutes;
@@ -28,6 +30,18 @@ final class ScheduleReadModel extends BaseReadModel {
   final int nextNameIndex;
   final int? justEnteredIndex;
   final SkyPhaseEnum phase;
+  final Duration clockChange;
+
+  ScheduleReadModel withClockChange(Duration change) => ScheduleReadModel(
+    minutes: minutes,
+    currentIndex: currentIndex,
+    nextIndex: nextIndex,
+    next: next,
+    nextNameIndex: nextNameIndex,
+    justEnteredIndex: justEnteredIndex,
+    phase: phase,
+    clockChange: change,
+  );
 
   TileStateEnum stateOf(int i) => i == currentIndex
       ? TileStateEnum.current
@@ -46,5 +60,6 @@ final class ScheduleReadModel extends BaseReadModel {
     nextNameIndex,
     justEnteredIndex,
     phase,
+    clockChange,
   ];
 }

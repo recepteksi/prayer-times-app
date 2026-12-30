@@ -26,7 +26,6 @@ import 'package:prayer_times_tv/core/constants/value_constants.dart';
 import 'package:prayer_times_tv/domain/board/enums/board_menu_enum.dart';
 import 'package:prayer_times_tv/domain/board/read_models/board_message_read_model.dart';
 import 'package:prayer_times_tv/domain/board/read_models/board_read_model.dart';
-import 'package:prayer_times_tv/domain/board/rules/board_clock_rules.dart';
 import 'package:prayer_times_tv/domain/daily/read_models/daily_entry_read_model.dart';
 import 'package:prayer_times_tv/domain/device/read_models/device_status_read_model.dart';
 import 'package:prayer_times_tv/domain/quran/enums/quran_control_enum.dart';
@@ -48,15 +47,14 @@ part 'home_state.dart';
 /// the board, may download the times, look for an update, ask the internet
 /// for the time, send the anonymous ping and take paired phones' changes;
 /// each keeps its own schedule), or when something happens. The board holds
-/// no time, so every board emit bumps `revision`: "HH:MM" froze once while
-/// the seconds ran on (a mosque TV showed 17:52 at 18:03, 2026-12-12).
+/// no time, so every board emit bumps `revision` ("HH:MM" froze once).
 ///
 /// [start]: the timer, the TV's status, the day's content, a download if one
 /// is due, and the Quran when its design is on screen. [background]: another
 /// app came to the front: no timer, no sound. [foreground]: in front again (it
-/// ends a night rest ([night]); a
-/// permission may have been granted meanwhile). [showControls]: mouse or touch: the control bar shows for a while; it
-/// stays while the pointer is [overBar].
+/// ends a night rest ([night]); a permission may have been granted
+/// meanwhile). [showControls]: mouse or touch: the control bar shows for a
+/// while; it stays while the pointer is [overBar].
 @injectable
 class HomeCubit extends Cubit<HomeState> {
   HomeCubit(
@@ -80,7 +78,7 @@ class HomeCubit extends Cubit<HomeState> {
   ) : super(
         HomeBoardState(
           board: _readBoard(
-            now: BoardClockRules.turkey(DateTime.now()),
+            now: ticker.clock.value,
             device: DeviceStatusReadModel.unknown,
           ),
           status: const HomeStatus(),
@@ -159,6 +157,11 @@ class HomeCubit extends Cubit<HomeState> {
 
   void syncClock() => ticker.sync();
 
+  void clockJumped(Duration by) {
+    _designNameUntil = _designNameUntil?.add(by);
+    _controlsUntil = _controlsUntil?.add(by);
+  }
+
   void onSecond(DateTime prev, DateTime at) {
     final bool nameGone =
         _designNameUntil != null && at.isAfter(_designNameUntil!);
@@ -176,7 +179,7 @@ class HomeCubit extends Cubit<HomeState> {
     }
     if (!night.isResting && slideshow.tick(prev, at)) emitBoard();
     if (!night.isResting) unawaited(weather.maybeSync(at));
-    if (_exchangeRemote.due(at)) {
+    if (_exchangeRemote.due(ticker.instantOf(at))) {
       unawaited(
         _exchangeRemote(apply: look.applyRemote, shows: () => settings),
       );

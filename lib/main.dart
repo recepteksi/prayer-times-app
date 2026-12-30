@@ -6,7 +6,6 @@ import 'package:prayer_times_tv/application/device/use_cases/send_device_texts_u
 import 'package:prayer_times_tv/application/di/injection.dart';
 import 'package:prayer_times_tv/application/settings/use_cases/read_settings_use_case.dart';
 import 'package:prayer_times_tv/application/times/use_cases/load_times_use_case.dart';
-import 'package:prayer_times_tv/domain/board/rules/board_clock_rules.dart';
 import 'package:prayer_times_tv/domain/device/interfaces/device_interface.dart';
 import 'package:prayer_times_tv/domain/device/read_models/device_status_read_model.dart';
 import 'package:prayer_times_tv/domain/settings/read_models/board_settings_read_model.dart';
@@ -49,7 +48,7 @@ Future<void> main() async {
   final BoardSettingsReadModel settings = getIt<ReadSettingsUseCase>()();
   AppPalette.apply(settings.colors);
   await Future.wait(<Future<void>>[
-    getIt<LoadTimesUseCase>()(now: BoardClockRules.turkey(DateTime.now())),
+    getIt<LoadTimesUseCase>()(instant: DateTime.now()),
     if (kIsWeb) getIt<DeviceInterface>().loadFonts(),
   ]);
   useBoardLanguage(settings.language);

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:prayer_times_tv/application/board/cubit/home/home_cubit.dart';
+import 'package:prayer_times_tv/application/board/use_cases/read_clock_use_case.dart';
 import 'package:prayer_times_tv/application/board/use_cases/read_network_time_use_case.dart';
 import 'package:prayer_times_tv/core/constants/value_constants.dart';
 import 'package:prayer_times_tv/domain/board/rules/board_clock_rules.dart';
@@ -21,9 +22,13 @@ import 'package:prayer_times_tv/domain/device/interfaces/device_interface.dart';
 /// adds the difference to every reading. The Quran player may need the next
 /// tick sooner ([quranWait], [soon]); [stop] while another app is in front.
 /// [read]: the time right now, also while the timer is stopped.
+///
+/// It is the wall clock of the chosen place, which jumps when the place or its
+/// daylight saving changes (`HomeCubit.clockJumped`). What lasts a while is
+/// measured on [instantOf] a wall time, or with [elapsed].
 @injectable
 class ClockPart {
-  ClockPart(this._networkTime, this._device);
+  ClockPart(this._networkTime, this._device, this._wall);
 
   static const Duration _soon = Duration(milliseconds: 50);
   static const int _msPerSecond = 1000;
@@ -32,9 +37,9 @@ class ClockPart {
 
   final ReadNetworkTimeUseCase _networkTime;
   final DeviceInterface _device;
-  final ValueNotifier<DateTime> clock = ValueNotifier<DateTime>(
-    BoardClockRules.turkey(DateTime.now()),
-  );
+  final ReadClockUseCase _wall;
+  late final ValueNotifier<DateTime> clock = ValueNotifier<DateTime>(read());
+  late Duration _ahead = _wall.offset(_deviceNow());
   late final HomeCubit _home;
   Timer? _timer;
   Duration? quranWait;
@@ -78,7 +83,12 @@ class ClockPart {
     _tick();
   }
 
-  DateTime read() => BoardClockRules.turkey(_deviceNow());
+  DateTime read() => _wall(_deviceNow());
+
+  DateTime instantOf(DateTime wall) => BoardClockRules.instant(wall, _ahead);
+
+  Duration elapsed(DateTime from, DateTime to) =>
+      to.difference(from) - _wall.change(from, to);
 
   DateTime _deviceNow() => DateTime.now().add(_offset);
 
@@ -103,14 +113,24 @@ class ClockPart {
 
   void _step() {
     quranWait = _home.quran?.player.tick();
-    final DateTime prev = clock.value;
     final DateTime now = read();
-    if (now.second == prev.second &&
+    final Duration ahead = _wall.offset(_deviceNow());
+    final Duration jump = ahead - _ahead;
+    final DateTime prev = clock.value.add(jump);
+    _ahead = ahead;
+    if (jump == Duration.zero &&
+        now.second == prev.second &&
         now.minute == prev.minute &&
         now.difference(prev).inSeconds.abs() < _sameSecondGap) {
       return;
     }
     clock.value = now;
+    if (jump != Duration.zero) {
+      _home.clockJumped(jump);
+      _home.slideshow.clockJumped(jump);
+      _home.night.clockJumped(jump);
+      unawaited(_home.refreshBoard());
+    }
     _home.onSecond(prev, now);
   }
 

@@ -1,6 +1,7 @@
 import 'package:either_dart/either.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:prayer_times_tv/core/failure/failure.dart';
+import 'package:prayer_times_tv/domain/place/entities/country_entity.dart';
 import 'package:prayer_times_tv/domain/place/entities/place_entity.dart';
 import 'package:prayer_times_tv/domain/place/entities/province_entity.dart';
 import 'package:prayer_times_tv/domain/place/interfaces/places_repository_interface.dart';
@@ -44,7 +45,10 @@ final class _Places implements PlacesRepositoryInterface {
   ];
 
   @override
-  Future<Either<Failure, List<ProvinceEntity>>> provinces() =>
+  Future<List<CountryEntity>> countries() => throw UnimplementedError();
+
+  @override
+  Future<Either<Failure, List<ProvinceEntity>>> provinces(CountryEntity c) =>
       throw UnimplementedError();
 
   @override
@@ -61,13 +65,16 @@ final class _Client implements OpenMeteoClient {
       '"temperature_2m_min":[-0.4,4.6],'
       '"precipitation_probability_max":[5,null]}}';
   double? latitude;
+  String? zone;
 
   @override
   Future<String> fetch({
     required double latitude,
     required double longitude,
+    required String zone,
   }) async {
     this.latitude = latitude;
+    this.zone = zone;
     return answer;
   }
 }
@@ -113,6 +120,29 @@ void main() {
     expect(await repo.download(PlaceRules.home, now: at), isFalse);
     expect(repo.read(PlaceRules.home), w);
     expect(await repo.download(elsewhere, now: at), isFalse);
+  });
+
+  test("a place abroad brings its own position and its days' zone", () async {
+    final _Client client = _Client();
+    final WeatherRepository repo = WeatherRepository(
+      AppStorage(files: _Files()),
+      _Places(),
+      client,
+    );
+    await repo.download(PlaceRules.home, now: at);
+    expect(client.zone, 'Europe/Istanbul');
+    const PlaceEntity berlin = PlaceEntity(
+      diyanetId: 11002,
+      district: 'Berlin',
+      province: 'Berlin',
+      country: 'DE',
+      zone: 'Europe/Berlin',
+      latitude: 52.524,
+      longitude: 13.411,
+    );
+    expect(await repo.download(berlin, now: at), isTrue);
+    expect(client.latitude, 52.524);
+    expect(client.zone, 'Europe/Berlin');
   });
 
   test('a broken file is no forecast', () {

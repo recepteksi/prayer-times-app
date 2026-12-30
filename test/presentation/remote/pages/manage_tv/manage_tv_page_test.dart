@@ -21,6 +21,7 @@ import 'package:prayer_times_tv/presentation/base/ui/values/l10n/board_colors_co
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/date_copy.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/strings.dart';
 import 'package:prayer_times_tv/presentation/remote/pages/manage_tv/manage_tv_page.dart';
+import 'package:prayer_times_tv/presentation/remote/pages/manage_tv/widgets/choice_sheet.dart';
 
 import '../../../../application/remote/use_cases/remote_fakes.dart';
 
@@ -38,6 +39,8 @@ void main() {
   final RemoteCipherService cipher = RemoteCipherService();
   late FakeStore tvStore;
   late Map<String, Object?> tvSettings;
+  // False = a TV older than 1.25: it knows no place outside Türkiye.
+  bool knowsAbroad = true;
 
   setUpAll(() async {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -67,7 +70,10 @@ void main() {
       ),
     );
     await PublishRemoteUseCase(tvStore, cipher, site)(
-      settings: tvSettings,
+      settings: <String, Object?>{
+        ...tvSettings,
+        if (knowsAbroad) SettingsMapRules.abroadKey: true,
+      },
       label: 'PENDİK',
       now: DateTime.now(),
       force: true,
@@ -76,6 +82,7 @@ void main() {
   }
 
   setUp(() async {
+    knowsAbroad = true;
     site
       ..online = true
       ..seenAgo = Duration.zero;
@@ -112,6 +119,60 @@ void main() {
     await tester.pump();
     await tester.pump();
   }
+
+  Future<void> choose(WidgetTester tester, String label) async {
+    final Finder list = find.descendant(
+      of: find.byWidgetPredicate((Widget w) => w is ChoiceSheet),
+      matching: find.byType(Scrollable),
+    );
+    for (int i = 0; i < 40 && list.evaluate().isEmpty; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 30)),
+      );
+      await tester.pumpAndSettle();
+    }
+    final Finder row = find.widgetWithText(ListTile, label);
+    await tester.scrollUntilVisible(row.last, 200, scrollable: list);
+    await tester.pumpAndSettle();
+    await tester.tap(row.last);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> openPlaces(WidgetTester tester) async {
+    await pumpPage(tester, const Size(360, 640));
+    final Finder row = find.text(strings.location('Pendik / İstanbul'));
+    await tester.scrollUntilVisible(
+      row,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('a TV is moved abroad from the phone, with its time zone', (
+    WidgetTester tester,
+  ) async {
+    await openPlaces(tester);
+    await choose(tester, 'Almanya');
+    await choose(tester, 'Berlin');
+    await choose(tester, 'Berlin');
+    final RemoteInboxReadModel inbox = await tvMinute();
+    expect(SettingsMapRules.place(inbox.patch['place'])?.zone, 'Europe/Berlin');
+  });
+
+  testWidgets('an older TV is offered no other country', (
+    WidgetTester tester,
+  ) async {
+    knowsAbroad = false;
+    await tvMinute();
+    await pumpPage(tester, const Size(360, 640));
+    await refresh(tester);
+    await openPlaces(tester);
+    await choose(tester, 'Adana');
+    expect(find.text('Almanya'), findsNothing);
+  });
 
   for (final Size size in <Size>[const Size(360, 640), const Size(1280, 720)]) {
     final String on = '${size.width.toInt()}×${size.height.toInt()}';

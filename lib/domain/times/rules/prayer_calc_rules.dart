@@ -5,7 +5,7 @@ import 'dart:math' as math;
 /// Used only for days no Diyanet table covers. [offsetsMinutes] is added to
 /// imsak, sunrise, dhuhr, asr, maghrib and isha; the values in
 /// [istanbul] were fitted against Diyanet's official 2026 Istanbul table
-/// (tool/calibrate.dart). [rawMinutes] are unrounded minutes after local
+/// (tool/calibrate.dart); [at] is the same method elsewhere. [rawMinutes] are unrounded minutes after local
 /// midnight (the noon estimate is iterated once for precision); [minutes]
 /// rounds them.
 final class PrayerCalcRules {
@@ -30,6 +30,12 @@ final class PrayerCalcRules {
     latitude: 41.0082,
     longitude: 28.9784,
     offsetsMinutes: <double>[0, -7, 5, 4, 7, 0],
+  );
+
+  PrayerCalcRules at(double latitude, double longitude) => PrayerCalcRules(
+    latitude: latitude,
+    longitude: longitude,
+    offsetsMinutes: offsetsMinutes,
   );
 
   List<double> rawMinutes(DateTime date) {

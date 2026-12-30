@@ -10,7 +10,7 @@ import 'package:prayer_times_tv/presentation/base/ui/widgets/text/app_text.dart'
 /// while focused (the cursor), and it is never disabled — a disabled button
 /// cannot hold the focus, so a press that cannot act now is ignored by its
 /// [onPressed] instead. [size] picks the menu, location, choice or touch
-/// measures; menu and touch rows wrap long labels. [primary]: the one main
+/// measures; all but the choice rows wrap long labels. [primary]: the one main
 /// action of a screen, filled with the accent and centred (focused: a ring).
 class AppButton extends StatelessWidget {
   const AppButton({
@@ -31,7 +31,9 @@ class AppButton extends StatelessWidget {
   final bool primary;
 
   bool get _wraps =>
-      size == AppButtonSizeEnum.menu || size == AppButtonSizeEnum.touch;
+      size == AppButtonSizeEnum.menu ||
+      size == AppButtonSizeEnum.touch ||
+      size == AppButtonSizeEnum.place;
 
   @override
   Widget build(BuildContext context) => TextButton(
