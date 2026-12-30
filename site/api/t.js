@@ -5,7 +5,9 @@
 const { logEvent, clip } = require('./_log');
 
 const EVENTS = new Set(['view', 'click', 'app_open', 'ping']);
-const FIELDS = ['path', 'ref', 'target', 'install', 'v', 'place', 'design', 'colors', 'font', 'platform', 'lang', 'screen'];
+const FIELDS = ['path', 'ref', 'target', 'install', 'v', 'place', 'design', 'colors', 'font', 'platform', 'lang', 'screen',
+  // From a TV that updates itself, never from a Google Play copy: why its screen went dark.
+  'model', 'sleep', 'off'];
 
 module.exports = async function handler(req, res) {
   let data = req.query || {};

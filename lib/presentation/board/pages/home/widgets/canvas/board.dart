@@ -3,6 +3,7 @@ import 'package:prayer_times_tv/core/constants/char_constants.dart';
 import 'package:prayer_times_tv/domain/board/read_models/schedule_read_model.dart';
 import 'package:prayer_times_tv/domain/daily/read_models/daily_entry_read_model.dart';
 import 'package:prayer_times_tv/domain/times/read_models/day_times_read_model.dart';
+import 'package:prayer_times_tv/domain/weather/read_models/weather_read_model.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/date_copy.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/prayer_name_copy.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/reading/quran_board.dart';
@@ -19,6 +20,7 @@ import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/rea
 /// [next]: The next time, and its name.
 /// [justEntered]: The prayer time that began under ten minutes ago, by name.
 /// [announcement]: The TV's announcement text (the announcement design).
+/// [weather]: The forecast (the weather slide); null = none to show.
 class Board {
   const Board({
     required this.now,
@@ -30,6 +32,7 @@ class Board {
     this.fajrPrayer,
     this.quran,
     this.announcement = CharConstants.empty,
+    this.weather,
   });
 
   final DateTime now;
@@ -45,6 +48,8 @@ class Board {
   final QuranBoard? quran;
 
   final String announcement;
+
+  final WeatherReadModel? weather;
 
   int get count => schedule.minutes.length;
 

@@ -14,6 +14,7 @@ import 'package:prayer_times_tv/application/board/cubit/home/parts/quran_play_pa
 import 'package:prayer_times_tv/application/board/cubit/home/parts/slideshow_part.dart';
 import 'package:prayer_times_tv/application/board/cubit/home/parts/times_part.dart';
 import 'package:prayer_times_tv/application/board/cubit/home/parts/update_part.dart';
+import 'package:prayer_times_tv/application/board/cubit/home/parts/weather_part.dart';
 import 'package:prayer_times_tv/application/board/use_cases/read_board_use_case.dart';
 import 'package:prayer_times_tv/application/daily/use_cases/get_daily_entry_use_case.dart';
 import 'package:prayer_times_tv/application/remote/use_cases/exchange_remote_use_case.dart';
@@ -39,7 +40,8 @@ part 'home_state.dart';
 /// its own job: [ticker] the clock and the app's only timer, [times] the
 /// download and the place, [updates] app updates, [photos] the background,
 /// [play] the Quran, [look] the settings, [menu] the menu panel, [device] the
-/// device under the board, [slideshow] the TV's slides (shown, never saved). The parts change the board only through this Cubit
+/// device under the board, [slideshow] the TV's slides (shown, never saved),
+/// [weather] the forecast one of them shows. The parts change the board only through this Cubit
 /// ([show], [emitStatus], [emitBoard], [say], [saveAndShow]).
 ///
 /// The [HomeState] changes once a minute ([onSecond]: a new minute refreshes
@@ -74,6 +76,7 @@ class HomeCubit extends Cubit<HomeState> {
     this.device,
     this.slideshow,
     this.night,
+    this.weather,
   ) : super(
         HomeBoardState(
           board: _readBoard(
@@ -93,6 +96,7 @@ class HomeCubit extends Cubit<HomeState> {
     device.attach(this);
     slideshow.attach(this);
     night.attach(this);
+    weather.attach(this);
   }
 
   static const Duration _designNameFor = Duration(seconds: 4);
@@ -114,6 +118,7 @@ class HomeCubit extends Cubit<HomeState> {
   final DevicePart device;
   final SlideshowPart slideshow;
   final NightPart night;
+  final WeatherPart weather;
   DateTime? _designNameUntil;
   DateTime? _controlsUntil;
   bool _overBar = false;
@@ -170,6 +175,7 @@ class HomeCubit extends Cubit<HomeState> {
       );
     }
     if (!night.isResting && slideshow.tick(prev, at)) emitBoard();
+    if (!night.isResting) unawaited(weather.maybeSync(at));
     if (_exchangeRemote.due(at)) {
       unawaited(
         _exchangeRemote(apply: look.applyRemote, shows: () => settings),

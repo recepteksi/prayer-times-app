@@ -1,5 +1,37 @@
 # History
 
+## 2026-12-30 — 1.24.0: the two entries below, and quran_sync 0.4.2
+- User's video from the Quran app: at 200 % the highlight went out between two words and a two-page ayah
+  jumped to its first page. Fixed in `quran_sync` 0.4.2, so the Quran screen here has it too.
+- The weather slide was tried on the Android 14 TV emulator, not on a real TV or from a paired phone.
+
+## 2026-12-30 — Weather as a slide (1.24.0)
+- Owner: "a new screen for weather user can add to slides to show today's and close days". `weather` is a
+  screen the slideshow offers (TV and phone editor): today large, the next five days, the source's name.
+- Only a slide (`ScreenDesignEnum.slideOnly`): ◂ ▸ and the chosen screen never reach it, because it needs
+  the internet. Without a forecast from the last 24 hours the show skips it.
+- Asked for once an hour, only on a TV whose running show has the slide, never during a rest. Source and
+  why: docs/DECISIONS.md "Weather".
+- A phone with this version can add the slide to a TV with an older one; that TV drops it. Update the TV first.
+
+## 2026-12-24 — Why a TV's screen went dark (1.24.0)
+- Owner: the PEAQ turns black after a few hours. PEAQ says its TVs switch themselves off after 2, 4 or 6 hours
+  without the remote, on by default (https://www.peaq-online.com/service); no app can stop that. The
+  log could not tell: it knew neither the TV nor its screen.
+- `ScreenLog.kt` notes the last 8 times the screen went off: when, minutes since the TV was last used, and
+  whether the app's rest, the board or another app was on it. It goes out with the daily ping, with
+  the TV's model and Android's own timer; `/logs` shows it per TV. The same number every time (240)
+  = the TV's own timer.
+- Owner: only "if it doesn't require any Play Store form". So only copies that update themselves
+  (`Updater.selfUpdate`) note or send it; a Google Play copy, a phone, iOS, macOS and the web send what they
+  did before. The site's privacy page says so. **Deploy the site before the app.**
+
+## 2026-12-23 — Released 1.23.0; packages on pub.dev
+- 1.23.0 (build 51) to Drive, the site, Google Play's internal track and App Store Connect. Not tried on a
+  real TV before the release.
+- `app_host`, `self_update`, `screen_rest` and `open_on_wake` 0.1.0 are on pub.dev. This release does not use them
+  yet (pull request #66, after a real TV has run 1.23.0). `rough_location` waits: pub.dev limits new packages.
+
 ## 2026-12-23 — Read against the documentation of Android 7 to 17 (1.23.0)
 - Owner: "make it work in all Android versions, read the docs". The "Behavior changes" pages of
   Android 12 to 17 were gone through; two faults found, both also in 1.22.3 (docs/regressions.md):

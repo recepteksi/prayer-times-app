@@ -5,13 +5,15 @@ import 'package:prayer_times_tv/domain/device/read_models/device_status_read_mod
 import 'package:prayer_times_tv/domain/place/entities/place_entity.dart';
 import 'package:prayer_times_tv/domain/settings/read_models/board_settings_read_model.dart';
 import 'package:prayer_times_tv/domain/times/read_models/day_times_read_model.dart';
+import 'package:prayer_times_tv/domain/weather/read_models/weather_read_model.dart';
 
 /// Everything one minute of the board shows: the owner's [settings], the
 /// [place], [today]'s times and their [schedule], the morning prayer
 /// ([fajrPrayer], minutes after midnight), the [daily] verse and hadith, the
 /// official data still on the TV ([officialDaysLeft], counted up to a week
 /// and a day; [lastOfficialDate]; [needsDownload] when it runs out within
-/// the refresh window) and the TV's [device] status.
+/// the refresh window) the TV's [device] status and the [weather] forecast
+/// (null: none that may be shown).
 final class BoardReadModel extends BaseReadModel {
   const BoardReadModel({
     required this.settings,
@@ -24,6 +26,7 @@ final class BoardReadModel extends BaseReadModel {
     required this.needsDownload,
     this.lastOfficialDate,
     this.daily,
+    this.weather,
   });
 
   final BoardSettingsReadModel settings;
@@ -36,6 +39,7 @@ final class BoardReadModel extends BaseReadModel {
   final DailyEntryReadModel? daily;
   final DeviceStatusReadModel device;
   final bool needsDownload;
+  final WeatherReadModel? weather;
 
   BoardReadModel copyWith({
     BoardSettingsReadModel? settings,
@@ -52,6 +56,7 @@ final class BoardReadModel extends BaseReadModel {
     daily: daily ?? this.daily,
     device: device ?? this.device,
     needsDownload: needsDownload,
+    weather: weather,
   );
 
   @override
@@ -66,5 +71,6 @@ final class BoardReadModel extends BaseReadModel {
     daily,
     device,
     needsDownload,
+    weather,
   ];
 }

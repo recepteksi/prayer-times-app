@@ -30,6 +30,8 @@ import 'package:prayer_times_tv/domain/settings/read_models/board_settings_read_
 import 'package:prayer_times_tv/domain/settings/read_models/slide_read_model.dart';
 import 'package:prayer_times_tv/domain/settings/read_models/slideshow_read_model.dart';
 import 'package:prayer_times_tv/domain/settings/rules/slideshow_rules.dart';
+import 'package:prayer_times_tv/domain/weather/interfaces/weather_repository_interface.dart';
+import 'package:prayer_times_tv/infrastructure/network/open_meteo_client.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/quran/quran_title_copy.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/strings.dart';
 import 'package:prayer_times_tv/presentation/base/ui/values/l10n/use_board_language.dart';
@@ -37,6 +39,8 @@ import 'package:prayer_times_tv/presentation/board/pages/home/body/home_body.dar
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/times/day_column.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/times/fajr_badge.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/times/prayer_grid.dart';
+import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/weather/weather_day_tile.dart';
+import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/wide/reading_footer.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/frame/board_frame.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/frame/night_rest_view.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/menu/choice_picker.dart';
@@ -46,6 +50,8 @@ import 'package:prayer_times_tv/presentation/board/pages/home/widgets/phone/phon
 import 'package:prayer_times_tv/presentation/prayer_times_app.dart';
 import 'package:prayer_times_tv/presentation/remote/pages/tvs/tvs_page.dart';
 import 'package:quran_sync/quran_sync.dart';
+
+import '../../../../helpers/fake_forecast.dart';
 
 /// The board page on the TV's 1280×720 canvas: every design in every colour
 /// theme, language and font lays out without overflow; the menus fit; the
@@ -73,6 +79,8 @@ void main() {
 
   // False = a Google Play copy: Play updates it, the menu offers no update check.
   late bool selfUpdate;
+  // The weather's source, never the real one in a test.
+  final FakeForecast forecast = FakeForecast();
   // False = a phone or tablet: an ordinary mobile app without the TV rows.
   late bool tv;
   // How often the board asked the phone for its position (answer: denied).
@@ -155,6 +163,9 @@ void main() {
       await loadFont(f.family, <String>['assets/fonts/${f.family}.ttf']);
     }
     await configureDependencies();
+    getIt
+      ..unregister<OpenMeteoClient>()
+      ..registerSingleton<OpenMeteoClient>(forecast);
     await getIt<LoadTimesUseCase>()(now: DateTime.utc(2026, 11, 27, 10));
   });
 
@@ -1142,6 +1153,72 @@ void main() {
     settings().write(defaults);
     cubit.onSecond(at(17 + SlideshowRules.defaultSeconds), at(28));
     expect(shown(), defaults.design, reason: 'off: the chosen screen is back');
+    await tester.runAsync(getIt<QuranSessionInterface>().stop);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the weather slide asks once an hour, shows and fits', (
+    WidgetTester tester,
+  ) async {
+    quietAudio();
+    tester.view.physicalSize = const Size(1280, 720);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const SlideshowReadModel show = SlideshowReadModel(
+      on: true,
+      slides: <SlideReadModel>[
+        SlideReadModel(ScreenDesignEnum.classic, 5),
+        SlideReadModel(ScreenDesignEnum.weather, 10),
+      ],
+    );
+    await pumpBoard(tester, defaults);
+    expect(forecast.calls, 0, reason: 'no weather slide: nothing is asked');
+    HomeCubit cubit() =>
+        tester.element(find.byType(HomeBody)).read<HomeCubit>();
+    for (final (BoardLanguageEnum language, BoardFontEnum font)
+        in <(BoardLanguageEnum, BoardFontEnum)>[
+          for (final BoardLanguageEnum l in BoardLanguageEnum.values)
+            for (final BoardFontEnum f in BoardFontEnum.values) (l, f),
+        ]) {
+      await pumpBoard(
+        tester,
+        defaults.copyWith(slideshow: show, language: language, font: font),
+      );
+      final HomeCubit c = cubit();
+      final DateTime t0 = c.now;
+      await tester.runAsync(() => c.weather.maybeSync(t0));
+      expect(c.state.board.weather, isNotNull);
+      final DateTime t1 = t0.add(const Duration(seconds: 1));
+      c.onSecond(t0, t1);
+      c.onSecond(t1, t1.add(const Duration(seconds: 5)));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(tester.takeException(), isNull, reason: '$language / $font');
+      expect(c.state.board.settings.design, ScreenDesignEnum.weather);
+      expect(find.text('-12°'), findsOneWidget, reason: 'the weather now');
+      expect(find.text(strings.weatherSource), findsOneWidget);
+      expect(find.text(strings.weatherRain(100)), findsOneWidget);
+      expect(find.byType(WeatherDayTile), findsNWidgets(5));
+      expect(
+        tester.getRect(find.text(strings.weatherSource)).bottom,
+        lessThan(tester.getRect(find.byType(ReadingFooter)).top),
+      );
+      expect(
+        tester.getRect(find.byType(WeatherDayTile).first).bottom,
+        lessThanOrEqualTo(tester.getRect(find.text(strings.weatherSource)).top),
+      );
+    }
+    expect(forecast.calls, 1, reason: 'one download serves the hour');
+    final HomeCubit c = cubit();
+    await tester.runAsync(
+      () => c.weather.maybeSync(c.now.add(const Duration(hours: 1))),
+    );
+    expect(forecast.calls, 2);
+    expect(
+      getIt<WeatherRepositoryInterface>().read(c.state.board.place),
+      isNotNull,
+    );
+    expect(settings().read().design, defaults.design);
     await tester.runAsync(getIt<QuranSessionInterface>().stop);
     await tester.pumpWidget(const SizedBox());
   });

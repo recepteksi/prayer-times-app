@@ -329,3 +329,13 @@ voice (2.5 GB) would double the uploads. Only Apple's engine gets the MP4: other
 Ogg exactly and are spared the second copy in memory. The library lives in the `quran-sync`
 repository, as `meals` does, so CI needs no further checkout; once it is on pub.dev the apps can
 use the published version.
+
+## Weather: Open-Meteo, not Google (owner, 2026-12-30)
+- Google's Weather API needs a billing account and a key kept on our site. Its free tier (10,000 requests
+  a month at best) lasts about 14 TVs that ask hourly, then every TV costs money; its terms also limit
+  storing and passing on the data.
+- Open-Meteo needs no key or account, is free for apps without ads or subscriptions (under 10,000 calls a
+  day per address) and worldwide. Its licence (CC BY 4.0) asks for its name beside the data: it is on
+  the slide. **Ads or subscriptions in the app would need its paid plan.**
+- Each TV asks for itself; only the chosen town's position is sent, never the device's.
+- The source is one file (`infrastructure/network/open_meteo_client.dart`) and the parser beside it.

@@ -6,7 +6,7 @@ const { redis, enabled } = require('./_log');
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const tr = (iso) => new Date(iso).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', dateStyle: 'short', timeStyle: 'medium' });
 const EVENTS = ['view', 'click', 'download', 'app_open', 'ping'];
-const COLS = ['t', 'e', 'path', 'target', 'ref', 'country', 'city', 'kind', 'os', 'browser', 'visitor', 'install', 'v', 'place', 'design', 'colors', 'platform', 'ua'];
+const COLS = ['t', 'e', 'path', 'target', 'ref', 'country', 'city', 'kind', 'os', 'browser', 'visitor', 'install', 'v', 'place', 'design', 'colors', 'platform', 'model', 'sleep', 'off', 'ua'];
 
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -46,8 +46,8 @@ th{background:#f1efe8}.ua{white-space:normal;max-width:360px;color:#777}.tot b{f
 <span><b>${recent(2 * 864e5)}</b>TV active (48 h)</span><span><b>${tvs.length}</b>TV ever</span></p>
 <p><a href="?key=${esc(req.query.key)}&csv=1&n=100000">CSV (all)</a> · newest ${events.length} events below · times = Turkey</p>
 <h2>Last 30 days</h2><table>${row(['day', ...EVENTS], 'th')}${perDay.map(([d, c]) => row([d, ...EVENTS.map((e) => c[e] || '')])).join('')}</table>
-<h2>TVs and web boards (last ping each)</h2><div class="wrap"><table>${row(['last seen', 'install', 'version', 'platform', 'place', 'design', 'colors', 'city', 'country'], 'th')}
-${tvs.map((x) => row([tr(x.t), x.install, x.v, x.platform, x.place, x.design, x.colors, x.city, x.country])).join('')}</table></div>
+<h2>TVs and web boards (last ping each)</h2><div class="wrap"><table>${row(['last seen', 'install', 'version', 'platform', 'place', 'design', 'colors', 'city', 'country', 'model', 'own timer (min)', 'screen went off (time/min after last use/shown)'], 'th')}
+${tvs.map((x) => row([tr(x.t), x.install, x.v, x.platform, x.place, x.design, x.colors, x.city, x.country, x.model, x.sleep, x.off])).join('')}</table></div>
 <h2>Events</h2><div class="wrap"><table>${row(['time', 'event', 'page / button', 'came from', 'city', 'country', 'device', 'visitor', 'browser'], 'th')}
 ${events.map((ev) => `<tr><td>${esc(tr(ev.t))}</td><td>${esc(ev.e)}</td><td>${esc(ev.target || ev.path || ev.place || '')}</td><td>${esc(ev.ref || '')}</td><td>${esc(ev.city)}</td><td>${esc(ev.country)}</td><td>${esc([ev.kind, ev.os].join(' · '))}</td><td>${esc(ev.install || ev.visitor)}</td><td class="ua">${esc(ev.ua)}</td></tr>`).join('')}</table></div>
 </body></html>`;

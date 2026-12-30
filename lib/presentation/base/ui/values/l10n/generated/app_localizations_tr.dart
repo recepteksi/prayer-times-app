@@ -1212,4 +1212,65 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get tvNotChecked => 'Çevrimiçi olup olmadığına bakılamadı.';
+
+  @override
+  String get designWeather => 'Hava durumu';
+
+  @override
+  String get slideshowNeedsForecast =>
+      'İnternet gerekir; güncel hava tahmini yokken atlanır.';
+
+  @override
+  String get weatherNone =>
+      'TV internete bağlanınca hava tahmini burada görünür.';
+
+  @override
+  String get weatherToday => 'Bugün';
+
+  @override
+  String weatherHigh(int degrees) {
+    return 'En yüksek $degrees°';
+  }
+
+  @override
+  String weatherLow(int degrees) {
+    return 'En düşük $degrees°';
+  }
+
+  @override
+  String weatherRain(int percent) {
+    return 'Yağış ihtimali %$percent';
+  }
+
+  @override
+  String weatherRainShort(int percent) {
+    return '%$percent';
+  }
+
+  @override
+  String get weatherSource => 'Hava durumu verileri: Open-Meteo.com';
+
+  @override
+  String get skyClear => 'Açık';
+
+  @override
+  String get skyPartly => 'Parçalı bulutlu';
+
+  @override
+  String get skyCloudy => 'Bulutlu';
+
+  @override
+  String get skyFog => 'Sisli';
+
+  @override
+  String get skyDrizzle => 'Çisenti';
+
+  @override
+  String get skyRain => 'Yağmurlu';
+
+  @override
+  String get skySnow => 'Karlı';
+
+  @override
+  String get skyStorm => 'Gök gürültülü';
 }

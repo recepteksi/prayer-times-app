@@ -14,6 +14,7 @@ import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/wid
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/wide/simple_layout.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/wide/timeline_layout.dart';
 import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/wide/verse_layout.dart';
+import 'package:prayer_times_tv/presentation/board/pages/home/widgets/canvas/wide/weather_layout.dart';
 
 /// Foreground of the board for [design] on the 1280×720 canvas, or on the
 /// upright 720×1280 one when [portrait] (a phone). The footer, menu and
@@ -37,6 +38,7 @@ List<Widget> designLayout(
         ScreenDesignEnum.timeline => timelineLayout(b),
         ScreenDesignEnum.simple => simpleLayout(b),
         ScreenDesignEnum.announcement => announcementLayout(b),
+        ScreenDesignEnum.weather => weatherLayout(b),
         ScreenDesignEnum.quranSide => quranSideLayout(b),
         ScreenDesignEnum.quranBand => quranBandLayout(b),
       };

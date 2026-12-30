@@ -27,15 +27,73 @@ void main() {
   });
 
   test('an announcement slide waits for a text; off shows nothing', () {
-    expect(SlideshowRules.playable(show, announcement: true), slides);
     expect(
-      SlideshowRules.playable(show, announcement: false).map((s) => s.design),
+      SlideshowRules.playable(show, announcement: true, weather: true),
+      slides,
+    );
+    expect(
+      SlideshowRules.playable(
+        show,
+        announcement: false,
+        weather: true,
+      ).map((s) => s.design),
       <ScreenDesignEnum>[ScreenDesignEnum.classic, ScreenDesignEnum.ayah],
     );
     expect(
-      SlideshowRules.playable(SlideshowReadModel.off, announcement: true),
+      SlideshowRules.playable(
+        SlideshowReadModel.off,
+        announcement: true,
+        weather: true,
+      ),
       isEmpty,
     );
+  });
+
+  test('a weather slide waits for a forecast and is never a chosen screen', () {
+    const SlideshowReadModel w = SlideshowReadModel(
+      on: true,
+      slides: <SlideReadModel>[
+        SlideReadModel(ScreenDesignEnum.classic, 10),
+        SlideReadModel(ScreenDesignEnum.weather, 10),
+      ],
+    );
+    List<ScreenDesignEnum> played({required bool weather}) =>
+        <ScreenDesignEnum>[
+          for (final SlideReadModel s in SlideshowRules.playable(
+            w,
+            announcement: false,
+            weather: weather,
+          ))
+            s.design,
+        ];
+    expect(played(weather: true), <ScreenDesignEnum>[
+      ScreenDesignEnum.classic,
+      ScreenDesignEnum.weather,
+    ]);
+    expect(played(weather: false), <ScreenDesignEnum>[
+      ScreenDesignEnum.classic,
+    ]);
+    expect(SlideshowRules.hasWeather(w), isTrue);
+    expect(SlideshowRules.hasWeather(show), isFalse);
+    expect(
+      SlideshowRules.hasWeather(SlideshowReadModel(slides: w.slides)),
+      isFalse,
+      reason: 'a show that is off asks for no forecast',
+    );
+    expect(
+      SlideshowRules.designs(announcement: false),
+      contains(ScreenDesignEnum.weather),
+    );
+    expect(
+      BoardSettingsReadModel.defaults.modeDesigns,
+      isNot(contains(ScreenDesignEnum.weather)),
+      reason: '◂ ▸ never reach a screen that needs the internet',
+    );
+    final BoardSettingsReadModel saved = SettingsMapRules.fromMap(
+      <String, Object?>{'design': ScreenDesignEnum.weather.name},
+      newId: () => 'x',
+    );
+    expect(saved.design, BoardSettingsReadModel.defaults.design);
   });
 
   test('a slide is never a Quran screen', () {

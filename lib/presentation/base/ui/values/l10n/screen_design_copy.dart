@@ -13,6 +13,7 @@ String screenDesignCopy(ScreenDesignEnum design) => switch (design) {
   ScreenDesignEnum.timeline => strings.designTimeline,
   ScreenDesignEnum.simple => strings.designSimple,
   ScreenDesignEnum.announcement => strings.designAnnouncement,
+  ScreenDesignEnum.weather => strings.designWeather,
   ScreenDesignEnum.quranSide => strings.designQuranSide,
   ScreenDesignEnum.quranBand => strings.designQuranBand,
 };

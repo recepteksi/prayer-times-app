@@ -56,6 +56,7 @@ class PhoneLayout extends StatelessWidget {
     ScreenDesignEnum.mihrab ||
     ScreenDesignEnum.simple ||
     ScreenDesignEnum.announcement ||
+    ScreenDesignEnum.weather ||
     ScreenDesignEnum.quranBand => Alignment.topRight,
   };
 

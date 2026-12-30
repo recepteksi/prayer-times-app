@@ -37,11 +37,18 @@ class MainActivity : FlutterActivity() {
     override fun onResume() {
         super.onResume()
         inFront = true
+        ScreenLog.board(true)
     }
 
     override fun onPause() {
         inFront = false
+        ScreenLog.board(false)
         super.onPause()
+    }
+
+    override fun onUserInteraction() {
+        super.onUserInteraction()
+        ScreenLog.used()
     }
 
     override fun onStop() {
@@ -95,6 +102,7 @@ class MainActivity : FlutterActivity() {
                             "screenOffMissing" to (AutoStart.isTv(this) && ScreenOffAdmin.missing(this)),
                         )
                     )
+                    "screenReport" -> result.success(ScreenLog.report(this, tvSleepMs()))
                     "setKeepScreenOn" -> {
                         AutoStart.setKeepScreenOn(this, call.arguments == true)
                         applyKeepScreenOn()

@@ -11,11 +11,13 @@ import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import android.os.PowerManager
 
 /**
  * Tiny always-on service whose only job is to hear "screen on" (which cannot
- * be declared in the manifest) and bring the board to the front. No timers,
- * no polling: it sleeps until the system delivers that broadcast.
+ * be declared in the manifest) and bring the board to the front, and to note
+ * "screen off" ([ScreenLog]). No timers, no polling: it sleeps until the
+ * system delivers those broadcasts.
  */
 class WatchService : Service() {
     private var receiver: BroadcastReceiver? = null
@@ -27,9 +29,23 @@ class WatchService : Service() {
             return
         }
         val r = object : BroadcastReceiver() {
-            override fun onReceive(c: Context, i: Intent) = AutoStart.openBoard(c)
+            override fun onReceive(c: Context, i: Intent) {
+                when (i.action) {
+                    Intent.ACTION_SCREEN_ON -> {
+                        ScreenLog.used()
+                        AutoStart.openBoard(c)
+                    }
+                    Intent.ACTION_SCREEN_OFF -> ScreenLog.screenOff(c)
+                    // Some TVs switch themselves off altogether, without "screen off" before it.
+                    Intent.ACTION_SHUTDOWN ->
+                        if (c.getSystemService(PowerManager::class.java)?.isInteractive == true) ScreenLog.screenOff(c)
+                }
+            }
         }
-        val filter = IntentFilter(Intent.ACTION_SCREEN_ON)
+        val filter = IntentFilter(Intent.ACTION_SCREEN_ON).apply { 
+            addAction(Intent.ACTION_SCREEN_OFF)
+            addAction(Intent.ACTION_SHUTDOWN)
+        }
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(r, filter, Context.RECEIVER_NOT_EXPORTED)
         else registerReceiver(r, filter)
         receiver = r
