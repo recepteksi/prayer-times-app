@@ -142,6 +142,12 @@
   .tv .screen img { display: block; width: 100%; height: 100%; object-fit: cover; transition: opacity .25s ease; }
   .tv .stand { width: 30%; height: 14px; margin: 0 auto; background: linear-gradient(#070b14, #0d1527); border-radius: 0 0 8px 8px; }
 
+  /* Introduction video: tall on a phone, wide elsewhere; nothing is fetched before play */
+  #video { scroll-margin-top: 64px; }
+  .film { display: block; width: 100%; height: auto; border-radius: var(--radius); background: #050b17; box-shadow: 0 0 0 1px var(--line); }
+  .film.tall { display: none; }
+  .film-share { color: var(--muted); font-size: 15px; margin: 18px 0 0; }
+
   /* Designs */
   .designs { display: grid; grid-template-columns: 1.6fr 1fr; gap: 40px; align-items: start; }
   .design-list { display: grid; gap: 6px; }
@@ -222,6 +228,8 @@
     section { padding: 64px 0; }
   }
   @media (max-width: 560px) {
+    .film.wide { display: none; }
+    .film.tall { display: block; }
     .wrap { padding: 0 16px; }
     .grid, .steps { grid-template-columns: 1fr; }
     .compat thead { display: none; }
@@ -253,6 +261,7 @@
       Namaz Vakitleri TV
     </a>
     <nav class="links">
+      <a href="#video">Video</a>
       <a href="#tasarimlar">Tasarımlar</a>
       <a href="#ozellikler">Özellikler</a>
       <a href="#kullanim">Kullanım</a>
@@ -288,6 +297,18 @@
         <div class="screen"><img src="/img/mihrab.jpg" alt="Mihrap tasarımı: ortada saat ve geri sayım, iki yanda namaz vakitleri" width="1280" height="720"></div>
         <div class="stand"></div>
       </div>
+    </div>
+  </section>
+
+  <section id="video">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Tanıtım videosu</div>
+        <h2>İki dakikadan kısa sürede tanıyın</h2>
+      </div>
+      <video class="film wide" controls playsinline preload="none" poster="/video/intro-wide.jpg" width="1280" height="720" src="/video/intro-wide.mp4" aria-label="Namaz Vakti tanıtım videosu"></video>
+      <video class="film tall" controls playsinline preload="none" poster="/video/intro-tall.jpg" width="720" height="1280" src="/video/intro-tall.mp4" aria-label="Namaz Vakti tanıtım videosu"></video>
+      <p class="film-share">Cemaatinizle ya da diğer camilerle paylaşmak için indirin: <a href="/video/intro-wide.mp4" download="namaz-vakti-yatay.mp4">yatay video</a> · <a href="/video/intro-tall.mp4" download="namaz-vakti-dikey.mp4">dikey video</a> (5 MB)</p>
     </div>
   </section>
 
@@ -489,7 +510,7 @@
         <tbody>
           <tr><td>Android TV / Google TV</td><td><span class="pill ok">Çalışır</span></td><td>Sony, Philips, TCL, Xiaomi, PEAQ ve Android'li Grundig, Arçelik, Beko, Toshiba modelleri. Tüm özellikler.</td></tr>
           <tr><td>Android TV çubuğu / kutusu</td><td><span class="pill ok">Çalışır</span></td><td>Her TV'ye HDMI ile takılır. Akıllı olmayan veya başka sistemli TV'ler için önerilen yol.</td></tr>
-          <tr><td>Android telefon ve tablet</td><td><span class="pill ok">Çalışır</span></td><td>Aynı APK; dokunmatik düzenle açılır. Google Play'de yakında.</td></tr>
+          <tr><td>Android telefon ve tablet</td><td><span class="pill ok">Çalışır</span></td><td>Dokunmatik düzenle açılır. <a href="https://play.google.com/store/apps/details?id=com.recep.prayer_times_tv">Google Play'den yükleyin</a> ya da aynı APK'yı kurun.</td></tr>
           <tr><td>iPhone, iPad ve Mac</td><td><span class="pill warn">Yakında</span></td><td>App Store sürümü hazırlanıyor. Şimdilik tarayıcıda <a href="/app" data-app-url>bu-site/app</a> adresini açın.</td></tr>
           <tr><td>Amazon Fire TV</td><td><span class="pill warn">Kurulur</span></td><td>Aynı APK kurulur; TV açılınca kendiliğinden açılma henüz denenmedi.</td></tr>
           <tr><td>Samsung (Tizen)</td><td><span class="pill warn">Web sürümü</span></td><td>TV'nin tarayıcısında <a href="/app" data-app-url>bu-site/app</a> adresini açın. Kurulum gerekmez; TV açılınca kendiliğinden açılmaz.</td></tr>
