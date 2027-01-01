@@ -1,5 +1,11 @@
 # History
 
+## 2027-01-01 — Introduction video on the site
+- Owner: a Turkish video for imams, then "you can upload this to website". `site/video/` holds a wide and a tall copy
+  (720p, 5 MB each) with their covers; the page shows the tall one on phones and fetches nothing before play.
+- Formal synthetic voice, no music and no effects; the Quran scene plays surah 112 (the app's Bicer voice) with nobody speaking over it.
+- The page no longer says "soon on Google Play": the Play page is public.
+
 ## 2026-12-30 — Places outside Türkiye (1.25.0)
 - Owner: "add other countries to our app for prayer times, it can be used in anywhere". 202 countries, 7,537
   cities with Diyanet's own yearly tables. Menu → Konum: a board in Türkiye still opens on the provinces, with
