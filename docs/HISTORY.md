@@ -1,5 +1,9 @@
 # History
 
+## 2027-01-02 — Google Play button on the site
+- Owner: put the Play Store link on the website. A button beside the APK button, at the top and the bottom of the page,
+  labelled for phones and tablets; TVs keep the APK as the main download.
+
 ## 2027-01-01 — Introduction video on the site
 - Owner: a Turkish video for imams, then "you can upload this to website". `site/video/` holds a wide and a tall copy
   (720p, 5 MB each) with their covers; the page shows the tall one on phones and fetches nothing before play.
